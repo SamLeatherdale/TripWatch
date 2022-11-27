@@ -1,7 +1,13 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.serialization' version '1.6.10'
 }
+
+def envFile = rootProject.file("wear/env.properties")
+def env = new Properties()
+env.load(new FileInputStream(envFile))
+
 
 android {
     namespace 'com.samleatherdale.trainwatch'
@@ -23,6 +29,14 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            buildConfigField 'String', 'API_KEY', env['API_KEY']
+            buildConfigField 'String', 'DEFAULT_FROM_STOP', env['DEFAULT_FROM_STOP']
+            buildConfigField 'String', 'DEFAULT_TO_STOP', env['DEFAULT_TO_STOP']
+        }
+        debug {
+            buildConfigField 'String', 'API_KEY', env['API_KEY']
+            buildConfigField 'String', 'DEFAULT_FROM_STOP', env['DEFAULT_FROM_STOP']
+            buildConfigField 'String', 'DEFAULT_TO_STOP', env['DEFAULT_TO_STOP']
         }
     }
     compileOptions {
@@ -57,6 +71,15 @@ dependencies {
     implementation "androidx.compose.ui:ui-tooling-preview:$compose_version"
     implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.3.1'
     implementation 'androidx.activity:activity-compose:1.3.1'
+    implementation 'androidx.compose.material:material-icons-core'
+    // Retrofit
+    implementation "com.squareup.retrofit2:retrofit:2.9.0"
+    implementation "com.squareup.retrofit2:converter-scalars:2.9.0"
+    implementation "com.squareup.retrofit2:converter-gson:2.9.0"
+    implementation "com.squareup.okhttp3:logging-interceptor:4.10.0"
+    implementation "org.jetbrains.kotlinx:kotlinx-serialization-json:1.4.0"
+    implementation "com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter:0.8.0"
+    // Test stuff
     androidTestImplementation "androidx.compose.ui:ui-test-junit4:$compose_version"
     debugImplementation "androidx.compose.ui:ui-tooling:$compose_version"
     debugImplementation "androidx.compose.ui:ui-test-manifest:$compose_version"
