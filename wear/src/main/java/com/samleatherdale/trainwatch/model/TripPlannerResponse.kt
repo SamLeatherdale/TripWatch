@@ -34,7 +34,8 @@ data class TripPlannerJourney (
 @Serializable
 data class TripPlannerLeg (
     val origin: TripPlannerOrigin,
-    val destination: TripPlannerDestination
+    val destination: TripPlannerDestination,
+    val transportation: TripPlannerTransportation
 )
 
 interface TripPlannerLocation {
@@ -78,6 +79,7 @@ data class TripPlannerDestination (
 data class TripPlannerTransportation (
     val id: String,
     val name: String,
+    /** Name of the line, eg T8 */
     val disassembledName: String,
     val operator: TripPlannerOperator
 )

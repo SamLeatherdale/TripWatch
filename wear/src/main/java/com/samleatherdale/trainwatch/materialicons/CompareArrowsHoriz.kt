@@ -10,16 +10,20 @@ import androidx.compose.ui.graphics.vector.ImageVector.Builder
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
-val CompareArrows: ImageVector
+val CompareArrowsHoriz: ImageVector
     get() {
-        if (_compareArrows != null) {
-            return _compareArrows!!
+        if (compareArrowsHoriz != null) {
+            return compareArrowsHoriz!!
         }
-        _compareArrows = Builder(name = "CompareArrows", defaultWidth = 48.0.dp, defaultHeight =
-                48.0.dp, viewportWidth = 48.0f, viewportHeight = 48.0f).apply {
-            path(fill = SolidColor(Color(0xFF000000)), stroke = null, strokeLineWidth = 0.0f,
-                    strokeLineCap = Butt, strokeLineJoin = Miter, strokeLineMiter = 4.0f,
-                    pathFillType = NonZero) {
+        compareArrowsHoriz = Builder(
+            name = "CompareArrowsHoriz", defaultWidth = 48.0.dp, defaultHeight =
+            48.0.dp, viewportWidth = 48.0f, viewportHeight = 48.0f
+        ).apply {
+            path(
+                fill = SolidColor(Color(0xFF000000)), stroke = null, strokeLineWidth = 0.0f,
+                strokeLineCap = Butt, strokeLineJoin = Miter, strokeLineMiter = 4.0f,
+                pathFillType = NonZero
+            ) {
                 moveToRelative(15.85f, 40.0f)
                 lineToRelative(-2.1f, -2.1f)
                 lineToRelative(6.05f, -6.05f)
@@ -42,8 +46,8 @@ val CompareArrows: ImageVector
                 close()
             }
         }
-        .build()
-        return _compareArrows!!
+            .build()
+        return compareArrowsHoriz!!
     }
 
-private var _compareArrows: ImageVector? = null
+private var compareArrowsHoriz: ImageVector? = null

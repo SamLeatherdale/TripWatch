@@ -19,3 +19,15 @@ internal val wearColorPalette: Colors = Colors(
     onSecondary = Color.Black,
     onError = Color.Black
 )
+
+val trainLineColors = mapOf(
+    "M" to Color(0xFF05969f),
+    "T1" to Color(0xFFf79210),
+    "T2" to Color(0xFF0798d2),
+    "T3" to Color(0xFFf35c19),
+    "T4" to Color(0xFF1f57a9),
+    "T5" to Color(0xFFc51191),
+    "T7" to Color(0xFF6a7d8b),
+    "T8" to Color(0xFF0b974a),
+    "T9" to Color(0xFFd31b2e),
+)
