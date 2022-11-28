@@ -72,7 +72,8 @@ fun WearApp(tripViewModel: TripViewModel, modifier: Modifier = Modifier) {
         when (uiState) {
             is TripUiState.Loading -> LoadingScreen(modifier)
             is TripUiState.Success -> DetailsScreen(
-                uiState.response,
+                response = uiState.response,
+                isLoading = tripViewModel.isLoading,
                 retryAction = retryAction,
                 reverseAction = reverseAction
             )
@@ -142,8 +143,9 @@ fun BottomTimeText(depart: ZonedDateTime, arrive: ZonedDateTime) {
 @Composable
 fun DetailsScreen(
     response: TripPlannerResponse,
+    isLoading: Boolean,
     retryAction: () -> Unit,
-    reverseAction: () -> Unit
+    reverseAction: () -> Unit,
 ) {
     val next = response.journeys.first()
     val firstLeg = next.legs.first()
@@ -178,7 +180,7 @@ fun DetailsScreen(
                 .offset(y = (-25).dp),
             horizontalArrangement = Arrangement.Center
         ) {
-            CompactButton(onClick = retryAction) {
+            CompactButton(onClick = retryAction, enabled = !isLoading) {
                 Icon(imageVector = Icons.Default.Refresh, contentDescription = "Refresh")
             }
             CompactButton(onClick = reverseAction) {
@@ -305,6 +307,7 @@ fun DefaultPreview() {
     MainScreenWrapper(lastRefresh = LocalDateTime.now()) {
         DetailsScreen(
             response = getTripPlannerResponseExample(),
+            isLoading = false,
             retryAction = { },
             reverseAction = { })
     }
@@ -316,6 +319,7 @@ fun LatePreview() {
     MainScreenWrapper(lastRefresh = LocalDateTime.now()) {
         DetailsScreen(
             response = getTripPlannerResponseLateExample(),
+            isLoading = true,
             retryAction = { },
             reverseAction = { })
     }
@@ -327,6 +331,7 @@ fun EarlyPreview() {
     MainScreenWrapper(lastRefresh = LocalDateTime.now()) {
         DetailsScreen(
             response = getTripPlannerResponseEarlyExample(),
+            isLoading = true,
             retryAction = { },
             reverseAction = { })
     }
