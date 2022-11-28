@@ -1,5 +1,6 @@
 package com.samleatherdale.trainwatch.presentation
 
+import androidx.compose.ui.graphics.Color
 import java.time.*
 import java.time.temporal.Temporal
 import kotlin.math.abs
@@ -35,3 +36,6 @@ fun getRelativeTimeString(
 fun parseApiDateTime(time: String): ZonedDateTime =
     ZonedDateTime.parse(time)
         .withZoneSameInstant(ZoneId.of("Australia/Sydney"))
+
+fun getMinsLate(planned: Temporal, estimated: Temporal) =
+    Duration.between(planned, estimated).toMinutes()

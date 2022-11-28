@@ -35,13 +35,13 @@ import com.samleatherdale.trainwatch.R
 import com.samleatherdale.trainwatch.data.AppContainer
 import com.samleatherdale.trainwatch.data.DefaultAppContainer
 import com.samleatherdale.trainwatch.materialicons.ArriveLocation
-import com.samleatherdale.trainwatch.materialicons.CompareArrowsHoriz
 import com.samleatherdale.trainwatch.materialicons.CompareArrowsVert
 import com.samleatherdale.trainwatch.materialicons.TripTime
 import com.samleatherdale.trainwatch.model.TripPlannerResponse
+import com.samleatherdale.trainwatch.model.getTripPlannerResponseEarlyExample
 import com.samleatherdale.trainwatch.model.getTripPlannerResponseExample
-import com.samleatherdale.trainwatch.presentation.theme.TrainWatchTheme
-import com.samleatherdale.trainwatch.presentation.theme.trainLineColors
+import com.samleatherdale.trainwatch.model.getTripPlannerResponseLateExample
+import com.samleatherdale.trainwatch.presentation.theme.*
 import java.time.*
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -151,15 +151,17 @@ fun DetailsScreen(
 
     val fromName = firstLeg.origin.disassembledName
     val toName = lastLeg.destination.disassembledName
-    val departureStr = firstLeg.origin.departureTimeEstimated
+    val departureEstStr = firstLeg.origin.departureTimeEstimated
+    val departurePlannedStr = firstLeg.origin.departureTimePlanned
     val arrivalStr = lastLeg.destination.arrivalTimeEstimated
 
-    val departure = parseApiDateTime(departureStr)
+    val departureEst = parseApiDateTime(departureEstStr)
+    val departurePlanned = parseApiDateTime(departurePlannedStr)
     val arrival = parseApiDateTime(arrivalStr)
 
     Center {
         StopName(name = fromName, line = firstLeg.transportation.disassembledName)
-        DepartTime(departure = departure)
+        DepartTime(departureEst = departureEst, departurePlanned = departurePlanned)
         StopName(name = toName, line = lastLeg.transportation.disassembledName)
     }
 
@@ -186,7 +188,7 @@ fun DetailsScreen(
     }
 
     BottomTimeText(
-        depart = departure,
+        depart = departureEst,
         arrive = arrival
     )
 }
@@ -224,15 +226,21 @@ fun StopName(name: String, line: String) {
 }
 
 @Composable
-fun DepartTime(departure: ZonedDateTime) {
+fun DepartTime(departureEst: ZonedDateTime, departurePlanned: ZonedDateTime) {
     val formatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-    val formattedDepartureTime = formatter.format(departure)
+    val formattedDepartureTime = formatter.format(departureEst)
+    val minutesLate = getMinsLate(planned = departurePlanned, estimated = departureEst)
+    val minsLateColor = when {
+        minutesLate > 0 -> ColorLate
+        minutesLate < 0 -> ColorEarly
+        else -> ColorOnTime
+    }
 
     Text(
         modifier = Modifier.fillMaxWidth(),
         textAlign = TextAlign.Center,
-        color = MaterialTheme.colors.primary,
-        text = "$formattedDepartureTime / ${getRelativeTimeString(departure)}",
+        color = minsLateColor,
+        text = "$formattedDepartureTime / ${getRelativeTimeString(departureEst)}",
         fontSize = 18.sp
     )
 }
@@ -297,6 +305,28 @@ fun DefaultPreview() {
     MainScreenWrapper(lastRefresh = LocalDateTime.now()) {
         DetailsScreen(
             response = getTripPlannerResponseExample(),
+            retryAction = { },
+            reverseAction = { })
+    }
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+fun LatePreview() {
+    MainScreenWrapper(lastRefresh = LocalDateTime.now()) {
+        DetailsScreen(
+            response = getTripPlannerResponseLateExample(),
+            retryAction = { },
+            reverseAction = { })
+    }
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+fun EarlyPreview() {
+    MainScreenWrapper(lastRefresh = LocalDateTime.now()) {
+        DetailsScreen(
+            response = getTripPlannerResponseEarlyExample(),
             retryAction = { },
             reverseAction = { })
     }

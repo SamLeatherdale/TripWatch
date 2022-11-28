@@ -6,8 +6,21 @@ import androidx.wear.compose.material.Colors
 val Purple200 = Color(0xFFBB86FC)
 val Purple700 = Color(0xFF3700B3)
 val Orange300 = Color(0xFFF79210)
+val Orange400 = Color(0xFFFF7043)
+val Orange800 = Color(0xFFD84315)
+val Green200 = Color(0xFFA5D6A7)
+val Green500 = Color(0xFF4CAF50)
+val Blue200 = Color(0xFF9FA8DA)
+val Blue400 = Color(0xFF5C6BC0)
+val Blue500 = Color(0xFF3F51B5)
+val Blue900 = Color(0xFF0D47A1)
 val Teal200 = Color(0xFF03DAC5)
 val Red400 = Color(0xFFCF6679)
+val Red500 = Color(0xFFF44336)
+
+val ColorLate = Orange400
+val ColorEarly = Blue200
+val ColorOnTime = Green200
 
 internal val wearColorPalette: Colors = Colors(
     primary = Orange300,
