@@ -1,0 +1,338 @@
+/* While this template provides a good starting point for using Wear Compose, you can always
+ * take a look at https://github.com/android/wear-os-samples/tree/main/ComposeStarter and
+ * https://github.com/android/wear-os-samples/tree/main/ComposeAdvanced to find the most up to date
+ * changes to the libraries and their usages.
+ */
+
+package com.samleatherdale.trainwatch.presentation.settings
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import androidx.navigation.NavDestination
+import androidx.navigation.NavHostController
+import androidx.wear.compose.material.*
+import androidx.wear.compose.navigation.composable
+import androidx.wear.compose.navigation.SwipeDismissableNavHost
+import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
+import com.samleatherdale.trainwatch.R
+import com.samleatherdale.trainwatch.data.AppContainer
+import com.samleatherdale.trainwatch.data.DefaultAppContainer
+import com.samleatherdale.trainwatch.presentation.*
+import com.samleatherdale.trainwatch.presentation.theme.TrainWatchTheme
+import com.samleatherdale.trainwatch.presentation.viewmodel.SettingsViewModel
+import com.samleatherdale.trainwatch.presentation.viewmodel.StopFinderState
+
+class SettingsActivity : ComponentActivity() {
+    private lateinit var preferences: Preferences
+    private lateinit var navController: NavHostController
+    private lateinit var container: AppContainer
+    private lateinit var model: SettingsViewModel
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        container = DefaultAppContainer()
+        preferences = Preferences(this)
+        model = SettingsViewModel(
+            container.apiRepository,
+            preferences = preferences
+        )
+        setContent {
+            navController = rememberSwipeDismissableNavController()
+            navController.addOnDestinationChangedListener { _: NavController, _: NavDestination, _: Bundle? ->
+                model.reset()
+            }
+            SettingsScreen(
+                preferences = preferences,
+                navController = navController,
+                model = model
+            )
+        }
+    }
+}
+
+@Composable
+fun SettingsScreen(
+    navController: NavHostController,
+    preferences: Preferences,
+    model: SettingsViewModel,
+) {
+    var inputOrigin by remember { mutableStateOf("") }
+    var inputDestination by remember { mutableStateOf("") }
+
+    TrainWatchTheme {
+        Scaffold {
+            SwipeDismissableNavHost(
+                navController = navController,
+                startDestination = SettingsScreenRoute.Landing.route,
+                modifier = Modifier.background(MaterialTheme.colors.background)
+            ) {
+                composable(
+                    route = SettingsScreenRoute.Landing.route
+                ) {
+                    LandingScreen(
+                        model = model,
+                        preferences = preferences,
+                        navController = navController
+                    )
+                }
+                composable(
+                    route = SettingsScreenRoute.Origin.route
+                ) {
+                    StopSelectionScreen(
+                        label = stringResource(R.string.label_origin),
+                        value = inputOrigin,
+                        onValueChange = { search ->
+                            inputOrigin = search
+                        },
+                        onValueEnter = {
+                            model.getStops(inputOrigin)
+                        },
+                        onSelect = { id, name ->
+                            preferences.getEditor()
+                                .putString(PrefKey.ORIGIN_ID.key, id)
+                                .putString(PrefKey.ORIGIN_NAME.key, name)
+                                .apply()
+                            model.originStopId = id
+                            model.originStopName = name
+                            navController.popBackStack(
+                                route = SettingsScreenRoute.Landing.route,
+                                inclusive = false
+                            )
+                        },
+                        model = model
+                    )
+                }
+                composable(
+                    route = SettingsScreenRoute.Destination.route
+                ) {
+                    StopSelectionScreen(
+                        label = stringResource(R.string.label_destination),
+                        value = inputDestination,
+                        onValueChange = { search ->
+                            inputDestination = search
+                        },
+                        onValueEnter = {
+                            model.getStops(inputDestination)
+                        },
+                        onSelect = { id, name ->
+                            preferences.getEditor()
+                                .putString(PrefKey.DESTINATION_ID.key, id)
+                                .putString(PrefKey.DESTINATION_NAME.key, name)
+                                .apply()
+                            model.destinationStopId = id
+                            model.destinationStopName = name
+                            navController.popBackStack(
+                                route = SettingsScreenRoute.Landing.route,
+                                inclusive = false
+                            )
+                        },
+                        model = model
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LandingScreen(
+    navController: NavHostController,
+    preferences: Preferences,
+    model: SettingsViewModel
+) {
+    val itemOrigin = menuNameAndCallback(
+        navController = navController,
+        R.string.label_origin,
+        SettingsScreenRoute.Origin,
+    )
+    val itemDestination = menuNameAndCallback(
+        navController = navController,
+        R.string.label_destination,
+        SettingsScreenRoute.Destination,
+    )
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colors.background),
+        verticalArrangement = Arrangement.spacedBy(4.dp, alignment = Alignment.CenterVertically)
+    ) {
+        val modifier = Modifier.fillMaxWidth()
+        Chip(
+            modifier = modifier,
+            label = { Text(text = itemOrigin.name) },
+            secondaryLabel = { Text(text = model.originStopName) },
+            onClick = itemOrigin.clickHander
+        )
+        Chip(
+            modifier = modifier,
+            label = { Text(text = itemDestination.name) },
+            secondaryLabel = { Text(text = model.destinationStopName) },
+            onClick = itemDestination.clickHander
+        )
+        ToggleChip(
+            modifier = modifier,
+            checked = model.trainsOnly,
+            onCheckedChange = {
+                model.trainsOnly = it
+                preferences.getEditor().putBoolean(PrefKey.TRAINS_ONLY.key, it).apply()
+            }, label = {
+                Text(text = "Trains only mode")
+            }, toggleControl = {
+                Icon(
+                    imageVector = ToggleChipDefaults.switchIcon(
+                        checked = model.trainsOnly
+                    ),
+                    contentDescription = if (model.trainsOnly) "On" else "Off"
+                )
+            }
+        )
+    }
+}
+
+@Composable
+private fun StopSelectionScreen(
+    label: String,
+    value: String,
+    onValueChange: (value: String) -> Unit,
+    onValueEnter: () -> Unit,
+    onSelect: (id: String, name: String) -> Unit,
+    model: SettingsViewModel
+) {
+    val stopFinderState = model.stopFinderState
+    val focusManager = LocalFocusManager.current
+    ScalingLazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(4.dp, alignment = Alignment.CenterVertically)
+    ) {
+        item {
+            Text(text = "Search for $label")
+        }
+        item {
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                keyboardOptions = KeyboardOptions.Default.copy(
+                    imeAction = ImeAction.Search
+                ),
+                textStyle = TextStyle.Default.copy(
+                    color = Color.White
+                ),
+                keyboardActions = KeyboardActions(
+                    onSearch = {
+                        onValueEnter()
+                        this.defaultKeyboardAction(ImeAction.Search)
+                        focusManager.clearFocus()
+                    }
+                ),
+                singleLine = true
+            ) { innerTextField ->
+                Column {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(
+                                width = 2.dp,
+                                color = Color.White,
+                                shape = RoundedCornerShape(8.dp)
+                            )
+                            .padding(4.dp),
+                    ) {
+                        Icon(Icons.Default.Search, contentDescription = "Search")
+                        innerTextField()
+                    }
+                }
+            }
+        }
+        when (stopFinderState) {
+            is StopFinderState.Success ->
+                if (stopFinderState.response.locations.isEmpty()) {
+                    val align = TextAlign.Center
+                    item {
+                        Text(text = "No results found.", textAlign = align)
+                    }
+                    item {
+                        val flavourText = if (stopFinderState.response.initialLength == 0) {
+                            "Check the spelling and try again."
+                        } else {
+                            "Try being more specific."
+                        }
+                        Text(text = flavourText, textAlign = align)
+                    }
+                } else {
+                    items(stopFinderState.response.locations.size) {
+                        val item = stopFinderState.response.locations[it]
+                        Chip(
+                            onClick = { onSelect(item.id, item.name) },
+                            label = { Text(text = item.name) }
+                        )
+                    }
+                }
+
+            is StopFinderState.Initial ->
+                item {
+                }
+            is StopFinderState.Loading ->
+                item {
+                    LoadingSpinner()
+                }
+            is StopFinderState.Error ->
+                item {
+                    Text(
+                        text = stringResource(R.string.loading_failed),
+                        color = MaterialTheme.colors.error
+                    )
+                }
+        }
+    }
+
+}
+
+@Composable
+private fun menuNameAndCallback(
+    navController: NavHostController,
+    menuNameResource: Int,
+    screen: SettingsScreenRoute
+) = MenuItem(stringResource(menuNameResource)) { navController.navigate(screen.route) }
+
+data class MenuItem(val name: String, val clickHander: () -> Unit)
+
+
+//@Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
+//@Composable
+//fun SettingsPreview() {
+//    val navController = rememberSwipeDismissableNavController()
+//    LandingScreen(
+//        prefs = PreferenceValues(
+//            originId = DEFAULT_ORIGIN_ID,
+//            originName = DEFAULT_ORIGIN_NAME,
+//            destinationName = DEFAULT_DESTINATION_NAME,
+//            destinationId = DEFAULT_DESTINATION_ID
+//        ),
+//        navController = navController
+//    )
+//}

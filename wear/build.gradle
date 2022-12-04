@@ -1,7 +1,7 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
-    id 'org.jetbrains.kotlin.plugin.serialization' version '1.6.10'
+    id 'org.jetbrains.kotlin.plugin.serialization' version '1.6.21'
 }
 
 def envFile = rootProject.file("wear/env.properties")
@@ -11,12 +11,12 @@ env.load(new FileInputStream(envFile))
 
 android {
     namespace 'com.samleatherdale.trainwatch'
-    compileSdk 32
+    compileSdk 33
 
     defaultConfig {
         applicationId "com.samleatherdale.trainwatch"
         minSdk 28
-        targetSdk 32
+        targetSdk 33
         versionCode 1
         versionName "1.0"
         vectorDrawables {
@@ -30,13 +30,9 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             buildConfigField 'String', 'API_KEY', env['API_KEY']
-            buildConfigField 'String', 'DEFAULT_FROM_STOP', env['DEFAULT_FROM_STOP']
-            buildConfigField 'String', 'DEFAULT_TO_STOP', env['DEFAULT_TO_STOP']
         }
         debug {
             buildConfigField 'String', 'API_KEY', env['API_KEY']
-            buildConfigField 'String', 'DEFAULT_FROM_STOP', env['DEFAULT_FROM_STOP']
-            buildConfigField 'String', 'DEFAULT_TO_STOP', env['DEFAULT_TO_STOP']
         }
     }
     compileOptions {
@@ -45,6 +41,7 @@ android {
     }
     kotlinOptions {
         jvmTarget = '1.8'
+        freeCompilerArgs += "-opt-in=kotlin.RequiresOptIn"
     }
     buildFeatures {
         compose true
@@ -68,6 +65,7 @@ dependencies {
     implementation "androidx.compose.ui:ui:$compose_version"
     implementation "androidx.wear.compose:compose-material:$wear_compose_version"
     implementation "androidx.wear.compose:compose-foundation:$wear_compose_version"
+    implementation "androidx.wear.compose:compose-navigation:$wear_compose_version"
     implementation "androidx.compose.ui:ui-tooling-preview:$compose_version"
     implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.3.1'
     implementation 'androidx.activity:activity-compose:1.3.1'

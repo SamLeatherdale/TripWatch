@@ -2,10 +2,14 @@ package com.samleatherdale.trainwatch.network
 
 import android.util.Log
 import com.samleatherdale.trainwatch.model.TripPlannerResponse
+import com.samleatherdale.trainwatch.presentation.viewmodel.StopFinderFilteredResponse
 
 interface TFNSWApiRepository {
-    suspend fun getTrips(fromStop: String, toStop: String): TripPlannerResponse
+    suspend fun getTrips(fromStop: String, toStop: String, trainsOnly: Boolean): TripPlannerResponse
+    suspend fun getStops(search: String, trainsOnly: Boolean): StopFinderFilteredResponse
 }
+
+const val TFNSWApiVersion = "10.4.18.18"
 
 class NetworkTFNSWApiRepository(
     private val apiService: TFNSWApiService,
@@ -13,16 +17,21 @@ class NetworkTFNSWApiRepository(
 
     override suspend fun getTrips(
         fromStop: String,
-        toStop: String
+        toStop: String,
+        trainsOnly: Boolean
     ): TripPlannerResponse {
-        val response = apiService.getTrips(
-            mapOf(
-                "outputFormat" to "rapidJSON",
-                "type_origin" to "stop",
-                "name_origin" to fromStop,
-                "type_destination" to "stop",
-                "name_destination" to toStop,
-                "calcNumberOfTrips" to "3",
+        Log.v("NetworkAPIRequest getTrips", "$fromStop -> $toStop")
+        var options = mapOf(
+            "version" to TFNSWApiVersion,
+            "outputFormat" to "rapidJSON",
+            "type_origin" to "stop",
+            "name_origin" to fromStop,
+            "type_destination" to "stop",
+            "name_destination" to toStop,
+            "calcNumberOfTrips" to "3",
+        )
+        if (trainsOnly) {
+            val onlyTrainOptions = mapOf(
                 "excludedMeans" to "checkbox",
                 "exclMOT_4" to "1",
                 "exclMOT_5" to "1",
@@ -30,11 +39,40 @@ class NetworkTFNSWApiRepository(
                 "exclMOT_9" to "1",
                 "exclMOT_11" to "1",
             )
-        )
-        val filteredResponse = response.copy(journeys = response.journeys.filter {
-            it.isDepartureInFuture()
-        })
-        Log.v("NetworkAPIRequest", filteredResponse.version)
+            options = options + onlyTrainOptions
+        }
+        val response = apiService.getTrips(options)
+        val filteredResponse = if (trainsOnly) {
+            response.copy(journeys = response.journeys.filter {
+                it.isDepartureInFuture()
+            })
+        } else {
+            response
+        }
         return filteredResponse
+    }
+
+    override suspend fun getStops(search: String, trainsOnly: Boolean): StopFinderFilteredResponse {
+        val response = apiService.getStops(
+            mapOf(
+                "version" to TFNSWApiVersion,
+                "outputFormat" to "rapidJSON",
+                "type_sf" to "stop",
+                "name_sf" to search
+            )
+        )
+        val locations = if (trainsOnly) {
+            response.locations.filter {
+                it.isTrainStation()
+            }
+        } else {
+            response.locations
+        }
+        Log.v("NetworkAPIRequest getStops", search)
+        return StopFinderFilteredResponse(
+            locations = locations,
+            initialLength = response.locations.size,
+            filteredLength = locations.size
+        )
     }
 }

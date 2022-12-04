@@ -2,6 +2,7 @@ package com.samleatherdale.trainwatch.presentation.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.wear.compose.material.Colors
+import com.samleatherdale.trainwatch.model.TripPlannerTransportation
 
 val Purple200 = Color(0xFFBB86FC)
 val Purple700 = Color(0xFF3700B3)
@@ -22,17 +23,11 @@ val ColorLate = Orange400
 val ColorEarly = Blue200
 val ColorOnTime = Green200
 
-internal val wearColorPalette: Colors = Colors(
-    primary = Orange300,
-    primaryVariant = Purple700,
-    secondary = Teal200,
-    secondaryVariant = Teal200,
-    error = Red400,
-    onPrimary = Color.Black,
-    onSecondary = Color.Black,
-    onError = Color.Black
-)
-
+val trainColor = Color(245, 137, 31)
+val busColor = Color(0, 182, 241)
+val lightRailColor = Color(228, 3, 46)
+val ferryColor = Color(90, 175, 49)
+val coachColor = Color(116, 34, 131)
 val trainLineColors = mapOf(
     "M" to Color(0xFF05969f),
     "T1" to Color(0xFFf79210),
@@ -44,3 +39,35 @@ val trainLineColors = mapOf(
     "T8" to Color(0xFF0b974a),
     "T9" to Color(0xFFd31b2e),
 )
+
+internal val wearColorPalette: Colors = Colors(
+    primary = trainColor,
+    primaryVariant = Purple700,
+    secondary = Teal200,
+    secondaryVariant = Teal200,
+    error = Red400,
+    onPrimary = Color.Black,
+    onSecondary = Color.Black,
+    onError = Color.Black
+)
+
+fun getLineColor(transport: TripPlannerTransportation): Color {
+    if (transport.disassembledName != null) {
+        val trainColor = trainLineColors[transport.disassembledName]
+        if (trainColor != null) {
+            return trainColor
+        }
+    }
+    if (transport.product?.name != null) {
+        if (transport.product.name.contains("Light Rail", ignoreCase = true)) {
+            return lightRailColor
+        }
+        if (transport.product.name.contains("Bus", ignoreCase = true)) {
+            return busColor
+        }
+        if (transport.category.contains("ferry", ignoreCase = true)) {
+            return ferryColor
+        }
+    }
+    return Color.Transparent
+}

@@ -1,17 +1,17 @@
 package com.samleatherdale.trainwatch.data
 
 import android.util.Log
-import retrofit2.Retrofit
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import com.samleatherdale.trainwatch.BuildConfig
 import com.samleatherdale.trainwatch.network.NetworkTFNSWApiRepository
 import com.samleatherdale.trainwatch.network.TFNSWApiRepository
 import com.samleatherdale.trainwatch.network.TFNSWApiService
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
-import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Retrofit
 
 /**
  * Dependency Injection container at the application level.
@@ -46,6 +46,7 @@ class DefaultAppContainer : AppContainer {
     /**
      * Use the Retrofit builder to build a retrofit object using a kotlinx.serialization converter
      */
+    @OptIn(ExperimentalSerializationApi::class)
     private val retrofit: Retrofit = Retrofit.Builder()
         .addConverterFactory(jsonDecoder.asConverterFactory("application/json".toMediaType()))
         .client(httpClient.build())

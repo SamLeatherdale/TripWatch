@@ -6,6 +6,7 @@
 
 package com.samleatherdale.trainwatch.presentation
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -16,20 +17,22 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import androidx.wear.compose.foundation.ArcPaddingValues
-import androidx.wear.compose.foundation.CurvedRow
+import androidx.wear.compose.foundation.*
 import androidx.wear.compose.material.*
 import com.samleatherdale.trainwatch.R
 import com.samleatherdale.trainwatch.data.AppContainer
@@ -37,52 +40,62 @@ import com.samleatherdale.trainwatch.data.DefaultAppContainer
 import com.samleatherdale.trainwatch.materialicons.ArriveLocation
 import com.samleatherdale.trainwatch.materialicons.CompareArrowsVert
 import com.samleatherdale.trainwatch.materialicons.TripTime
-import com.samleatherdale.trainwatch.model.TripPlannerResponse
-import com.samleatherdale.trainwatch.model.getTripPlannerResponseEarlyExample
-import com.samleatherdale.trainwatch.model.getTripPlannerResponseExample
-import com.samleatherdale.trainwatch.model.getTripPlannerResponseLateExample
+import com.samleatherdale.trainwatch.model.*
+import com.samleatherdale.trainwatch.presentation.settings.SettingsActivity
 import com.samleatherdale.trainwatch.presentation.theme.*
+import com.samleatherdale.trainwatch.presentation.viewmodel.TripUiState
+import com.samleatherdale.trainwatch.presentation.viewmodel.TripViewModel
 import java.time.*
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 class MainActivity : ComponentActivity() {
-    lateinit var container: AppContainer
-    lateinit var tripViewModel: TripViewModel
+    private lateinit var container: AppContainer
+    private lateinit var tripViewModel: TripViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         container = DefaultAppContainer()
-        tripViewModel = TripViewModel(container.apiRepository)
+        val preferences = Preferences(this)
+        tripViewModel = TripViewModel(container.apiRepository, preferences)
         setContent {
             TrainWatchTheme {
                 WearApp(tripViewModel)
             }
         }
     }
+
+    override fun onResume() {
+        super.onResume()
+        tripViewModel.getTrips()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        tripViewModel.stopTimer()
+    }
 }
 
 @Composable
-fun WearApp(tripViewModel: TripViewModel, modifier: Modifier = Modifier) {
+fun WearApp(tripViewModel: TripViewModel) {
     val uiState = tripViewModel.tripUiState
-    val retryAction = tripViewModel::getTrips
+    val retryAction = { tripViewModel.getTrips() }
     val reverseAction = tripViewModel::reverseTrip
 
     MainScreenWrapper(lastRefresh = tripViewModel.lastRefresh) {
         when (uiState) {
-            is TripUiState.Loading -> LoadingScreen(modifier)
+            is TripUiState.Loading -> LoadingScreen()
             is TripUiState.Success -> DetailsScreen(
                 response = uiState.response,
                 isLoading = tripViewModel.isLoading,
                 retryAction = retryAction,
                 reverseAction = reverseAction
             )
-            is TripUiState.Error -> ErrorScreen(retryAction, modifier)
+            is TripUiState.Error -> ErrorScreen(retryAction)
         }
     }
 }
 
-@OptIn(ExperimentalWearMaterialApi::class)
 @Composable
 fun MainScreenWrapper(lastRefresh: LocalDateTime?, content: @Composable () -> Unit) {
     RefreshTimer(lastRefresh)
@@ -107,37 +120,48 @@ fun Center(content: @Composable () -> Unit) {
 
 @Composable
 fun BottomTimeText(depart: ZonedDateTime, arrive: ZonedDateTime) {
-    val iconModifier = Modifier
-        .rotate(180f)
-        .size(14.dp)
-    CurvedRow(
-        anchor = 90f
+    val iconModifier = Modifier.size(14.dp)
+    CurvedLayout(
+        anchor = 90f,
+        angularDirection = CurvedDirection.Angular.CounterClockwise,
+        modifier = Modifier.padding(bottom = 4.dp)
     ) {
-        // Because we're upside down, list in reverse order
-        CurvedText(
-            text = getRelativeTimeString(arrive, depart, false),
-            clockwise = false,
-            fontSize = 12.sp,
-            contentArcPadding = ArcPaddingValues(outer = 4.dp)
-        )
-        Icon(
-            imageVector = TripTime,
-            contentDescription = "Trip time",
-            modifier = iconModifier
-        )
-        CurvedText(
-            text =
-            DateTimeFormatter.ofLocalizedTime(
-                FormatStyle.SHORT
-            ).format(arrive),
-            clockwise = false,
-            fontSize = 12.sp,
-            contentArcPadding = ArcPaddingValues(outer = 4.dp, end = 12.dp)
-        )
-        Icon(
-            imageVector = ArriveLocation, contentDescription = "Arrive", modifier = iconModifier
-        )
+        curvedRow {
+            curvedComposable {
+                Icon(
+                    imageVector = ArriveLocation,
+                    contentDescription = "Arrive",
+                    modifier = iconModifier
+                )
+            }
+            curvedText(
+                text =
+                DateTimeFormatter.ofLocalizedTime(
+                    FormatStyle.SHORT
+                ).format(arrive),
+                fontSize = 12.sp,
+            )
+            curvedComposable(
+                modifier = CurvedModifier.padding(
+                    outer = 0.dp,
+                    inner = 0.dp,
+                    before = 0.dp,
+                    after = 4.dp
+                )
+            ) {
+                Icon(
+                    imageVector = TripTime,
+                    contentDescription = "Trip time",
+                    modifier = iconModifier
+                )
+            }
+            curvedText(
+                text = getRelativeTimeString(arrive, depart, false),
+                fontSize = 12.sp,
+            )
+        }
     }
+
 }
 
 @Composable
@@ -147,25 +171,36 @@ fun DetailsScreen(
     retryAction: () -> Unit,
     reverseAction: () -> Unit,
 ) {
-    val next = response.journeys.first()
-    val firstLeg = next.legs.first()
-    val lastLeg = next.legs.last()
+    val context = LocalContext.current
+    var departureEst: ZonedDateTime? = null
+    var arrival: ZonedDateTime? = null
 
-    val fromName = firstLeg.origin.disassembledName
-    val toName = lastLeg.destination.disassembledName
-    val departureEstStr = firstLeg.origin.departureTimeEstimated
-    val departurePlannedStr = firstLeg.origin.departureTimePlanned
-    val arrivalStr = lastLeg.destination.arrivalTimeEstimated
+    if (response.journeys.isNotEmpty()) {
+        val next = response.journeys.first()
+        val firstLeg = next.legs.first()
+        val lastLeg = next.legs.last()
 
-    val departureEst = parseApiDateTime(departureEstStr)
-    val departurePlanned = parseApiDateTime(departurePlannedStr)
-    val arrival = parseApiDateTime(arrivalStr)
+        val fromName = firstLeg.origin.resolveName()
+        val toName = lastLeg.destination.resolveName()
+        val departureEstStr = firstLeg.origin.departureTimeEstimated
+        val departurePlannedStr = firstLeg.origin.departureTimePlanned
+        val arrivalStr = lastLeg.destination.arrivalTimeEstimated
 
-    Center {
-        StopName(name = fromName, line = firstLeg.transportation.disassembledName)
-        DepartTime(departureEst = departureEst, departurePlanned = departurePlanned)
-        StopName(name = toName, line = lastLeg.transportation.disassembledName)
+        departureEst = parseApiDateTime(departureEstStr)
+        val departurePlanned = parseApiDateTime(departurePlannedStr)
+        arrival = parseApiDateTime(arrivalStr)
+
+        Center {
+            StopName(name = fromName, transport = firstLeg.transportation)
+            DepartTime(departureEst = departureEst, departurePlanned = departurePlanned)
+            StopName(name = toName, transport = lastLeg.transportation)
+        }
+    } else {
+        Center {
+            Text(text = "No trips found 🤷")
+        }
     }
+
 
     Column(
         modifier = Modifier
@@ -186,45 +221,63 @@ fun DetailsScreen(
             CompactButton(onClick = reverseAction) {
                 Icon(imageVector = CompareArrowsVert, contentDescription = "Reverse")
             }
+            CompactButton(onClick = {
+                context.startActivity(Intent(context, SettingsActivity::class.java))
+            }) {
+                Icon(imageVector = Icons.Default.Settings, contentDescription = "Settings")
+            }
         }
     }
 
-    BottomTimeText(
-        depart = departureEst,
-        arrive = arrival
-    )
+    if (departureEst != null && arrival != null) {
+        BottomTimeText(
+            depart = departureEst,
+            arrive = arrival
+        )
+    }
 }
 
 @Composable
-fun StopName(name: String, line: String) {
-    Row(
+fun StopName(name: String, transport: TripPlannerTransportation) {
+    BoxWithConstraints(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically
     ) {
-
-        Text(
-            text = formatStationName(name)
-        )
-        Box(
-            modifier = Modifier
-                .padding(start = 8.dp)
-                .background(
-                    color = trainLineColors[line] ?: Color.Transparent,
-                    shape = CircleShape
-                )
-                .border(
-                    width = 1.dp, color = Color.White, shape = CircleShape
-                )
-                .padding(4.dp)
+        val mWidth = maxWidth
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
         ) {
+
             Text(
-                text = line,
-                fontSize = 10.sp
+                modifier = Modifier.widthIn(max = mWidth - 60.dp),
+                text = formatStationName(name),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
+            if (transport.resolveName().isNotEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .padding(start = 8.dp)
+                        .background(
+                            color = getLineColor(transport),
+                            shape = CircleShape
+                        )
+                        .border(
+                            width = 1.dp, color = Color.White, shape = CircleShape
+                        )
+                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = transport.resolveName(),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+
         }
     }
-
 }
 
 @Composable
@@ -277,13 +330,9 @@ fun RefreshTimer(lastRefresh: LocalDateTime?) {
  * The home screen displaying the loading message.
  */
 @Composable
-fun LoadingScreen(modifier: Modifier = Modifier) {
+fun LoadingScreen() {
     Center {
-        CircularProgressIndicator(
-            indicatorColor = MaterialTheme.colors.secondary,
-            trackColor = MaterialTheme.colors.onBackground.copy(alpha = 0.1f),
-            strokeWidth = 4.dp
-        )
+        LoadingSpinner()
         Text(text = stringResource(R.string.loading))
     }
 }
@@ -292,7 +341,7 @@ fun LoadingScreen(modifier: Modifier = Modifier) {
  * The home screen displaying error message with re-attempt button.
  */
 @Composable
-fun ErrorScreen(retryAction: () -> Unit, modifier: Modifier = Modifier) {
+fun ErrorScreen(retryAction: () -> Unit) {
     Center {
         Text(text = stringResource(R.string.loading_failed), color = MaterialTheme.colors.error)
         Button(onClick = retryAction) {
@@ -339,13 +388,25 @@ fun EarlyPreview() {
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
+fun EmptyPreview() {
+    MainScreenWrapper(lastRefresh = LocalDateTime.now()) {
+        DetailsScreen(
+            response = TripPlannerResponse(
+                version = "",
+                systemMessages = listOf(),
+                journeys = listOf()
+            ),
+            isLoading = false,
+            retryAction = { },
+            reverseAction = { })
+    }
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
 fun LoadingPreview() {
     MainScreenWrapper(lastRefresh = LocalDateTime.now()) {
-        LoadingScreen(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colors.background),
-        )
+        LoadingScreen()
     }
 
 }
@@ -355,9 +416,6 @@ fun LoadingPreview() {
 fun ErrorPreview() {
     MainScreenWrapper(lastRefresh = LocalDateTime.now()) {
         ErrorScreen(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colors.background),
             retryAction = { }
         )
     }
