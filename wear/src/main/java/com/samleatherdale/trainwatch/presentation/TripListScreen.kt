@@ -19,6 +19,7 @@ import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.samleatherdale.trainwatch.materialicons.ArriveLocation
 import com.samleatherdale.trainwatch.materialicons.PlatformSign
 import com.samleatherdale.trainwatch.materialicons.TransferWithinAStation
+import com.samleatherdale.trainwatch.materialicons.TripTime
 import com.samleatherdale.trainwatch.model.TripPlannerJourney
 import com.samleatherdale.trainwatch.model.getTripPlannerResponseExample
 import com.samleatherdale.trainwatch.presentation.components.ScalingLazyColumnWithRotary
@@ -165,8 +166,19 @@ fun TripList(
                                     modifier = iconModifier
                                 )
                                 Text(text = "${journey.legs.size - 1}")
+                            } else {
+                                Icon(
+                                    imageVector = TripTime,
+                                    contentDescription = "Trip time",
+                                    modifier = iconModifier
+                                )
+                                Text(
+                                    text = getRelativeHours(
+                                        journey.getDepartureEst(),
+                                        journey.getArrivalEst()
+                                    )
+                                )
                             }
-
                         }
                         Row {
                             Icon(
