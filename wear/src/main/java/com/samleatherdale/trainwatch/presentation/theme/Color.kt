@@ -72,8 +72,11 @@ fun getLineColor(transport: TripPlannerTransportation): Color {
         if (productName.contains("Bus", ignoreCase = true)) {
             return busColor
         }
-        if (productName.contains("ferries", ignoreCase = true)) {
+        if (productName.contains("Ferries", ignoreCase = true)) {
             return ferryColor
+        }
+        if (productName.contains("Coach", ignoreCase = true)) {
+            return coachColor
         }
     }
     return Color.Transparent

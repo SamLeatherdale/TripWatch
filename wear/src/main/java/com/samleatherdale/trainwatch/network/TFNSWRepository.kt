@@ -1,11 +1,17 @@
 package com.samleatherdale.trainwatch.network
 
 import android.util.Log
+import com.samleatherdale.trainwatch.model.TripPlannerJourney
 import com.samleatherdale.trainwatch.model.TripPlannerResponse
 import com.samleatherdale.trainwatch.presentation.viewmodel.StopFinderFilteredResponse
 
 interface TFNSWApiRepository {
-    suspend fun getTrips(fromStop: String, toStop: String, trainsOnly: Boolean): TripPlannerResponse
+    suspend fun getTrips(
+        fromStop: String,
+        toStop: String,
+        trainsOnly: Boolean
+    ): List<TripPlannerJourney>
+
     suspend fun getStops(search: String, trainsOnly: Boolean): StopFinderFilteredResponse
 }
 
@@ -19,7 +25,7 @@ class NetworkTFNSWApiRepository(
         fromStop: String,
         toStop: String,
         trainsOnly: Boolean
-    ): TripPlannerResponse {
+    ): List<TripPlannerJourney> {
         Log.v("NetworkAPIRequest getTrips", "$fromStop -> $toStop")
         var options = mapOf(
             "version" to TFNSWApiVersion,
@@ -43,14 +49,14 @@ class NetworkTFNSWApiRepository(
             options = options + onlyTrainOptions
         }
         val response = apiService.getTrips(options)
-        val filteredResponse = if (trainsOnly) {
-            response.copy(journeys = response.journeys.filter {
+        val journeys = if (trainsOnly) {
+            response.journeys.filter {
                 it.isDepartureInFuture()
-            })
+            }
         } else {
-            response
+            response.journeys
         }
-        return filteredResponse
+        return journeys
     }
 
     override suspend fun getStops(search: String, trainsOnly: Boolean): StopFinderFilteredResponse {

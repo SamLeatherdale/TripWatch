@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.samleatherdale.trainwatch.model.TripPlannerJourney
 import com.samleatherdale.trainwatch.model.TripPlannerResponse
 import com.samleatherdale.trainwatch.network.TFNSWApiRepository
 import com.samleatherdale.trainwatch.presentation.Preferences
@@ -17,28 +18,33 @@ import java.io.IOException
 import java.time.LocalDateTime
 
 sealed interface TripUiState {
-    data class Success(val response: TripPlannerResponse) : TripUiState
+    data class Success(val journeys: List<TripPlannerJourney>) : TripUiState
     data class Error(val e: Exception) : TripUiState
-    object Loading : TripUiState
+    object Initial : TripUiState
+}
+
+interface TripViewModelInterface {
+    var tripUiState: TripUiState
+    var isLoading: Boolean
+    var lastRefresh: LocalDateTime?
+    fun getTrips()
+    fun reverseTrip()
 }
 
 class TripViewModel(private val repo: TFNSWApiRepository, private val preferences: Preferences) :
-    ViewModel() {
+    ViewModel(), TripViewModelInterface {
     private val logTag = "TripViewModel"
 
     /** The mutable State that stores the status of the most recent request */
-    var tripUiState: TripUiState by mutableStateOf(TripUiState.Loading)
-        private set
-    var isLoading: Boolean by mutableStateOf(true)
-        private set
-    var lastRefresh: LocalDateTime? by mutableStateOf(null)
-        private set
+    override var tripUiState: TripUiState by mutableStateOf(TripUiState.Initial)
+    override var isLoading: Boolean by mutableStateOf(true)
+    override var lastRefresh: LocalDateTime? by mutableStateOf(null)
     private val handler = Handler(Looper.getMainLooper())
     private val runnable = Runnable {
         getTrips()
     }
 
-    fun getTrips() {
+    override fun getTrips() {
         stopTimer()
         isLoading = true
         viewModelScope.launch {
@@ -64,7 +70,7 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
 
     }
 
-    fun reverseTrip() {
+    override fun reverseTrip() {
         preferences.reverseTrip()
         getTrips()
     }
@@ -73,8 +79,20 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
         handler.removeCallbacks(runnable)
     }
 
-    fun startTimer() {
+    private fun startTimer() {
         stopTimer()
         handler.postDelayed(runnable, 30000)
     }
+}
+
+class MockTripViewModel(override var tripUiState: TripUiState) : TripViewModelInterface {
+    override var isLoading: Boolean
+        get() = tripUiState == TripUiState.Initial
+        set(_) {}
+    override var lastRefresh: LocalDateTime?
+        get() = LocalDateTime.now()
+        set(_) {}
+
+    override fun getTrips() {}
+    override fun reverseTrip() {}
 }

@@ -43,8 +43,11 @@ import com.samleatherdale.trainwatch.materialicons.TripTime
 import com.samleatherdale.trainwatch.model.*
 import com.samleatherdale.trainwatch.presentation.settings.SettingsActivity
 import com.samleatherdale.trainwatch.presentation.theme.*
+import com.samleatherdale.trainwatch.presentation.viewmodel.MockTripViewModel
 import com.samleatherdale.trainwatch.presentation.viewmodel.TripUiState
 import com.samleatherdale.trainwatch.presentation.viewmodel.TripViewModel
+import com.samleatherdale.trainwatch.presentation.viewmodel.TripViewModelInterface
+import java.lang.Exception
 import java.time.*
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -77,34 +80,15 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun WearApp(tripViewModel: TripViewModel) {
-    val uiState = tripViewModel.tripUiState
-    val retryAction = { tripViewModel.getTrips() }
-    val reverseAction = tripViewModel::reverseTrip
-
-    MainScreenWrapper(lastRefresh = tripViewModel.lastRefresh) {
-        when (uiState) {
-            is TripUiState.Loading -> LoadingScreen()
-            is TripUiState.Success -> DetailsScreen(
-                response = uiState.response,
-                isLoading = tripViewModel.isLoading,
-                retryAction = retryAction,
-                reverseAction = reverseAction
-            )
-            is TripUiState.Error -> ErrorScreen(retryAction)
-        }
-    }
-}
-
-@Composable
-fun MainScreenWrapper(lastRefresh: LocalDateTime?, content: @Composable () -> Unit) {
-    RefreshTimer(lastRefresh)
-    BoxWithConstraints(
-        modifier = Modifier.zIndex(-1f)
+fun WearApp(tripViewModel: TripViewModelInterface) {
+    Scaffold(
+        timeText = { TimeText() }
     ) {
-        TimeText()
+        if (tripViewModel.lastRefresh != null) {
+            RefreshTimer(lastRefresh = tripViewModel.lastRefresh)
+        }
+        DetailsScreen(tripViewModel = tripViewModel)
     }
-    content()
 }
 
 @Composable
@@ -166,39 +150,43 @@ fun BottomTimeText(depart: ZonedDateTime, arrive: ZonedDateTime) {
 
 @Composable
 fun DetailsScreen(
-    response: TripPlannerResponse,
-    isLoading: Boolean,
-    retryAction: () -> Unit,
-    reverseAction: () -> Unit,
+    tripViewModel: TripViewModelInterface,
 ) {
     val context = LocalContext.current
+    val retryAction = { tripViewModel.getTrips() }
+    val uiState = tripViewModel.tripUiState
     var departureEst: ZonedDateTime? = null
     var arrival: ZonedDateTime? = null
 
-    if (response.journeys.isNotEmpty()) {
-        val next = response.journeys.first()
-        val firstLeg = next.legs.first()
-        val lastLeg = next.legs.last()
+    when (uiState) {
+        is TripUiState.Initial -> LoadingScreen()
+        is TripUiState.Error -> ErrorScreen()
+        is TripUiState.Success ->
+            if (uiState.journeys.isNotEmpty()) {
+                val next = uiState.journeys.first()
+                val firstLeg = next.legs.first()
+                val lastLeg = next.legs.last()
 
-        val fromName = firstLeg.origin.resolveName()
-        val toName = lastLeg.destination.resolveName()
-        val departureEstStr = firstLeg.origin.departureTimeEstimated
-        val departurePlannedStr = firstLeg.origin.departureTimePlanned
-        val arrivalStr = lastLeg.destination.arrivalTimeEstimated
+                val fromName = firstLeg.origin.resolveName()
+                val toName = lastLeg.destination.resolveName()
+                val departureEstStr = firstLeg.origin.departureTimeEstimated
+                val departurePlannedStr = firstLeg.origin.departureTimePlanned
+                val arrivalStr = lastLeg.destination.arrivalTimeEstimated
 
-        departureEst = parseApiDateTime(departureEstStr)
-        val departurePlanned = parseApiDateTime(departurePlannedStr)
-        arrival = parseApiDateTime(arrivalStr)
+                departureEst = parseApiDateTime(departureEstStr)
+                val departurePlanned = parseApiDateTime(departurePlannedStr)
+                arrival = parseApiDateTime(arrivalStr)
 
-        Center {
-            StopName(name = fromName, transport = firstLeg.transportation)
-            DepartTime(departureEst = departureEst, departurePlanned = departurePlanned)
-            StopName(name = toName, transport = lastLeg.transportation)
-        }
-    } else {
-        Center {
-            Text(text = "No trips found 🤷")
-        }
+                Center {
+                    StopName(name = fromName, transport = firstLeg.transportation)
+                    DepartTime(departureEst = departureEst, departurePlanned = departurePlanned)
+                    StopName(name = toName, transport = lastLeg.transportation)
+                }
+            } else {
+                Center {
+                    Text(text = "No trips found 🤷")
+                }
+            }
     }
 
 
@@ -215,10 +203,13 @@ fun DetailsScreen(
                 .offset(y = (-25).dp),
             horizontalArrangement = Arrangement.Center
         ) {
-            CompactButton(onClick = retryAction, enabled = !isLoading) {
+            CompactButton(
+                onClick = retryAction,
+                enabled = !tripViewModel.isLoading
+            ) {
                 Icon(imageVector = Icons.Default.Refresh, contentDescription = "Refresh")
             }
-            CompactButton(onClick = reverseAction) {
+            CompactButton(onClick = { tripViewModel.reverseTrip() }) {
                 Icon(imageVector = CompareArrowsVert, contentDescription = "Reverse")
             }
             CompactButton(onClick = {
@@ -341,83 +332,70 @@ fun LoadingScreen() {
  * The home screen displaying error message with re-attempt button.
  */
 @Composable
-fun ErrorScreen(retryAction: () -> Unit) {
+fun ErrorScreen() {
     Center {
         Text(text = stringResource(R.string.loading_failed), color = MaterialTheme.colors.error)
-        Button(onClick = retryAction) {
-            Text(stringResource(R.string.retry))
-        }
     }
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 fun DefaultPreview() {
-    MainScreenWrapper(lastRefresh = LocalDateTime.now()) {
-        DetailsScreen(
-            response = getTripPlannerResponseExample(),
-            isLoading = false,
-            retryAction = { },
-            reverseAction = { })
-    }
+    WearApp(
+        tripViewModel = MockTripViewModel(
+            TripUiState.Success(getTripPlannerResponseExample())
+        )
+    )
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 fun LatePreview() {
-    MainScreenWrapper(lastRefresh = LocalDateTime.now()) {
-        DetailsScreen(
-            response = getTripPlannerResponseLateExample(),
-            isLoading = true,
-            retryAction = { },
-            reverseAction = { })
-    }
+    WearApp(
+        tripViewModel = MockTripViewModel(
+            TripUiState.Success(getTripPlannerResponseLateExample())
+        )
+    )
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 fun EarlyPreview() {
-    MainScreenWrapper(lastRefresh = LocalDateTime.now()) {
-        DetailsScreen(
-            response = getTripPlannerResponseEarlyExample(),
-            isLoading = true,
-            retryAction = { },
-            reverseAction = { })
-    }
+    WearApp(
+        tripViewModel = MockTripViewModel(
+            TripUiState.Success(getTripPlannerResponseEarlyExample())
+        )
+    )
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 fun EmptyPreview() {
-    MainScreenWrapper(lastRefresh = LocalDateTime.now()) {
-        DetailsScreen(
-            response = TripPlannerResponse(
-                systemMessages = listOf(),
-                journeys = listOf()
-            ),
-            isLoading = false,
-            retryAction = { },
-            reverseAction = { })
-    }
+    WearApp(
+        tripViewModel = MockTripViewModel(
+            TripUiState.Success(listOf())
+        )
+    )
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 fun LoadingPreview() {
-    MainScreenWrapper(lastRefresh = LocalDateTime.now()) {
-        LoadingScreen()
-    }
-
+    WearApp(
+        tripViewModel = MockTripViewModel(
+            TripUiState.Initial
+        )
+    )
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 fun ErrorPreview() {
-    MainScreenWrapper(lastRefresh = LocalDateTime.now()) {
-        ErrorScreen(
-            retryAction = { }
+    WearApp(
+        tripViewModel = MockTripViewModel(
+            TripUiState.Error(Exception("Test"))
         )
-    }
+    )
 }
 
 
