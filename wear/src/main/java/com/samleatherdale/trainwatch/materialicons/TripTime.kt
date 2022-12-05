@@ -12,10 +12,10 @@ import androidx.compose.ui.unit.dp
 
 val TripTime: ImageVector
     get() {
-        if (_triptime != null) {
-            return _triptime!!
+        if (imageVector != null) {
+            return imageVector!!
         }
-        _triptime = Builder(
+        imageVector = Builder(
             name = "TripTime", defaultWidth = 48.0.dp, defaultHeight = 48.0.dp,
             viewportWidth = 48.0f, viewportHeight = 48.0f
         ).apply {
@@ -121,7 +121,7 @@ val TripTime: ImageVector
             }
         }
             .build()
-        return _triptime!!
+        return imageVector!!
     }
 
-private var _triptime: ImageVector? = null
+private var imageVector: ImageVector? = null

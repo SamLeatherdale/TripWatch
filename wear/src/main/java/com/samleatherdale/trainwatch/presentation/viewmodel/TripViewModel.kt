@@ -9,8 +9,8 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.samleatherdale.trainwatch.model.TripPlannerJourney
-import com.samleatherdale.trainwatch.model.TripPlannerResponse
 import com.samleatherdale.trainwatch.network.TFNSWApiRepository
+import com.samleatherdale.trainwatch.presentation.PrefKey
 import com.samleatherdale.trainwatch.presentation.Preferences
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
@@ -19,16 +19,18 @@ import java.time.LocalDateTime
 
 sealed interface TripUiState {
     data class Success(val journeys: List<TripPlannerJourney>) : TripUiState
-    data class Error(val e: Exception) : TripUiState
     object Initial : TripUiState
 }
 
 interface TripViewModelInterface {
     var tripUiState: TripUiState
     var isLoading: Boolean
+    var isError: Exception?
     var lastRefresh: LocalDateTime?
+    var selectedTrip: String?
     fun getTrips()
     fun reverseTrip()
+    fun selectTrip(tripId: String?)
 }
 
 class TripViewModel(private val repo: TFNSWApiRepository, private val preferences: Preferences) :
@@ -38,7 +40,9 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
     /** The mutable State that stores the status of the most recent request */
     override var tripUiState: TripUiState by mutableStateOf(TripUiState.Initial)
     override var isLoading: Boolean by mutableStateOf(true)
+    override var isError: Exception? by mutableStateOf(null)
     override var lastRefresh: LocalDateTime? by mutableStateOf(null)
+    override var selectedTrip: String? by mutableStateOf(preferences.getSelectedTrip())
     private val handler = Handler(Looper.getMainLooper())
     private val runnable = Runnable {
         getTrips()
@@ -48,20 +52,22 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
         stopTimer()
         isLoading = true
         viewModelScope.launch {
-            tripUiState = try {
-                TripUiState.Success(
+            try {
+                tripUiState = TripUiState.Success(
                     repo.getTrips(
-                        preferences.getOriginId(),
-                        preferences.getDestinationId(),
-                        preferences.getTrainsOnly()
+                        tripCount = 4,
+                        fromStop = preferences.getOriginId(),
+                        toStop = preferences.getDestinationId(),
+                        trainsOnly = preferences.getTrainsOnly()
                     )
                 )
+                isError = null
             } catch (e: IOException) {
                 Log.e(logTag, e.toString())
-                TripUiState.Error(e)
+                isError = e
             } catch (e: HttpException) {
                 Log.e(logTag, e.toString())
-                TripUiState.Error(e)
+                isError = e
             }
             isLoading = false
             lastRefresh = LocalDateTime.now()
@@ -79,20 +85,25 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
         handler.removeCallbacks(runnable)
     }
 
+    override fun selectTrip(tripId: String?) {
+        selectedTrip = tripId
+        preferences.getEditor().putString(PrefKey.SELECTED_TRIP.key, tripId).apply()
+    }
+
     private fun startTimer() {
         stopTimer()
         handler.postDelayed(runnable, 30000)
     }
 }
 
-class MockTripViewModel(override var tripUiState: TripUiState) : TripViewModelInterface {
-    override var isLoading: Boolean
-        get() = tripUiState == TripUiState.Initial
-        set(_) {}
-    override var lastRefresh: LocalDateTime?
-        get() = LocalDateTime.now()
-        set(_) {}
-
+class MockTripViewModel(
+    override var tripUiState: TripUiState,
+    override var isLoading: Boolean = tripUiState == TripUiState.Initial,
+    override var isError: Exception? = null,
+    override var lastRefresh: LocalDateTime? = LocalDateTime.now(),
+    override var selectedTrip: String? = null
+) : TripViewModelInterface {
     override fun getTrips() {}
     override fun reverseTrip() {}
+    override fun selectTrip(tripId: String?) {}
 }

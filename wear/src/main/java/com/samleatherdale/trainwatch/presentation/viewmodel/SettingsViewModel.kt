@@ -70,24 +70,11 @@ class SettingsViewModel(
     }
 }
 
-class MockSettingsViewModel(private val state: StopFinderState = StopFinderState.Initial) :
-    SettingsViewModelInterface {
-    override var stopFinderState: StopFinderState
-        get() = state
-        set(_) {}
-    override var originStopId: String
-        get() = DEFAULT_ORIGIN_ID
-        set(_) {}
-    override var originStopName: String
-        get() = DEFAULT_ORIGIN_NAME
-        set(_) {}
-    override var destinationStopId: String
-        get() = DEFAULT_DESTINATION_ID
-        set(_) {}
-    override var destinationStopName: String
-        get() = DEFAULT_DESTINATION_NAME
-        set(_) {}
-    override var trainsOnly: Boolean
-        get() = true
-        set(_) {}
-}
+class MockSettingsViewModel(
+    override var stopFinderState: StopFinderState = StopFinderState.Initial,
+    override var originStopId: String = DEFAULT_ORIGIN_ID,
+    override var originStopName: String = DEFAULT_ORIGIN_NAME,
+    override var destinationStopId: String = DEFAULT_DESTINATION_ID,
+    override var destinationStopName: String = DEFAULT_DESTINATION_NAME,
+    override var trainsOnly: Boolean = true
+) : SettingsViewModelInterface

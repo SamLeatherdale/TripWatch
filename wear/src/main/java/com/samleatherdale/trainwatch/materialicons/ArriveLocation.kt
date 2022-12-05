@@ -12,10 +12,10 @@ import androidx.compose.ui.unit.dp
 
 val ArriveLocation: ImageVector
     get() {
-        if (_arrivelocation != null) {
-            return _arrivelocation!!
+        if (imageVector != null) {
+            return imageVector!!
         }
-        _arrivelocation = Builder(
+        imageVector = Builder(
             name = "ArriveLocation", defaultWidth = 48.0.dp, defaultHeight =
             48.0.dp, viewportWidth = 48.0f, viewportHeight = 48.0f
         ).apply {
@@ -56,7 +56,7 @@ val ArriveLocation: ImageVector
             }
         }
             .build()
-        return _arrivelocation!!
+        return imageVector!!
     }
 
-private var _arrivelocation: ImageVector? = null
+private var imageVector: ImageVector? = null

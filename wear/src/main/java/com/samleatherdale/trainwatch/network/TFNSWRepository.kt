@@ -2,11 +2,11 @@ package com.samleatherdale.trainwatch.network
 
 import android.util.Log
 import com.samleatherdale.trainwatch.model.TripPlannerJourney
-import com.samleatherdale.trainwatch.model.TripPlannerResponse
 import com.samleatherdale.trainwatch.presentation.viewmodel.StopFinderFilteredResponse
 
 interface TFNSWApiRepository {
     suspend fun getTrips(
+        tripCount: Int,
         fromStop: String,
         toStop: String,
         trainsOnly: Boolean
@@ -22,6 +22,7 @@ class NetworkTFNSWApiRepository(
 ) : TFNSWApiRepository {
 
     override suspend fun getTrips(
+        tripCount: Int,
         fromStop: String,
         toStop: String,
         trainsOnly: Boolean
@@ -35,7 +36,7 @@ class NetworkTFNSWApiRepository(
             "name_origin" to fromStop,
             "type_destination" to "stop",
             "name_destination" to toStop,
-            "calcNumberOfTrips" to "3",
+            "calcNumberOfTrips" to tripCount.toString(),
         )
         if (trainsOnly) {
             val onlyTrainOptions = mapOf(

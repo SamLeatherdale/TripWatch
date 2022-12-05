@@ -12,10 +12,10 @@ import androidx.compose.ui.unit.dp
 
 val CompareArrowsVert: ImageVector
     get() {
-        if (compareArrowsVert != null) {
-            return compareArrowsVert!!
+        if (imageVector != null) {
+            return imageVector!!
         }
-        compareArrowsVert = Builder(
+        imageVector = Builder(
             name = "CompareArrowsVert",
             defaultWidth = 48.0.dp, defaultHeight = 48.0.dp, viewportWidth = 48.0f,
             viewportHeight = 48.0f
@@ -48,7 +48,7 @@ val CompareArrowsVert: ImageVector
             }
         }
             .build()
-        return compareArrowsVert!!
+        return imageVector!!
     }
 
-private var compareArrowsVert: ImageVector? = null
+private var imageVector: ImageVector? = null

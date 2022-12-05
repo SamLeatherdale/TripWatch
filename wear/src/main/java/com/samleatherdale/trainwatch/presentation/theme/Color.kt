@@ -20,9 +20,12 @@ val Teal200 = Color(0xFF03DAC5)
 val Red400 = Color(0xFFCF6679)
 val Red500 = Color(0xFFF44336)
 
-val ColorLate = Orange400
-val ColorEarly = Blue200
-val ColorOnTime = Green200
+data class FgBgColor(val fg: Color, val bg: Color = fg)
+
+val ColorVeryLate = FgBgColor(Red500)
+val ColorLate = FgBgColor(Orange400)
+val ColorEarly = FgBgColor(Blue200, Blue500)
+val ColorOnTime = FgBgColor(Green200, Green500)
 
 val trainColor = Color(245, 137, 31)
 val busColor = Color(0, 182, 241)

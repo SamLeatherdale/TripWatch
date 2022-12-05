@@ -10,7 +10,9 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.animation.core.*
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -18,7 +20,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,28 +36,35 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import androidx.navigation.NavHostController
 import androidx.wear.compose.foundation.*
 import androidx.wear.compose.material.*
+import androidx.wear.compose.navigation.SwipeDismissableNavHost
+import androidx.wear.compose.navigation.composable
+import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.samleatherdale.trainwatch.R
 import com.samleatherdale.trainwatch.data.AppContainer
 import com.samleatherdale.trainwatch.data.DefaultAppContainer
-import com.samleatherdale.trainwatch.materialicons.ArriveLocation
-import com.samleatherdale.trainwatch.materialicons.CompareArrowsVert
-import com.samleatherdale.trainwatch.materialicons.TripTime
-import com.samleatherdale.trainwatch.model.*
+import com.samleatherdale.trainwatch.materialicons.*
+import com.samleatherdale.trainwatch.model.TripPlannerTransportation
+import com.samleatherdale.trainwatch.model.getTripPlannerResponseEarlyExample
+import com.samleatherdale.trainwatch.model.getTripPlannerResponseExample
+import com.samleatherdale.trainwatch.model.getTripPlannerResponseLateExample
 import com.samleatherdale.trainwatch.presentation.settings.SettingsActivity
-import com.samleatherdale.trainwatch.presentation.theme.*
+import com.samleatherdale.trainwatch.presentation.theme.TrainWatchTheme
+import com.samleatherdale.trainwatch.presentation.theme.getLineColor
 import com.samleatherdale.trainwatch.presentation.viewmodel.MockTripViewModel
 import com.samleatherdale.trainwatch.presentation.viewmodel.TripUiState
 import com.samleatherdale.trainwatch.presentation.viewmodel.TripViewModel
 import com.samleatherdale.trainwatch.presentation.viewmodel.TripViewModelInterface
-import java.lang.Exception
-import java.time.*
+import java.time.LocalDateTime
+import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 class MainActivity : ComponentActivity() {
     private lateinit var container: AppContainer
+    private lateinit var navController: NavHostController
     private lateinit var tripViewModel: TripViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -62,8 +73,9 @@ class MainActivity : ComponentActivity() {
         val preferences = Preferences(this)
         tripViewModel = TripViewModel(container.apiRepository, preferences)
         setContent {
+            navController = rememberSwipeDismissableNavController()
             TrainWatchTheme {
-                WearApp(tripViewModel)
+                WearApp(tripViewModel = tripViewModel, navHostController = navController)
             }
         }
     }
@@ -80,14 +92,34 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun WearApp(tripViewModel: TripViewModelInterface) {
+fun WearApp(navHostController: NavHostController, tripViewModel: TripViewModelInterface) {
+    SwipeDismissableNavHost(
+        navController = navHostController,
+        startDestination = MainActivityRoute.Main.route
+    ) {
+        composable(route = MainActivityRoute.Main.route) {
+            TripViewScreen(tripViewModel = tripViewModel, navHostController = navHostController)
+        }
+        composable(route = MainActivityRoute.TripList.route) {
+            TripListScreen(tripViewModel = tripViewModel, navHostController = navHostController)
+        }
+    }
+}
+
+sealed class MainActivityRoute(val route: String) {
+    object Main : MainActivityRoute("main")
+    object TripList : MainActivityRoute("tripList")
+}
+
+@Composable
+fun TripViewScreen(tripViewModel: TripViewModelInterface, navHostController: NavHostController) {
     Scaffold(
         timeText = { TimeText() }
     ) {
         if (tripViewModel.lastRefresh != null) {
             RefreshTimer(lastRefresh = tripViewModel.lastRefresh)
         }
-        DetailsScreen(tripViewModel = tripViewModel)
+        DetailsScreen(tripViewModel = tripViewModel, navHostController = navHostController)
     }
 }
 
@@ -119,10 +151,7 @@ fun BottomTimeText(depart: ZonedDateTime, arrive: ZonedDateTime) {
                 )
             }
             curvedText(
-                text =
-                DateTimeFormatter.ofLocalizedTime(
-                    FormatStyle.SHORT
-                ).format(arrive),
+                text = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).format(arrive),
                 fontSize = 12.sp,
             )
             curvedComposable(
@@ -151,41 +180,81 @@ fun BottomTimeText(depart: ZonedDateTime, arrive: ZonedDateTime) {
 @Composable
 fun DetailsScreen(
     tripViewModel: TripViewModelInterface,
+    navHostController: NavHostController
 ) {
     val context = LocalContext.current
     val retryAction = { tripViewModel.getTrips() }
+    val refreshIcon =
+        if (tripViewModel.isError != null) CloudOff else Icons.Default.Refresh
     val uiState = tripViewModel.tripUiState
     var departureEst: ZonedDateTime? = null
     var arrival: ZonedDateTime? = null
+    var tripListIcon = ListGo
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .zIndex(-1f),
+        verticalArrangement = Arrangement.Top,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .offset(y = 25.dp),
+            horizontalArrangement = Arrangement.Center
+        ) {
+            CompactButton(
+                onClick = retryAction,
+                enabled = !tripViewModel.isLoading
+            ) {
+                Icon(
+                    imageVector = refreshIcon,
+                    contentDescription = "Refresh"
+                )
+            }
+            CompactButton(
+                onClick = { tripViewModel.reverseTrip() },
+                enabled = !tripViewModel.isLoading
+            ) {
+                Icon(imageVector = CompareArrowsVert, contentDescription = "Reverse")
+            }
+        }
+    }
 
     when (uiState) {
         is TripUiState.Initial -> LoadingScreen()
-        is TripUiState.Error -> ErrorScreen()
         is TripUiState.Success ->
             if (uiState.journeys.isNotEmpty()) {
-                val next = uiState.journeys.first()
-                val firstLeg = next.legs.first()
-                val lastLeg = next.legs.last()
+                var journey = uiState.journeys.first()
+                if (tripViewModel.selectedTrip != null) {
+                    val selectedTrip = uiState.journeys.find {
+                        it.getId() == tripViewModel.selectedTrip
+                    }
+                    if (selectedTrip != null) {
+                        journey = selectedTrip
+                        tripListIcon = ListCheck
+                    } else {
+                        tripListIcon = ListCross
+                    }
+                }
+                val firstLeg = journey.legs.first()
+                val lastLeg = journey.legs.last()
 
-                val fromName = firstLeg.origin.resolveName()
-                val toName = lastLeg.destination.resolveName()
-                val departureEstStr = firstLeg.origin.departureTimeEstimated
-                val departurePlannedStr = firstLeg.origin.departureTimePlanned
-                val arrivalStr = lastLeg.destination.arrivalTimeEstimated
-
-                departureEst = parseApiDateTime(departureEstStr)
-                val departurePlanned = parseApiDateTime(departurePlannedStr)
-                arrival = parseApiDateTime(arrivalStr)
+                departureEst = journey.getDepartureEst()
+                arrival = journey.getArrivalEst()
 
                 Center {
-                    StopName(name = fromName, transport = firstLeg.transportation)
-                    DepartTime(departureEst = departureEst, departurePlanned = departurePlanned)
-                    StopName(name = toName, transport = lastLeg.transportation)
+                    StopName(name = journey.getFromName(), transport = firstLeg.transportation)
+                    DepartTime(
+                        isError = tripViewModel.isError != null,
+                        departureEst = departureEst,
+                        departurePlanned = journey.getDeparturePlanned()
+                    )
+                    StopName(name = journey.getToName(), transport = lastLeg.transportation)
                 }
             } else {
-                Center {
-                    Text(text = "No trips found 🤷")
-                }
+                EmptyScreen()
             }
     }
 
@@ -204,13 +273,9 @@ fun DetailsScreen(
             horizontalArrangement = Arrangement.Center
         ) {
             CompactButton(
-                onClick = retryAction,
-                enabled = !tripViewModel.isLoading
+                onClick = { navHostController.navigate(MainActivityRoute.TripList.route) },
             ) {
-                Icon(imageVector = Icons.Default.Refresh, contentDescription = "Refresh")
-            }
-            CompactButton(onClick = { tripViewModel.reverseTrip() }) {
-                Icon(imageVector = CompareArrowsVert, contentDescription = "Reverse")
+                Icon(imageVector = tripListIcon, contentDescription = "Trip list")
             }
             CompactButton(onClick = {
                 context.startActivity(Intent(context, SettingsActivity::class.java))
@@ -225,6 +290,13 @@ fun DetailsScreen(
             depart = departureEst,
             arrive = arrival
         )
+    }
+}
+
+@Composable
+fun EmptyScreen() {
+    Center {
+        Text(text = "No trips found 🤷")
     }
 }
 
@@ -247,46 +319,43 @@ fun StopName(name: String, transport: TripPlannerTransportation) {
                 overflow = TextOverflow.Ellipsis
             )
             if (transport.resolveName().isNotEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .padding(start = 8.dp)
-                        .background(
-                            color = getLineColor(transport),
-                            shape = CircleShape
-                        )
-                        .border(
-                            width = 1.dp, color = Color.White, shape = CircleShape
-                        )
-                        .padding(horizontal = 4.dp, vertical = 2.dp)
-                ) {
-                    Text(
-                        text = transport.resolveName(),
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
+                Box(modifier = Modifier.padding(start = 8.dp)) {
+                    LineIcon(transport = transport)
                 }
             }
-
         }
     }
 }
 
 @Composable
-fun DepartTime(departureEst: ZonedDateTime, departurePlanned: ZonedDateTime) {
-    val formatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-    val formattedDepartureTime = formatter.format(departureEst)
-    val minutesLate = getMinsLate(planned = departurePlanned, estimated = departureEst)
-    val minsLateColor = when {
-        minutesLate > 0 -> ColorLate
-        minutesLate < 0 -> ColorEarly
-        else -> ColorOnTime
+fun LineIcon(transport: TripPlannerTransportation) {
+    Box(
+        modifier = Modifier
+            .background(
+                color = getLineColor(transport),
+                shape = CircleShape
+            )
+            .border(
+                width = 1.dp, color = Color.White, shape = CircleShape
+            )
+            .padding(horizontal = 4.dp, vertical = 2.dp)
+    ) {
+        Text(
+            text = transport.resolveName(),
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Bold,
+        )
     }
+}
 
+@Composable
+fun DepartTime(departureEst: ZonedDateTime, departurePlanned: ZonedDateTime, isError: Boolean) {
+    val info = getDepartTimeInfo(departureEst, departurePlanned)
     Text(
         modifier = Modifier.fillMaxWidth(),
         textAlign = TextAlign.Center,
-        color = minsLateColor,
-        text = "$formattedDepartureTime / ${getRelativeTimeString(departureEst)}",
+        color = if (isError) Color.Unspecified else info.color.fg,
+        text = "${info.absTime} / ${info.relTime}",
         fontSize = 18.sp
     )
 }
@@ -341,60 +410,70 @@ fun ErrorScreen() {
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 fun DefaultPreview() {
-    WearApp(
+    TripViewScreen(
         tripViewModel = MockTripViewModel(
-            TripUiState.Success(getTripPlannerResponseExample())
-        )
-    )
-}
-
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
-@Composable
-fun LatePreview() {
-    WearApp(
-        tripViewModel = MockTripViewModel(
-            TripUiState.Success(getTripPlannerResponseLateExample())
-        )
+            tripUiState = TripUiState.Success(getTripPlannerResponseExample())
+        ),
+        navHostController = rememberSwipeDismissableNavController()
     )
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 fun EarlyPreview() {
-    WearApp(
+    TripViewScreen(
         tripViewModel = MockTripViewModel(
-            TripUiState.Success(getTripPlannerResponseEarlyExample())
-        )
+            tripUiState = TripUiState.Success(getTripPlannerResponseEarlyExample()),
+            selectedTrip = "122V.959.133.12.A.8.74118085"
+        ),
+        navHostController = rememberSwipeDismissableNavController()
     )
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
-fun EmptyPreview() {
-    WearApp(
+fun LatePreview() {
+    TripViewScreen(
         tripViewModel = MockTripViewModel(
-            TripUiState.Success(listOf())
-        )
+            tripUiState = TripUiState.Success(getTripPlannerResponseLateExample()),
+            selectedTrip = "test"
+        ),
+        navHostController = rememberSwipeDismissableNavController()
+    )
+}
+
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+fun EmptyPreview() {
+    TripViewScreen(
+        tripViewModel = MockTripViewModel(
+            tripUiState = TripUiState.Success(listOf())
+        ),
+        navHostController = rememberSwipeDismissableNavController()
     )
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 fun LoadingPreview() {
-    WearApp(
+    TripViewScreen(
         tripViewModel = MockTripViewModel(
-            TripUiState.Initial
-        )
+            tripUiState = TripUiState.Initial
+        ),
+        navHostController = rememberSwipeDismissableNavController()
     )
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 fun ErrorPreview() {
-    WearApp(
+    TripViewScreen(
         tripViewModel = MockTripViewModel(
-            TripUiState.Error(Exception("Test"))
-        )
+            tripUiState = TripUiState.Success(getTripPlannerResponseExample()),
+            isError = Exception("Test")
+        ),
+        navHostController = rememberSwipeDismissableNavController()
     )
 }
 

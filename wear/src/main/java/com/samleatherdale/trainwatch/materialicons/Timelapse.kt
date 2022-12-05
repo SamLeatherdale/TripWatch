@@ -12,10 +12,10 @@ import androidx.compose.ui.unit.dp
 
 val Timelapse: ImageVector
     get() {
-        if (_timelapse != null) {
-            return _timelapse!!
+        if (imageVector != null) {
+            return imageVector!!
         }
-        _timelapse = Builder(
+        imageVector = Builder(
             name = "Timelapse", defaultWidth = 48.0.dp, defaultHeight = 48.0.dp,
             viewportWidth = 48.0f, viewportHeight = 48.0f
         ).apply {
@@ -67,7 +67,7 @@ val Timelapse: ImageVector
             }
         }
             .build()
-        return _timelapse!!
+        return imageVector!!
     }
 
-private var _timelapse: ImageVector? = null
+private var imageVector: ImageVector? = null

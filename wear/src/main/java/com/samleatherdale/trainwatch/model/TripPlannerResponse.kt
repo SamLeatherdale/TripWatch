@@ -1,5 +1,6 @@
 package com.samleatherdale.trainwatch.model
 
+import com.samleatherdale.trainwatch.presentation.parseApiDateTime
 import kotlinx.serialization.Serializable
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -24,6 +25,19 @@ data class TripPlannerJourney(
     fun isDepartureInFuture(): Boolean {
         return legs[0].origin.isDepartureInFuture()
     }
+
+    fun getId(): String? {
+        return legs[0].transportation.properties?.RealtimeTripId
+    }
+
+    fun getFromName() = legs.first().origin.resolveName()
+    fun getToName() = legs.last().destination.resolveName()
+
+    fun getDepartureEst() = parseApiDateTime(legs.first().origin.departureTimeEstimated)
+
+    fun getDeparturePlanned() = parseApiDateTime(legs.first().origin.departureTimePlanned)
+
+    fun getArrivalEst() = parseApiDateTime(legs.last().destination.arrivalTimeEstimated)
 }
 
 @Serializable
@@ -85,6 +99,7 @@ data class TripPlannerTransportation(
     /** Name of the line, eg T8, F2 */
     val disassembledName: String? = null,
     val product: TripPlannerTransportationProduct? = null,
+    val properties: TripPlannerTransportationProperties? = null
 ) {
     fun resolveName(): String {
         return (disassembledName ?: product?.name ?: name).replace(
@@ -98,4 +113,9 @@ data class TripPlannerTransportation(
 @Serializable
 data class TripPlannerTransportationProduct(
     val name: String
+)
+
+@Serializable
+data class TripPlannerTransportationProperties(
+    val RealtimeTripId: String? = null
 )

@@ -10,6 +10,7 @@ enum class PrefKey(val key: String) {
     DESTINATION_ID("destinationId"),
     DESTINATION_NAME("destinationName"),
     TRAINS_ONLY("trainsOnly"),
+    SELECTED_TRIP("selectedTrip"),
 }
 
 const val DEFAULT_ORIGIN_ID = "215020"
@@ -51,6 +52,8 @@ class Preferences(activity: Activity) : PreferencesInterface {
         sharedPref.getString(PrefKey.DESTINATION_NAME.key, DEFAULT_DESTINATION_NAME) as String
 
     fun getTrainsOnly() = sharedPref.getBoolean(PrefKey.TRAINS_ONLY.key, DEFAULT_TRAINS_ONLY)
+
+    fun getSelectedTrip() = sharedPref.getString(PrefKey.SELECTED_TRIP.key, null)
 
     fun reverseTrip() {
         // We commit so that we can then fetch with the stations reversed

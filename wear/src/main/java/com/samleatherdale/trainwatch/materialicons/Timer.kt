@@ -12,10 +12,10 @@ import androidx.compose.ui.unit.dp
 
 val Timer: ImageVector
     get() {
-        if (_timer != null) {
-            return _timer!!
+        if (imageVector != null) {
+            return imageVector!!
         }
-        _timer = Builder(
+        imageVector = Builder(
             name = "Timer", defaultWidth = 48.0.dp, defaultHeight = 48.0.dp,
             viewportWidth = 48.0f, viewportHeight = 48.0f
         ).apply {
@@ -47,7 +47,7 @@ val Timer: ImageVector
             }
         }
             .build()
-        return _timer!!
+        return imageVector!!
     }
 
-private var _timer: ImageVector? = null
+private var imageVector: ImageVector? = null

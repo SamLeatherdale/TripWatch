@@ -32,8 +32,7 @@ data class StopFinderStop(
     val id: String,
     val type: String,
     val productClasses: List<Int> = listOf()
-) {
-}
+)
 
 @Serializable
 enum class TransportMode(val value: Int) {
