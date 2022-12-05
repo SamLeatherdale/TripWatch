@@ -2,6 +2,7 @@ package com.samleatherdale.trainwatch.presentation.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.wear.compose.material.Colors
+import com.samleatherdale.trainwatch.model.TransportMode
 import com.samleatherdale.trainwatch.model.TripPlannerTransportation
 
 val Purple200 = Color(0xFFBB86FC)
@@ -38,6 +39,11 @@ val trainLineColors = mapOf(
     "T7" to Color(0xFF6a7d8b),
     "T8" to Color(0xFF0b974a),
     "T9" to Color(0xFFd31b2e),
+    "BMT" to Color(0xFFf99a1c),
+    "CCN" to Color(0xFFD1192D),
+    "HUN" to Color(0xFF833134),
+    "SCO" to Color(0xFF005aa3),
+    "SHL" to Color(0xFF00954C),
 )
 
 internal val wearColorPalette: Colors = Colors(
@@ -59,15 +65,35 @@ fun getLineColor(transport: TripPlannerTransportation): Color {
         }
     }
     if (transport.product?.name != null) {
-        if (transport.product.name.contains("Light Rail", ignoreCase = true)) {
+        val productName = transport.product.name
+        if (productName.contains("Light Rail", ignoreCase = true)) {
             return lightRailColor
         }
-        if (transport.product.name.contains("Bus", ignoreCase = true)) {
+        if (productName.contains("Bus", ignoreCase = true)) {
             return busColor
         }
-        if (transport.category.contains("ferry", ignoreCase = true)) {
+        if (productName.contains("ferries", ignoreCase = true)) {
             return ferryColor
         }
     }
     return Color.Transparent
+}
+
+fun getStationColor(modes: List<Int>): Color {
+    if (modes.contains(TransportMode.FERRY.value)) {
+        return ferryColor
+    }
+    if (modes.contains(TransportMode.TRAIN.value)) {
+        return trainColor
+    }
+    if (modes.contains(TransportMode.LIGHT_RAIL.value)) {
+        return lightRailColor
+    }
+    if (modes.contains(TransportMode.BUS.value) || modes.contains(TransportMode.SCHOOL_BUS.value)) {
+        return busColor
+    }
+    if (modes.contains(TransportMode.COACH.value)) {
+        return coachColor
+    }
+    return Color.Unspecified
 }

@@ -3,7 +3,7 @@
     <string name="loading_failed">Failed to load</string>
     <string name="retry">Retry</string>
     <string name="loading">Loading…</string>
-    <string name="title_activity_presentation._settings">presentation.SettingsActivity</string>
+    <string name="title_activity_presentation._settings">Settings</string>
     <string name="title_activity_settings">SettingsActivity</string>
     <string name="label_origin">Origin</string>
     <string name="label_destination">Destination</string>

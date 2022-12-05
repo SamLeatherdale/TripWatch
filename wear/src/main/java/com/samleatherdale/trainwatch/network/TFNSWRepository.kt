@@ -24,6 +24,7 @@ class NetworkTFNSWApiRepository(
         var options = mapOf(
             "version" to TFNSWApiVersion,
             "outputFormat" to "rapidJSON",
+            "TfNSWTR" to "true",
             "type_origin" to "stop",
             "name_origin" to fromStop,
             "type_destination" to "stop",
@@ -57,22 +58,23 @@ class NetworkTFNSWApiRepository(
             mapOf(
                 "version" to TFNSWApiVersion,
                 "outputFormat" to "rapidJSON",
+                "TfNSWSF" to "true",
                 "type_sf" to "stop",
                 "name_sf" to search
             )
         )
-        val locations = if (trainsOnly) {
+        var locations = if (trainsOnly) {
             response.locations.filter {
                 it.isTrainStation()
             }
         } else {
             response.locations
         }
+        locations = locations.sortedByDescending { it.productClasses.size }
         Log.v("NetworkAPIRequest getStops", search)
         return StopFinderFilteredResponse(
             locations = locations,
             initialLength = response.locations.size,
-            filteredLength = locations.size
         )
     }
 }

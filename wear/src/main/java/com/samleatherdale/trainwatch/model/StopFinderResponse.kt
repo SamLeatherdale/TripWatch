@@ -4,7 +4,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class StopFinderResponse(
-    val version: String,
     val systemMessages: List<TripPlannerSystemMessage> = listOf(),
     val locations: List<StopFinderLocation>
 )
@@ -12,18 +11,15 @@ data class StopFinderResponse(
 @Serializable
 data class StopFinderLocation(
     val id: String,
-    val isGlobalId: Boolean = false,
     val name: String,
     val disassembledName: String,
     val type: String,
     val matchQuality: Int,
-    val isBest: Boolean,
+    val productClasses: List<Int> = listOf(),
     val parent: StopFinderLocationParent? = null,
     val assignedStops: List<StopFinderStop>,
 ) {
-    fun isTrainStation() = assignedStops.any {
-        it.isTrainStation()
-    }
+    fun isTrainStation() = productClasses.contains(TransportMode.TRAIN.value)
 }
 
 @Serializable
@@ -38,10 +34,14 @@ data class StopFinderStop(
     val type: String,
     val productClasses: List<Int> = listOf()
 ) {
-    fun isTrainStation() = productClasses.contains(TransportClass.TRAIN.value)
 }
 
 @Serializable
-enum class TransportClass(val value: Int) {
-    TRAIN(1)
+enum class TransportMode(val value: Int) {
+    TRAIN(1),
+    LIGHT_RAIL(4),
+    BUS(5),
+    COACH(7),
+    FERRY(9),
+    SCHOOL_BUS(11)
 }

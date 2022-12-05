@@ -6,6 +6,7 @@
 
 package com.samleatherdale.trainwatch.presentation.settings
 
+import android.content.SharedPreferences
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -24,28 +25,35 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Devices
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.NavHostController
 import androidx.wear.compose.material.*
+import androidx.wear.compose.material.ChipDefaults.chipColors
 import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.SwipeDismissableNavHost
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.samleatherdale.trainwatch.R
 import com.samleatherdale.trainwatch.data.AppContainer
 import com.samleatherdale.trainwatch.data.DefaultAppContainer
+import com.samleatherdale.trainwatch.model.getStopFinderResponseExample
 import com.samleatherdale.trainwatch.presentation.*
+import com.samleatherdale.trainwatch.presentation.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.trainwatch.presentation.theme.TrainWatchTheme
-import com.samleatherdale.trainwatch.presentation.viewmodel.SettingsViewModel
-import com.samleatherdale.trainwatch.presentation.viewmodel.StopFinderState
+import com.samleatherdale.trainwatch.presentation.theme.getStationColor
+import com.samleatherdale.trainwatch.presentation.viewmodel.*
 
 class SettingsActivity : ComponentActivity() {
     private lateinit var preferences: Preferences
@@ -64,7 +72,7 @@ class SettingsActivity : ComponentActivity() {
         setContent {
             navController = rememberSwipeDismissableNavController()
             navController.addOnDestinationChangedListener { _: NavController, _: NavDestination, _: Bundle? ->
-                model.reset()
+//                model.reset()
             }
             SettingsScreen(
                 preferences = preferences,
@@ -162,8 +170,8 @@ fun SettingsScreen(
 @Composable
 private fun LandingScreen(
     navController: NavHostController,
-    preferences: Preferences,
-    model: SettingsViewModel
+    preferences: PreferencesInterface,
+    model: SettingsViewModelInterface
 ) {
     val itemOrigin = menuNameAndCallback(
         navController = navController,
@@ -175,45 +183,52 @@ private fun LandingScreen(
         R.string.label_destination,
         SettingsScreenRoute.Destination,
     )
-    Column(
+    ScalingLazyColumnWithRotary(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colors.background),
         verticalArrangement = Arrangement.spacedBy(4.dp, alignment = Alignment.CenterVertically)
     ) {
         val modifier = Modifier.fillMaxWidth()
-        Chip(
-            modifier = modifier,
-            label = { Text(text = itemOrigin.name) },
-            secondaryLabel = { Text(text = model.originStopName) },
-            onClick = itemOrigin.clickHander
-        )
-        Chip(
-            modifier = modifier,
-            label = { Text(text = itemDestination.name) },
-            secondaryLabel = { Text(text = model.destinationStopName) },
-            onClick = itemDestination.clickHander
-        )
-        ToggleChip(
-            modifier = modifier,
-            checked = model.trainsOnly,
-            onCheckedChange = {
-                model.trainsOnly = it
-                preferences.getEditor().putBoolean(PrefKey.TRAINS_ONLY.key, it).apply()
-            }, label = {
-                Text(text = "Trains only mode")
-            }, toggleControl = {
-                Icon(
-                    imageVector = ToggleChipDefaults.switchIcon(
-                        checked = model.trainsOnly
-                    ),
-                    contentDescription = if (model.trainsOnly) "On" else "Off"
-                )
-            }
-        )
+        item {
+            Chip(
+                modifier = modifier,
+                label = { Text(text = itemOrigin.name) },
+                secondaryLabel = { Text(text = model.originStopName) },
+                onClick = itemOrigin.clickHander
+            )
+        }
+        item {
+            Chip(
+                modifier = modifier,
+                label = { Text(text = itemDestination.name) },
+                secondaryLabel = { Text(text = model.destinationStopName) },
+                onClick = itemDestination.clickHander
+            )
+        }
+        item {
+            ToggleChip(
+                modifier = modifier,
+                checked = model.trainsOnly,
+                onCheckedChange = {
+                    model.trainsOnly = it
+                    preferences.getEditor().putBoolean(PrefKey.TRAINS_ONLY.key, it).apply()
+                }, label = {
+                    Text(text = "Trains only mode")
+                }, toggleControl = {
+                    Icon(
+                        imageVector = ToggleChipDefaults.switchIcon(
+                            checked = model.trainsOnly
+                        ),
+                        contentDescription = if (model.trainsOnly) "On" else "Off"
+                    )
+                }
+            )
+        }
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun StopSelectionScreen(
     label: String,
@@ -221,11 +236,11 @@ private fun StopSelectionScreen(
     onValueChange: (value: String) -> Unit,
     onValueEnter: () -> Unit,
     onSelect: (id: String, name: String) -> Unit,
-    model: SettingsViewModel
+    model: SettingsViewModelInterface
 ) {
     val stopFinderState = model.stopFinderState
     val focusManager = LocalFocusManager.current
-    ScalingLazyColumn(
+    ScalingLazyColumnWithRotary(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(4.dp, alignment = Alignment.CenterVertically)
     ) {
@@ -246,7 +261,7 @@ private fun StopSelectionScreen(
                     onSearch = {
                         onValueEnter()
                         this.defaultKeyboardAction(ImeAction.Search)
-                        focusManager.clearFocus()
+                        focusManager.moveFocus(focusDirection = FocusDirection.Exit)
                     }
                 ),
                 singleLine = true
@@ -287,6 +302,8 @@ private fun StopSelectionScreen(
                     items(stopFinderState.response.locations.size) {
                         val item = stopFinderState.response.locations[it]
                         Chip(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = chipColors(backgroundColor = getStationColor(item.productClasses)),
                             onClick = { onSelect(item.id, item.name) },
                             label = { Text(text = item.name) }
                         )
@@ -322,17 +339,54 @@ private fun menuNameAndCallback(
 data class MenuItem(val name: String, val clickHander: () -> Unit)
 
 
-//@Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
-//@Composable
-//fun SettingsPreview() {
-//    val navController = rememberSwipeDismissableNavController()
-//    LandingScreen(
-//        prefs = PreferenceValues(
-//            originId = DEFAULT_ORIGIN_ID,
-//            originName = DEFAULT_ORIGIN_NAME,
-//            destinationName = DEFAULT_DESTINATION_NAME,
-//            destinationId = DEFAULT_DESTINATION_ID
-//        ),
-//        navController = navController
-//    )
-//}
+@Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
+@Composable
+fun LandingScreenPreview() {
+    val navController = rememberSwipeDismissableNavController()
+    LandingScreen(
+        preferences = object : PreferencesInterface {
+            override fun getValues(): PreferenceValues {
+                TODO("Not yet implemented")
+            }
+
+            override fun getEditor(): SharedPreferences.Editor {
+                TODO("Not yet implemented")
+            }
+
+        },
+        model = MockSettingsViewModel(),
+        navController = navController
+    )
+}
+
+@Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
+@Composable
+fun StopSelectionPreviewEmpty() {
+    StopSelectionScreen(
+        model = MockSettingsViewModel(),
+        label = "Origin",
+        onSelect = { _: String, _: String -> },
+        onValueChange = { },
+        onValueEnter = { },
+        value = "",
+    )
+}
+
+@Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
+@Composable
+fun StopSelectionPreviewResults() {
+    StopSelectionScreen(
+        model = MockSettingsViewModel(
+            StopFinderState.Success(
+                StopFinderFilteredResponse(
+                    getStopFinderResponseExample(), 20
+                )
+            )
+        ),
+        label = "Origin",
+        onSelect = { _: String, _: String -> },
+        onValueChange = { },
+        onValueEnter = { },
+        value = "Parra",
+    )
+}

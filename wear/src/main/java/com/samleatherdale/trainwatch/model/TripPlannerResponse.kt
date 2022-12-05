@@ -7,7 +7,6 @@ import java.time.ZoneOffset
 
 @Serializable
 data class TripPlannerResponse(
-    val version: String,
     val systemMessages: List<TripPlannerSystemMessage> = listOf(),
     val journeys: List<TripPlannerJourney> = listOf()
 )
@@ -84,11 +83,9 @@ data class TripPlannerDestination(
 @Serializable
 data class TripPlannerTransportation(
     val name: String = "",
-    /** Name of the line, eg T8. Empty for walking, taxi */
+    /** Name of the line, eg T8, F2 */
     val disassembledName: String? = null,
     val product: TripPlannerTransportationProduct? = null,
-    /** Only sometimes applied, eg ferries */
-    val category: String = ""
 ) {
     fun resolveName(): String {
         return disassembledName ?: product?.name ?: name

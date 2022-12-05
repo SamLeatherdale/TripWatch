@@ -392,7 +392,6 @@ fun EmptyPreview() {
     MainScreenWrapper(lastRefresh = LocalDateTime.now()) {
         DetailsScreen(
             response = TripPlannerResponse(
-                version = "",
                 systemMessages = listOf(),
                 journeys = listOf()
             ),
