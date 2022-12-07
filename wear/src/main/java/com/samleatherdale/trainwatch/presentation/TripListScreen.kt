@@ -25,6 +25,7 @@ import com.samleatherdale.trainwatch.model.getTripPlannerResponseExample
 import com.samleatherdale.trainwatch.presentation.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.trainwatch.presentation.theme.ColorVeryLate
 import com.samleatherdale.trainwatch.presentation.theme.Green500
+import com.samleatherdale.trainwatch.presentation.theme.TrainWatchTheme
 import com.samleatherdale.trainwatch.presentation.theme.getLineColor
 import com.samleatherdale.trainwatch.presentation.viewmodel.MockTripViewModel
 import com.samleatherdale.trainwatch.presentation.viewmodel.TripUiState
@@ -34,18 +35,20 @@ import java.time.format.FormatStyle
 
 @Composable
 fun TripListScreen(tripViewModel: TripViewModelInterface, navHostController: NavHostController) {
-    when (val uiState = tripViewModel.tripUiState) {
-        is TripUiState.Initial -> LoadingScreen()
-        is TripUiState.Success -> if (uiState.journeys.isNotEmpty()) {
-            TripList(tripViewModel = tripViewModel, uiState.journeys) { tripId ->
-                tripViewModel.selectTrip(tripId)
-                navHostController.popBackStack(
-                    route = MainActivityRoute.Main.route,
-                    inclusive = false
-                )
+    TrainWatchTheme {
+        when (val uiState = tripViewModel.tripUiState) {
+            is TripUiState.Initial -> LoadingScreen()
+            is TripUiState.Success -> if (uiState.journeys.isNotEmpty()) {
+                TripList(tripViewModel = tripViewModel, uiState.journeys) { tripId ->
+                    tripViewModel.selectTrip(tripId)
+                    navHostController.popBackStack(
+                        route = MainActivityRoute.Main.route,
+                        inclusive = false
+                    )
+                }
+            } else {
+                EmptyScreen()
             }
-        } else {
-            EmptyScreen()
         }
     }
 }

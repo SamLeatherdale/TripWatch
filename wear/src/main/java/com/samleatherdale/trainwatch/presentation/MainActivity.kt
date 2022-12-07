@@ -51,6 +51,7 @@ import com.samleatherdale.trainwatch.model.getTripPlannerResponseEarlyExample
 import com.samleatherdale.trainwatch.model.getTripPlannerResponseExample
 import com.samleatherdale.trainwatch.model.getTripPlannerResponseLateExample
 import com.samleatherdale.trainwatch.presentation.settings.SettingsActivity
+import com.samleatherdale.trainwatch.presentation.theme.ColorVeryLate
 import com.samleatherdale.trainwatch.presentation.theme.TrainWatchTheme
 import com.samleatherdale.trainwatch.presentation.theme.getLineColor
 import com.samleatherdale.trainwatch.presentation.viewmodel.MockTripViewModel
@@ -74,9 +75,7 @@ class MainActivity : ComponentActivity() {
         tripViewModel = TripViewModel(container.apiRepository, preferences)
         setContent {
             navController = rememberSwipeDismissableNavController()
-            TrainWatchTheme {
-                WearApp(tripViewModel = tripViewModel, navHostController = navController)
-            }
+            WearApp(tripViewModel = tripViewModel, navHostController = navController)
         }
     }
 
@@ -113,13 +112,15 @@ sealed class MainActivityRoute(val route: String) {
 
 @Composable
 fun TripViewScreen(tripViewModel: TripViewModelInterface, navHostController: NavHostController) {
-    Scaffold(
-        timeText = { TimeText() }
-    ) {
-        if (tripViewModel.lastRefresh != null) {
-            RefreshTimer(lastRefresh = tripViewModel.lastRefresh)
+    TrainWatchTheme {
+        Scaffold(
+            timeText = { TimeText() }
+        ) {
+            if (tripViewModel.lastRefresh != null) {
+                RefreshTimer(lastRefresh = tripViewModel.lastRefresh)
+            }
+            DetailsScreen(tripViewModel = tripViewModel, navHostController = navHostController)
         }
-        DetailsScreen(tripViewModel = tripViewModel, navHostController = navHostController)
     }
 }
 
@@ -186,6 +187,8 @@ fun DetailsScreen(
     val retryAction = { tripViewModel.getTrips() }
     val refreshIcon =
         if (tripViewModel.isError != null) CloudOff else Icons.Default.Refresh
+    val refreshBg =
+        if (tripViewModel.isError != null) ColorVeryLate.bg else MaterialTheme.colors.primary
     val uiState = tripViewModel.tripUiState
     var departureEst: ZonedDateTime? = null
     var arrival: ZonedDateTime? = null
@@ -206,11 +209,15 @@ fun DetailsScreen(
         ) {
             CompactButton(
                 onClick = retryAction,
-                enabled = !tripViewModel.isLoading
+                enabled = !tripViewModel.isLoading,
+                colors = ButtonDefaults.buttonColors(
+                    backgroundColor = refreshBg
+                )
             ) {
                 Icon(
                     imageVector = refreshIcon,
-                    contentDescription = "Refresh"
+                    contentDescription = "Refresh",
+                    modifier = Modifier.size(24.dp)
                 )
             }
             CompactButton(
@@ -240,6 +247,7 @@ fun DetailsScreen(
                 }
                 val firstLeg = journey.legs.first()
                 val lastLeg = journey.legs.last()
+                val lastLegTransport = if (journey.legs.size > 1) lastLeg.transportation else null
 
                 departureEst = journey.getDepartureEst()
                 arrival = journey.getArrivalEst()
@@ -251,7 +259,7 @@ fun DetailsScreen(
                         departureEst = departureEst,
                         departurePlanned = journey.getDeparturePlanned()
                     )
-                    StopName(name = journey.getToName(), transport = lastLeg.transportation)
+                    StopName(name = journey.getToName(), transport = lastLegTransport)
                 }
             } else {
                 EmptyScreen()
@@ -301,7 +309,7 @@ fun EmptyScreen() {
 }
 
 @Composable
-fun StopName(name: String, transport: TripPlannerTransportation) {
+fun StopName(name: String, transport: TripPlannerTransportation?) {
     BoxWithConstraints(
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -318,7 +326,7 @@ fun StopName(name: String, transport: TripPlannerTransportation) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            if (transport.resolveName().isNotEmpty()) {
+            if (transport != null && transport.resolveName().isNotEmpty()) {
                 Box(modifier = Modifier.padding(start = 8.dp)) {
                     LineIcon(transport = transport)
                 }
