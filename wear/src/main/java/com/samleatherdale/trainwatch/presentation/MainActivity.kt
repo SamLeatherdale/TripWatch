@@ -189,6 +189,7 @@ fun DetailsScreen(
         if (tripViewModel.isError != null) CloudOff else Icons.Default.Refresh
     val refreshBg =
         if (tripViewModel.isError != null) ColorVeryLate.bg else MaterialTheme.colors.primary
+    val iconModifier = Modifier.size(24.dp)
     val uiState = tripViewModel.tripUiState
     var departureEst: ZonedDateTime? = null
     var arrival: ZonedDateTime? = null
@@ -217,14 +218,18 @@ fun DetailsScreen(
                 Icon(
                     imageVector = refreshIcon,
                     contentDescription = "Refresh",
-                    modifier = Modifier.size(24.dp)
+                    modifier = iconModifier
                 )
             }
             CompactButton(
                 onClick = { tripViewModel.reverseTrip() },
                 enabled = !tripViewModel.isLoading
             ) {
-                Icon(imageVector = CompareArrowsVert, contentDescription = "Reverse")
+                Icon(
+                    imageVector = CompareArrowsVert,
+                    contentDescription = "Reverse",
+                    modifier = iconModifier
+                )
             }
         }
     }
@@ -283,12 +288,20 @@ fun DetailsScreen(
             CompactButton(
                 onClick = { navHostController.navigate(MainActivityRoute.TripList.route) },
             ) {
-                Icon(imageVector = tripListIcon, contentDescription = "Trip list")
+                Icon(
+                    imageVector = tripListIcon,
+                    contentDescription = "Trip list",
+                    modifier = iconModifier
+                )
             }
             CompactButton(onClick = {
                 context.startActivity(Intent(context, SettingsActivity::class.java))
             }) {
-                Icon(imageVector = Icons.Default.Settings, contentDescription = "Settings")
+                Icon(
+                    imageVector = Icons.Default.Settings,
+                    contentDescription = "Settings",
+                    modifier = iconModifier
+                )
             }
         }
     }
