@@ -33,11 +33,12 @@ interface SettingsViewModelInterface {
     var destinationStopId: String
     var destinationStopName: String
     var trainsOnly: Boolean
+    fun reverseTrip()
 }
 
 class SettingsViewModel(
     private val repo: TFNSWApiRepository,
-    preferences: Preferences
+    private val preferences: Preferences
 ) : ViewModel(), SettingsViewModelInterface {
     private val logTag = "StopFinderModel"
 
@@ -65,6 +66,18 @@ class SettingsViewModel(
         }
     }
 
+    override fun reverseTrip() {
+        preferences.reverseTrip()
+        refreshPreferences()
+    }
+
+    private fun refreshPreferences() {
+        originStopId = preferences.getOriginId()
+        originStopName = preferences.getOriginName()
+        destinationStopId = preferences.getDestinationId()
+        destinationStopName = preferences.getDestinationName()
+    }
+
     fun reset() {
         stopFinderState = StopFinderState.Initial
     }
@@ -77,4 +90,8 @@ class MockSettingsViewModel(
     override var destinationStopId: String = DEFAULT_DESTINATION_ID,
     override var destinationStopName: String = DEFAULT_DESTINATION_NAME,
     override var trainsOnly: Boolean = true
-) : SettingsViewModelInterface
+) : SettingsViewModelInterface {
+    override fun reverseTrip() {
+        TODO("Not yet implemented")
+    }
+}

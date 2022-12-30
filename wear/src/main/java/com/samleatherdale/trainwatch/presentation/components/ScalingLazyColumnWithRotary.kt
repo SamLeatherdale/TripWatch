@@ -87,11 +87,12 @@ fun Modifier.rsbScroll(
                 }
             }
         }
-        this.onRotaryScrollEvent {
-            channel.trySend(TimestampedDelta(it.uptimeMillis, it.verticalScrollPixels))
-            rsbScrollInProgress = true
-            true
-        }
+        this
+            .onRotaryScrollEvent {
+                channel.trySend(TimestampedDelta(it.uptimeMillis, it.verticalScrollPixels))
+                rsbScrollInProgress = true
+                true
+            }
             .focusRequester(focusRequester)
             .focusable()
     }
@@ -104,7 +105,7 @@ fun ScalingLazyColumnWithRotary(
     scalingParams: ScalingParams = ScalingLazyColumnDefaults.scalingParams(),
     reverseLayout: Boolean = false,
     snap: Boolean = true,
-    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+    horizontalAlignment: Alignment.Horizontal = Alignment.CenterHorizontally,
     verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(
         space = 4.dp,
         alignment = if (!reverseLayout) Alignment.Top else Alignment.Bottom

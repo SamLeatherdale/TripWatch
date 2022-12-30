@@ -55,15 +55,13 @@ class Preferences(activity: Activity) : PreferencesInterface {
 
     fun getSelectedTrip() = sharedPref.getString(PrefKey.SELECTED_TRIP.key, null)
 
-    fun reverseTrip() {
-        // We commit so that we can then fetch with the stations reversed
-        sharedPref.edit()
-            .putString(PrefKey.ORIGIN_ID.key, this.getDestinationId())
-            .putString(PrefKey.ORIGIN_NAME.key, this.getDestinationName())
-            .putString(PrefKey.DESTINATION_ID.key, this.getOriginId())
-            .putString(PrefKey.DESTINATION_NAME.key, this.getOriginName())
-            .commit()
-    }
+    // We commit so that we can then fetch with the stations reversed
+    fun reverseTrip() = sharedPref.edit()
+        .putString(PrefKey.ORIGIN_ID.key, this.getDestinationId())
+        .putString(PrefKey.ORIGIN_NAME.key, this.getDestinationName())
+        .putString(PrefKey.DESTINATION_ID.key, this.getOriginId())
+        .putString(PrefKey.DESTINATION_NAME.key, this.getOriginName())
+        .commit()
 
     override fun getEditor() = sharedPref.edit()
 }

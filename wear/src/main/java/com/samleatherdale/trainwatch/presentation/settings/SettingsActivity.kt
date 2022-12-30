@@ -18,6 +18,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,6 +49,7 @@ import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.samleatherdale.trainwatch.R
 import com.samleatherdale.trainwatch.data.AppContainer
 import com.samleatherdale.trainwatch.data.DefaultAppContainer
+import com.samleatherdale.trainwatch.materialicons.CompareArrowsVert
 import com.samleatherdale.trainwatch.model.getStopFinderResponseExample
 import com.samleatherdale.trainwatch.presentation.*
 import com.samleatherdale.trainwatch.presentation.components.ScalingLazyColumnWithRotary
@@ -183,6 +185,7 @@ private fun LandingScreen(
         R.string.label_destination,
         SettingsScreenRoute.Destination,
     )
+    val iconModifier = Modifier.size(24.dp)
     ScalingLazyColumnWithRotary(
         modifier = Modifier
             .fillMaxSize()
@@ -195,7 +198,15 @@ private fun LandingScreen(
                 modifier = modifier,
                 label = { Text(text = itemOrigin.name) },
                 secondaryLabel = { Text(text = model.originStopName) },
-                onClick = itemOrigin.clickHander
+                onClick = itemOrigin.clickHander,
+                colors = chipColors(backgroundColor = MaterialTheme.colors.surface),
+                icon = {
+                    Icon(
+                        imageVector = Icons.Default.LocationOn,
+                        contentDescription = itemOrigin.name,
+                        modifier = iconModifier
+                    )
+                },
             )
         }
         item {
@@ -203,7 +214,31 @@ private fun LandingScreen(
                 modifier = modifier,
                 label = { Text(text = itemDestination.name) },
                 secondaryLabel = { Text(text = model.destinationStopName) },
-                onClick = itemDestination.clickHander
+                onClick = itemDestination.clickHander,
+                colors = chipColors(backgroundColor = MaterialTheme.colors.surface),
+                icon = {
+                    Icon(
+                        imageVector = Icons.Default.LocationOn,
+                        contentDescription = itemDestination.name,
+                        modifier = iconModifier
+                    )
+                },
+            )
+        }
+        item {
+            Chip(
+                modifier = modifier,
+                label = { Text(text = "Reverse trip") },
+                icon = {
+                    Icon(
+                        imageVector = CompareArrowsVert,
+                        contentDescription = "Reverse trip",
+                        modifier = iconModifier
+                    )
+                },
+                onClick = {
+                    model.reverseTrip()
+                }
             )
         }
         item {
@@ -343,50 +378,77 @@ data class MenuItem(val name: String, val clickHander: () -> Unit)
 @Composable
 fun LandingScreenPreview() {
     val navController = rememberSwipeDismissableNavController()
-    LandingScreen(
-        preferences = object : PreferencesInterface {
-            override fun getValues(): PreferenceValues {
-                TODO("Not yet implemented")
-            }
+    TrainWatchTheme {
+        LandingScreen(
+            preferences = object : PreferencesInterface {
+                override fun getValues(): PreferenceValues {
+                    TODO("Not yet implemented")
+                }
 
-            override fun getEditor(): SharedPreferences.Editor {
-                TODO("Not yet implemented")
-            }
+                override fun getEditor(): SharedPreferences.Editor {
+                    TODO("Not yet implemented")
+                }
 
-        },
-        model = MockSettingsViewModel(),
-        navController = navController
-    )
+            },
+            model = MockSettingsViewModel(),
+            navController = navController
+        )
+    }
+
 }
 
 @Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
 @Composable
 fun StopSelectionPreviewEmpty() {
-    StopSelectionScreen(
-        model = MockSettingsViewModel(),
-        label = "Origin",
-        onSelect = { _: String, _: String -> },
-        onValueChange = { },
-        onValueEnter = { },
-        value = "",
-    )
+    TrainWatchTheme {
+        StopSelectionScreen(
+            model = MockSettingsViewModel(),
+            label = "Origin",
+            onSelect = { _: String, _: String -> },
+            onValueChange = { },
+            onValueEnter = { },
+            value = "",
+        )
+    }
+
+}
+
+@Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
+@Composable
+fun StopSelectionPreviewLoading() {
+    TrainWatchTheme {
+        StopSelectionScreen(
+            model = MockSettingsViewModel(
+                StopFinderState.Loading
+            ),
+            label = "Origin",
+            onSelect = { _: String, _: String -> },
+            onValueChange = { },
+            onValueEnter = { },
+            value = "",
+        )
+    }
+
 }
 
 @Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
 @Composable
 fun StopSelectionPreviewResults() {
-    StopSelectionScreen(
-        model = MockSettingsViewModel(
-            StopFinderState.Success(
-                StopFinderFilteredResponse(
-                    getStopFinderResponseExample(), 20
+    TrainWatchTheme {
+        StopSelectionScreen(
+            model = MockSettingsViewModel(
+                StopFinderState.Success(
+                    StopFinderFilteredResponse(
+                        getStopFinderResponseExample(), 20
+                    )
                 )
-            )
-        ),
-        label = "Origin",
-        onSelect = { _: String, _: String -> },
-        onValueChange = { },
-        onValueEnter = { },
-        value = "Parra",
-    )
+            ),
+            label = "Origin",
+            onSelect = { _: String, _: String -> },
+            onValueChange = { },
+            onValueEnter = { },
+            value = "Parra",
+        )
+    }
+
 }
