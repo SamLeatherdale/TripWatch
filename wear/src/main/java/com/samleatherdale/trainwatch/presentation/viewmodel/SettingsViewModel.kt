@@ -1,25 +1,30 @@
 package com.samleatherdale.trainwatch.presentation.viewmodel
 
+import android.Manifest
 import android.util.Log
+import androidx.activity.result.ActivityResultLauncher
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.content.PermissionChecker
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.samleatherdale.trainwatch.model.StopFinderLocation
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.Priority
+import com.samleatherdale.trainwatch.model.GenericStopFinderLocation
 import com.samleatherdale.trainwatch.network.TFNSWApiRepository
 import com.samleatherdale.trainwatch.presentation.*
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import java.io.IOException
 
-data class StopFinderFilteredResponse(
-    val locations: List<StopFinderLocation>,
+data class GenericStopFinderResponse(
+    val locations: List<GenericStopFinderLocation>,
     val initialLength: Int,
 )
 
 sealed interface StopFinderState {
-    data class Success(val response: StopFinderFilteredResponse) : StopFinderState
+    data class Success(val response: GenericStopFinderResponse) : StopFinderState
 
     data class Error(val e: Exception) : StopFinderState
     object Loading : StopFinderState
@@ -33,12 +38,20 @@ interface SettingsViewModelInterface {
     var destinationStopId: String
     var destinationStopName: String
     var trainsOnly: Boolean
+    var permissionDenied: Boolean
+    val checkGps: () -> Boolean
     fun reverseTrip()
+    fun initGetStopsByLocation()
 }
 
 class SettingsViewModel(
     private val repo: TFNSWApiRepository,
-    private val preferences: Preferences
+    private val preferences: Preferences,
+    private val permissionRequest: ActivityResultLauncher<Array<String>>,
+    private val checkPermission: () -> Int,
+    private val openAppSettings: () -> Unit,
+    override val checkGps: () -> Boolean,
+    private val locationProvider: FusedLocationProviderClient
 ) : ViewModel(), SettingsViewModelInterface {
     private val logTag = "StopFinderModel"
 
@@ -49,7 +62,7 @@ class SettingsViewModel(
     override var destinationStopId: String by mutableStateOf(preferences.getDestinationId())
     override var destinationStopName: String by mutableStateOf(preferences.getDestinationName())
     override var trainsOnly: Boolean by mutableStateOf(preferences.getTrainsOnly())
-
+    override var permissionDenied: Boolean by mutableStateOf(checkPermission() == PermissionChecker.PERMISSION_DENIED)
 
     fun getStops(search: String) {
         stopFinderState = StopFinderState.Loading
@@ -64,6 +77,69 @@ class SettingsViewModel(
                 StopFinderState.Error(e)
             }
         }
+    }
+
+    override fun initGetStopsByLocation() {
+        val permission = checkPermission()
+        permissionDenied = permission == PermissionChecker.PERMISSION_DENIED
+        if (permission == PermissionChecker.PERMISSION_GRANTED) {
+            getStopsByLocation()
+        } else {
+            permissionRequest.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
+        }
+    }
+
+    fun permissionResult(allowed: Boolean) {
+        permissionDenied = !allowed
+        if (allowed) {
+            getStopsByLocation()
+        }
+    }
+
+    private fun getStopsByLocation() {
+        stopFinderState = StopFinderState.Loading
+        try {
+            locationProvider.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
+                .addOnSuccessListener { location ->
+                    if (location != null) {
+                        Log.i("LocationPermission", "Successfully retrieved location")
+                        viewModelScope.launch {
+                            stopFinderState = try {
+                                StopFinderState.Success(
+                                    repo.getStopsByLocation(
+                                        location,
+                                        trainsOnly
+                                    )
+                                )
+                            } catch (e: IOException) {
+                                Log.e(logTag, e.toString())
+                                StopFinderState.Error(e)
+                            } catch (e: HttpException) {
+                                Log.e(logTag, e.toString())
+                                StopFinderState.Error(e)
+                            }
+                        }
+                    } else {
+                        stopFinderState =
+                            StopFinderState.Error(Exception("Unable to retrieve location."))
+                    }
+                }
+        } catch (e: SecurityException) {
+            // This shouldn't happen as we check for permissions above
+            Log.e(
+                "LocationPermission",
+                e.message ?: "Attempted to access location without permission"
+            )
+        }
+    }
+
+    fun deniedPermission() {
+        permissionDenied = true
     }
 
     override fun reverseTrip() {
@@ -89,9 +165,10 @@ class MockSettingsViewModel(
     override var originStopName: String = DEFAULT_ORIGIN_NAME,
     override var destinationStopId: String = DEFAULT_DESTINATION_ID,
     override var destinationStopName: String = DEFAULT_DESTINATION_NAME,
-    override var trainsOnly: Boolean = true
+    override var trainsOnly: Boolean = true,
+    override var permissionDenied: Boolean = false,
+    override var checkGps: () -> Boolean = { true }
 ) : SettingsViewModelInterface {
-    override fun reverseTrip() {
-        TODO("Not yet implemented")
-    }
+    override fun reverseTrip() {}
+    override fun initGetStopsByLocation() {}
 }

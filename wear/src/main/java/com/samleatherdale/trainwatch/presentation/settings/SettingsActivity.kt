@@ -6,10 +6,17 @@
 
 package com.samleatherdale.trainwatch.presentation.settings
 
+import android.Manifest
+import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -20,11 +27,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -43,13 +46,16 @@ import androidx.navigation.NavDestination
 import androidx.navigation.NavHostController
 import androidx.wear.compose.material.*
 import androidx.wear.compose.material.ChipDefaults.chipColors
-import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.SwipeDismissableNavHost
+import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
 import com.samleatherdale.trainwatch.R
 import com.samleatherdale.trainwatch.data.AppContainer
 import com.samleatherdale.trainwatch.data.DefaultAppContainer
 import com.samleatherdale.trainwatch.materialicons.CompareArrowsVert
+import com.samleatherdale.trainwatch.materialicons.LocationOff
 import com.samleatherdale.trainwatch.model.getStopFinderResponseExample
 import com.samleatherdale.trainwatch.presentation.*
 import com.samleatherdale.trainwatch.presentation.components.ScalingLazyColumnWithRotary
@@ -57,20 +63,62 @@ import com.samleatherdale.trainwatch.presentation.theme.TrainWatchTheme
 import com.samleatherdale.trainwatch.presentation.theme.getStationColor
 import com.samleatherdale.trainwatch.presentation.viewmodel.*
 
+
 class SettingsActivity : ComponentActivity() {
     private lateinit var preferences: Preferences
     private lateinit var navController: NavHostController
     private lateinit var container: AppContainer
     private lateinit var model: SettingsViewModel
+    private lateinit var fusedLocationClient: FusedLocationProviderClient
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         container = DefaultAppContainer()
         preferences = Preferences(this)
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+
+        val locationPermissionRequest = registerForActivityResult(
+            ActivityResultContracts.RequestMultiplePermissions()
+        ) { permissions ->
+            when {
+                permissions.getOrDefault(Manifest.permission.ACCESS_FINE_LOCATION, false) -> {
+                    model.permissionResult(true)
+                }
+                permissions.getOrDefault(Manifest.permission.ACCESS_COARSE_LOCATION, false) -> {
+                    model.permissionResult(true)
+                }
+                else -> {
+                    Toast.makeText(this, "Location permission denied!", Toast.LENGTH_SHORT).show()
+                    model.permissionResult(false)
+                }
+            }
+        }
+
+        val checkGps = { packageManager.hasSystemFeature(PackageManager.FEATURE_LOCATION_GPS) }
+        val checkLocationPermission = {
+            getPermissionStatus(
+                this,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            )
+        }
+        val openAppSettings = {
+            startActivity(Intent().apply {
+                action = Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+                data = Uri.fromParts("package", packageName, null)
+            })
+        }
+
         model = SettingsViewModel(
             container.apiRepository,
-            preferences = preferences
+            preferences = preferences,
+            permissionRequest = locationPermissionRequest,
+            checkGps = checkGps,
+            checkPermission = checkLocationPermission,
+            openAppSettings = openAppSettings,
+            locationProvider = fusedLocationClient
         )
+
+
         setContent {
             navController = rememberSwipeDismissableNavController()
             navController.addOnDestinationChangedListener { _: NavController, _: NavDestination, _: Bundle? ->
@@ -84,6 +132,8 @@ class SettingsActivity : ComponentActivity() {
         }
     }
 }
+
+val iconModifier = Modifier.size(24.dp)
 
 @Composable
 fun SettingsScreen(
@@ -185,7 +235,6 @@ private fun LandingScreen(
         R.string.label_destination,
         SettingsScreenRoute.Destination,
     )
-    val iconModifier = Modifier.size(24.dp)
     ScalingLazyColumnWithRotary(
         modifier = Modifier
             .fillMaxSize()
@@ -248,9 +297,11 @@ private fun LandingScreen(
                 onCheckedChange = {
                     model.trainsOnly = it
                     preferences.getEditor().putBoolean(PrefKey.TRAINS_ONLY.key, it).apply()
-                }, label = {
+                },
+                label = {
                     Text(text = "Trains only mode")
-                }, toggleControl = {
+                },
+                toggleControl = {
                     Icon(
                         imageVector = ToggleChipDefaults.switchIcon(
                             checked = model.trainsOnly
@@ -276,7 +327,9 @@ private fun StopSelectionScreen(
     val stopFinderState = model.stopFinderState
     val focusManager = LocalFocusManager.current
     ScalingLazyColumnWithRotary(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(color = MaterialTheme.colors.background),
         verticalArrangement = Arrangement.spacedBy(4.dp, alignment = Alignment.CenterVertically)
     ) {
         item {
@@ -318,6 +371,26 @@ private fun StopSelectionScreen(
                 }
             }
         }
+        if (model.checkGps()) {
+            item {
+                CompactChip(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = chipColors(backgroundColor = if (model.permissionDenied) MaterialTheme.colors.surface else MaterialTheme.colors.secondary),
+                    label = { Text(text = if (model.permissionDenied) "Location access denied" else "Use current location") },
+                    icon = {
+                        Icon(
+                            imageVector = if (model.permissionDenied) LocationOff else Icons.Default.LocationOn,
+                            contentDescription = "Location",
+                            modifier = iconModifier
+                        )
+                    },
+                    onClick = {
+                        model.initGetStopsByLocation()
+                    }
+                )
+            }
+        }
+
         when (stopFinderState) {
             is StopFinderState.Success ->
                 if (stopFinderState.response.locations.isEmpty()) {
@@ -338,7 +411,7 @@ private fun StopSelectionScreen(
                         val item = stopFinderState.response.locations[it]
                         Chip(
                             modifier = Modifier.fillMaxWidth(),
-                            colors = chipColors(backgroundColor = getStationColor(item.productClasses)),
+                            colors = chipColors(backgroundColor = getStationColor(item.transportModes)),
                             onClick = { onSelect(item.id, item.name) },
                             label = { Text(text = item.name) }
                         )
@@ -355,7 +428,7 @@ private fun StopSelectionScreen(
             is StopFinderState.Error ->
                 item {
                     Text(
-                        text = stringResource(R.string.loading_failed),
+                        text = stopFinderState.e.message ?: stringResource(R.string.loading_failed),
                         color = MaterialTheme.colors.error
                     )
                 }
@@ -402,7 +475,9 @@ fun LandingScreenPreview() {
 fun StopSelectionPreviewEmpty() {
     TrainWatchTheme {
         StopSelectionScreen(
-            model = MockSettingsViewModel(),
+            model = MockSettingsViewModel(
+                permissionDenied = true
+            ),
             label = "Origin",
             onSelect = { _: String, _: String -> },
             onValueChange = { },
@@ -428,7 +503,6 @@ fun StopSelectionPreviewLoading() {
             value = "",
         )
     }
-
 }
 
 @Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
@@ -438,7 +512,7 @@ fun StopSelectionPreviewResults() {
         StopSelectionScreen(
             model = MockSettingsViewModel(
                 StopFinderState.Success(
-                    StopFinderFilteredResponse(
+                    GenericStopFinderResponse(
                         getStopFinderResponseExample(), 20
                     )
                 )

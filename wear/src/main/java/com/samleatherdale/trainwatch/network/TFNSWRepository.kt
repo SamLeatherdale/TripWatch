@@ -1,8 +1,12 @@
 package com.samleatherdale.trainwatch.network
 
+import android.location.Location
 import android.util.Log
+import com.samleatherdale.trainwatch.model.GenericStopFinderLocation
+import com.samleatherdale.trainwatch.model.MutableStopFinderLocation
+import com.samleatherdale.trainwatch.model.TransportMode
 import com.samleatherdale.trainwatch.model.TripPlannerJourney
-import com.samleatherdale.trainwatch.presentation.viewmodel.StopFinderFilteredResponse
+import com.samleatherdale.trainwatch.presentation.viewmodel.GenericStopFinderResponse
 
 interface TFNSWApiRepository {
     suspend fun getTrips(
@@ -12,7 +16,11 @@ interface TFNSWApiRepository {
         trainsOnly: Boolean
     ): List<TripPlannerJourney>
 
-    suspend fun getStops(search: String, trainsOnly: Boolean): StopFinderFilteredResponse
+    suspend fun getStops(search: String, trainsOnly: Boolean): GenericStopFinderResponse
+    suspend fun getStopsByLocation(
+        location: Location,
+        trainsOnly: Boolean
+    ): GenericStopFinderResponse
 }
 
 const val TFNSWApiVersion = "10.4.18.18"
@@ -60,7 +68,7 @@ class NetworkTFNSWApiRepository(
         return journeys
     }
 
-    override suspend fun getStops(search: String, trainsOnly: Boolean): StopFinderFilteredResponse {
+    override suspend fun getStops(search: String, trainsOnly: Boolean): GenericStopFinderResponse {
         val response = apiService.getStops(
             mapOf(
                 "version" to TFNSWApiVersion,
@@ -79,8 +87,61 @@ class NetworkTFNSWApiRepository(
         }
         locations = locations.sortedByDescending { it.productClasses.size }
         Log.v("NetworkAPIRequest getStops", search)
-        return StopFinderFilteredResponse(
-            locations = locations,
+        return GenericStopFinderResponse(
+            locations = locations.map {
+                GenericStopFinderLocation(
+                    it.id,
+                    it.name,
+                    it.productClasses
+                )
+            },
+            initialLength = response.locations.size,
+        )
+    }
+
+    override suspend fun getStopsByLocation(
+        location: Location,
+        trainsOnly: Boolean
+    ): GenericStopFinderResponse {
+        val response = apiService.getStopsByLocation(
+            mapOf(
+                "version" to TFNSWApiVersion,
+                "outputFormat" to "rapidJSON",
+                "coordOutputFormat" to "EPSG:4326",
+                "coord" to "${location.longitude}:${location.latitude}:EPSG:4326",
+                "inclFilter" to "1",
+                "type_1" to "BUS_POINT",
+                "radius_1" to "500",
+            )
+        )
+        Log.v("NetworkAPIRequest getStopsByLocation", location.time.toString())
+        val locations = mutableMapOf<String, MutableStopFinderLocation>()
+        for (stop in response.locations) {
+            if (stop.properties == null) {
+                continue
+            }
+            val stopId = stop.properties.STOP_GLOBAL_ID
+            val name = stop.properties.STOP_NAME_WITH_PLACE
+            val loc =
+                locations[stopId] ?: MutableStopFinderLocation(stopId, name, mutableListOf())
+            if (!locations.containsKey(stopId)) {
+                locations[stopId] = loc
+            }
+            if (stopId.startsWith("G")) {
+                loc.transportModes.add(TransportMode.BUS.value)
+            } else if (name.contains("Station", true)) {
+                loc.transportModes.add(TransportMode.TRAIN.value)
+            }
+            if (stop.properties.STOP_AREA_NAME.startsWith("F")) {
+                loc.transportModes.add(TransportMode.FERRY.value)
+            }
+        }
+        var locList = locations.map { it.value }
+        if (trainsOnly) {
+            locList = locList.filter { it.transportModes.contains(TransportMode.TRAIN.value) }
+        }
+        return GenericStopFinderResponse(
+            locations = locList,
             initialLength = response.locations.size,
         )
     }

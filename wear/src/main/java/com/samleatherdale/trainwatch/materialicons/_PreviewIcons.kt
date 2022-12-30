@@ -19,6 +19,7 @@ val allIcons = listOf(
     ListCheck,
     ListCross,
     ListGo,
+    LocationOff,
     PlatformSign,
     Timelapse,
     Timer,
