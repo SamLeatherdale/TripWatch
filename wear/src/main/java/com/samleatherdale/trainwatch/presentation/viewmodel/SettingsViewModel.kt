@@ -98,6 +98,8 @@ class SettingsViewModel(
         permissionDenied = !allowed
         if (allowed) {
             getStopsByLocation()
+        } else if (checkPermission() == PermissionChecker.PERMISSION_DENIED_APP_OP) {
+            openAppSettings()
         }
     }
 
@@ -136,10 +138,6 @@ class SettingsViewModel(
                 e.message ?: "Attempted to access location without permission"
             )
         }
-    }
-
-    fun deniedPermission() {
-        permissionDenied = true
     }
 
     override fun reverseTrip() {
