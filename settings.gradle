@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "TrainWatch"
+rootProject.name = "TripWatch"
 include ':wear'

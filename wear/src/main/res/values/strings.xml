@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">TrainWatch</string>
+    <string name="app_name">TripWatch</string>
     <string name="loading_failed">Failed to load</string>
     <string name="retry">Retry</string>
     <string name="loading">Loading…</string>

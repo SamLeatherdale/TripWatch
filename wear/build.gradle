@@ -14,7 +14,7 @@ android {
     compileSdk 33
 
     defaultConfig {
-        applicationId "com.samleatherdale.trainwatch"
+        applicationId "com.samleatherdale.tripwatch"
         minSdk 28
         targetSdk 33
         versionCode 1
