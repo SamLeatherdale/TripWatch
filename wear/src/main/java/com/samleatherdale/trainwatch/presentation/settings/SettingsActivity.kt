@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.*
@@ -125,7 +126,10 @@ class SettingsActivity : ComponentActivity() {
             SettingsScreen(
                 preferences = preferences,
                 navController = navController,
-                model = model
+                model = model,
+                onClose = {
+                    finish()
+                }
             )
         }
     }
@@ -138,6 +142,7 @@ fun SettingsScreen(
     navController: NavHostController,
     preferences: Preferences,
     model: SettingsViewModel,
+    onClose: () -> Unit
 ) {
     var inputOrigin by remember { mutableStateOf("") }
     var inputDestination by remember { mutableStateOf("") }
@@ -155,7 +160,8 @@ fun SettingsScreen(
                     LandingScreen(
                         model = model,
                         preferences = preferences,
-                        navController = navController
+                        navController = navController,
+                        onClose = onClose
                     )
                 }
                 composable(
@@ -211,7 +217,8 @@ fun SettingsScreen(
 private fun LandingScreen(
     navController: NavHostController,
     preferences: PreferencesInterface,
-    model: SettingsViewModelInterface
+    model: SettingsViewModelInterface,
+    onClose: () -> Unit
 ) {
     val itemOrigin = menuNameAndCallback(
         navController = navController,
@@ -223,20 +230,38 @@ private fun LandingScreen(
         R.string.label_destination,
         SettingsScreenRoute.Destination,
     )
+    val surfaceBg = chipColors(backgroundColor = MaterialTheme.colors.surface)
+
     ScalingLazyColumnWithRotary(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colors.background),
-        verticalArrangement = Arrangement.spacedBy(4.dp, alignment = Alignment.CenterVertically)
+        verticalArrangement = Arrangement.spacedBy(4.dp, alignment = Alignment.CenterVertically),
+        state = rememberScalingLazyListState(2)
     ) {
         val modifier = Modifier.fillMaxWidth()
+        item(key = "settings_close") {
+            Chip(
+                modifier = modifier,
+                label = { Text(text = "Back to home") },
+                colors = surfaceBg,
+                icon = {
+                    Icon(
+                        imageVector = Icons.Default.ArrowBack,
+                        contentDescription = "Close",
+                        modifier = iconModifier
+                    )
+                },
+                onClick = onClose
+            )
+        }
         item(key = "settings_origin") {
             Chip(
                 modifier = modifier,
                 label = { Text(text = itemOrigin.name) },
                 secondaryLabel = { Text(text = model.originStopName) },
                 onClick = itemOrigin.clickHander,
-                colors = chipColors(backgroundColor = MaterialTheme.colors.surface),
+                colors = surfaceBg,
                 icon = {
                     Icon(
                         imageVector = Icons.Default.LocationOn,
@@ -252,7 +277,7 @@ private fun LandingScreen(
                 label = { Text(text = itemDestination.name) },
                 secondaryLabel = { Text(text = model.destinationStopName) },
                 onClick = itemDestination.clickHander,
-                colors = chipColors(backgroundColor = MaterialTheme.colors.surface),
+                colors = surfaceBg,
                 icon = {
                     Icon(
                         imageVector = Icons.Default.LocationOn,
@@ -496,7 +521,8 @@ fun LandingScreenPreview() {
 
             },
             model = MockSettingsViewModel(),
-            navController = navController
+            navController = navController,
+            onClose = { }
         )
     }
 
