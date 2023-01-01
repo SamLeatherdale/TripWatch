@@ -66,7 +66,7 @@ fun TripList(
         verticalArrangement = Arrangement.spacedBy(4.dp, alignment = Alignment.CenterVertically)
     ) {
         if (tripViewModel.selectedTrip != null) {
-            item {
+            item(key = "trip_list_clear") {
                 Chip(
                     onClick = { onSelectTrip(null) },
                     colors = ChipDefaults.chipColors(backgroundColor = ColorVeryLate.bg),
@@ -80,7 +80,7 @@ fun TripList(
                 )
             }
         } else {
-            item {
+            item(key = "trip_list_label") {
                 Text(text = "Choose a trip to watch")
             }
         }

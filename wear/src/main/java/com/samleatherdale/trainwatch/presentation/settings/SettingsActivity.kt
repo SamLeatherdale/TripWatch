@@ -230,7 +230,7 @@ private fun LandingScreen(
         verticalArrangement = Arrangement.spacedBy(4.dp, alignment = Alignment.CenterVertically)
     ) {
         val modifier = Modifier.fillMaxWidth()
-        item {
+        item(key = "settings_origin") {
             Chip(
                 modifier = modifier,
                 label = { Text(text = itemOrigin.name) },
@@ -246,7 +246,7 @@ private fun LandingScreen(
                 },
             )
         }
-        item {
+        item(key = "settings_destination") {
             Chip(
                 modifier = modifier,
                 label = { Text(text = itemDestination.name) },
@@ -262,7 +262,7 @@ private fun LandingScreen(
                 },
             )
         }
-        item {
+        item(key = "settings_reverse_trip") {
             Chip(
                 modifier = modifier,
                 label = { Text(text = "Reverse trip") },
@@ -278,7 +278,7 @@ private fun LandingScreen(
                 }
             )
         }
-        item {
+        item(key = "settings_trains_only") {
             ToggleChip(
                 modifier = modifier,
                 checked = model.trainsOnly,
@@ -397,10 +397,10 @@ private fun StopSelectionScreen(
             is StopFinderState.Success ->
                 if (stopFinderState.response.locations.isEmpty()) {
                     val align = TextAlign.Center
-                    item {
+                    item(key = "stop_no_results_title") {
                         Text(text = "No results found.", textAlign = align)
                     }
-                    item {
+                    item(key = "stop_no_results_subtitle") {
                         val flavourText = if (stopFinderState.response.initialLength == 0) {
                             "Check the spelling and try again."
                         } else {
@@ -415,7 +415,7 @@ private fun StopSelectionScreen(
                 }
             is StopFinderState.Initial -> {
                 if (model.recentStops.isNotEmpty()) {
-                    item {
+                    item(key = "stop_recents") {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 imageVector = History,
@@ -433,11 +433,11 @@ private fun StopSelectionScreen(
                 }
             }
             is StopFinderState.Loading ->
-                item {
+                item(key = "stop_results_loading") {
                     LoadingSpinner()
                 }
             is StopFinderState.Error ->
-                item {
+                item(key = "stop_results_error") {
                     Text(
                         text = stopFinderState.e.message ?: stringResource(R.string.loading_failed),
                         color = MaterialTheme.colors.error
