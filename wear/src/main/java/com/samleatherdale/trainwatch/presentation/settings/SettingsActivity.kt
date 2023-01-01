@@ -1,9 +1,3 @@
-/* While this template provides a good starting point for using Wear Compose, you can always
- * take a look at https://github.com/android/wear-os-samples/tree/main/ComposeStarter and
- * https://github.com/android/wear-os-samples/tree/main/ComposeAdvanced to find the most up to date
- * changes to the libraries and their usages.
- */
-
 package com.samleatherdale.trainwatch.presentation.settings
 
 import android.Manifest
@@ -32,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -41,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.NavHostController
@@ -55,7 +51,9 @@ import com.samleatherdale.trainwatch.R
 import com.samleatherdale.trainwatch.data.AppContainer
 import com.samleatherdale.trainwatch.data.DefaultAppContainer
 import com.samleatherdale.trainwatch.materialicons.CompareArrowsVert
+import com.samleatherdale.trainwatch.materialicons.History
 import com.samleatherdale.trainwatch.materialicons.LocationOff
+import com.samleatherdale.trainwatch.model.GenericStopFinderLocation
 import com.samleatherdale.trainwatch.model.getStopFinderResponseExample
 import com.samleatherdale.trainwatch.presentation.*
 import com.samleatherdale.trainwatch.presentation.components.ScalingLazyColumnWithRotary
@@ -122,7 +120,7 @@ class SettingsActivity : ComponentActivity() {
         setContent {
             navController = rememberSwipeDismissableNavController()
             navController.addOnDestinationChangedListener { _: NavController, _: NavDestination, _: Bundle? ->
-//                model.reset()
+                model.clearSearchedStops()
             }
             SettingsScreen(
                 preferences = preferences,
@@ -172,13 +170,8 @@ fun SettingsScreen(
                         onValueEnter = {
                             model.getStops(inputOrigin)
                         },
-                        onSelect = { id, name ->
-                            preferences.getEditor()
-                                .putString(PrefKey.ORIGIN_ID.key, id)
-                                .putString(PrefKey.ORIGIN_NAME.key, name)
-                                .apply()
-                            model.originStopId = id
-                            model.originStopName = name
+                        onSelect = {
+                            model.selectOrigin(it)
                             navController.popBackStack(
                                 route = SettingsScreenRoute.Landing.route,
                                 inclusive = false
@@ -199,13 +192,8 @@ fun SettingsScreen(
                         onValueEnter = {
                             model.getStops(inputDestination)
                         },
-                        onSelect = { id, name ->
-                            preferences.getEditor()
-                                .putString(PrefKey.DESTINATION_ID.key, id)
-                                .putString(PrefKey.DESTINATION_NAME.key, name)
-                                .apply()
-                            model.destinationStopId = id
-                            model.destinationStopName = name
+                        onSelect = {
+                            model.selectDestination(it)
                             navController.popBackStack(
                                 route = SettingsScreenRoute.Landing.route,
                                 inclusive = false
@@ -321,21 +309,33 @@ private fun StopSelectionScreen(
     value: String,
     onValueChange: (value: String) -> Unit,
     onValueEnter: () -> Unit,
-    onSelect: (id: String, name: String) -> Unit,
+    onSelect: (stop: GenericStopFinderLocation) -> Unit,
     model: SettingsViewModelInterface
 ) {
     val stopFinderState = model.stopFinderState
     val focusManager = LocalFocusManager.current
+    val listState = rememberScalingLazyListState()
+    val focusRequester = remember { FocusRequester() }
+    val hasGps = model.checkGps()
+
+    var staticListItemCount = 0
+    val keyLabel = "stop_label"
+    staticListItemCount++
+    val keyTextInput = "stop_text_input"
+    staticListItemCount++
+
     ScalingLazyColumnWithRotary(
         modifier = Modifier
             .fillMaxSize()
             .background(color = MaterialTheme.colors.background),
-        verticalArrangement = Arrangement.spacedBy(4.dp, alignment = Alignment.CenterVertically)
+        verticalArrangement = Arrangement.spacedBy(4.dp, alignment = Alignment.CenterVertically),
+        state = listState,
+        focusRequester = focusRequester
     ) {
-        item {
+        item(key = keyLabel) {
             Text(text = "Search for $label")
         }
-        item {
+        item(key = keyTextInput) {
             BasicTextField(
                 value = value,
                 onValueChange = onValueChange,
@@ -371,8 +371,10 @@ private fun StopSelectionScreen(
                 }
             }
         }
-        if (model.checkGps()) {
-            item {
+        if (hasGps) {
+            val keyLocation = "stop_location"
+            staticListItemCount++
+            item(key = keyLocation) {
                 CompactChip(
                     modifier = Modifier.fillMaxWidth(),
                     colors = chipColors(backgroundColor = if (model.permissionDenied) MaterialTheme.colors.surface else MaterialTheme.colors.secondary),
@@ -408,19 +410,28 @@ private fun StopSelectionScreen(
                     }
                 } else {
                     items(stopFinderState.response.locations.size) {
-                        val item = stopFinderState.response.locations[it]
-                        Chip(
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = chipColors(backgroundColor = getStationColor(item.transportModes)),
-                            onClick = { onSelect(item.id, item.name) },
-                            label = { Text(text = item.name) }
-                        )
+                        StopItem(stop = stopFinderState.response.locations[it], onSelect = onSelect)
                     }
                 }
-
-            is StopFinderState.Initial ->
-                item {
+            is StopFinderState.Initial -> {
+                if (model.recentStops.isNotEmpty()) {
+                    item {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = History,
+                                contentDescription = "Recent",
+                                modifier = Modifier
+                                    .padding(end = 4.dp)
+                                    .size(16.dp)
+                            )
+                            Text(text = "Recents", fontSize = 16.sp)
+                        }
+                    }
                 }
+                items(model.recentStops.size) {
+                    StopItem(stop = model.recentStops[it], onSelect = onSelect)
+                }
+            }
             is StopFinderState.Loading ->
                 item {
                     LoadingSpinner()
@@ -435,6 +446,27 @@ private fun StopSelectionScreen(
         }
     }
 
+    if (stopFinderState is StopFinderState.Success) {
+        LaunchedEffect(stopFinderState.timestamp) {
+            if (stopFinderState.response.locations.isNotEmpty()) {
+                listState.animateScrollToItem(staticListItemCount + 1, 0)
+                focusRequester.requestFocus()
+            }
+        }
+    }
+}
+
+@Composable
+private fun StopItem(
+    stop: GenericStopFinderLocation,
+    onSelect: (stop: GenericStopFinderLocation) -> Unit
+) {
+    Chip(
+        modifier = Modifier.fillMaxWidth(),
+        colors = chipColors(backgroundColor = getStationColor(stop.transportModes)),
+        onClick = { onSelect(stop) },
+        label = { Text(text = stop.name) }
+    )
 }
 
 @Composable
@@ -479,7 +511,7 @@ fun StopSelectionPreviewEmpty() {
                 permissionDenied = true
             ),
             label = "Origin",
-            onSelect = { _: String, _: String -> },
+            onSelect = { },
             onValueChange = { },
             onValueEnter = { },
             value = "",
@@ -497,7 +529,7 @@ fun StopSelectionPreviewLoading() {
                 StopFinderState.Loading
             ),
             label = "Origin",
-            onSelect = { _: String, _: String -> },
+            onSelect = { },
             onValueChange = { },
             onValueEnter = { },
             value = "",
@@ -518,7 +550,7 @@ fun StopSelectionPreviewResults() {
                 )
             ),
             label = "Origin",
-            onSelect = { _: String, _: String -> },
+            onSelect = { },
             onValueChange = { },
             onValueEnter = { },
             value = "Parra",

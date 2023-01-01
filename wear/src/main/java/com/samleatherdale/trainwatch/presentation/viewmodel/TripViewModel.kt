@@ -47,9 +47,13 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
     private val runnable = Runnable {
         getTrips()
     }
+    private var isTimerActive = false
 
     override fun getTrips() {
-        stopTimer()
+        if (!isTimerActive) {
+            return
+        }
+        unscheduleTimer()
         isLoading = true
         viewModelScope.launch {
             try {
@@ -71,9 +75,8 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
             }
             isLoading = false
             lastRefresh = LocalDateTime.now()
-            startTimer()
+            scheduleTimer()
         }
-
     }
 
     override fun reverseTrip() {
@@ -81,18 +84,28 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
         getTrips()
     }
 
-    fun stopTimer() {
+    fun enableTimerAndFetch() {
+        isTimerActive = true
+        getTrips()
+    }
+
+    fun disableTimer() {
+        isTimerActive = false
+        unscheduleTimer()
+    }
+
+    private fun scheduleTimer() {
+        unscheduleTimer()
+        handler.postDelayed(runnable, 30000)
+    }
+
+    private fun unscheduleTimer() {
         handler.removeCallbacks(runnable)
     }
 
     override fun selectTrip(tripId: String?) {
         selectedTrip = tripId
         preferences.getEditor().putString(PrefKey.SELECTED_TRIP.key, tripId).apply()
-    }
-
-    private fun startTimer() {
-        stopTimer()
-        handler.postDelayed(runnable, 30000)
     }
 }
 

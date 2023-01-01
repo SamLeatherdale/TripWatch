@@ -6,6 +6,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -17,9 +18,10 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.rotary.onRotaryScrollEvent
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.*
+import com.google.android.horologist.compose.rotaryinput.onRotaryInputAccumulated
+import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 
@@ -98,10 +100,29 @@ fun Modifier.rsbScroll(
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
+fun Modifier.rsbScrollInstant(
+    scrollableState: ScrollableState,
+    flingBehavior: FlingBehavior,
+    focusRequester: FocusRequester
+): Modifier = composed {
+    val coroutineScope = rememberCoroutineScope()
+    this
+        .onRotaryScrollEvent {
+            coroutineScope.launch {
+                scrollableState.scrollBy(it.verticalScrollPixels)
+            }
+            true
+        }
+        .focusRequester(focusRequester)
+        .focusable()
+}
+
 @Composable
 fun ScalingLazyColumnWithRotary(
     modifier: Modifier = Modifier,
     state: ScalingLazyListState = rememberScalingLazyListState(),
+    focusRequester: FocusRequester = FocusRequester(),
     scalingParams: ScalingParams = ScalingLazyColumnDefaults.scalingParams(),
     reverseLayout: Boolean = false,
     snap: Boolean = true,
@@ -116,12 +137,12 @@ fun ScalingLazyColumnWithRotary(
     val flingBehavior = if (snap) ScalingLazyColumnDefaults.snapFlingBehavior(
         state = state
     ) else ScrollableDefaults.flingBehavior()
-    val focusRequester = remember { FocusRequester() }
+    val focusRequesterRemember = remember { focusRequester }
     ScalingLazyColumn(
         modifier = modifier.rsbScroll(
             scrollableState = state,
             flingBehavior = flingBehavior,
-            focusRequester = focusRequester
+            focusRequester = focusRequesterRemember
         ),
         state = state,
         reverseLayout = reverseLayout,
@@ -133,6 +154,6 @@ fun ScalingLazyColumnWithRotary(
         content = content
     )
     LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
+        focusRequesterRemember.requestFocus()
     }
 }

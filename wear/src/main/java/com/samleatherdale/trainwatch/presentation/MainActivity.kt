@@ -8,6 +8,7 @@ package com.samleatherdale.trainwatch.presentation
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.core.Animatable
@@ -73,6 +74,7 @@ class MainActivity : ComponentActivity() {
         container = DefaultAppContainer()
         val preferences = Preferences(this)
         tripViewModel = TripViewModel(container.apiRepository, preferences)
+        tripViewModel.enableTimerAndFetch()
         setContent {
             navController = rememberSwipeDismissableNavController()
             WearApp(tripViewModel = tripViewModel, navHostController = navController)
@@ -81,12 +83,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        tripViewModel.getTrips()
+        tripViewModel.enableTimerAndFetch()
     }
 
     override fun onPause() {
         super.onPause()
-        tripViewModel.stopTimer()
+        tripViewModel.disableTimer()
     }
 }
 

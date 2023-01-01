@@ -12,11 +12,13 @@ import androidx.lifecycle.viewModelScope
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.Priority
 import com.samleatherdale.trainwatch.model.GenericStopFinderLocation
+import com.samleatherdale.trainwatch.model.TransportMode
 import com.samleatherdale.trainwatch.network.TFNSWApiRepository
 import com.samleatherdale.trainwatch.presentation.*
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import java.io.IOException
+import java.util.Date
 
 data class GenericStopFinderResponse(
     val locations: List<GenericStopFinderLocation>,
@@ -24,7 +26,10 @@ data class GenericStopFinderResponse(
 )
 
 sealed interface StopFinderState {
-    data class Success(val response: GenericStopFinderResponse) : StopFinderState
+    data class Success(
+        val response: GenericStopFinderResponse,
+        val timestamp: String = Date().time.toString()
+    ) : StopFinderState
 
     data class Error(val e: Exception) : StopFinderState
     object Loading : StopFinderState
@@ -38,6 +43,7 @@ interface SettingsViewModelInterface {
     var destinationStopId: String
     var destinationStopName: String
     var trainsOnly: Boolean
+    var recentStops: List<GenericStopFinderLocation>
     var permissionDenied: Boolean
     val checkGps: () -> Boolean
     fun reverseTrip()
@@ -62,6 +68,7 @@ class SettingsViewModel(
     override var destinationStopId: String by mutableStateOf(preferences.getDestinationId())
     override var destinationStopName: String by mutableStateOf(preferences.getDestinationName())
     override var trainsOnly: Boolean by mutableStateOf(preferences.getTrainsOnly())
+    override var recentStops: List<GenericStopFinderLocation> by mutableStateOf(preferences.getRecentStops())
     override var permissionDenied: Boolean by mutableStateOf(checkPermission() == PermissionChecker.PERMISSION_DENIED)
 
     fun getStops(search: String) {
@@ -145,6 +152,28 @@ class SettingsViewModel(
         refreshPreferences()
     }
 
+    fun selectOrigin(stop: GenericStopFinderLocation) {
+        preferences.getEditor()
+            .putString(PrefKey.ORIGIN_ID.key, stop.id)
+            .putString(PrefKey.ORIGIN_NAME.key, stop.name)
+            .apply()
+        originStopId = stop.id
+        originStopName = stop.name
+        recentStops = preferences.addRecentStop(stop)
+        clearSearchedStops()
+    }
+
+    fun selectDestination(stop: GenericStopFinderLocation) {
+        preferences.getEditor()
+            .putString(PrefKey.DESTINATION_ID.key, stop.id)
+            .putString(PrefKey.DESTINATION_NAME.key, stop.name)
+            .apply()
+        destinationStopId = stop.id
+        destinationStopName = stop.name
+        recentStops = preferences.addRecentStop(stop)
+        clearSearchedStops()
+    }
+
     private fun refreshPreferences() {
         originStopId = preferences.getOriginId()
         originStopName = preferences.getOriginName()
@@ -152,7 +181,7 @@ class SettingsViewModel(
         destinationStopName = preferences.getDestinationName()
     }
 
-    fun reset() {
+    fun clearSearchedStops() {
         stopFinderState = StopFinderState.Initial
     }
 }
@@ -164,6 +193,11 @@ class MockSettingsViewModel(
     override var destinationStopId: String = DEFAULT_DESTINATION_ID,
     override var destinationStopName: String = DEFAULT_DESTINATION_NAME,
     override var trainsOnly: Boolean = true,
+    override var recentStops: List<GenericStopFinderLocation> = listOf(
+        GenericStopFinderLocation("10000", "Central", listOf(TransportMode.TRAIN.value)),
+        GenericStopFinderLocation("10001", "Parramatta", listOf(TransportMode.TRAIN.value)),
+        GenericStopFinderLocation("10002", "Surry Hills", listOf(TransportMode.LIGHT_RAIL.value)),
+    ),
     override var permissionDenied: Boolean = false,
     override var checkGps: () -> Boolean = { true }
 ) : SettingsViewModelInterface {

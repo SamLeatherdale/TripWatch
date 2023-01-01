@@ -1,5 +1,8 @@
 package com.samleatherdale.trainwatch.model
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 open class GenericStopFinderLocation(
     val id: String,
     val name: String,
