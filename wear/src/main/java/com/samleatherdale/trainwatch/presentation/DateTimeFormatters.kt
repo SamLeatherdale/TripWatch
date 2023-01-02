@@ -19,7 +19,7 @@ fun getRelativeTimeString(
     val diff = Duration.between(now, compare)
     val hours = abs(diff.toHours())
     val minutes = abs(diff.toMinutes() % 60)
-    val upcoming = minutes > 0
+    val upcoming = !diff.isNegative
     val result = StringBuilder()
 
     if (hours == 0L && minutes == 0L && affix) {
@@ -49,12 +49,18 @@ fun getRelativeHours(
     return "$hours:${minutes.toString().padStart(2, '0')}"
 }
 
-data class DepartTimeInfo(val absTime: String, val relTime: String, val color: FgBgColor)
+data class RelativeTimeInfo(
+    val absTime: String,
+    val relTime: String,
+    val color: FgBgColor,
+    val isUpcoming: Boolean
+)
 
-fun getDepartTimeInfo(
+fun getRelativeTimeInfo(
     departureEst: ZonedDateTime,
     departurePlanned: ZonedDateTime
-): DepartTimeInfo {
+): RelativeTimeInfo {
+    val now = ZonedDateTime.now()
     val formatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
     val absTime = formatter.format(departureEst)
     val minutesLate = getMinsLate(planned = departurePlanned, estimated = departureEst)
@@ -64,10 +70,11 @@ fun getDepartTimeInfo(
         minutesLate < 0 -> ColorEarly
         else -> ColorOnTime
     }
-    return DepartTimeInfo(
+    return RelativeTimeInfo(
         absTime = absTime,
-        relTime = getRelativeTimeString(departureEst),
-        color = minsLateColor
+        relTime = getRelativeTimeString(departureEst, now = now),
+        color = minsLateColor,
+        isUpcoming = now.isBefore(departureEst)
     )
 }
 

@@ -5,9 +5,11 @@ import kotlinx.serialization.Serializable
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
+import java.time.ZonedDateTime
 
 @Serializable
 data class TripPlannerResponse(
+    val systemMessages: List<TripPlannerSystemMessage> = listOf(),
     val journeys: List<TripPlannerJourney> = listOf()
 )
 
@@ -30,6 +32,14 @@ data class TripPlannerJourney(
         return legs[0].transportation.properties?.RealtimeTripId
     }
 
+    fun getIdOrThrow(): String {
+        val id = legs[0].transportation.properties?.RealtimeTripId
+        if (id.isNullOrEmpty()) {
+            throw Exception("Missing Trip ID")
+        }
+        return id
+    }
+
     fun getFromName() = legs.first().origin.resolveName()
     fun getToName() = legs.last().destination.resolveName()
 
@@ -38,7 +48,51 @@ data class TripPlannerJourney(
     fun getDeparturePlanned() = parseApiDateTime(legs.first().origin.departureTimePlanned)
 
     fun getArrivalEst() = parseApiDateTime(legs.last().destination.arrivalTimeEstimated)
+
+    /**
+     * Gets the next leg of the journey that has not yet departed
+     */
+    fun getLiveLegInfo(time: ZonedDateTime = ZonedDateTime.now()): LiveLegInfo {
+        val nextIdx = legs.indexOfFirst {
+            val departureEst = parseApiDateTime(it.origin.departureTimeEstimated)
+            time.isBefore(departureEst)
+        }
+        if (nextIdx == -1) {
+            // We are on the last leg of the trip
+            return LiveLegInfo(
+                next = legs[legs.lastIndex],
+                future = null,
+                index = legs.lastIndex,
+                isLast = true,
+                onFinalLeg = true
+            )
+        }
+        if (nextIdx >= legs.lastIndex) {
+            // The next leg is the final leg of the trip
+            return LiveLegInfo(
+                next = legs[legs.lastIndex],
+                future = null,
+                index = nextIdx,
+                isLast = true
+            )
+        }
+        return LiveLegInfo(
+            next = legs[nextIdx],
+            future = legs[nextIdx + 1],
+            index = nextIdx,
+            isLast = false
+        )
+    }
 }
+
+data class LiveLegInfo(
+    val next: TripPlannerLeg,
+    val future: TripPlannerLeg?,
+    val index: Int,
+    val isFirst: Boolean = index == 0,
+    val isLast: Boolean,
+    val onFinalLeg: Boolean = false,
+)
 
 @Serializable
 data class TripPlannerLeg(

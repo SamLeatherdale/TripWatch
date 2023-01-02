@@ -2,20 +2,23 @@ package com.samleatherdale.trainwatch.network
 
 import android.location.Location
 import android.util.Log
-import com.samleatherdale.trainwatch.model.GenericStopFinderLocation
-import com.samleatherdale.trainwatch.model.MutableStopFinderLocation
-import com.samleatherdale.trainwatch.model.TransportMode
-import com.samleatherdale.trainwatch.model.TripPlannerJourney
+import com.samleatherdale.trainwatch.model.*
 import com.samleatherdale.trainwatch.presentation.viewmodel.GenericStopFinderResponse
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 interface TFNSWApiRepository {
     suspend fun getTrips(
         tripCount: Int,
         fromStop: String,
         toStop: String,
-        trainsOnly: Boolean
+        trainsOnly: Boolean,
+        savedTrip: SavedTripPlannerJourney? = null
     ): List<TripPlannerJourney>
 
+    suspend fun getTripsBySaved(savedTrip: SavedTripPlannerJourney): List<TripPlannerJourney>
     suspend fun getStops(search: String, trainsOnly: Boolean): GenericStopFinderResponse
     suspend fun getStopsByLocation(
         location: Location,
@@ -23,7 +26,9 @@ interface TFNSWApiRepository {
     ): GenericStopFinderResponse
 }
 
-const val TFNSWApiVersion = "10.4.18.18"
+const val TFNSWApiVersion = "10.5.17.3"
+const val SavedTripBufferMins = 10L
+const val SavedTripBufferCount = 4
 
 class NetworkTFNSWApiRepository(
     private val apiService: TFNSWApiService,
@@ -33,7 +38,8 @@ class NetworkTFNSWApiRepository(
         tripCount: Int,
         fromStop: String,
         toStop: String,
-        trainsOnly: Boolean
+        trainsOnly: Boolean,
+        savedTrip: SavedTripPlannerJourney?
     ): List<TripPlannerJourney> {
         Log.v("NetworkAPIRequest getTrips", "$fromStop -> $toStop")
         var options = mapOf(
@@ -57,8 +63,23 @@ class NetworkTFNSWApiRepository(
             )
             options = options + onlyTrainOptions
         }
+        if (savedTrip != null) {
+            val date =
+                LocalDateTime.ofInstant(
+                    Instant.ofEpochMilli(savedTrip.timestampEpochMilli),
+                    ZoneId.systemDefault()
+                ).minusMinutes(SavedTripBufferMins)
+            val dateStr = DateTimeFormatter.ofPattern("yyyyMMdd").format(date)
+            val timeStr = DateTimeFormatter.ofPattern("HHmm").format(date)
+            val dateTimeOptions = mapOf(
+                "depArrMacro" to "dep",
+                "itdDate" to dateStr,
+                "itdTime" to timeStr,
+            )
+            options = options + dateTimeOptions
+        }
         val response = apiService.getTrips(options)
-        val journeys = if (trainsOnly) {
+        val journeys = if (trainsOnly && !options.containsKey("itdDate")) {
             response.journeys.filter {
                 it.isDepartureInFuture()
             }
@@ -66,6 +87,16 @@ class NetworkTFNSWApiRepository(
             response.journeys
         }
         return journeys
+    }
+
+    override suspend fun getTripsBySaved(savedTrip: SavedTripPlannerJourney): List<TripPlannerJourney> {
+        return getTrips(
+            tripCount = SavedTripBufferCount,
+            fromStop = savedTrip.originId,
+            toStop = savedTrip.destinationId,
+            trainsOnly = savedTrip.trainsOnly,
+            savedTrip = savedTrip
+        )
     }
 
     override suspend fun getStops(search: String, trainsOnly: Boolean): GenericStopFinderResponse {

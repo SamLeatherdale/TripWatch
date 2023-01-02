@@ -3,6 +3,7 @@ package com.samleatherdale.trainwatch.presentation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.runtime.Composable
@@ -16,10 +17,13 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.wear.compose.material.*
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
+import com.google.android.horologist.compose.navscaffold.ScaffoldContext
 import com.samleatherdale.trainwatch.materialicons.ArriveLocation
 import com.samleatherdale.trainwatch.materialicons.PlatformSign
 import com.samleatherdale.trainwatch.materialicons.TransferWithinAStation
 import com.samleatherdale.trainwatch.materialicons.TripTime
+import com.samleatherdale.trainwatch.model.MockSavedTripPlannerJourney
+import com.samleatherdale.trainwatch.model.SavedTripPlannerJourney
 import com.samleatherdale.trainwatch.model.TripPlannerJourney
 import com.samleatherdale.trainwatch.model.getTripPlannerResponseExample
 import com.samleatherdale.trainwatch.presentation.components.ScalingLazyColumnWithRotary
@@ -34,18 +38,27 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 @Composable
-fun TripListScreen(tripViewModel: TripViewModelInterface, navHostController: NavHostController) {
+fun TripListScreen(
+    tripViewModel: TripViewModelInterface,
+    navHostController: NavHostController,
+    state: ScalingLazyListState = rememberScalingLazyListState()
+) {
     TrainWatchTheme {
-        when (val uiState = tripViewModel.tripUiState) {
+        when (val uiState = tripViewModel.tripListState) {
             is TripUiState.Initial -> LoadingScreen()
             is TripUiState.Success -> if (uiState.journeys.isNotEmpty()) {
-                TripList(tripViewModel = tripViewModel, uiState.journeys) { tripId ->
-                    tripViewModel.selectTrip(tripId)
-                    navHostController.popBackStack(
-                        route = MainActivityRoute.Main.route,
-                        inclusive = false
-                    )
-                }
+                TripList(
+                    tripViewModel = tripViewModel,
+                    journeys = uiState.journeys,
+                    onSelectTrip = {
+                        tripViewModel.selectTrip(it)
+                        navHostController.popBackStack(
+                            route = MainActivityRoute.Main.route,
+                            inclusive = false
+                        )
+                    },
+                    state = state
+                )
             } else {
                 EmptyScreen()
             }
@@ -57,15 +70,17 @@ fun TripListScreen(tripViewModel: TripViewModelInterface, navHostController: Nav
 fun TripList(
     tripViewModel: TripViewModelInterface,
     journeys: List<TripPlannerJourney>,
-    onSelectTrip: (id: String?) -> Unit
+    onSelectTrip: (trip: TripPlannerJourney?) -> Unit,
+    state: ScalingLazyListState
 ) {
     ScalingLazyColumnWithRotary(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colors.background),
-        verticalArrangement = Arrangement.spacedBy(4.dp, alignment = Alignment.CenterVertically)
+        verticalArrangement = Arrangement.spacedBy(4.dp, alignment = Alignment.CenterVertically),
+        state = state
     ) {
-        if (tripViewModel.selectedTrip != null) {
+        if (tripViewModel.savedTrip != null) {
             item(key = "trip_list_clear") {
                 Chip(
                     onClick = { onSelectTrip(null) },
@@ -88,10 +103,11 @@ fun TripList(
             val journey = journeys[idx]
             val tripId = journey.getId()
             val departTimeInfo =
-                getDepartTimeInfo(journey.getDepartureEst(), journey.getDeparturePlanned())
+                getRelativeTimeInfo(journey.getDepartureEst(), journey.getDeparturePlanned())
             val platform = getPlatformName(journey.getFromName()) ?: ""
+            val savedTrip = tripViewModel.savedTrip
             val border =
-                if (tripViewModel.selectedTrip != null && tripViewModel.selectedTrip == tripId) {
+                if (savedTrip != null && savedTrip.realtimeId == tripId) {
                     ChipDefaults.outlinedChipBorder(
                         borderColor = Green500,
                         borderWidth = 2.dp
@@ -104,7 +120,7 @@ fun TripList(
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {
                     if (tripId != null) {
-                        onSelectTrip(tripId)
+                        onSelectTrip(journey)
                     }
                 },
                 colors = ChipDefaults.chipColors(
@@ -209,7 +225,7 @@ fun TripListPreview() {
         tripViewModel = MockTripViewModel(
             TripUiState.Success(getTripPlannerResponseExample())
         ),
-        navHostController = rememberSwipeDismissableNavController()
+        navHostController = rememberSwipeDismissableNavController(),
     )
 }
 
@@ -220,7 +236,7 @@ fun TripListNoLivePreview() {
         tripViewModel = MockTripViewModel(
             TripUiState.Success(getTripPlannerResponseExample()),
             isError = Exception("Test"),
-            selectedTrip = "122V.959.133.12.A.8.74118085"
+            savedTrip = MockSavedTripPlannerJourney("122V.959.133.12.A.8.74118085")
         ),
         navHostController = rememberSwipeDismissableNavController()
     )

@@ -8,14 +8,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.samleatherdale.trainwatch.model.SavedTripPlannerJourney
 import com.samleatherdale.trainwatch.model.TripPlannerJourney
 import com.samleatherdale.trainwatch.network.TFNSWApiRepository
 import com.samleatherdale.trainwatch.presentation.PrefKey
 import com.samleatherdale.trainwatch.presentation.Preferences
+import com.samleatherdale.trainwatch.presentation.parseApiDateTime
+import com.samleatherdale.trainwatch.presentation.setIsNavigation
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import java.io.IOException
 import java.time.LocalDateTime
+import java.time.ZonedDateTime
 
 sealed interface TripUiState {
     data class Success(val journeys: List<TripPlannerJourney>) : TripUiState
@@ -23,31 +27,40 @@ sealed interface TripUiState {
 }
 
 interface TripViewModelInterface {
-    var tripUiState: TripUiState
+    var tripListState: TripUiState
+    var tripTrackState: TripUiState
     var isLoading: Boolean
     var isError: Exception?
     var lastRefresh: LocalDateTime?
-    var selectedTrip: String?
+    var savedTrip: SavedTripPlannerJourney?
+    var isNavigation: Boolean
+    val testOverrideNavTime: ZonedDateTime?
     fun getTrips()
     fun reverseTrip()
-    fun selectTrip(tripId: String?)
+    fun toggleIsNavigation()
+    fun selectTrip(trip: TripPlannerJourney?)
 }
 
 class TripViewModel(private val repo: TFNSWApiRepository, private val preferences: Preferences) :
     ViewModel(), TripViewModelInterface {
     private val logTag = "TripViewModel"
+    private val tripListCount = 10
 
     /** The mutable State that stores the status of the most recent request */
-    override var tripUiState: TripUiState by mutableStateOf(TripUiState.Initial)
+    override var tripListState: TripUiState by mutableStateOf(TripUiState.Initial)
+    override var tripTrackState: TripUiState by mutableStateOf(TripUiState.Initial)
     override var isLoading: Boolean by mutableStateOf(true)
     override var isError: Exception? by mutableStateOf(null)
     override var lastRefresh: LocalDateTime? by mutableStateOf(null)
-    override var selectedTrip: String? by mutableStateOf(preferences.getSelectedTrip())
+    override var savedTrip: SavedTripPlannerJourney? by mutableStateOf(preferences.getSelectedTrip())
+    override var isNavigation: Boolean by mutableStateOf(preferences.getIsNavigation())
+    override val testOverrideNavTime: ZonedDateTime? = null
     private val handler = Handler(Looper.getMainLooper())
     private val runnable = Runnable {
         getTrips()
     }
     private var isTimerActive = false
+    var isTripList = false
 
     override fun getTrips() {
         if (!isTimerActive) {
@@ -57,14 +70,23 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
         isLoading = true
         viewModelScope.launch {
             try {
-                tripUiState = TripUiState.Success(
-                    repo.getTrips(
-                        tripCount = 4,
-                        fromStop = preferences.getOriginId(),
-                        toStop = preferences.getDestinationId(),
-                        trainsOnly = preferences.getTrainsOnly()
+                val localSavedTrip = savedTrip
+                if (isNavigation && localSavedTrip != null && !isTripList) {
+                    tripTrackState = TripUiState.Success(
+                        repo.getTripsBySaved(
+                            savedTrip = localSavedTrip
+                        )
                     )
-                )
+                } else {
+                    tripListState = TripUiState.Success(
+                        repo.getTrips(
+                            tripCount = tripListCount,
+                            fromStop = preferences.getOriginId(),
+                            toStop = preferences.getDestinationId(),
+                            trainsOnly = preferences.getTrainsOnly()
+                        )
+                    )
+                }
                 isError = null
             } catch (e: IOException) {
                 Log.e(logTag, e.toString())
@@ -81,7 +103,25 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
 
     override fun reverseTrip() {
         preferences.reverseTrip()
+        refreshPreferences()
         getTrips()
+    }
+
+    override fun toggleIsNavigation() {
+        isNavigation = !isNavigation
+        tripTrackState = TripUiState.Initial
+        tripListState = TripUiState.Initial
+        preferences.getEditor().setIsNavigation(isNavigation).apply()
+        getTrips()
+    }
+
+    fun refreshPreferences() {
+        savedTrip = preferences.getSelectedTrip()
+        isNavigation = preferences.getIsNavigation()
+        if (savedTrip == null) {
+            // Don't show stale trip tracker data
+            tripTrackState = TripUiState.Initial
+        }
     }
 
     fun enableTimerAndFetch() {
@@ -103,20 +143,37 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
         handler.removeCallbacks(runnable)
     }
 
-    override fun selectTrip(tripId: String?) {
-        selectedTrip = tripId
-        preferences.getEditor().putString(PrefKey.SELECTED_TRIP.key, tripId).apply()
+    override fun selectTrip(trip: TripPlannerJourney?) {
+        if (trip == null) {
+            savedTrip = null
+            isNavigation = false
+            preferences.getEditor().setIsNavigation(isNavigation).apply()
+        } else {
+            val startTime = parseApiDateTime(trip.legs[0].origin.departureTimePlanned)
+            savedTrip = SavedTripPlannerJourney(
+                originId = preferences.getOriginId(),
+                destinationId = preferences.getDestinationId(),
+                trainsOnly = preferences.getTrainsOnly(),
+                realtimeId = trip.getIdOrThrow(),
+                timestampEpochMilli = startTime.toInstant().toEpochMilli()
+            )
+        }
+        preferences.selectTrip(savedTrip)
     }
 }
 
 class MockTripViewModel(
-    override var tripUiState: TripUiState,
-    override var isLoading: Boolean = tripUiState == TripUiState.Initial,
+    override var tripListState: TripUiState,
+    override var tripTrackState: TripUiState = tripListState,
+    override var isLoading: Boolean = tripListState == TripUiState.Initial,
     override var isError: Exception? = null,
     override var lastRefresh: LocalDateTime? = LocalDateTime.now(),
-    override var selectedTrip: String? = null
+    override var savedTrip: SavedTripPlannerJourney? = null,
+    override var isNavigation: Boolean = false,
+    override val testOverrideNavTime: ZonedDateTime? = null
 ) : TripViewModelInterface {
     override fun getTrips() {}
     override fun reverseTrip() {}
-    override fun selectTrip(tripId: String?) {}
+    override fun toggleIsNavigation() {}
+    override fun selectTrip(trip: TripPlannerJourney?) {}
 }

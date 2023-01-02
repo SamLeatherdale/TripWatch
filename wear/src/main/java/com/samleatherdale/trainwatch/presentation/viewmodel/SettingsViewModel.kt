@@ -153,21 +153,14 @@ class SettingsViewModel(
     }
 
     fun selectOrigin(stop: GenericStopFinderLocation) {
-        preferences.getEditor()
-            .putString(PrefKey.ORIGIN_ID.key, stop.id)
-            .putString(PrefKey.ORIGIN_NAME.key, stop.name)
-            .apply()
-        originStopId = stop.id
+        preferences.setOrigin(stop)
         originStopName = stop.name
         recentStops = preferences.addRecentStop(stop)
         clearSearchedStops()
     }
 
     fun selectDestination(stop: GenericStopFinderLocation) {
-        preferences.getEditor()
-            .putString(PrefKey.DESTINATION_ID.key, stop.id)
-            .putString(PrefKey.DESTINATION_NAME.key, stop.name)
-            .apply()
+        preferences.setDestination(stop)
         destinationStopId = stop.id
         destinationStopName = stop.name
         recentStops = preferences.addRecentStop(stop)

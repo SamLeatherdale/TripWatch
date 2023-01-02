@@ -48,6 +48,8 @@ import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
+import com.google.android.horologist.compose.navscaffold.WearNavScaffold
+import com.google.android.horologist.compose.navscaffold.scalingLazyColumnComposable
 import com.samleatherdale.trainwatch.R
 import com.samleatherdale.trainwatch.data.AppContainer
 import com.samleatherdale.trainwatch.data.DefaultAppContainer
@@ -120,8 +122,10 @@ class SettingsActivity : ComponentActivity() {
 
         setContent {
             navController = rememberSwipeDismissableNavController()
-            navController.addOnDestinationChangedListener { _: NavController, _: NavDestination, _: Bundle? ->
-                model.clearSearchedStops()
+            LaunchedEffect(Unit) {
+                navController.addOnDestinationChangedListener { _: NavController, _: NavDestination, _: Bundle? ->
+                    model.clearSearchedStops()
+                }
             }
             SettingsScreen(
                 preferences = preferences,
@@ -149,25 +153,29 @@ fun SettingsScreen(
 
     TrainWatchTheme {
         Scaffold {
-            SwipeDismissableNavHost(
+            WearNavScaffold(
                 navController = navController,
                 startDestination = SettingsScreenRoute.Landing.route,
                 modifier = Modifier.background(MaterialTheme.colors.background)
             ) {
-                composable(
-                    route = SettingsScreenRoute.Landing.route
+                scalingLazyColumnComposable(
+                    route = SettingsScreenRoute.Landing.route,
+                    scrollStateBuilder = { ScalingLazyListState() }
                 ) {
                     LandingScreen(
                         model = model,
                         preferences = preferences,
                         navController = navController,
-                        onClose = onClose
+                        onClose = onClose,
+                        state = it.scrollableState
                     )
                 }
-                composable(
-                    route = SettingsScreenRoute.Origin.route
+                scalingLazyColumnComposable(
+                    route = SettingsScreenRoute.Origin.route,
+                    scrollStateBuilder = { ScalingLazyListState() },
                 ) {
                     StopSelectionScreen(
+                        state = it.scrollableState,
                         label = stringResource(R.string.label_origin),
                         value = inputOrigin,
                         onValueChange = { search ->
@@ -186,10 +194,12 @@ fun SettingsScreen(
                         model = model
                     )
                 }
-                composable(
-                    route = SettingsScreenRoute.Destination.route
+                scalingLazyColumnComposable(
+                    route = SettingsScreenRoute.Destination.route,
+                    scrollStateBuilder = { ScalingLazyListState() },
                 ) {
                     StopSelectionScreen(
+                        state = it.scrollableState,
                         label = stringResource(R.string.label_destination),
                         value = inputDestination,
                         onValueChange = { search ->
@@ -216,6 +226,7 @@ fun SettingsScreen(
 @Composable
 private fun LandingScreen(
     navController: NavHostController,
+    state: ScalingLazyListState = rememberScalingLazyListState(),
     preferences: PreferencesInterface,
     model: SettingsViewModelInterface,
     onClose: () -> Unit
@@ -237,7 +248,7 @@ private fun LandingScreen(
             .fillMaxSize()
             .background(MaterialTheme.colors.background),
         verticalArrangement = Arrangement.spacedBy(4.dp, alignment = Alignment.CenterVertically),
-        state = rememberScalingLazyListState(2)
+        state = state
     ) {
         val modifier = Modifier.fillMaxWidth()
         item(key = "settings_close") {
@@ -330,6 +341,7 @@ private fun LandingScreen(
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun StopSelectionScreen(
+    state: ScalingLazyListState = rememberScalingLazyListState(),
     label: String,
     value: String,
     onValueChange: (value: String) -> Unit,
@@ -339,7 +351,6 @@ private fun StopSelectionScreen(
 ) {
     val stopFinderState = model.stopFinderState
     val focusManager = LocalFocusManager.current
-    val listState = rememberScalingLazyListState()
     val focusRequester = remember { FocusRequester() }
     val hasGps = model.checkGps()
 
@@ -354,7 +365,7 @@ private fun StopSelectionScreen(
             .fillMaxSize()
             .background(color = MaterialTheme.colors.background),
         verticalArrangement = Arrangement.spacedBy(4.dp, alignment = Alignment.CenterVertically),
-        state = listState,
+        state = state,
         focusRequester = focusRequester
     ) {
         item(key = keyLabel) {
@@ -474,7 +485,7 @@ private fun StopSelectionScreen(
     if (stopFinderState is StopFinderState.Success) {
         LaunchedEffect(stopFinderState.timestamp) {
             if (stopFinderState.response.locations.isNotEmpty()) {
-                listState.animateScrollToItem(staticListItemCount + 1, 0)
+                state.animateScrollToItem(staticListItemCount + 1, 0)
                 focusRequester.requestFocus()
             }
         }

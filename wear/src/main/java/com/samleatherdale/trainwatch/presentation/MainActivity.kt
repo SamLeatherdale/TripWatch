@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -37,24 +38,22 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import androidx.navigation.NavController
+import androidx.navigation.NavDestination
 import androidx.navigation.NavHostController
 import androidx.wear.compose.foundation.*
 import androidx.wear.compose.material.*
-import androidx.wear.compose.navigation.SwipeDismissableNavHost
 import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
+import com.google.android.horologist.compose.navscaffold.WearNavScaffold
+import com.google.android.horologist.compose.navscaffold.scalingLazyColumnComposable
 import com.samleatherdale.trainwatch.R
 import com.samleatherdale.trainwatch.data.AppContainer
 import com.samleatherdale.trainwatch.data.DefaultAppContainer
 import com.samleatherdale.trainwatch.materialicons.*
-import com.samleatherdale.trainwatch.model.TripPlannerTransportation
-import com.samleatherdale.trainwatch.model.getTripPlannerResponseEarlyExample
-import com.samleatherdale.trainwatch.model.getTripPlannerResponseExample
-import com.samleatherdale.trainwatch.model.getTripPlannerResponseLateExample
+import com.samleatherdale.trainwatch.model.*
 import com.samleatherdale.trainwatch.presentation.settings.SettingsActivity
-import com.samleatherdale.trainwatch.presentation.theme.ColorVeryLate
-import com.samleatherdale.trainwatch.presentation.theme.TrainWatchTheme
-import com.samleatherdale.trainwatch.presentation.theme.getLineColor
+import com.samleatherdale.trainwatch.presentation.theme.*
 import com.samleatherdale.trainwatch.presentation.viewmodel.MockTripViewModel
 import com.samleatherdale.trainwatch.presentation.viewmodel.TripUiState
 import com.samleatherdale.trainwatch.presentation.viewmodel.TripViewModel
@@ -77,12 +76,19 @@ class MainActivity : ComponentActivity() {
         tripViewModel.enableTimerAndFetch()
         setContent {
             navController = rememberSwipeDismissableNavController()
+            LaunchedEffect(Unit) {
+                navController.addOnDestinationChangedListener { _: NavController, dest: NavDestination, _: Bundle? ->
+                    tripViewModel.isTripList = dest.route == MainActivityRoute.TripList.route
+                    tripViewModel.getTrips()
+                }
+            }
             WearApp(tripViewModel = tripViewModel, navHostController = navController)
         }
     }
 
     override fun onResume() {
         super.onResume()
+        tripViewModel.refreshPreferences()
         tripViewModel.enableTimerAndFetch()
     }
 
@@ -92,17 +98,30 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+data class LegInfo(
+    var name: String,
+    var transport: TripPlannerTransportation?,
+    var icon: ImageVector
+)
+
 @Composable
 fun WearApp(navHostController: NavHostController, tripViewModel: TripViewModelInterface) {
-    SwipeDismissableNavHost(
+    WearNavScaffold(
         navController = navHostController,
         startDestination = MainActivityRoute.Main.route
     ) {
         composable(route = MainActivityRoute.Main.route) {
             TripViewScreen(tripViewModel = tripViewModel, navHostController = navHostController)
         }
-        composable(route = MainActivityRoute.TripList.route) {
-            TripListScreen(tripViewModel = tripViewModel, navHostController = navHostController)
+        scalingLazyColumnComposable(
+            route = MainActivityRoute.TripList.route,
+            scrollStateBuilder = { ScalingLazyListState() }
+        ) {
+            TripListScreen(
+                tripViewModel = tripViewModel,
+                navHostController = navHostController,
+                state = it.scrollableState
+            )
         }
     }
 }
@@ -115,14 +134,10 @@ sealed class MainActivityRoute(val route: String) {
 @Composable
 fun TripViewScreen(tripViewModel: TripViewModelInterface, navHostController: NavHostController) {
     TrainWatchTheme {
-        Scaffold(
-            timeText = { TimeText() }
-        ) {
-            if (tripViewModel.lastRefresh != null) {
-                RefreshTimer(lastRefresh = tripViewModel.lastRefresh)
-            }
-            DetailsScreen(tripViewModel = tripViewModel, navHostController = navHostController)
+        if (tripViewModel.lastRefresh != null) {
+            RefreshTimer(lastRefresh = tripViewModel.lastRefresh)
         }
+        DetailsScreen(model = tripViewModel, navHostController = navHostController)
     }
 }
 
@@ -146,17 +161,6 @@ fun BottomTimeText(depart: ZonedDateTime, arrive: ZonedDateTime) {
         modifier = Modifier.padding(bottom = 4.dp)
     ) {
         curvedRow {
-            curvedComposable {
-                Icon(
-                    imageVector = ArriveLocation,
-                    contentDescription = "Arrive",
-                    modifier = iconModifier
-                )
-            }
-            curvedText(
-                text = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).format(arrive),
-                fontSize = 12.sp,
-            )
             curvedComposable(
                 modifier = CurvedModifier.padding(
                     outer = 0.dp,
@@ -175,6 +179,17 @@ fun BottomTimeText(depart: ZonedDateTime, arrive: ZonedDateTime) {
                 text = getRelativeTimeString(arrive, depart, false),
                 fontSize = 12.sp,
             )
+            curvedComposable {
+                Icon(
+                    imageVector = ArriveLocation,
+                    contentDescription = "Arrive",
+                    modifier = iconModifier
+                )
+            }
+            curvedText(
+                text = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).format(arrive),
+                fontSize = 12.sp,
+            )
         }
     }
 
@@ -182,18 +197,21 @@ fun BottomTimeText(depart: ZonedDateTime, arrive: ZonedDateTime) {
 
 @Composable
 fun DetailsScreen(
-    tripViewModel: TripViewModelInterface,
+    model: TripViewModelInterface,
     navHostController: NavHostController
 ) {
     val context = LocalContext.current
-    val retryAction = { tripViewModel.getTrips() }
-    val refreshIcon =
-        if (tripViewModel.isError != null) CloudOff else Icons.Default.Refresh
-    val refreshBg =
-        if (tripViewModel.isError != null) ColorVeryLate.bg else MaterialTheme.colors.primary
+    val retryAction = { model.getTrips() }
+    val refreshIcon = if (model.isError != null) CloudOff else Icons.Default.Refresh
+    val refreshBg = if (model.isError != null) ColorVeryLate.bg else MaterialTheme.colors.primary
     val iconModifier = Modifier.size(24.dp)
-    val uiState = tripViewModel.tripUiState
-    var departureEst: ZonedDateTime? = null
+
+    @Composable
+    fun iconButtonColors(color: Color? = null) =
+        ButtonDefaults.primaryButtonColors(backgroundColor = color ?: MaterialTheme.colors.primary)
+
+    val uiState = if (model.isNavigation) model.tripTrackState else model.tripListState
+    var tripDurationStart: ZonedDateTime? = null
     var arrival: ZonedDateTime? = null
     var tripListIcon = ListGo
 
@@ -212,9 +230,9 @@ fun DetailsScreen(
         ) {
             CompactButton(
                 onClick = retryAction,
-                enabled = !tripViewModel.isLoading,
-                colors = ButtonDefaults.buttonColors(
-                    backgroundColor = refreshBg
+                enabled = !model.isLoading,
+                colors = iconButtonColors(
+                    color = refreshBg
                 )
             ) {
                 Icon(
@@ -224,8 +242,9 @@ fun DetailsScreen(
                 )
             }
             CompactButton(
-                onClick = { tripViewModel.reverseTrip() },
-                enabled = !tripViewModel.isLoading
+                onClick = { model.reverseTrip() },
+                enabled = !model.isLoading,
+                colors = iconButtonColors()
             ) {
                 Icon(
                     imageVector = CompareArrowsVert,
@@ -241,32 +260,79 @@ fun DetailsScreen(
         is TripUiState.Success ->
             if (uiState.journeys.isNotEmpty()) {
                 var journey = uiState.journeys.first()
-                if (tripViewModel.selectedTrip != null) {
+
+                // First, check which trip we're taking
+                val savedTrip = model.savedTrip
+                if (savedTrip != null) {
                     val selectedTrip = uiState.journeys.find {
-                        it.getId() == tripViewModel.selectedTrip
+                        it.getId() == savedTrip.realtimeId
                     }
-                    if (selectedTrip != null) {
-                        journey = selectedTrip
-                        tripListIcon = ListCheck
-                    } else {
+                    if (selectedTrip == null) {
                         tripListIcon = ListCross
+                    } else {
+                        tripListIcon = ListCheck
+                        journey = selectedTrip
                     }
                 }
-                val firstLeg = journey.legs.first()
-                val lastLeg = journey.legs.last()
-                val lastLegTransport = if (journey.legs.size > 1) lastLeg.transportation else null
 
-                departureEst = journey.getDepartureEst()
+                // Default to trip overview mode
+                val currentLeg = journey.legs.first()
+                val lastLeg = journey.legs.last()
+                var onFinalLeg = false
+
+                val fromInfo = LegInfo(
+                    name = journey.getFromName(),
+                    transport = currentLeg.transportation,
+                    icon = LineStart
+                )
+                val toInfo = LegInfo(
+                    name = journey.getToName(),
+                    transport = if (journey.legs.size > 1) lastLeg.transportation else null,
+                    icon = LineEnd
+                )
+                var timeEst = journey.getDepartureEst()
+                var timePlan = journey.getDeparturePlanned()
+
+                tripDurationStart = journey.getDepartureEst()
                 arrival = journey.getArrivalEst()
 
+                // If navigation is on, use turn by turn navigation mode
+                if (model.isNavigation) {
+                    val currentLegInfo =
+                        journey.getLiveLegInfo(model.testOverrideNavTime ?: ZonedDateTime.now())
+                    val nextLeg = currentLegInfo.next
+                    val futureLeg = currentLegInfo.future
+
+                    tripDurationStart = ZonedDateTime.now()
+                    fromInfo.name = nextLeg.origin.resolveName()
+                    fromInfo.transport = nextLeg.transportation
+                    toInfo.name = nextLeg.destination.resolveName()
+                    toInfo.transport = futureLeg?.transportation
+                    timeEst = parseApiDateTime(nextLeg.origin.departureTimeEstimated)
+                    timePlan = parseApiDateTime(nextLeg.origin.departureTimePlanned)
+
+                    if (!currentLegInfo.isFirst) {
+                        fromInfo.icon = Change
+                    }
+                    if (!currentLegInfo.isLast) {
+                        toInfo.icon = Change
+                    }
+                    if (currentLegInfo.onFinalLeg) {
+                        onFinalLeg = true
+                        timeEst = parseApiDateTime(nextLeg.destination.arrivalTimeEstimated)
+                        timePlan = parseApiDateTime(nextLeg.destination.arrivalTimePlanned)
+                    }
+                }
+
                 Center {
-                    StopName(name = journey.getFromName(), transport = firstLeg.transportation)
-                    DepartTime(
-                        isError = tripViewModel.isError != null,
-                        departureEst = departureEst,
-                        departurePlanned = journey.getDeparturePlanned()
+                    StopInfo(info = fromInfo, isNavigation = model.isNavigation)
+                    NextEventTime(
+                        isError = model.isError != null,
+                        isArrival = onFinalLeg,
+                        departureEst = timeEst,
+                        departurePlanned = timePlan
                     )
-                    StopName(name = journey.getToName(), transport = lastLegTransport)
+                    StopInfo(info = toInfo, isNavigation = model.isNavigation)
                 }
             } else {
                 EmptyScreen()
@@ -289,6 +355,7 @@ fun DetailsScreen(
         ) {
             CompactButton(
                 onClick = { navHostController.navigate(MainActivityRoute.TripList.route) },
+                colors = iconButtonColors()
             ) {
                 Icon(
                     imageVector = tripListIcon,
@@ -296,9 +363,26 @@ fun DetailsScreen(
                     modifier = iconModifier
                 )
             }
-            CompactButton(onClick = {
-                context.startActivity(Intent(context, SettingsActivity::class.java))
-            }) {
+            if (model.savedTrip != null) {
+                CompactButton(
+                    colors = iconButtonColors(color = if (model.isNavigation) Green500 else MaterialTheme.colors.primary),
+                    onClick = {
+                        model.toggleIsNavigation()
+                    },
+                ) {
+                    Icon(
+                        imageVector = Directions,
+                        contentDescription = "Navigation",
+                        modifier = iconModifier
+                    )
+                }
+            }
+            CompactButton(
+                onClick = {
+                    context.startActivity(Intent(context, SettingsActivity::class.java))
+                },
+                colors = iconButtonColors()
+            ) {
                 Icon(
                     imageVector = Icons.Default.Settings,
                     contentDescription = "Settings",
@@ -308,9 +392,9 @@ fun DetailsScreen(
         }
     }
 
-    if (departureEst != null && arrival != null) {
+    if (tripDurationStart != null && arrival != null) {
         BottomTimeText(
-            depart = departureEst,
+            depart = tripDurationStart,
             arrive = arrival
         )
     }
@@ -324,7 +408,7 @@ fun EmptyScreen() {
 }
 
 @Composable
-fun StopName(name: String, transport: TripPlannerTransportation?) {
+fun StopInfo(info: LegInfo, isNavigation: Boolean) {
     BoxWithConstraints(
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -334,13 +418,23 @@ fun StopName(name: String, transport: TripPlannerTransportation?) {
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
-
+            if (isNavigation) {
+                Icon(
+                    imageVector = info.icon,
+                    contentDescription = info.icon.name,
+                    modifier = Modifier
+                        .padding(end = 8.dp)
+                        .size(18.dp),
+                    tint = Color.Gray
+                )
+            }
             Text(
-                modifier = Modifier.widthIn(max = mWidth - 60.dp),
-                text = formatStationName(name),
+                modifier = Modifier.widthIn(max = mWidth - 80.dp),
+                text = formatStationName(info.name),
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
+            val transport = info.transport
             if (transport != null && transport.resolveName().isNotEmpty()) {
                 Box(modifier = Modifier.padding(start = 8.dp)) {
                     LineIcon(transport = transport)
@@ -372,13 +466,24 @@ fun LineIcon(transport: TripPlannerTransportation) {
 }
 
 @Composable
-fun DepartTime(departureEst: ZonedDateTime, departurePlanned: ZonedDateTime, isError: Boolean) {
-    val info = getDepartTimeInfo(departureEst, departurePlanned)
+fun NextEventTime(
+    departureEst: ZonedDateTime,
+    departurePlanned: ZonedDateTime,
+    isError: Boolean,
+    isArrival: Boolean = false
+) {
+    val info = getRelativeTimeInfo(departureEst, departurePlanned)
+    val text = if (isArrival) {
+        val arrivalText = if (info.isUpcoming) "arriving" else "arrived"
+        "$arrivalText ${info.relTime}"
+    } else {
+        "${info.relTime} / ${info.absTime}"
+    }
     Text(
         modifier = Modifier.fillMaxWidth(),
         textAlign = TextAlign.Center,
-        color = if (isError) Color.Unspecified else info.color.fg,
-        text = "${info.absTime} / ${info.relTime}",
+        color = if (isError || (isArrival && !info.isUpcoming)) Color.Unspecified else info.color.fg,
+        text = text,
         fontSize = 18.sp
     )
 }
@@ -435,7 +540,7 @@ fun ErrorScreen() {
 fun DefaultPreview() {
     TripViewScreen(
         tripViewModel = MockTripViewModel(
-            tripUiState = TripUiState.Success(getTripPlannerResponseExample())
+            tripListState = TripUiState.Success(getTripPlannerResponseExample())
         ),
         navHostController = rememberSwipeDismissableNavController()
     )
@@ -446,8 +551,8 @@ fun DefaultPreview() {
 fun EarlyPreview() {
     TripViewScreen(
         tripViewModel = MockTripViewModel(
-            tripUiState = TripUiState.Success(getTripPlannerResponseEarlyExample()),
-            selectedTrip = "122V.959.133.12.A.8.74118085"
+            tripListState = TripUiState.Success(getTripPlannerResponseEarlyExample()),
+            savedTrip = MockSavedTripPlannerJourney("122V.959.133.12.A.8.74118085")
         ),
         navHostController = rememberSwipeDismissableNavController()
     )
@@ -458,8 +563,8 @@ fun EarlyPreview() {
 fun LatePreview() {
     TripViewScreen(
         tripViewModel = MockTripViewModel(
-            tripUiState = TripUiState.Success(getTripPlannerResponseLateExample()),
-            selectedTrip = "test"
+            tripListState = TripUiState.Success(getTripPlannerResponseLateExample()),
+            savedTrip = MockSavedTripPlannerJourney("test")
         ),
         navHostController = rememberSwipeDismissableNavController()
     )
@@ -471,7 +576,7 @@ fun LatePreview() {
 fun EmptyPreview() {
     TripViewScreen(
         tripViewModel = MockTripViewModel(
-            tripUiState = TripUiState.Success(listOf())
+            tripListState = TripUiState.Success(listOf())
         ),
         navHostController = rememberSwipeDismissableNavController()
     )
@@ -482,7 +587,7 @@ fun EmptyPreview() {
 fun LoadingPreview() {
     TripViewScreen(
         tripViewModel = MockTripViewModel(
-            tripUiState = TripUiState.Initial
+            tripListState = TripUiState.Initial
         ),
         navHostController = rememberSwipeDismissableNavController()
     )
@@ -493,7 +598,7 @@ fun LoadingPreview() {
 fun ErrorPreview() {
     TripViewScreen(
         tripViewModel = MockTripViewModel(
-            tripUiState = TripUiState.Success(getTripPlannerResponseExample()),
+            tripListState = TripUiState.Success(getTripPlannerResponseExample()),
             isError = Exception("Test")
         ),
         navHostController = rememberSwipeDismissableNavController()
