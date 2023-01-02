@@ -43,8 +43,6 @@ import androidx.navigation.NavDestination
 import androidx.navigation.NavHostController
 import androidx.wear.compose.material.*
 import androidx.wear.compose.material.ChipDefaults.chipColors
-import androidx.wear.compose.navigation.SwipeDismissableNavHost
-import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
@@ -60,7 +58,7 @@ import com.samleatherdale.trainwatch.model.GenericStopFinderLocation
 import com.samleatherdale.trainwatch.model.getStopFinderResponseExample
 import com.samleatherdale.trainwatch.presentation.*
 import com.samleatherdale.trainwatch.presentation.components.ScalingLazyColumnWithRotary
-import com.samleatherdale.trainwatch.presentation.theme.TrainWatchTheme
+import com.samleatherdale.trainwatch.presentation.theme.AppTheme
 import com.samleatherdale.trainwatch.presentation.theme.getStationColor
 import com.samleatherdale.trainwatch.presentation.viewmodel.*
 
@@ -151,7 +149,7 @@ fun SettingsScreen(
     var inputOrigin by remember { mutableStateOf("") }
     var inputDestination by remember { mutableStateOf("") }
 
-    TrainWatchTheme {
+    AppTheme {
         Scaffold {
             WearNavScaffold(
                 navController = navController,
@@ -519,7 +517,7 @@ data class MenuItem(val name: String, val clickHander: () -> Unit)
 @Composable
 fun LandingScreenPreview() {
     val navController = rememberSwipeDismissableNavController()
-    TrainWatchTheme {
+    AppTheme {
         LandingScreen(
             preferences = object : PreferencesInterface {
                 override fun getValues(): PreferenceValues {
@@ -542,7 +540,7 @@ fun LandingScreenPreview() {
 @Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
 @Composable
 fun StopSelectionPreviewEmpty() {
-    TrainWatchTheme {
+    AppTheme {
         StopSelectionScreen(
             model = MockSettingsViewModel(
                 permissionDenied = true
@@ -560,7 +558,7 @@ fun StopSelectionPreviewEmpty() {
 @Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
 @Composable
 fun StopSelectionPreviewLoading() {
-    TrainWatchTheme {
+    AppTheme {
         StopSelectionScreen(
             model = MockSettingsViewModel(
                 StopFinderState.Loading
@@ -577,7 +575,7 @@ fun StopSelectionPreviewLoading() {
 @Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
 @Composable
 fun StopSelectionPreviewResults() {
-    TrainWatchTheme {
+    AppTheme {
         StopSelectionScreen(
             model = MockSettingsViewModel(
                 StopFinderState.Success(

@@ -22,7 +22,8 @@ data class TripPlannerSystemMessage(
 @Serializable
 data class TripPlannerJourney(
     val interchanges: Int,
-    val legs: List<TripPlannerLeg>
+    val legs: List<TripPlannerLeg>,
+    val fare: TripPlannerFare? = null
 ) {
     fun isDepartureInFuture(): Boolean {
         return legs[0].origin.isDepartureInFuture()
@@ -40,14 +41,11 @@ data class TripPlannerJourney(
         return id
     }
 
-    fun getFromName() = legs.first().origin.resolveName()
-    fun getToName() = legs.last().destination.resolveName()
-
-    fun getDepartureEst() = parseApiDateTime(legs.first().origin.departureTimeEstimated)
-
-    fun getDeparturePlanned() = parseApiDateTime(legs.first().origin.departureTimePlanned)
-
-    fun getArrivalEst() = parseApiDateTime(legs.last().destination.arrivalTimeEstimated)
+    fun getFromName() = legs.first().getFromName()
+    fun getToName() = legs.last().getToName()
+    fun getDepartureEst() = legs.first().getDepartureEst()
+    fun getDeparturePlanned() = legs.first().getDeparturePlanned()
+    fun getArrivalEst() = legs.last().getArrivalEst()
 
     /**
      * Gets the next leg of the journey that has not yet departed
@@ -99,6 +97,22 @@ data class TripPlannerLeg(
     val origin: TripPlannerOrigin,
     val destination: TripPlannerDestination,
     val transportation: TripPlannerTransportation
+) {
+    fun getFromName() = origin.resolveName()
+    fun getToName() = destination.resolveName()
+    fun getDepartureEst() = parseApiDateTime(origin.departureTimeEstimated)
+    fun getDeparturePlanned() = parseApiDateTime(origin.departureTimePlanned)
+    fun getArrivalEst() = parseApiDateTime(destination.arrivalTimeEstimated)
+}
+
+@Serializable
+data class TripPlannerFare(
+    val tickets: List<TripPlannerTicket> = listOf()
+)
+
+@Serializable
+data class TripPlannerTicket(
+    val priceBrutto: Float? = null
 )
 
 interface TripPlannerLocation {
@@ -149,11 +163,15 @@ data class TripPlannerDestination(
 
 @Serializable
 data class TripPlannerTransportation(
+    /** Verbose name of the line, eg Sydney Trains Network T1 North Shore & Western Line */
     val name: String = "",
     /** Name of the line, eg T8, F2 */
     val disassembledName: String? = null,
+    /** Shorter than the verbose name, eg T1 North Shore & Western Line */
+    val number: String? = null,
     val product: TripPlannerTransportationProduct? = null,
-    val properties: TripPlannerTransportationProperties? = null
+    val properties: TripPlannerTransportationProperties? = null,
+    val operator: TripPlannerOperator? = null
 ) {
     fun resolveName(): String {
         return (disassembledName ?: product?.name ?: name).replace(
@@ -172,4 +190,9 @@ data class TripPlannerTransportationProduct(
 @Serializable
 data class TripPlannerTransportationProperties(
     val RealtimeTripId: String? = null
+)
+
+@Serializable
+data class TripPlannerOperator(
+    val name: String
 )

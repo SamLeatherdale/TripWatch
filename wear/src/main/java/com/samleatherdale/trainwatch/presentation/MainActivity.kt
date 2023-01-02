@@ -8,7 +8,6 @@ package com.samleatherdale.trainwatch.presentation
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.core.Animatable
@@ -38,9 +37,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import androidx.navigation.NavController
-import androidx.navigation.NavDestination
-import androidx.navigation.NavHostController
+import androidx.navigation.*
 import androidx.wear.compose.foundation.*
 import androidx.wear.compose.material.*
 import androidx.wear.compose.navigation.composable
@@ -52,6 +49,7 @@ import com.samleatherdale.trainwatch.data.AppContainer
 import com.samleatherdale.trainwatch.data.DefaultAppContainer
 import com.samleatherdale.trainwatch.materialicons.*
 import com.samleatherdale.trainwatch.model.*
+import com.samleatherdale.trainwatch.presentation.components.TripDetailsScreen
 import com.samleatherdale.trainwatch.presentation.settings.SettingsActivity
 import com.samleatherdale.trainwatch.presentation.theme.*
 import com.samleatherdale.trainwatch.presentation.viewmodel.MockTripViewModel
@@ -82,7 +80,7 @@ class MainActivity : ComponentActivity() {
                     tripViewModel.getTrips()
                 }
             }
-            WearApp(tripViewModel = tripViewModel, navHostController = navController)
+            WearApp(model = tripViewModel, navHostController = navController)
         }
     }
 
@@ -105,23 +103,52 @@ data class LegInfo(
 )
 
 @Composable
-fun WearApp(navHostController: NavHostController, tripViewModel: TripViewModelInterface) {
+fun WearApp(navHostController: NavHostController, model: TripViewModel) {
+    fun onSelectTrip(trip: TripPlannerJourney?) {
+        model.selectTrip(trip)
+        navHostController.popBackStack(
+            route = MainActivityRoute.Main.route,
+            inclusive = false
+        )
+    }
     WearNavScaffold(
         navController = navHostController,
         startDestination = MainActivityRoute.Main.route
     ) {
         composable(route = MainActivityRoute.Main.route) {
-            TripViewScreen(tripViewModel = tripViewModel, navHostController = navHostController)
+            TripViewScreen(model = model, navHostController = navHostController)
         }
         scalingLazyColumnComposable(
             route = MainActivityRoute.TripList.route,
             scrollStateBuilder = { ScalingLazyListState() }
-        ) {
+        ) { context ->
             TripListScreen(
-                tripViewModel = tripViewModel,
+                model = model,
                 navHostController = navHostController,
-                state = it.scrollableState
+                state = context.scrollableState,
+                onSelectTrip = { onSelectTrip(it) }
             )
+        }
+        scalingLazyColumnComposable(
+            route = "${MainActivityRoute.TripDetails.route}/{tripId}",
+            arguments = listOf(navArgument("tripId") { type = NavType.StringType }),
+            scrollStateBuilder = { ScalingLazyListState() }
+        ) { context ->
+            val tripId = context.arguments?.getString("tripId", "")
+            val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
+            if (trip == null) {
+                navHostController.popBackStack(
+                    route = MainActivityRoute.TripList.route,
+                    inclusive = false
+                )
+            } else {
+                TripDetailsScreen(
+                    navHostController = navHostController,
+                    model = model,
+                    trip = trip,
+                    onSelectTrip = { onSelectTrip(it) },
+                )
+            }
         }
     }
 }
@@ -129,15 +156,16 @@ fun WearApp(navHostController: NavHostController, tripViewModel: TripViewModelIn
 sealed class MainActivityRoute(val route: String) {
     object Main : MainActivityRoute("main")
     object TripList : MainActivityRoute("tripList")
+    object TripDetails : MainActivityRoute("tripDetails")
 }
 
 @Composable
-fun TripViewScreen(tripViewModel: TripViewModelInterface, navHostController: NavHostController) {
-    TrainWatchTheme {
-        if (tripViewModel.lastRefresh != null) {
-            RefreshTimer(lastRefresh = tripViewModel.lastRefresh)
+fun TripViewScreen(model: TripViewModelInterface, navHostController: NavHostController) {
+    AppTheme {
+        if (model.lastRefresh != null) {
+            RefreshTimer(lastRefresh = model.lastRefresh)
         }
-        DetailsScreen(model = tripViewModel, navHostController = navHostController)
+        DetailsScreen(model = model, navHostController = navHostController)
     }
 }
 
@@ -461,6 +489,7 @@ fun LineIcon(transport: TripPlannerTransportation) {
             text = transport.resolveName(),
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
+            color = Color.White
         )
     }
 }
@@ -539,7 +568,7 @@ fun ErrorScreen() {
 @Composable
 fun DefaultPreview() {
     TripViewScreen(
-        tripViewModel = MockTripViewModel(
+        model = MockTripViewModel(
             tripListState = TripUiState.Success(getTripPlannerResponseExample())
         ),
         navHostController = rememberSwipeDismissableNavController()
@@ -550,7 +579,7 @@ fun DefaultPreview() {
 @Composable
 fun EarlyPreview() {
     TripViewScreen(
-        tripViewModel = MockTripViewModel(
+        model = MockTripViewModel(
             tripListState = TripUiState.Success(getTripPlannerResponseEarlyExample()),
             savedTrip = MockSavedTripPlannerJourney("122V.959.133.12.A.8.74118085")
         ),
@@ -562,7 +591,7 @@ fun EarlyPreview() {
 @Composable
 fun LatePreview() {
     TripViewScreen(
-        tripViewModel = MockTripViewModel(
+        model = MockTripViewModel(
             tripListState = TripUiState.Success(getTripPlannerResponseLateExample()),
             savedTrip = MockSavedTripPlannerJourney("test")
         ),
@@ -575,7 +604,7 @@ fun LatePreview() {
 @Composable
 fun EmptyPreview() {
     TripViewScreen(
-        tripViewModel = MockTripViewModel(
+        model = MockTripViewModel(
             tripListState = TripUiState.Success(listOf())
         ),
         navHostController = rememberSwipeDismissableNavController()
@@ -586,7 +615,7 @@ fun EmptyPreview() {
 @Composable
 fun LoadingPreview() {
     TripViewScreen(
-        tripViewModel = MockTripViewModel(
+        model = MockTripViewModel(
             tripListState = TripUiState.Initial
         ),
         navHostController = rememberSwipeDismissableNavController()
@@ -597,7 +626,7 @@ fun LoadingPreview() {
 @Composable
 fun ErrorPreview() {
     TripViewScreen(
-        tripViewModel = MockTripViewModel(
+        model = MockTripViewModel(
             tripListState = TripUiState.Success(getTripPlannerResponseExample()),
             isError = Exception("Test")
         ),

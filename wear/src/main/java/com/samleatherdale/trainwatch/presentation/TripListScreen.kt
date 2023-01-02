@@ -3,9 +3,10 @@ package com.samleatherdale.trainwatch.presentation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,19 +18,17 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.wear.compose.material.*
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
-import com.google.android.horologist.compose.navscaffold.ScaffoldContext
 import com.samleatherdale.trainwatch.materialicons.ArriveLocation
-import com.samleatherdale.trainwatch.materialicons.PlatformSign
 import com.samleatherdale.trainwatch.materialicons.TransferWithinAStation
 import com.samleatherdale.trainwatch.materialicons.TripTime
 import com.samleatherdale.trainwatch.model.MockSavedTripPlannerJourney
-import com.samleatherdale.trainwatch.model.SavedTripPlannerJourney
 import com.samleatherdale.trainwatch.model.TripPlannerJourney
 import com.samleatherdale.trainwatch.model.getTripPlannerResponseExample
 import com.samleatherdale.trainwatch.presentation.components.ScalingLazyColumnWithRotary
+import com.samleatherdale.trainwatch.presentation.components.SplitChip
 import com.samleatherdale.trainwatch.presentation.theme.ColorVeryLate
 import com.samleatherdale.trainwatch.presentation.theme.Green500
-import com.samleatherdale.trainwatch.presentation.theme.TrainWatchTheme
+import com.samleatherdale.trainwatch.presentation.theme.AppTheme
 import com.samleatherdale.trainwatch.presentation.theme.getLineColor
 import com.samleatherdale.trainwatch.presentation.viewmodel.MockTripViewModel
 import com.samleatherdale.trainwatch.presentation.viewmodel.TripUiState
@@ -39,25 +38,23 @@ import java.time.format.FormatStyle
 
 @Composable
 fun TripListScreen(
-    tripViewModel: TripViewModelInterface,
+    model: TripViewModelInterface,
     navHostController: NavHostController,
+    onSelectTrip: (trip: TripPlannerJourney?) -> Unit,
     state: ScalingLazyListState = rememberScalingLazyListState()
 ) {
-    TrainWatchTheme {
-        when (val uiState = tripViewModel.tripListState) {
+    AppTheme {
+        when (val uiState = model.tripListState) {
             is TripUiState.Initial -> LoadingScreen()
             is TripUiState.Success -> if (uiState.journeys.isNotEmpty()) {
                 TripList(
-                    tripViewModel = tripViewModel,
+                    model = model,
+                    state = state,
                     journeys = uiState.journeys,
-                    onSelectTrip = {
-                        tripViewModel.selectTrip(it)
-                        navHostController.popBackStack(
-                            route = MainActivityRoute.Main.route,
-                            inclusive = false
-                        )
+                    onSelectTrip = onSelectTrip,
+                    onViewTrip = {
+                        navHostController.navigate(route = "${MainActivityRoute.TripDetails.route}/${it.getId()}")
                     },
-                    state = state
                 )
             } else {
                 EmptyScreen()
@@ -68,9 +65,10 @@ fun TripListScreen(
 
 @Composable
 fun TripList(
-    tripViewModel: TripViewModelInterface,
+    model: TripViewModelInterface,
     journeys: List<TripPlannerJourney>,
     onSelectTrip: (trip: TripPlannerJourney?) -> Unit,
+    onViewTrip: (trip: TripPlannerJourney) -> Unit,
     state: ScalingLazyListState
 ) {
     ScalingLazyColumnWithRotary(
@@ -78,11 +76,11 @@ fun TripList(
             .fillMaxSize()
             .background(MaterialTheme.colors.background),
         verticalArrangement = Arrangement.spacedBy(4.dp, alignment = Alignment.CenterVertically),
-        state = state
+        state = state,
     ) {
-        if (tripViewModel.savedTrip != null) {
+        if (model.savedTrip != null) {
             item(key = "trip_list_clear") {
-                Chip(
+                CompactChip(
                     onClick = { onSelectTrip(null) },
                     colors = ChipDefaults.chipColors(backgroundColor = ColorVeryLate.bg),
                     label = { Text(text = "Clear selected trip") },
@@ -104,30 +102,36 @@ fun TripList(
             val tripId = journey.getId()
             val departTimeInfo =
                 getRelativeTimeInfo(journey.getDepartureEst(), journey.getDeparturePlanned())
-            val platform = getPlatformName(journey.getFromName()) ?: ""
-            val savedTrip = tripViewModel.savedTrip
-            val border =
-                if (savedTrip != null && savedTrip.realtimeId == tripId) {
-                    ChipDefaults.outlinedChipBorder(
-                        borderColor = Green500,
-                        borderWidth = 2.dp
+            val savedTrip = model.savedTrip
+            var modifier = Modifier.fillMaxWidth()
+            if (savedTrip != null && savedTrip.realtimeId == tripId) {
+                modifier = Modifier
+                    .border(
+                        color = Green500,
+                        width = 4.dp,
+                        shape = RoundedCornerShape(22.dp)
                     )
-                } else {
-                    ChipDefaults.chipBorder()
-                }
+                    .fillMaxWidth()
+            }
 
-            Chip(
-                modifier = Modifier.fillMaxWidth(),
+            SplitChip(
+                modifier = modifier,
+                contentPadding = PaddingValues(start = 12.dp, end = 6.dp),
                 onClick = {
                     if (tripId != null) {
                         onSelectTrip(journey)
                     }
                 },
-                colors = ChipDefaults.chipColors(
+                onClickSecondary = {
+                    onViewTrip(journey)
+                },
+                colors = ToggleChipDefaults.splitToggleChipColors(
                     backgroundColor = getLineColor(journey.legs.first().transportation)
                 ),
-                border = border,
                 enabled = tripId != null,
+                secondaryControl = {
+                    Icon(imageVector = Icons.Default.MoreVert, contentDescription = "Details")
+                },
                 label = {
                     Row(
                         verticalAlignment = Alignment.CenterVertically
@@ -144,76 +148,73 @@ fun TripList(
                     }
                 },
                 secondaryLabel = {
-                    val iconModifier = Modifier
-                        .size(14.dp)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            if (tripViewModel.isError == null) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(8.dp)
-                                        .background(departTimeInfo.color.bg)
-                                        .border(
-                                            color = Color.White,
-                                            shape = RectangleShape,
-                                            width = 1.dp
-                                        )
-                                )
-                            }
-
-                            if (platform.isNotEmpty()) {
-                                Icon(
-                                    imageVector = PlatformSign,
-                                    contentDescription = "Platform",
-                                    modifier = iconModifier
-                                )
-                                Text(text = "P$platform")
-                            }
-                        }
-                        Row {
-                            if (journey.legs.size > 1) {
-                                Icon(
-                                    imageVector = TransferWithinAStation,
-                                    contentDescription = "Transfer",
-                                    modifier = iconModifier
-                                )
-                                Text(text = "${journey.legs.size - 1}")
-                            } else {
-                                Icon(
-                                    imageVector = TripTime,
-                                    contentDescription = "Trip time",
-                                    modifier = iconModifier
-                                )
-                                Text(
-                                    text = getRelativeHours(
-                                        journey.getDepartureEst(),
-                                        journey.getArrivalEst()
-                                    )
-                                )
-                            }
-                        }
-                        Row {
-                            Icon(
-                                imageVector = ArriveLocation,
-                                contentDescription = "Arrive",
-                                modifier = iconModifier
-                            )
-                            Text(
-                                text = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-                                    .format(journey.getArrivalEst())
-                            )
-                        }
-                    }
+                    TripIconRow(model = model, journey = journey, departTimeInfo = departTimeInfo)
                 },
-                contentPadding = ChipDefaults.CompactChipContentPadding
             )
+        }
+    }
+}
+
+@Composable
+private fun TripIconRow(
+    model: TripViewModelInterface,
+    journey: TripPlannerJourney,
+    departTimeInfo: RelativeTimeInfo
+) {
+    val iconModifier = Modifier.size(14.dp)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (model.isError == null) {
+                Box(
+                    modifier = Modifier
+                        .padding(end = 4.dp)
+                        .size(8.dp)
+                        .background(departTimeInfo.color.bg)
+                        .border(
+                            color = Color.White,
+                            shape = RectangleShape,
+                            width = 1.dp
+                        )
+                )
+            }
+            Icon(
+                imageVector = TripTime,
+                contentDescription = "Trip time",
+                modifier = iconModifier
+            )
+            Text(
+                text = getRelativeHours(
+                    journey.getDepartureEst(),
+                    journey.getArrivalEst()
+                )
+            )
+        }
+        Row {
+            Icon(
+                imageVector = ArriveLocation,
+                contentDescription = "Arrive",
+                modifier = iconModifier
+            )
+            Text(
+                text = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+                    .format(journey.getArrivalEst())
+            )
+        }
+        Row {
+            if (journey.legs.size > 1) {
+                Icon(
+                    imageVector = TransferWithinAStation,
+                    contentDescription = "Transfer",
+                    modifier = iconModifier
+                )
+                Text(text = "${journey.interchanges}")
+            }
         }
     }
 }
@@ -222,10 +223,11 @@ fun TripList(
 @Composable
 fun TripListPreview() {
     TripListScreen(
-        tripViewModel = MockTripViewModel(
+        model = MockTripViewModel(
             TripUiState.Success(getTripPlannerResponseExample())
         ),
         navHostController = rememberSwipeDismissableNavController(),
+        onSelectTrip = { },
     )
 }
 
@@ -233,11 +235,12 @@ fun TripListPreview() {
 @Composable
 fun TripListNoLivePreview() {
     TripListScreen(
-        tripViewModel = MockTripViewModel(
+        model = MockTripViewModel(
             TripUiState.Success(getTripPlannerResponseExample()),
             isError = Exception("Test"),
             savedTrip = MockSavedTripPlannerJourney("122V.959.133.12.A.8.74118085")
         ),
-        navHostController = rememberSwipeDismissableNavController()
+        navHostController = rememberSwipeDismissableNavController(),
+        onSelectTrip = { },
     )
 }

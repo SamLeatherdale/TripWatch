@@ -11,7 +11,6 @@ import androidx.lifecycle.viewModelScope
 import com.samleatherdale.trainwatch.model.SavedTripPlannerJourney
 import com.samleatherdale.trainwatch.model.TripPlannerJourney
 import com.samleatherdale.trainwatch.network.TFNSWApiRepository
-import com.samleatherdale.trainwatch.presentation.PrefKey
 import com.samleatherdale.trainwatch.presentation.Preferences
 import com.samleatherdale.trainwatch.presentation.parseApiDateTime
 import com.samleatherdale.trainwatch.presentation.setIsNavigation
@@ -39,6 +38,14 @@ interface TripViewModelInterface {
     fun reverseTrip()
     fun toggleIsNavigation()
     fun selectTrip(trip: TripPlannerJourney?)
+
+    fun getTripById(id: String): TripPlannerJourney? {
+        val tripList = tripListState
+        if (tripList !is TripUiState.Success) {
+            return null
+        }
+        return tripList.journeys.firstOrNull { it.getId() == id }
+    }
 }
 
 class TripViewModel(private val repo: TFNSWApiRepository, private val preferences: Preferences) :
