@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.tooling.preview.Devices
@@ -160,7 +161,7 @@ private fun TripIconRow(
     val iconModifier = Modifier.size(14.dp)
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(
@@ -202,15 +203,15 @@ private fun TripIconRow(
                     .format(journey.getArrivalEst())
             )
         }
-        Row {
-            if (journey.legs.size > 1) {
-                Icon(
-                    imageVector = TransferWithinAStation,
-                    contentDescription = "Transfer",
-                    modifier = iconModifier
-                )
-                Text(text = "${journey.legs.size}")
-            }
+        Row(
+            modifier = Modifier.alpha(if (journey.legs.size > 1) 1f else 0f)
+        ) {
+            Icon(
+                imageVector = TransferWithinAStation,
+                contentDescription = "Transfer",
+                modifier = iconModifier
+            )
+            Text(text = "${journey.legs.size - 1}")
         }
     }
 }
