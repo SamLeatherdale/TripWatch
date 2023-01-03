@@ -20,8 +20,16 @@ import java.io.IOException
 import java.time.LocalDateTime
 import java.time.ZonedDateTime
 
+const val REFRESH_INTERVAL_MS = 30000L
+
 sealed interface TripUiState {
-    data class Success(val journeys: List<TripPlannerJourney>) : TripUiState
+    data class Success(
+        val journeys: List<TripPlannerJourney>,
+        val time: ZonedDateTime = ZonedDateTime.now()
+    ) : TripUiState {
+        fun isFresh() = time.isAfter(ZonedDateTime.now().minusSeconds(REFRESH_INTERVAL_MS / 1000))
+    }
+
     object Initial : TripUiState
 }
 
@@ -45,6 +53,11 @@ interface TripViewModelInterface {
             return null
         }
         return tripList.journeys.firstOrNull { it.getId() == id }
+    }
+
+    fun getSelectedTrip(): TripPlannerJourney? {
+        val id = savedTrip?.realtimeId
+        return if (id != null) getTripById(id) else null
     }
 }
 
@@ -115,10 +128,33 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
     }
 
     override fun toggleIsNavigation() {
-        isNavigation = !isNavigation
-        tripTrackState = TripUiState.Initial
-        tripListState = TripUiState.Initial
-        preferences.getEditor().setIsNavigation(isNavigation).apply()
+        val tripList = tripListState
+        val newIsNavigation = !isNavigation
+        if (newIsNavigation) {
+            var selectedTrip = getSelectedTrip()
+            if (savedTrip == null) {
+                // Select the first available trip
+                if (tripList is TripUiState.Success && tripList.journeys.isNotEmpty()) {
+                    selectedTrip = tripList.journeys.first()
+                    selectTrip(selectedTrip)
+                } else {
+                    // If there are no trips, don't start navigation
+                    return
+                }
+            }
+            tripTrackState = if (selectedTrip != null) {
+                TripUiState.Success(listOf(selectedTrip))
+            } else {
+                TripUiState.Initial
+            }
+        } else {
+            // Skip resetting if fresh
+            if (!(tripList is TripUiState.Success && tripList.isFresh())) {
+                tripListState = TripUiState.Initial
+            }
+        }
+        isNavigation = newIsNavigation
+        preferences.getEditor().setIsNavigation(newIsNavigation).apply()
         getTrips()
     }
 
@@ -143,7 +179,7 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
 
     private fun scheduleTimer() {
         unscheduleTimer()
-        handler.postDelayed(runnable, 30000)
+        handler.postDelayed(runnable, REFRESH_INTERVAL_MS)
     }
 
     private fun unscheduleTimer() {

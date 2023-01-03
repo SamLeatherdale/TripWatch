@@ -57,7 +57,7 @@ fun TripListScreen(
                     },
                 )
             } else {
-                EmptyScreen()
+                LoadingScreen()
             }
         }
     }

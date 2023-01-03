@@ -5,7 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -95,7 +94,7 @@ fun TripDetailsScreen(
                     InfoItem(
                         title = "Fare",
                         body = DecimalFormat.getCurrencyInstance(Locale.US).format(fare),
-                        icon = Icons.Default.ShoppingCart
+                        icon = Payments
                     )
                 )
             }
