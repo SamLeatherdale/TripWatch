@@ -1,7 +1,9 @@
 package com.samleatherdale.trainwatch.presentation.theme
 
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.wear.compose.material.Colors
+import androidx.wear.compose.material.MaterialTheme
 import com.samleatherdale.trainwatch.model.TransportMode
 import com.samleatherdale.trainwatch.model.TripPlannerTransportation
 
@@ -60,6 +62,7 @@ internal val wearColorPalette: Colors = Colors(
     onError = Color.Black
 )
 
+@Composable
 fun getLineColor(transport: TripPlannerTransportation): Color {
     if (transport.disassembledName != null) {
         val trainColor = trainLineColors[transport.disassembledName]
@@ -82,9 +85,10 @@ fun getLineColor(transport: TripPlannerTransportation): Color {
             return coachColor
         }
     }
-    return Color.Transparent
+    return MaterialTheme.colors.surface
 }
 
+@Composable
 fun getStationColor(modes: List<Int>): Color {
     if (modes.contains(TransportMode.FERRY.value)) {
         return ferryColor
@@ -101,5 +105,5 @@ fun getStationColor(modes: List<Int>): Color {
     if (modes.contains(TransportMode.COACH.value)) {
         return coachColor
     }
-    return Color.Unspecified
+    return MaterialTheme.colors.surface
 }

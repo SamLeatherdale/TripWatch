@@ -29,16 +29,8 @@ data class TripPlannerJourney(
         return legs[0].origin.isDepartureInFuture()
     }
 
-    fun getId(): String? {
-        return legs[0].transportation.properties?.RealtimeTripId
-    }
-
-    fun getIdOrThrow(): String {
-        val id = legs[0].transportation.properties?.RealtimeTripId
-        if (id.isNullOrEmpty()) {
-            throw Exception("Missing Trip ID")
-        }
-        return id
+    fun getId(): String {
+        return legs.joinToString(";") { it.getId() ?: "null" }
     }
 
     fun getFromName() = legs.first().getFromName()
@@ -98,6 +90,7 @@ data class TripPlannerLeg(
     val destination: TripPlannerDestination,
     val transportation: TripPlannerTransportation
 ) {
+    fun getId() = transportation.properties?.RealtimeTripId
     fun getFromName() = origin.resolveName()
     fun getToName() = destination.resolveName()
     fun getDepartureEst() = parseApiDateTime(origin.departureTimeEstimated)

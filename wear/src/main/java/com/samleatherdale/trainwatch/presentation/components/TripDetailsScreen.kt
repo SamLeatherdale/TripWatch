@@ -88,7 +88,7 @@ fun TripDetailsScreen(
                     icon = TripTime
                 )
             )
-            val fare = trip.fare?.tickets?.first()?.priceBrutto
+            val fare = trip.fare?.tickets?.firstOrNull()?.priceBrutto
             if (fare != null) {
                 infoItems.add(
                     InfoItem(

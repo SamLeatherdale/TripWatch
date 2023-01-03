@@ -314,7 +314,7 @@ fun StopInfo(info: LegInfo, isNavigation: Boolean) {
                     imageVector = info.icon,
                     contentDescription = info.icon.name,
                     modifier = Modifier
-                        .padding(end = 8.dp)
+                        .padding(end = 12.dp)
                         .size(18.dp),
                     tint = Color.Gray
                 )

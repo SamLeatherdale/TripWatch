@@ -86,11 +86,35 @@ class SettingsViewModel(
         }
     }
 
+    private fun getStopsByLocation(
+        latitude: String,
+        longitude: String,
+        trainsOnly: Boolean
+    ) {
+        viewModelScope.launch {
+            stopFinderState = try {
+                StopFinderState.Success(
+                    repo.getStopsByLocation(
+                        latitude = latitude,
+                        longitude = longitude,
+                        trainsOnly = trainsOnly
+                    )
+                )
+            } catch (e: IOException) {
+                Log.e(logTag, e.toString())
+                StopFinderState.Error(e)
+            } catch (e: HttpException) {
+                Log.e(logTag, e.toString())
+                StopFinderState.Error(e)
+            }
+        }
+    }
+
     override fun initGetStopsByLocation() {
         val permission = checkPermission()
         permissionDenied = permission == PermissionChecker.PERMISSION_DENIED
         if (permission == PermissionChecker.PERMISSION_GRANTED) {
-            getStopsByLocation()
+            getStopsByGps()
         } else {
             permissionRequest.launch(
                 arrayOf(
@@ -104,35 +128,24 @@ class SettingsViewModel(
     fun permissionResult(allowed: Boolean) {
         permissionDenied = !allowed
         if (allowed) {
-            getStopsByLocation()
+            getStopsByGps()
         } else if (checkPermission() == PermissionChecker.PERMISSION_DENIED_APP_OP) {
             openAppSettings()
         }
     }
 
-    private fun getStopsByLocation() {
+    private fun getStopsByGps() {
         stopFinderState = StopFinderState.Loading
         try {
             locationProvider.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
                 .addOnSuccessListener { location ->
                     if (location != null) {
                         Log.i("LocationPermission", "Successfully retrieved location")
-                        viewModelScope.launch {
-                            stopFinderState = try {
-                                StopFinderState.Success(
-                                    repo.getStopsByLocation(
-                                        location,
-                                        trainsOnly
-                                    )
-                                )
-                            } catch (e: IOException) {
-                                Log.e(logTag, e.toString())
-                                StopFinderState.Error(e)
-                            } catch (e: HttpException) {
-                                Log.e(logTag, e.toString())
-                                StopFinderState.Error(e)
-                            }
-                        }
+                        getStopsByLocation(
+                            latitude = location.latitude.toString(),
+                            longitude = location.longitude.toString(),
+                            trainsOnly = trainsOnly
+                        )
                     } else {
                         stopFinderState =
                             StopFinderState.Error(Exception("Unable to retrieve location."))

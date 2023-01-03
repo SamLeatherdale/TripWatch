@@ -99,12 +99,11 @@ fun TripList(
         }
         items(journeys.size) { idx ->
             val journey = journeys[idx]
-            val tripId = journey.getId()
             val departTimeInfo =
                 getRelativeTimeInfo(journey.getDepartureEst(), journey.getDeparturePlanned())
             val savedTrip = model.savedTrip
             var modifier = Modifier.fillMaxWidth()
-            if (savedTrip != null && savedTrip.realtimeId == tripId) {
+            if (savedTrip != null && savedTrip.realtimeId == journey.getId()) {
                 modifier = Modifier
                     .border(
                         color = Green500,
@@ -118,9 +117,7 @@ fun TripList(
                 modifier = modifier,
                 contentPadding = PaddingValues(start = 12.dp, end = 6.dp),
                 onClick = {
-                    if (tripId != null) {
-                        onSelectTrip(journey)
-                    }
+                    onSelectTrip(journey)
                 },
                 onClickSecondary = {
                     onViewTrip(journey)
@@ -128,7 +125,6 @@ fun TripList(
                 colors = ToggleChipDefaults.splitToggleChipColors(
                     backgroundColor = getLineColor(journey.legs.first().transportation)
                 ),
-                enabled = tripId != null,
                 secondaryControl = {
                     Icon(imageVector = Icons.Default.MoreVert, contentDescription = "Details")
                 },
@@ -213,7 +209,7 @@ private fun TripIconRow(
                     contentDescription = "Transfer",
                     modifier = iconModifier
                 )
-                Text(text = "${journey.interchanges}")
+                Text(text = "${journey.legs.size}")
             }
         }
     }

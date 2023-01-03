@@ -197,7 +197,7 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
                 originId = preferences.getOriginId(),
                 destinationId = preferences.getDestinationId(),
                 trainsOnly = preferences.getTrainsOnly(),
-                realtimeId = trip.getIdOrThrow(),
+                realtimeId = trip.getId(),
                 timestampEpochMilli = startTime.toInstant().toEpochMilli()
             )
         }
