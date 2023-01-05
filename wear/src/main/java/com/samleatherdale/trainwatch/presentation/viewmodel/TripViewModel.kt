@@ -11,9 +11,7 @@ import androidx.lifecycle.viewModelScope
 import com.samleatherdale.trainwatch.model.SavedTripPlannerJourney
 import com.samleatherdale.trainwatch.model.TripPlannerJourney
 import com.samleatherdale.trainwatch.network.TFNSWApiRepository
-import com.samleatherdale.trainwatch.presentation.Preferences
-import com.samleatherdale.trainwatch.presentation.parseApiDateTime
-import com.samleatherdale.trainwatch.presentation.setIsNavigation
+import com.samleatherdale.trainwatch.presentation.*
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import java.io.IOException
@@ -39,6 +37,8 @@ interface TripViewModelInterface {
     var isLoading: Boolean
     var isError: Exception?
     var lastRefresh: LocalDateTime?
+    var originName: String
+    var destinationName: String
     var savedTrip: SavedTripPlannerJourney?
     var isNavigation: Boolean
     val testOverrideNavTime: ZonedDateTime?
@@ -72,6 +72,8 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
     override var isLoading: Boolean by mutableStateOf(true)
     override var isError: Exception? by mutableStateOf(null)
     override var lastRefresh: LocalDateTime? by mutableStateOf(null)
+    override var originName: String by mutableStateOf(preferences.getOriginName())
+    override var destinationName: String by mutableStateOf(preferences.getDestinationName())
     override var savedTrip: SavedTripPlannerJourney? by mutableStateOf(preferences.getSelectedTrip())
     override var isNavigation: Boolean by mutableStateOf(preferences.getIsNavigation())
     override val testOverrideNavTime: ZonedDateTime? = null
@@ -159,6 +161,8 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
     }
 
     fun refreshPreferences() {
+        originName = preferences.getOriginName()
+        destinationName = preferences.getDestinationName()
         savedTrip = preferences.getSelectedTrip()
         isNavigation = preferences.getIsNavigation()
         if (savedTrip == null) {
@@ -211,6 +215,8 @@ class MockTripViewModel(
     override var isLoading: Boolean = tripListState == TripUiState.Initial,
     override var isError: Exception? = null,
     override var lastRefresh: LocalDateTime? = LocalDateTime.now(),
+    override var originName: String = DEFAULT_ORIGIN_NAME,
+    override var destinationName: String = DEFAULT_DESTINATION_NAME,
     override var savedTrip: SavedTripPlannerJourney? = null,
     override var isNavigation: Boolean = false,
     override val testOverrideNavTime: ZonedDateTime? = null

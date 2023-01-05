@@ -98,16 +98,14 @@ fun mainTripDetails(
         }
     }
 
-    Center {
-        StopInfo(info = fromInfo, isNavigation = model.isNavigation)
-        NextEventTime(
-            isError = model.isError != null,
-            isArrival = onFinalLeg,
-            departureEst = timeEst,
-            departurePlanned = timePlan
-        )
-        StopInfo(info = toInfo, isNavigation = model.isNavigation)
-    }
+    StopInfo(info = fromInfo, isNavigation = model.isNavigation)
+    NextEventTime(
+        isError = model.isError != null,
+        isArrival = onFinalLeg,
+        departureEst = timeEst,
+        departurePlanned = timePlan
+    )
+    StopInfo(info = toInfo, isNavigation = model.isNavigation)
     return TripUiElements(
         tripListIcon = tripListIcon,
         tripDurationStart = tripDurationStart,

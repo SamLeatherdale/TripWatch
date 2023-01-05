@@ -12,7 +12,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -150,21 +150,16 @@ sealed class MainActivityRoute(val route: String) {
 @Composable
 fun TripViewScreen(model: TripViewModelInterface, navHostController: NavHostController) {
     AppTheme {
-        if (model.lastRefresh != null) {
-            RefreshTimer(lastRefresh = model.lastRefresh)
+        if (LocalContext.current.resources.configuration.isScreenRound) {
+            RefreshTimer(
+                lastRefresh = model.lastRefresh,
+                isLoading = model.isLoading,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .zIndex(-1f)
+            )
         }
         DetailsScreen(model = model, navHostController = navHostController)
-    }
-}
-
-@Composable
-fun Center(content: @Composable () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        content()
     }
 }
 
@@ -174,9 +169,6 @@ fun DetailsScreen(
     navHostController: NavHostController
 ) {
     val context = LocalContext.current
-    val retryAction = { model.getTrips() }
-    val refreshIcon = if (model.isError != null) CloudOff else Icons.Default.Refresh
-    val refreshBg = if (model.isError != null) ColorVeryLate.bg else MaterialTheme.colors.primary
     val iconModifier = Modifier.size(24.dp)
 
     @Composable
@@ -184,109 +176,101 @@ fun DetailsScreen(
         ButtonDefaults.primaryButtonColors(backgroundColor = color ?: MaterialTheme.colors.primary)
 
     val uiState = if (model.isNavigation) model.tripTrackState else model.tripListState
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .zIndex(-1f),
-        verticalArrangement = Arrangement.Top,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .offset(y = 25.dp),
-            horizontalArrangement = Arrangement.Center
-        ) {
-            CompactButton(
-                onClick = retryAction,
-                enabled = !model.isLoading,
-                colors = iconButtonColors(
-                    color = refreshBg
-                )
-            ) {
-                Icon(
-                    imageVector = refreshIcon,
-                    contentDescription = "Refresh",
-                    modifier = iconModifier
-                )
-            }
-            CompactButton(
-                onClick = { model.reverseTrip() },
-                enabled = !model.isLoading,
-                colors = iconButtonColors()
-            ) {
-                Icon(
-                    imageVector = CompareArrowsVert,
-                    contentDescription = "Reverse",
-                    modifier = iconModifier
-                )
-            }
-        }
-    }
-
     var tripUiElements: TripUiElements? = null
-    when (uiState) {
-        is TripUiState.Initial -> LoadingScreen()
-        is TripUiState.Success -> {
-            tripUiElements = mainTripDetails(model = model, uiState = uiState)
-        }
-    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .zIndex(-1f),
-        verticalArrangement = Arrangement.Bottom,
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(top = 8.dp, bottom = 8.dp),
+        verticalArrangement = Arrangement.Center
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .offset(y = (-25).dp),
-            horizontalArrangement = Arrangement.Center
+        Column(
+            modifier = Modifier.fillMaxHeight(if (LocalConfiguration.current.screenHeightDp >= 200) .8f else .9f),
+            verticalArrangement = Arrangement.SpaceEvenly,
         ) {
-            CompactButton(
-                onClick = { navHostController.navigate(MainActivityRoute.TripList.route) },
-                colors = iconButtonColors()
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = tripUiElements?.tripListIcon ?: ListGo,
-                    contentDescription = "Trip list",
-                    modifier = iconModifier
-                )
+                RefreshButton(model = model)
+                CompactButton(
+                    onClick = { model.reverseTrip() },
+                    enabled = !model.isLoading,
+                    colors = iconButtonColors(),
+                ) {
+                    Icon(
+                        imageVector = CompareArrowsVert,
+                        contentDescription = "Reverse",
+                        modifier = iconModifier
+                    )
+                }
             }
-            CompactButton(
-                colors = iconButtonColors(color = if (model.isNavigation) Green500 else MaterialTheme.colors.primary),
-                onClick = {
-                    model.toggleIsNavigation()
-                },
-            ) {
-                Icon(
-                    imageVector = Directions,
-                    contentDescription = "Navigation",
-                    modifier = iconModifier
-                )
+
+            when (uiState) {
+                is TripUiState.Initial -> Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    StopName(name = formatStationName(model.originName))
+                    Text(
+                        text = stringResource(R.string.loading),
+                        color = MaterialTheme.colors.secondary
+                    )
+                    StopName(name = formatStationName(model.destinationName))
+                }
+                is TripUiState.Success -> Column {
+                    tripUiElements = mainTripDetails(model = model, uiState = uiState)
+                }
             }
-            CompactButton(
-                onClick = {
-                    context.startActivity(Intent(context, SettingsActivity::class.java))
-                },
-                colors = iconButtonColors()
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center
             ) {
-                Icon(
-                    imageVector = Icons.Default.Settings,
-                    contentDescription = "Settings",
-                    modifier = iconModifier
-                )
+                CompactButton(
+                    onClick = { navHostController.navigate(MainActivityRoute.TripList.route) },
+                    colors = iconButtonColors()
+                ) {
+                    Icon(
+                        imageVector = tripUiElements?.tripListIcon ?: ListGo,
+                        contentDescription = "Trip list",
+                        modifier = iconModifier
+                    )
+                }
+                CompactButton(
+                    colors = iconButtonColors(color = if (model.isNavigation) Green500 else MaterialTheme.colors.primary),
+                    onClick = {
+                        model.toggleIsNavigation()
+                    },
+                ) {
+                    Icon(
+                        imageVector = Directions,
+                        contentDescription = "Navigation",
+                        modifier = iconModifier
+                    )
+                }
+                CompactButton(
+                    onClick = {
+                        context.startActivity(Intent(context, SettingsActivity::class.java))
+                    },
+                    colors = iconButtonColors()
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Settings,
+                        contentDescription = "Settings",
+                        modifier = iconModifier
+                    )
+                }
             }
         }
     }
+
 
     if (tripUiElements != null) {
         BottomTimeText(
-            depart = tripUiElements.tripDurationStart,
-            arrive = tripUiElements.journey.getArrivalEst()
+            depart = tripUiElements!!.tripDurationStart,
+            arrive = tripUiElements!!.journey.getArrivalEst()
         )
     }
 }
@@ -303,7 +287,7 @@ fun StopInfo(info: LegInfo, isNavigation: Boolean) {
     BoxWithConstraints(
         modifier = Modifier.fillMaxWidth(),
     ) {
-        val mWidth = maxWidth
+        val maximumWidth = maxWidth
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
@@ -319,11 +303,9 @@ fun StopInfo(info: LegInfo, isNavigation: Boolean) {
                     tint = Color.Gray
                 )
             }
-            Text(
-                modifier = Modifier.widthIn(max = mWidth - 80.dp),
-                text = formatStationName(info.name),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+            StopName(
+                name = formatStationName(info.name),
+                modifier = Modifier.widthIn(max = maximumWidth - 80.dp)
             )
             val transport = info.transport
             if (transport != null && transport.resolveName().isNotEmpty()) {
@@ -333,6 +315,16 @@ fun StopInfo(info: LegInfo, isNavigation: Boolean) {
             }
         }
     }
+}
+
+@Composable
+fun StopName(name: String, modifier: Modifier = Modifier) {
+    Text(
+        modifier = modifier,
+        text = name,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable
@@ -354,7 +346,7 @@ fun NextEventTime(
         textAlign = TextAlign.Center,
         color = if (isError || (isArrival && !info.isUpcoming)) Color.Unspecified else info.color.fg,
         text = text,
-        fontSize = 18.sp
+        fontSize = if (LocalConfiguration.current.screenHeightDp >= 200) 18.sp else 16.sp
     )
 }
 

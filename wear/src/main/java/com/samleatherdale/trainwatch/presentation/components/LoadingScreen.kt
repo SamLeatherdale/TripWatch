@@ -1,4 +1,4 @@
-package com.samleatherdale.trainwatch.presentation
+package com.samleatherdale.trainwatch.presentation.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource

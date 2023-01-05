@@ -57,6 +57,7 @@ import com.samleatherdale.trainwatch.materialicons.LocationOff
 import com.samleatherdale.trainwatch.model.GenericStopFinderLocation
 import com.samleatherdale.trainwatch.model.getStopFinderResponseExample
 import com.samleatherdale.trainwatch.presentation.*
+import com.samleatherdale.trainwatch.presentation.components.LoadingSpinner
 import com.samleatherdale.trainwatch.presentation.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.trainwatch.presentation.theme.AppTheme
 import com.samleatherdale.trainwatch.presentation.theme.getStationColor
@@ -321,7 +322,7 @@ private fun LandingScreen(
                     preferences.getEditor().putBoolean(PrefKey.TRAINS_ONLY.key, it).apply()
                 },
                 label = {
-                    Text(text = "Trains only mode")
+                    Text(text = "Trains only")
                 },
                 toggleControl = {
                     Icon(
@@ -412,7 +413,7 @@ private fun StopSelectionScreen(
                 CompactChip(
                     modifier = Modifier.fillMaxWidth(),
                     colors = chipColors(backgroundColor = if (model.permissionDenied) MaterialTheme.colors.surface else MaterialTheme.colors.secondary),
-                    label = { Text(text = if (model.permissionDenied) "Location access denied" else "Use current location") },
+                    label = { Text(text = if (model.permissionDenied) "Location denied" else "Use location") },
                     icon = {
                         Icon(
                             imageVector = if (model.permissionDenied) LocationOff else Icons.Default.LocationOn,

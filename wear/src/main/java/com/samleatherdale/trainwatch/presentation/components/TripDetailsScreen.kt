@@ -200,52 +200,30 @@ private fun IconRow(
     val dateTimeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (model.isError == null) {
-                Box(
-                    modifier = Modifier
-                        .padding(end = 4.dp)
-                        .size(8.dp)
-                        .background(departTimeInfo.color.bg)
-                        .border(
-                            color = Color.White,
-                            shape = RectangleShape,
-                            width = 1.dp
-                        )
-                )
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    imageVector = Directions,
-                    contentDescription = "Trip start",
-                    modifier = iconModifier
-                )
-                Text(
-                    text = dateTimeFormatter.format(leg.getDepartureEst()),
-                    fontSize = fontSize
-                )
-            }
-        }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = ArriveLocation,
-                contentDescription = "Arrive",
-                modifier = iconModifier
-            )
-            Text(
-                text = dateTimeFormatter.format(leg.getArrivalEst()),
-                fontSize = fontSize,
+        if (model.isError == null) {
+            Box(
+                modifier = Modifier
+                    .padding(end = 4.dp)
+                    .size(8.dp)
+                    .background(departTimeInfo.color.bg)
+                    .border(
+                        color = Color.White,
+                        shape = RectangleShape,
+                        width = 1.dp
+                    )
             )
         }
+        Text(
+            text = "${dateTimeFormatter.format(leg.getDepartureEst())} - ${
+                dateTimeFormatter.format(
+                    leg.getArrivalEst()
+                )
+            }",
+            fontSize = fontSize
+        )
     }
 }
 

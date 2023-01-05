@@ -13,18 +13,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.wear.compose.material.*
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
-import com.samleatherdale.trainwatch.materialicons.ArriveLocation
 import com.samleatherdale.trainwatch.materialicons.TransferWithinAStation
 import com.samleatherdale.trainwatch.materialicons.TripTime
 import com.samleatherdale.trainwatch.model.MockSavedTripPlannerJourney
 import com.samleatherdale.trainwatch.model.TripPlannerJourney
 import com.samleatherdale.trainwatch.model.getTripPlannerResponseExample
+import com.samleatherdale.trainwatch.presentation.components.LoadingScreen
 import com.samleatherdale.trainwatch.presentation.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.trainwatch.presentation.components.SplitChip
 import com.samleatherdale.trainwatch.presentation.theme.ColorVeryLate
@@ -131,17 +132,45 @@ fun TripList(
                 },
                 label = {
                     Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-
-                        Text(
-                            text = "${
-                                getRelativeTimeString(
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (model.isError == null) {
+                                Box(
+                                    modifier = Modifier
+                                        .padding(end = 4.dp)
+                                        .size(8.dp)
+                                        .background(departTimeInfo.color.bg)
+                                        .border(
+                                            color = Color.White,
+                                            shape = RectangleShape,
+                                            width = 1.dp
+                                        )
+                                )
+                            }
+                            Text(
+                                text = getRelativeTimeString(
                                     journey.getDepartureEst(),
                                     affix = false
                                 )
-                            } | ${departTimeInfo.absTime}"
-                        )
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.alpha(if (journey.legs.size > 1) 1f else 0f),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = TransferWithinAStation,
+                                contentDescription = "Transfer",
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Text(text = "${journey.legs.size - 1}")
+                        }
                     }
                 },
                 secondaryLabel = {
@@ -167,51 +196,31 @@ private fun TripIconRow(
         Row(
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (model.isError == null) {
-                Box(
-                    modifier = Modifier
-                        .padding(end = 4.dp)
-                        .size(8.dp)
-                        .background(departTimeInfo.color.bg)
-                        .border(
-                            color = Color.White,
-                            shape = RectangleShape,
-                            width = 1.dp
-                        )
+            val formatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+            Text(
+                text = "${
+                    formatter
+                        .format(journey.getDepartureEst())
+                } - ${
+                    formatter
+                        .format(journey.getArrivalEst())
+                }"
+            )
+        }
+        if (LocalConfiguration.current.screenWidthDp >= 200) {
+            Row {
+                Icon(
+                    imageVector = TripTime,
+                    contentDescription = "Trip time",
+                    modifier = iconModifier
+                )
+                Text(
+                    getRelativeHours(
+                        journey.getDepartureEst(),
+                        journey.getArrivalEst()
+                    )
                 )
             }
-            Icon(
-                imageVector = TripTime,
-                contentDescription = "Trip time",
-                modifier = iconModifier
-            )
-            Text(
-                text = getRelativeHours(
-                    journey.getDepartureEst(),
-                    journey.getArrivalEst()
-                )
-            )
-        }
-        Row {
-            Icon(
-                imageVector = ArriveLocation,
-                contentDescription = "Arrive",
-                modifier = iconModifier
-            )
-            Text(
-                text = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-                    .format(journey.getArrivalEst())
-            )
-        }
-        Row(
-            modifier = Modifier.alpha(if (journey.legs.size > 1) 1f else 0f)
-        ) {
-            Icon(
-                imageVector = TransferWithinAStation,
-                contentDescription = "Transfer",
-                modifier = iconModifier
-            )
-            Text(text = "${journey.legs.size - 1}")
         }
     }
 }
