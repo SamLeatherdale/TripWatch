@@ -218,7 +218,7 @@ fun SettingsScreen(
 @Composable
 private fun LandingScreen(
     navController: NavHostController,
-    state: ScalingLazyListState = rememberScalingLazyListState(),
+    state: ScalingLazyListState,
     preferences: PreferencesInterface,
     model: SettingsViewModelInterface,
     onClose: () -> Unit
@@ -346,6 +346,7 @@ fun LandingScreenPreview() {
     val navController = rememberSwipeDismissableNavController()
     AppTheme {
         LandingScreen(
+            state = rememberScalingLazyListState(),
             preferences = object : PreferencesInterface {
                 override fun getEditor(): SharedPreferences.Editor {
                     TODO("Not yet implemented")

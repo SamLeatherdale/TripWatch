@@ -131,7 +131,7 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
                 )
             } else {
                 TripDetailsScreen(
-                    navHostController = navHostController,
+                    state = context.scrollableState,
                     model = model,
                     trip = trip,
                     onSelectTrip = { onSelectTrip(it) },

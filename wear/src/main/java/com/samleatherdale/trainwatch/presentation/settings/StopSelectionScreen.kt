@@ -214,6 +214,7 @@ fun StopItem(
 fun StopSelectionPreviewEmpty() {
     AppTheme {
         StopSelectionScreen(
+            state = rememberScalingLazyListState(),
             model = MockSettingsViewModel(
                 permissionDenied = true
             ),
@@ -232,6 +233,7 @@ fun StopSelectionPreviewEmpty() {
 fun StopSelectionPreviewLoading() {
     AppTheme {
         StopSelectionScreen(
+            state = rememberScalingLazyListState(),
             model = MockSettingsViewModel(
                 StopFinderState.Loading
             ),
@@ -249,6 +251,7 @@ fun StopSelectionPreviewLoading() {
 fun StopSelectionPreviewResults() {
     AppTheme {
         StopSelectionScreen(
+            state = rememberScalingLazyListState(),
             model = MockSettingsViewModel(
                 StopFinderState.Success(
                     GenericStopFinderResponse(

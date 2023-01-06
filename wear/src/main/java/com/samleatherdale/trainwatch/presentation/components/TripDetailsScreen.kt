@@ -40,8 +40,7 @@ fun TripDetailsScreen(
     model: TripViewModelInterface,
     trip: TripPlannerJourney,
     onSelectTrip: (trip: TripPlannerJourney) -> Unit,
-    navHostController: NavHostController,
-    state: ScalingLazyListState = rememberScalingLazyListState()
+    state: ScalingLazyListState
 ) {
     AppTheme {
         ScalingLazyColumnWithRotary(
@@ -237,6 +236,6 @@ fun TripListPreview() {
         model = model,
         trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible"),
         onSelectTrip = { },
-        navHostController = rememberSwipeDismissableNavController(),
+        state = rememberScalingLazyListState()
     )
 }

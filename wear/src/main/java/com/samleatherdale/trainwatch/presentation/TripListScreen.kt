@@ -43,7 +43,7 @@ fun TripListScreen(
     model: TripViewModelInterface,
     navHostController: NavHostController,
     onSelectTrip: (trip: TripPlannerJourney?) -> Unit,
-    state: ScalingLazyListState = rememberScalingLazyListState()
+    state: ScalingLazyListState
 ) {
     AppTheme {
         when (val uiState = model.tripListState) {
@@ -234,6 +234,7 @@ fun TripListPreview() {
         ),
         navHostController = rememberSwipeDismissableNavController(),
         onSelectTrip = { },
+        state = rememberScalingLazyListState()
     )
 }
 
@@ -248,5 +249,6 @@ fun TripListNoLivePreview() {
         ),
         navHostController = rememberSwipeDismissableNavController(),
         onSelectTrip = { },
+        state = rememberScalingLazyListState()
     )
 }
