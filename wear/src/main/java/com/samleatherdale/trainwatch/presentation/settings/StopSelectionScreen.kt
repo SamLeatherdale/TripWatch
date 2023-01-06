@@ -29,6 +29,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material.*
+import com.google.android.horologist.compose.focus.rememberActiveFocusRequester
 import com.samleatherdale.trainwatch.R
 import com.samleatherdale.trainwatch.materialicons.History
 import com.samleatherdale.trainwatch.materialicons.LocationOff
@@ -56,7 +57,7 @@ fun StopSelectionScreen(
 ) {
     val stopFinderState = model.stopFinderState
     val focusManager = LocalFocusManager.current
-    val focusRequester = remember { FocusRequester() }
+    val focusRequester = rememberActiveFocusRequester()
     val hasGps = model.checkGps()
 
     var staticListItemCount = 0
