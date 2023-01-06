@@ -18,6 +18,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -309,7 +310,13 @@ fun StopInfo(info: LegInfo, isNavigation: Boolean) {
                 modifier = Modifier.widthIn(max = maximumWidth - 80.dp)
             )
             if (platform.isNotEmpty()) {
-                Text(text = " $platform", fontWeight = FontWeight.Bold)
+                Box(modifier = Modifier.padding(start = 4.dp)) {
+                    TransportIcon(
+                        color = MaterialTheme.colors.background,
+                        text = platform,
+                        shape = RectangleShape,
+                    )
+                }
             }
             val transport = info.transport
             if (transport != null && transport.resolveName().isNotEmpty()) {

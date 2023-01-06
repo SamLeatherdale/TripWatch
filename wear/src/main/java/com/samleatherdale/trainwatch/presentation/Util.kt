@@ -24,9 +24,7 @@ fun getPlatformName(name: String): String {
     val names =
         platformNames.map { getPlatformPart(name, it.key, it.value) }.filter { !it.isNullOrEmpty() }
     return if (names.isNotEmpty()) names.joinToString(
-        separator = "/",
-        prefix = "[",
-        postfix = "]"
+        separator = "/"
     ) else ""
 }
 

@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
@@ -29,20 +30,22 @@ fun TransportIcon(transport: TripPlannerTransportation, useMode: Boolean = false
 @Composable
 fun TransportIcon(
     color: Color,
-    text: String
+    text: String,
+    shape: Shape = CircleShape,
+    paddingValues: PaddingValues = PaddingValues(horizontal = 4.dp, vertical = 2.dp)
 ) {
     Row(
         modifier = Modifier
             .background(
                 color = color,
-                shape = CircleShape
+                shape = shape
             )
             .border(
-                width = 1.dp, color = Color.White, shape = CircleShape
+                width = 1.dp, color = Color.White, shape = shape
             )
             .height(18.dp)
             .widthIn(min = 18.dp)
-            .padding(horizontal = 4.dp, vertical = 2.dp),
+            .padding(paddingValues),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
