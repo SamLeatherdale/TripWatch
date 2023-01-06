@@ -121,7 +121,7 @@ fun Modifier.rsbScrollInstant(
 fun ScalingLazyColumnWithRotary(
     modifier: Modifier = Modifier,
     state: ScalingLazyListState = rememberScalingLazyListState(),
-    focusRequester: FocusRequester = FocusRequester(),
+    focusRequester: FocusRequester? = null,
     scalingParams: ScalingParams = ScalingLazyColumnDefaults.scalingParams(),
     reverseLayout: Boolean = false,
     snap: Boolean = true,
@@ -136,7 +136,7 @@ fun ScalingLazyColumnWithRotary(
     val flingBehavior = if (snap) ScalingLazyColumnDefaults.snapFlingBehavior(
         state = state
     ) else ScrollableDefaults.flingBehavior()
-    val focusRequesterRemember = remember { focusRequester }
+    val focusRequesterRemember = remember { focusRequester ?: FocusRequester() }
     ScalingLazyColumn(
         modifier = modifier.rsbScroll(
             scrollableState = state,
@@ -152,7 +152,5 @@ fun ScalingLazyColumnWithRotary(
         autoCentering = autoCentering,
         content = content
     )
-    LaunchedEffect(Unit) {
-        focusRequesterRemember.requestFocus()
-    }
+    focusRequesterRemember.requestFocus()
 }
