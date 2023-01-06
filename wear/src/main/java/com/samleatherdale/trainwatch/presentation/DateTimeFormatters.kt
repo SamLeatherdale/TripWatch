@@ -79,7 +79,10 @@ fun getRelativeTimeInfo(
 }
 
 const val TimeFormat24Hours = "HH:mm"
-const val TimeFormat12Hours = "h:mma"
+const val TimeFormat12Hours = "hh:mma"
+const val TimeFormat12HoursOnly = "hh:mm"
+
+val dateTimeFormatter12HoursOnly = DateTimeFormatter.ofPattern(TimeFormat12HoursOnly)
 
 fun formatTimeShort(context: Context) =
     if (is24HourFormat(context)) TimeFormat24Hours else TimeFormat12Hours

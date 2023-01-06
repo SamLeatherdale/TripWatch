@@ -196,7 +196,7 @@ private fun TripIconRow(
         Row(
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val formatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+            val formatter = dateTimeFormatter12HoursOnly
             Text(
                 text = "${
                     formatter
