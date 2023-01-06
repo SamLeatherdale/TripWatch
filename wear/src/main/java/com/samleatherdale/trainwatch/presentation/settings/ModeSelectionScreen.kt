@@ -44,6 +44,9 @@ fun ModeSelectionScreen(
         ),
         state = state
     ) {
+        item(key = "settings_modes_title") {
+            Text(text = "Select transit modes")
+        }
         items(modes.size) {
             val mode = modes[it]
             ModeSelectionChip(

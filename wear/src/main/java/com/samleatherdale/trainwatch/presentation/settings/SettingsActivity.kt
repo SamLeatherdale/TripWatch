@@ -131,85 +131,83 @@ fun SettingsScreen(
     var inputDestination by remember { mutableStateOf("") }
 
     AppTheme {
-        Scaffold {
-            WearNavScaffold(
-                navController = navController,
-                startDestination = SettingsScreenRoute.Landing.route,
-                modifier = Modifier.background(MaterialTheme.colors.background)
+        WearNavScaffold(
+            navController = navController,
+            startDestination = SettingsScreenRoute.Landing.route,
+            modifier = Modifier.background(MaterialTheme.colors.background)
+        ) {
+            scalingLazyColumnComposable(
+                route = SettingsScreenRoute.Landing.route,
+                scrollStateBuilder = { ScalingLazyListState() }
             ) {
-                scalingLazyColumnComposable(
-                    route = SettingsScreenRoute.Landing.route,
-                    scrollStateBuilder = { ScalingLazyListState() }
-                ) {
-                    LandingScreen(
-                        model = model,
-                        preferences = preferences,
-                        navController = navController,
-                        onClose = onClose,
-                        state = it.scrollableState
-                    )
-                }
-                scalingLazyColumnComposable(
-                    route = SettingsScreenRoute.Origin.route,
-                    scrollStateBuilder = { ScalingLazyListState() },
-                ) { context ->
-                    StopSelectionScreen(
-                        state = context.scrollableState,
-                        label = stringResource(R.string.label_origin),
-                        value = inputOrigin,
-                        onValueChange = { search ->
-                            inputOrigin = search
-                        },
-                        onValueEnter = {
-                            model.getStops(inputOrigin)
-                        },
-                        onSelect = {
-                            model.selectOrigin(it)
-                            navController.popBackStack(
-                                route = SettingsScreenRoute.Landing.route,
-                                inclusive = false
-                            )
-                        },
-                        model = model
-                    )
-                }
-                scalingLazyColumnComposable(
-                    route = SettingsScreenRoute.Destination.route,
-                    scrollStateBuilder = { ScalingLazyListState() },
-                ) { context ->
-                    StopSelectionScreen(
-                        state = context.scrollableState,
-                        label = stringResource(R.string.label_destination),
-                        value = inputDestination,
-                        onValueChange = { search ->
-                            inputDestination = search
-                        },
-                        onValueEnter = {
-                            model.getStops(inputDestination)
-                        },
-                        onSelect = {
-                            model.selectDestination(it)
-                            navController.popBackStack(
-                                route = SettingsScreenRoute.Landing.route,
-                                inclusive = false
-                            )
-                        },
-                        model = model
-                    )
-                }
+                LandingScreen(
+                    model = model,
+                    preferences = preferences,
+                    navController = navController,
+                    onClose = onClose,
+                    state = it.scrollableState
+                )
+            }
+            scalingLazyColumnComposable(
+                route = SettingsScreenRoute.Origin.route,
+                scrollStateBuilder = { ScalingLazyListState() },
+            ) { context ->
+                StopSelectionScreen(
+                    state = context.scrollableState,
+                    label = stringResource(R.string.label_origin),
+                    value = inputOrigin,
+                    onValueChange = { search ->
+                        inputOrigin = search
+                    },
+                    onValueEnter = {
+                        model.getStops(inputOrigin)
+                    },
+                    onSelect = {
+                        model.selectOrigin(it)
+                        navController.popBackStack(
+                            route = SettingsScreenRoute.Landing.route,
+                            inclusive = false
+                        )
+                    },
+                    model = model
+                )
+            }
+            scalingLazyColumnComposable(
+                route = SettingsScreenRoute.Destination.route,
+                scrollStateBuilder = { ScalingLazyListState() },
+            ) { context ->
+                StopSelectionScreen(
+                    state = context.scrollableState,
+                    label = stringResource(R.string.label_destination),
+                    value = inputDestination,
+                    onValueChange = { search ->
+                        inputDestination = search
+                    },
+                    onValueEnter = {
+                        model.getStops(inputDestination)
+                    },
+                    onSelect = {
+                        model.selectDestination(it)
+                        navController.popBackStack(
+                            route = SettingsScreenRoute.Landing.route,
+                            inclusive = false
+                        )
+                    },
+                    model = model
+                )
+            }
 
-                scalingLazyColumnComposable(
-                    route = SettingsScreenRoute.Modes.route,
-                    scrollStateBuilder = { ScalingLazyListState() },
-                ) {
-                    ModeSelectionScreen(
-                        state = it.scrollableState,
-                        excludedModes = model.excludedModes,
-                        onChange = { mode, on ->
-                            model.setTripMode(mode, on)
-                        }
-                    )
-                }
+            scalingLazyColumnComposable(
+                route = SettingsScreenRoute.Modes.route,
+                scrollStateBuilder = { ScalingLazyListState() },
+            ) {
+                ModeSelectionScreen(
+                    state = it.scrollableState,
+                    excludedModes = model.excludedModes,
+                    onChange = { mode, on ->
+                        model.setTripMode(mode, on)
+                    }
+                )
             }
         }
     }
@@ -245,7 +243,8 @@ private fun LandingScreen(
             .fillMaxSize()
             .background(MaterialTheme.colors.background),
         verticalArrangement = Arrangement.spacedBy(4.dp, alignment = Alignment.CenterVertically),
-        state = state
+        state = state,
+        autoCentering = AutoCenteringParams(0)
     ) {
         val modifier = Modifier.fillMaxWidth()
         item(key = "settings_close") {
