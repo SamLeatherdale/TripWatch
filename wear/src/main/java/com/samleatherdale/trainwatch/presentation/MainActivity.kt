@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Devices
@@ -282,6 +283,8 @@ fun DetailsScreen(
 
 @Composable
 fun StopInfo(info: LegInfo, isNavigation: Boolean) {
+    val platform = getPlatformName(info.name)
+    val name = formatStationName(info.name, platform.isNotEmpty())
     BoxWithConstraints(
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -296,19 +299,22 @@ fun StopInfo(info: LegInfo, isNavigation: Boolean) {
                     imageVector = info.icon,
                     contentDescription = info.icon.name,
                     modifier = Modifier
-                        .padding(end = 12.dp)
+                        .padding(end = 4.dp)
                         .size(18.dp),
                     tint = Color.Gray
                 )
             }
             StopName(
-                name = formatStationName(info.name),
+                name = name,
                 modifier = Modifier.widthIn(max = maximumWidth - 80.dp)
             )
+            if (platform.isNotEmpty()) {
+                Text(text = " $platform", fontWeight = FontWeight.Bold)
+            }
             val transport = info.transport
             if (transport != null && transport.resolveName().isNotEmpty()) {
-                Box(modifier = Modifier.padding(start = 8.dp)) {
-                    LineIcon(transport = transport)
+                Box(modifier = Modifier.padding(start = 4.dp)) {
+                    TransportIcon(transport = transport)
                 }
             }
         }

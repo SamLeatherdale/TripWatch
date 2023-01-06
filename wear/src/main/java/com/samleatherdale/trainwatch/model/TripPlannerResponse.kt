@@ -25,6 +25,40 @@ data class TripPlannerJourney(
     val legs: List<TripPlannerLeg>,
     val fare: TripPlannerFare? = null
 ) {
+    fun getLegsWithChangeovers(): List<TripPlannerLeg> {
+        if (legs.size == 1) {
+            return legs
+        }
+        val newLegs = mutableListOf<TripPlannerLeg>()
+        legs.forEachIndexed { index, leg ->
+            newLegs.add(leg)
+            if (index < legs.lastIndex) {
+                val prev = leg
+                val next = legs[index + 1]
+                newLegs.add(
+                    TripPlannerLeg(
+                        origin = TripPlannerOrigin(
+                            id = prev.destination.id,
+                            name = prev.destination.resolveName(),
+                            departureTimePlanned = prev.destination.arrivalTimePlanned,
+                            departureTimeEstimated = prev.destination.arrivalTimeEstimated
+                        ),
+                        destination = TripPlannerDestination(
+                            id = next.origin.id,
+                            name = next.origin.resolveName(),
+                            arrivalTimePlanned = next.origin.departureTimePlanned,
+                            arrivalTimeEstimated = next.origin.departureTimeEstimated
+                        ),
+                        transportation = TripPlannerTransportation(
+                            name = "Walk"
+                        )
+                    )
+                )
+            }
+        }
+        return newLegs
+    }
+
     fun isDepartureInFuture(): Boolean {
         return legs[0].origin.isDepartureInFuture()
     }
@@ -112,7 +146,6 @@ interface TripPlannerLocation {
     val id: String
     val name: String
     val disassembledName: String?
-    val type: String
 }
 
 @Serializable
@@ -120,7 +153,6 @@ data class TripPlannerOrigin(
     override val id: String,
     override val name: String,
     override val disassembledName: String? = null,
-    override val type: String,
     val departureTimePlanned: String,
     val departureTimeEstimated: String,
 ) : TripPlannerLocation {
@@ -145,7 +177,6 @@ data class TripPlannerDestination(
     override val id: String,
     override val name: String,
     override val disassembledName: String? = null,
-    override val type: String,
     val arrivalTimePlanned: String,
     val arrivalTimeEstimated: String
 ) : TripPlannerLocation {
@@ -169,9 +200,13 @@ data class TripPlannerTransportation(
     fun resolveName(): String {
         return (disassembledName ?: product?.name ?: name).replace(
             "footpath",
-            "Walk",
+            TEXT_WALK,
             ignoreCase = true
         )
+    }
+
+    companion object {
+        const val TEXT_WALK = "Walk"
     }
 }
 

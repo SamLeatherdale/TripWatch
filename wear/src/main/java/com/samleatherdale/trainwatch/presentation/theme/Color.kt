@@ -36,15 +36,6 @@ val lightRailColor = Color(228, 3, 46)
 val ferryColor = Color(90, 175, 49)
 val coachColor = Color(116, 34, 131)
 val schoolBusColor = Color(0, 215, 247)
-val productColors = mapOf(
-    TransportMode.TRAIN to trainColor,
-    TransportMode.METRO to metroColor,
-    TransportMode.BUS to busColor,
-    TransportMode.LIGHT_RAIL to lightRailColor,
-    TransportMode.FERRY to ferryColor,
-    TransportMode.COACH to coachColor,
-    TransportMode.SCHOOL_BUS to schoolBusColor
-)
 
 val trainLineColors = mapOf(
     "M" to Color(0xFF05969f),
@@ -74,30 +65,41 @@ internal val wearColorPalette: Colors = Colors(
     onError = Color.Black
 )
 
+fun getTransportMode(transport: TripPlannerTransportation): TransportMode? {
+    val name = transport.disassembledName
+    if (name != null) {
+        if (trainLineColors.containsKey(name)) {
+            return if (name == "M") TransportMode.METRO else TransportMode.TRAIN
+        }
+    }
+    val productName = transport.product?.name
+    if (productName != null) {
+        if (productName.contains("Light Rail", ignoreCase = true)) {
+            return TransportMode.LIGHT_RAIL
+        }
+        if (productName.contains("Bus", ignoreCase = true)) {
+            return TransportMode.BUS
+        }
+        if (productName.contains("Ferries", ignoreCase = true)) {
+            return TransportMode.FERRY
+        }
+        if (productName.contains("Coach", ignoreCase = true)) {
+            return TransportMode.COACH
+        }
+    }
+    return null
+}
+
 @Composable
 fun getLineColor(transport: TripPlannerTransportation): Color {
-    if (transport.disassembledName != null) {
-        val trainColor = trainLineColors[transport.disassembledName]
+    val name = transport.disassembledName
+    if (name != null) {
+        val trainColor = trainLineColors[name]
         if (trainColor != null) {
             return trainColor
         }
     }
-    if (transport.product?.name != null) {
-        val productName = transport.product.name
-        if (productName.contains("Light Rail", ignoreCase = true)) {
-            return lightRailColor
-        }
-        if (productName.contains("Bus", ignoreCase = true)) {
-            return busColor
-        }
-        if (productName.contains("Ferries", ignoreCase = true)) {
-            return ferryColor
-        }
-        if (productName.contains("Coach", ignoreCase = true)) {
-            return coachColor
-        }
-    }
-    return MaterialTheme.colors.surface
+    return getTransportMode(transport)?.color ?: MaterialTheme.colors.surface
 }
 
 @Composable

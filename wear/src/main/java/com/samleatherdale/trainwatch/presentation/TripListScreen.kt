@@ -10,24 +10,22 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.navigation.NavHostController
 import androidx.wear.compose.material.*
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
-import com.samleatherdale.trainwatch.materialicons.TransferWithinAStation
 import com.samleatherdale.trainwatch.materialicons.TripTime
 import com.samleatherdale.trainwatch.model.MockSavedTripPlannerJourney
 import com.samleatherdale.trainwatch.model.TripPlannerJourney
+import com.samleatherdale.trainwatch.model.TripPlannerLeg
 import com.samleatherdale.trainwatch.model.getTripPlannerResponseExample
-import com.samleatherdale.trainwatch.presentation.components.LoadingScreen
-import com.samleatherdale.trainwatch.presentation.components.ScalingLazyColumnWithRotary
-import com.samleatherdale.trainwatch.presentation.components.SplitChip
+import com.samleatherdale.trainwatch.presentation.components.*
 import com.samleatherdale.trainwatch.presentation.theme.ColorVeryLate
 import com.samleatherdale.trainwatch.presentation.theme.Green500
 import com.samleatherdale.trainwatch.presentation.theme.AppTheme
@@ -35,8 +33,6 @@ import com.samleatherdale.trainwatch.presentation.theme.getLineColor
 import com.samleatherdale.trainwatch.presentation.viewmodel.MockTripViewModel
 import com.samleatherdale.trainwatch.presentation.viewmodel.TripUiState
 import com.samleatherdale.trainwatch.presentation.viewmodel.TripViewModelInterface
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 @Composable
 fun TripListScreen(
@@ -160,21 +156,19 @@ fun TripList(
                             )
                         }
 
-                        Row(
-                            modifier = Modifier.alpha(if (journey.legs.size > 1) 1f else 0f),
-                            verticalAlignment = Alignment.CenterVertically
+                        Box(
+                            modifier = Modifier
+                                .zIndex(1f)
+                                .fillMaxWidth()
+                                .offset(x = 4.dp),
+                            contentAlignment = Alignment.CenterEnd
                         ) {
-                            Icon(
-                                imageVector = TransferWithinAStation,
-                                contentDescription = "Transfer",
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Text(text = "${journey.legs.size - 1}")
+                            TripIconStack(legs = journey.legs)
                         }
                     }
                 },
                 secondaryLabel = {
-                    TripIconRow(model = model, journey = journey, departTimeInfo = departTimeInfo)
+                    TripIconRow(journey = journey)
                 },
             )
         }
@@ -182,10 +176,31 @@ fun TripList(
 }
 
 @Composable
+private fun TripIconStack(legs: List<TripPlannerLeg>) {
+    val icons = legs.subList(0, 3.coerceAtMost(legs.size))
+    val shouldShowMore = icons.size < legs.size
+    icons.forEachIndexed { index, leg ->
+        val offsetMultiplier = icons.size - index - 1
+        val offsetExtra = if (shouldShowMore && index < icons.lastIndex) -2 else 0
+        Row(
+            modifier = Modifier.offset(x = (offsetMultiplier * -12 + offsetExtra).dp)
+        ) {
+            if (index == icons.lastIndex && shouldShowMore) {
+                TransportIcon(
+                    color = MaterialTheme.colors.surface,
+                    // Plus one because this icon consumes one spot
+                    text = "+${legs.size - icons.size + 1}"
+                )
+            } else {
+                TransportIcon(transport = leg.transportation, useMode = true)
+            }
+        }
+    }
+}
+
+@Composable
 private fun TripIconRow(
-    model: TripViewModelInterface,
-    journey: TripPlannerJourney,
-    departTimeInfo: RelativeTimeInfo
+    journey: TripPlannerJourney
 ) {
     val iconModifier = Modifier.size(14.dp)
     Row(

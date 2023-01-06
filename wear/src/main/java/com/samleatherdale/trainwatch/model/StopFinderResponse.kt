@@ -1,5 +1,7 @@
 package com.samleatherdale.trainwatch.model
 
+import androidx.compose.ui.graphics.Color
+import com.samleatherdale.trainwatch.presentation.theme.*
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -32,16 +34,25 @@ data class StopFinderStop(
     val productClasses: List<Int> = listOf()
 )
 
-enum class TransportMode(val value: Int, val niceName: String) {
-    TRAIN(1, "Train"),
-    METRO(2, "Metro"),
-    LIGHT_RAIL(4, "Light Rail"),
-    BUS(5, "Bus"),
-    COACH(7, "Coach"),
-    FERRY(9, "Ferry"),
-    SCHOOL_BUS(11, "School Bus")
+enum class TransportMode(
+    val value: Int,
+    val niceName: String,
+    val color: Color,
+    val letter: String = niceName.substring(0, 1)
+) {
+    TRAIN(1, "Train", trainColor),
+    METRO(2, "Metro", metroColor),
+    LIGHT_RAIL(4, "Light Rail", lightRailColor),
+    BUS(5, "Bus", busColor),
+    COACH(7, "Coach", coachColor),
+    FERRY(9, "Ferry", ferryColor),
+    SCHOOL_BUS(11, "School Bus", schoolBusColor),
+    WALK(99, "Walk", Color.Gray)
 }
 
-fun getIncludedModes(excludedModes: Set<String>): List<TransportMode> {
-    return TransportMode.values().filter { !excludedModes.contains(it.value.toString()) }
+fun getStandardTransportModes() = TransportMode.values().filter {
+    it.value != TransportMode.WALK.value
 }
+
+fun getIncludedModes(excludedModes: Set<String>) =
+    getStandardTransportModes().filter { !excludedModes.contains(it.value.toString()) }

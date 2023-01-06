@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -12,19 +13,21 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.wear.compose.material.MaterialTheme
+import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.Text
+import com.samleatherdale.trainwatch.materialicons.Walk
 import com.samleatherdale.trainwatch.model.TransportMode
 import com.samleatherdale.trainwatch.model.TripPlannerTransportation
 import com.samleatherdale.trainwatch.presentation.theme.*
 
 @Composable
-fun LineIcon(transport: TripPlannerTransportation) {
-    LineIconCustom(color = getLineColor(transport), text = transport.resolveName())
+fun TransportIcon(transport: TripPlannerTransportation, useMode: Boolean = false) {
+    val text = if (useMode) getTransportMode(transport)?.letter else null
+    TransportIcon(color = getLineColor(transport), text = text ?: transport.resolveName())
 }
 
 @Composable
-fun LineIconCustom(
+fun TransportIcon(
     color: Color,
     text: String
 ) {
@@ -41,29 +44,34 @@ fun LineIconCustom(
             .widthIn(min = 18.dp)
             .padding(horizontal = 4.dp, vertical = 2.dp),
         horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            lineHeight = 10.sp,
-            text = text,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color.White
-        )
+        if (text == TripPlannerTransportation.TEXT_WALK) {
+            Icon(imageVector = Walk, contentDescription = text, modifier = Modifier.size(11.dp))
+        } else {
+            Text(
+                lineHeight = 10.sp,
+                text = text,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White
+            )
+        }
     }
 }
 
 @Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
 @Composable
-fun LineItemPreview() {
+fun TransportIconPreview() {
     CenterColumn {
         TransportMode.values().forEach { _ ->
             CenterRow {
                 val items = TransportMode.values()
                 items.shuffle()
                 items.forEach {
-                    LineIconCustom(
-                        color = productColors[it] ?: MaterialTheme.colors.surface,
-                        text = it.name.substring(0, 1)
+                    TransportIcon(
+                        color = it.color,
+                        text = it.letter
                     )
                 }
             }

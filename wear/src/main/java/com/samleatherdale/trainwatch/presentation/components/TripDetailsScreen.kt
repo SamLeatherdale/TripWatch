@@ -15,9 +15,7 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavHostController
 import androidx.wear.compose.material.*
-import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.samleatherdale.trainwatch.materialicons.*
 import com.samleatherdale.trainwatch.model.TripPlannerJourney
 import com.samleatherdale.trainwatch.model.TripPlannerLeg
@@ -148,12 +146,12 @@ private fun TripSegment(
     AppCard(
         onClick = { },
         appImage = {
-            LineIcon(transport = transport)
+            TransportIcon(transport = transport)
         },
         appName = {
             Text(
                 text = transport.operator?.name ?: transport.number
-                ?: transport.disassembledName ?: transport.name
+                ?: transport.resolveName()
             )
         },
         time = {},
