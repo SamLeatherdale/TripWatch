@@ -33,27 +33,29 @@ data class TripPlannerJourney(
         legs.forEachIndexed { index, leg ->
             newLegs.add(leg)
             if (index < legs.lastIndex) {
-                val prev = leg
                 val next = legs[index + 1]
-                newLegs.add(
-                    TripPlannerLeg(
-                        origin = TripPlannerOrigin(
-                            id = prev.destination.id,
-                            name = prev.destination.resolveName(),
-                            departureTimePlanned = prev.destination.arrivalTimePlanned,
-                            departureTimeEstimated = prev.destination.arrivalTimeEstimated
-                        ),
-                        destination = TripPlannerDestination(
-                            id = next.origin.id,
-                            name = next.origin.resolveName(),
-                            arrivalTimePlanned = next.origin.departureTimePlanned,
-                            arrivalTimeEstimated = next.origin.departureTimeEstimated
-                        ),
-                        transportation = TripPlannerTransportation(
-                            name = "Walk"
+                if (!leg.transportation.isWalk() && !next.transportation.isWalk()) {
+                    newLegs.add(
+                        TripPlannerLeg(
+                            isChangeover = true,
+                            origin = TripPlannerOrigin(
+                                id = leg.destination.id,
+                                name = leg.destination.resolveName(),
+                                departureTimePlanned = leg.destination.arrivalTimePlanned,
+                                departureTimeEstimated = leg.destination.arrivalTimeEstimated
+                            ),
+                            destination = TripPlannerDestination(
+                                id = next.origin.id,
+                                name = next.origin.resolveName(),
+                                arrivalTimePlanned = next.origin.departureTimePlanned,
+                                arrivalTimeEstimated = next.origin.departureTimeEstimated
+                            ),
+                            transportation = TripPlannerTransportation(
+                                name = TransportMode.WALK.niceName
+                            )
                         )
                     )
-                )
+                }
             }
         }
         return newLegs
@@ -122,7 +124,9 @@ data class LiveLegInfo(
 data class TripPlannerLeg(
     val origin: TripPlannerOrigin,
     val destination: TripPlannerDestination,
-    val transportation: TripPlannerTransportation
+    val transportation: TripPlannerTransportation,
+    // Not a TFNSW field, denotes this trip as a custom changeover
+    val isChangeover: Boolean = false
 ) {
     fun getId() = transportation.properties?.RealtimeTripId
     fun getFromName() = origin.resolveName()
@@ -200,13 +204,13 @@ data class TripPlannerTransportation(
     fun resolveName(): String {
         return (disassembledName ?: product?.name ?: name).replace(
             "footpath",
-            TEXT_WALK,
+            TransportMode.WALK.niceName,
             ignoreCase = true
         )
     }
 
-    companion object {
-        const val TEXT_WALK = "Walk"
+    fun isWalk(): Boolean {
+        return resolveName() == TransportMode.WALK.niceName
     }
 }
 

@@ -23,14 +23,20 @@ import com.samleatherdale.trainwatch.presentation.theme.*
 
 @Composable
 fun TransportIcon(transport: TripPlannerTransportation, useMode: Boolean = false) {
-    val text = if (useMode) getTransportMode(transport)?.letter else null
-    TransportIcon(color = getLineColor(transport), text = text ?: transport.resolveName())
+    val mode = if (useMode) getTransportMode(transport) else null
+    val text = mode?.letter ?: transport.resolveName()
+    TransportIcon(
+        color = getLineColor(transport),
+        text = if (useMode) text.substring(0, 1) else text,
+        mode = mode
+    )
 }
 
 @Composable
 fun TransportIcon(
     color: Color,
     text: String,
+    mode: TransportMode? = null,
     shape: Shape = CircleShape,
     paddingValues: PaddingValues = PaddingValues(horizontal = 4.dp, vertical = 2.dp)
 ) {
@@ -49,7 +55,7 @@ fun TransportIcon(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (text == TripPlannerTransportation.TEXT_WALK) {
+        if (mode == TransportMode.WALK || text == TransportMode.WALK.niceName) {
             Icon(imageVector = Walk, contentDescription = text, modifier = Modifier.size(11.dp))
         } else {
             Text(
@@ -74,6 +80,7 @@ fun TransportIconPreview() {
                 items.forEach {
                     TransportIcon(
                         color = it.color,
+                        mode = it,
                         text = it.letter
                     )
                 }

@@ -68,8 +68,16 @@ fun TripDetailsScreen(
             item {
                 Text(text = "Segments")
             }
-            items(trip.legs.size) {
-                TripSegment(model = model, trip = trip, idx = it)
+            val legs = trip.getLegsWithChangeovers()
+            items(legs.size) { idx ->
+                val leg = legs[idx]
+                if (leg.isChangeover) {
+                    ChangeoverSegment(leg = leg)
+                } else {
+                    val isFirst = idx == 0
+                    val isLast = idx == legs.lastIndex
+                    TripSegment(model = model, leg = leg, isFirst = isFirst, isLast = isLast)
+                }
             }
             item {
                 Text(text = "Info")
@@ -127,14 +135,34 @@ data class InfoItem(
 )
 
 @Composable
+private fun ChangeoverSegment(leg: TripPlannerLeg) {
+    Row(
+        modifier = Modifier.padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Icon(
+            imageVector = TransferWithinAStation,
+            contentDescription = "Transfer",
+            modifier = Modifier.size(22.dp)
+        )
+        Text(
+            text = getRelativeTimeString(
+                leg.getDepartureEst(),
+                leg.getArrivalEst(),
+                affix = false
+            )
+        )
+    }
+}
+
+@Composable
 private fun TripSegment(
     model: TripViewModelInterface,
-    trip: TripPlannerJourney,
-    idx: Int
+    leg: TripPlannerLeg,
+    isFirst: Boolean,
+    isLast: Boolean
 ) {
-    val leg = trip.legs[idx]
-    val isFirst = idx == 0
-    val isLast = idx == trip.legs.lastIndex
     val transport = leg.transportation
     val departTimeInfo =
         getRelativeTimeInfo(leg.getDepartureEst(), leg.getDeparturePlanned())

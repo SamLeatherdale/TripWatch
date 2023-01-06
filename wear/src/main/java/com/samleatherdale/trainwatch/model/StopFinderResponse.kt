@@ -47,7 +47,7 @@ enum class TransportMode(
     COACH(7, "Coach", coachColor),
     FERRY(9, "Ferry", ferryColor),
     SCHOOL_BUS(11, "School Bus", schoolBusColor),
-    WALK(99, "Walk", Color.Gray)
+    WALK(99, "Walk", Color.DarkGray)
 }
 
 fun getStandardTransportModes() = TransportMode.values().filter {
