@@ -152,5 +152,7 @@ fun ScalingLazyColumnWithRotary(
         autoCentering = autoCentering,
         content = content
     )
-    focusRequesterRemember.requestFocus()
+    LaunchedEffect(Unit) {
+        focusRequesterRemember.requestFocus()
+    }
 }
