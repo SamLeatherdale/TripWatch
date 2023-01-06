@@ -29,11 +29,23 @@ val ColorLate = FgBgColor(Orange400)
 val ColorEarly = FgBgColor(Blue200, Blue500)
 val ColorOnTime = FgBgColor(Green200, Green500)
 
+val metroColor = Color(0xFF05969f)
 val trainColor = Color(245, 137, 31)
 val busColor = Color(0, 182, 241)
 val lightRailColor = Color(228, 3, 46)
 val ferryColor = Color(90, 175, 49)
 val coachColor = Color(116, 34, 131)
+val schoolBusColor = Color(0, 215, 247)
+val productColors = mapOf(
+    TransportMode.TRAIN to trainColor,
+    TransportMode.METRO to metroColor,
+    TransportMode.BUS to busColor,
+    TransportMode.LIGHT_RAIL to lightRailColor,
+    TransportMode.FERRY to ferryColor,
+    TransportMode.COACH to coachColor,
+    TransportMode.SCHOOL_BUS to schoolBusColor
+)
+
 val trainLineColors = mapOf(
     "M" to Color(0xFF05969f),
     "T1" to Color(0xFFf79210),
@@ -90,6 +102,9 @@ fun getLineColor(transport: TripPlannerTransportation): Color {
 
 @Composable
 fun getStationColor(modes: List<Int>): Color {
+    if (modes.contains(TransportMode.METRO.value)) {
+        return metroColor
+    }
     if (modes.contains(TransportMode.FERRY.value)) {
         return ferryColor
     }

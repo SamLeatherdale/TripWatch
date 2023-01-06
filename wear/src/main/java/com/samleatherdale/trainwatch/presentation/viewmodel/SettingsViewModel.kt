@@ -42,7 +42,7 @@ interface SettingsViewModelInterface {
     var originStopName: String
     var destinationStopId: String
     var destinationStopName: String
-    var trainsOnly: Boolean
+    var excludedModes: Set<String>
     var recentStops: List<GenericStopFinderLocation>
     var permissionDenied: Boolean
     val checkGps: () -> Boolean
@@ -67,7 +67,7 @@ class SettingsViewModel(
     override var originStopName: String by mutableStateOf(preferences.getOriginName())
     override var destinationStopId: String by mutableStateOf(preferences.getDestinationId())
     override var destinationStopName: String by mutableStateOf(preferences.getDestinationName())
-    override var trainsOnly: Boolean by mutableStateOf(preferences.getTrainsOnly())
+    override var excludedModes: Set<String> by mutableStateOf(preferences.getExcludedModes())
     override var recentStops: List<GenericStopFinderLocation> by mutableStateOf(preferences.getRecentStops())
     override var permissionDenied: Boolean by mutableStateOf(checkPermission() == PermissionChecker.PERMISSION_DENIED)
 
@@ -75,7 +75,7 @@ class SettingsViewModel(
         stopFinderState = StopFinderState.Loading
         viewModelScope.launch {
             stopFinderState = try {
-                StopFinderState.Success(repo.getStops(search, trainsOnly))
+                StopFinderState.Success(repo.getStops(search, excludedModes))
             } catch (e: IOException) {
                 Log.e(logTag, e.toString())
                 StopFinderState.Error(e)
@@ -89,7 +89,7 @@ class SettingsViewModel(
     private fun getStopsByLocation(
         latitude: String,
         longitude: String,
-        trainsOnly: Boolean
+        excludedModes: Set<String>
     ) {
         viewModelScope.launch {
             stopFinderState = try {
@@ -97,7 +97,7 @@ class SettingsViewModel(
                     repo.getStopsByLocation(
                         latitude = latitude,
                         longitude = longitude,
-                        trainsOnly = trainsOnly
+                        excludedModes = excludedModes
                     )
                 )
             } catch (e: IOException) {
@@ -144,7 +144,7 @@ class SettingsViewModel(
                         getStopsByLocation(
                             latitude = location.latitude.toString(),
                             longitude = location.longitude.toString(),
-                            trainsOnly = trainsOnly
+                            excludedModes = excludedModes
                         )
                     } else {
                         stopFinderState =
@@ -180,6 +180,10 @@ class SettingsViewModel(
         clearSearchedStops()
     }
 
+    fun setTripMode(mode: TransportMode, on: Boolean) {
+        excludedModes = preferences.setTripMode(mode, on)
+    }
+
     private fun refreshPreferences() {
         originStopId = preferences.getOriginId()
         originStopName = preferences.getOriginName()
@@ -198,11 +202,15 @@ class MockSettingsViewModel(
     override var originStopName: String = DEFAULT_ORIGIN_NAME,
     override var destinationStopId: String = DEFAULT_DESTINATION_ID,
     override var destinationStopName: String = DEFAULT_DESTINATION_NAME,
-    override var trainsOnly: Boolean = true,
+    override var excludedModes: Set<String> = setOf(),
     override var recentStops: List<GenericStopFinderLocation> = listOf(
         GenericStopFinderLocation("10000", "Central", listOf(TransportMode.TRAIN.value)),
         GenericStopFinderLocation("10001", "Parramatta", listOf(TransportMode.TRAIN.value)),
-        GenericStopFinderLocation("10002", "Surry Hills", listOf(TransportMode.LIGHT_RAIL.value)),
+        GenericStopFinderLocation(
+            "10002",
+            "Surry Hills",
+            listOf(TransportMode.LIGHT_RAIL.value)
+        ),
     ),
     override var permissionDenied: Boolean = false,
     override var checkGps: () -> Boolean = { true }

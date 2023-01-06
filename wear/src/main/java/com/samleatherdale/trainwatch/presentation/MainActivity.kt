@@ -276,13 +276,6 @@ fun DetailsScreen(
 }
 
 @Composable
-fun EmptyScreen() {
-    Center {
-        Text(text = "No trips found 🤷")
-    }
-}
-
-@Composable
 fun StopInfo(info: LegInfo, isNavigation: Boolean) {
     BoxWithConstraints(
         modifier = Modifier.fillMaxWidth(),

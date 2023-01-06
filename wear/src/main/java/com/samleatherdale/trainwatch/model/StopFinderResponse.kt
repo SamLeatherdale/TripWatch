@@ -17,9 +17,7 @@ data class StopFinderLocation(
     val productClasses: List<Int> = listOf(),
     val parent: StopFinderLocationParent? = null,
     val assignedStops: List<StopFinderStop>,
-) {
-    fun isTrainStation() = productClasses.contains(TransportMode.TRAIN.value)
-}
+)
 
 @Serializable
 data class StopFinderLocationParent(
@@ -34,12 +32,16 @@ data class StopFinderStop(
     val productClasses: List<Int> = listOf()
 )
 
-@Serializable
-enum class TransportMode(val value: Int) {
-    TRAIN(1),
-    LIGHT_RAIL(4),
-    BUS(5),
-    COACH(7),
-    FERRY(9),
-    SCHOOL_BUS(11)
+enum class TransportMode(val value: Int, val niceName: String) {
+    TRAIN(1, "Train"),
+    METRO(2, "Metro"),
+    LIGHT_RAIL(4, "Light Rail"),
+    BUS(5, "Bus"),
+    COACH(7, "Coach"),
+    FERRY(9, "Ferry"),
+    SCHOOL_BUS(11, "School Bus")
+}
+
+fun getIncludedModes(excludedModes: Set<String>): List<TransportMode> {
+    return TransportMode.values().filter { !excludedModes.contains(it.value.toString()) }
 }

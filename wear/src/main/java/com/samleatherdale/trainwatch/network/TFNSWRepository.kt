@@ -1,6 +1,5 @@
 package com.samleatherdale.trainwatch.network
 
-import android.location.Location
 import android.util.Log
 import com.samleatherdale.trainwatch.model.*
 import com.samleatherdale.trainwatch.presentation.viewmodel.GenericStopFinderResponse
@@ -14,16 +13,16 @@ interface TFNSWApiRepository {
         tripCount: Int,
         fromStop: String,
         toStop: String,
-        trainsOnly: Boolean,
+        excludedModes: Set<String>,
         savedTrip: SavedTripPlannerJourney? = null
     ): List<TripPlannerJourney>
 
     suspend fun getTripsBySaved(savedTrip: SavedTripPlannerJourney): List<TripPlannerJourney>
-    suspend fun getStops(search: String, trainsOnly: Boolean): GenericStopFinderResponse
+    suspend fun getStops(search: String, excludedModes: Set<String>): GenericStopFinderResponse
     suspend fun getStopsByLocation(
         latitude: String,
         longitude: String,
-        trainsOnly: Boolean
+        excludedModes: Set<String>
     ): GenericStopFinderResponse
 }
 
@@ -39,11 +38,11 @@ class NetworkTFNSWApiRepository(
         tripCount: Int,
         fromStop: String,
         toStop: String,
-        trainsOnly: Boolean,
+        excludedModes: Set<String>,
         savedTrip: SavedTripPlannerJourney?
     ): List<TripPlannerJourney> {
         Log.v("NetworkAPIRequest getTrips", "$fromStop -> $toStop")
-        var options = mapOf(
+        val options = mutableMapOf(
             "version" to TFNSWApiVersion,
             "outputFormat" to "rapidJSON",
             "TfNSWTR" to "true",
@@ -53,16 +52,11 @@ class NetworkTFNSWApiRepository(
             "name_destination" to toStop,
             "calcNumberOfTrips" to tripCount.toString(),
         )
-        if (trainsOnly) {
-            val onlyTrainOptions = mapOf(
-                "excludedMeans" to "checkbox",
-                "exclMOT_4" to "1",
-                "exclMOT_5" to "1",
-                "exclMOT_7" to "1",
-                "exclMOT_9" to "1",
-                "exclMOT_11" to "1",
-            )
-            options = options + onlyTrainOptions
+        if (excludedModes.isNotEmpty()) {
+            options["excludedMeans"] = "checkbox"
+        }
+        excludedModes.forEach {
+            options["exclMOT_$it"] = "1"
         }
         if (savedTrip != null) {
             val date =
@@ -77,10 +71,10 @@ class NetworkTFNSWApiRepository(
                 "itdDate" to dateStr,
                 "itdTime" to timeStr,
             )
-            options = options + dateTimeOptions
+            options += dateTimeOptions
         }
         val response = apiService.getTrips(options)
-        val journeys = if (trainsOnly && !options.containsKey("itdDate")) {
+        val journeys = if (!options.containsKey("itdDate")) {
             response.journeys.filter {
                 it.isDepartureInFuture()
             }
@@ -95,12 +89,15 @@ class NetworkTFNSWApiRepository(
             tripCount = SavedTripBufferCount,
             fromStop = savedTrip.originId,
             toStop = savedTrip.destinationId,
-            trainsOnly = savedTrip.trainsOnly,
+            excludedModes = savedTrip.excludedModes,
             savedTrip = savedTrip
         )
     }
 
-    override suspend fun getStops(search: String, trainsOnly: Boolean): GenericStopFinderResponse {
+    override suspend fun getStops(
+        search: String,
+        excludedModes: Set<String>
+    ): GenericStopFinderResponse {
         val response = apiService.getStops(
             mapOf(
                 "version" to TFNSWApiVersion,
@@ -110,14 +107,21 @@ class NetworkTFNSWApiRepository(
                 "name_sf" to search
             )
         )
-        var locations = if (trainsOnly) {
-            response.locations.filter {
-                it.isTrainStation()
+        var locations = if (excludedModes.isNotEmpty()) {
+            val includedModes = getIncludedModes(excludedModes).map { it.value }
+            response.locations.filter { location ->
+                location.productClasses.any { includedModes.contains(it) }
             }
         } else {
             response.locations
         }
-        locations = locations.sortedByDescending { it.productClasses.size }
+        locations = locations.sortedWith { o1, o2 ->
+            if (o1.productClasses.size != o2.productClasses.size) {
+                o2.productClasses.size - o1.productClasses.size
+            } else {
+                o2.matchQuality - o1.matchQuality
+            }
+        }
         Log.v("NetworkAPIRequest getStops", search)
         return GenericStopFinderResponse(
             locations = locations.map {
@@ -134,7 +138,7 @@ class NetworkTFNSWApiRepository(
     override suspend fun getStopsByLocation(
         latitude: String,
         longitude: String,
-        trainsOnly: Boolean
+        excludedModes: Set<String>
     ): GenericStopFinderResponse {
         val response = apiService.getStopsByLocation(
             mapOf(
@@ -171,12 +175,17 @@ class NetworkTFNSWApiRepository(
                 loc.transportModes.add(TransportMode.LIGHT_RAIL.value)
             }
         }
-        var locList = locations.map { it.value }
-        if (trainsOnly) {
-            locList = locList.filter { it.transportModes.contains(TransportMode.TRAIN.value) }
+        var locationsList = locations.map { it.value }
+        if (excludedModes.isNotEmpty()) {
+            val includedModes = getIncludedModes(excludedModes).map { it.value }
+            locationsList = locationsList.filter { location ->
+                location.transportModes.any {
+                    includedModes.contains(it)
+                }
+            }
         }
         return GenericStopFinderResponse(
-            locations = locList,
+            locations = locationsList,
             initialLength = response.locations.size,
         )
     }

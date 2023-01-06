@@ -6,6 +6,7 @@ import android.content.SharedPreferences
 import android.content.SharedPreferences.Editor
 import com.samleatherdale.trainwatch.model.GenericStopFinderLocation
 import com.samleatherdale.trainwatch.model.SavedTripPlannerJourney
+import com.samleatherdale.trainwatch.model.TransportMode
 import kotlinx.serialization.*
 import kotlinx.serialization.json.Json
 
@@ -15,7 +16,7 @@ enum class PrefKey(val key: String) {
     DESTINATION_ID("destinationId"),
     DESTINATION_NAME("destinationName"),
     RECENT_STOPS("recentStops"),
-    TRAINS_ONLY("trainsOnly"),
+    TRIP_MODES("tripModes"),
     SELECTED_TRIP("selectedTrip"),
     IS_NAVIGATION("isNavigation"),
 }
@@ -24,14 +25,12 @@ const val DEFAULT_ORIGIN_ID = "215020"
 const val DEFAULT_ORIGIN_NAME = "Parramatta"
 const val DEFAULT_DESTINATION_ID = "200060"
 const val DEFAULT_DESTINATION_NAME = "Central"
-const val DEFAULT_TRAINS_ONLY = true
 const val DEFAULT_IS_NAVIGATION = false
 const val MAX_RECENT_STOPS = 8
 
 val decoder = Json
 
 interface PreferencesInterface {
-    fun getValues(): PreferenceValues
     fun getEditor(): Editor
 }
 
@@ -39,16 +38,6 @@ class Preferences(activity: Activity) : PreferencesInterface {
     private val prefName: String = activity.packageName
     private val sharedPref: SharedPreferences =
         activity.getSharedPreferences(prefName, Context.MODE_PRIVATE)
-
-    override fun getValues(): PreferenceValues {
-        return PreferenceValues(
-            originId = getOriginId(),
-            originName = getOriginName(),
-            destinationId = getDestinationId(),
-            destinationName = getDestinationName(),
-            trainsOnly = getTrainsOnly()
-        )
-    }
 
     fun getOriginId() =
         sharedPref.getString(PrefKey.ORIGIN_ID.key, DEFAULT_ORIGIN_ID) as String
@@ -78,7 +67,10 @@ class Preferences(activity: Activity) : PreferencesInterface {
     fun getDestinationName() =
         sharedPref.getString(PrefKey.DESTINATION_NAME.key, DEFAULT_DESTINATION_NAME) as String
 
-    fun getTrainsOnly() = sharedPref.getBoolean(PrefKey.TRAINS_ONLY.key, DEFAULT_TRAINS_ONLY)
+    fun getExcludedModes(): Set<String> = sharedPref.getStringSet(
+        PrefKey.TRIP_MODES.key, setOf()
+    ) ?: setOf()
+
     fun getIsNavigation() = sharedPref.getBoolean(PrefKey.IS_NAVIGATION.key, DEFAULT_IS_NAVIGATION)
 
     fun getSelectedTrip(): SavedTripPlannerJourney? {
@@ -117,7 +109,18 @@ class Preferences(activity: Activity) : PreferencesInterface {
         getEditor().putString(PrefKey.RECENT_STOPS.key, json).apply()
         return recentStops
     }
-    
+
+    fun setTripMode(mode: TransportMode, on: Boolean): Set<String> {
+        val modes = getExcludedModes().toMutableSet()
+        if (on) {
+            modes.remove(mode.value.toString())
+        } else {
+            modes.add(mode.value.toString())
+        }
+        getEditor().putStringSet(PrefKey.TRIP_MODES.key, modes).apply()
+        return modes
+    }
+
     // We commit so that we can then fetch with the stations reversed
     fun reverseTrip() = sharedPref.edit()
         .putString(PrefKey.ORIGIN_ID.key, this.getDestinationId())
@@ -127,16 +130,8 @@ class Preferences(activity: Activity) : PreferencesInterface {
         .resetSelectedTrip(getIsNavigation())
         .commit()
 
-    override fun getEditor() = sharedPref.edit()
+    override fun getEditor(): Editor = sharedPref.edit()
 }
-
-data class PreferenceValues(
-    val originId: String,
-    val originName: String,
-    val destinationId: String,
-    val destinationName: String,
-    val trainsOnly: Boolean
-)
 
 fun Editor.resetSelectedTrip(isNavigation: Boolean): Editor {
     if (!isNavigation) {
@@ -145,5 +140,5 @@ fun Editor.resetSelectedTrip(isNavigation: Boolean): Editor {
     return this
 }
 
-fun Editor.setIsNavigation(isNavigation: Boolean) =
+fun Editor.setIsNavigation(isNavigation: Boolean): Editor =
     this.putBoolean(PrefKey.IS_NAVIGATION.key, isNavigation)

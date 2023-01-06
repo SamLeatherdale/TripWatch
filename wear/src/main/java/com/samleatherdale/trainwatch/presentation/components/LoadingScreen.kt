@@ -22,7 +22,7 @@ fun LoadingSpinner() {
  */
 @Composable
 fun LoadingScreen() {
-    Center {
+    CenterColumn {
         LoadingSpinner()
         Text(text = stringResource(R.string.loading))
     }

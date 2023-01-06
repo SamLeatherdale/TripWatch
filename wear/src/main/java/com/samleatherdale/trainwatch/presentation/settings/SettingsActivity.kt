@@ -12,32 +12,17 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.NavHostController
@@ -51,16 +36,11 @@ import com.google.android.horologist.compose.navscaffold.scalingLazyColumnCompos
 import com.samleatherdale.trainwatch.R
 import com.samleatherdale.trainwatch.data.AppContainer
 import com.samleatherdale.trainwatch.data.DefaultAppContainer
+import com.samleatherdale.trainwatch.materialicons.Commute
 import com.samleatherdale.trainwatch.materialicons.CompareArrowsVert
-import com.samleatherdale.trainwatch.materialicons.History
-import com.samleatherdale.trainwatch.materialicons.LocationOff
-import com.samleatherdale.trainwatch.model.GenericStopFinderLocation
-import com.samleatherdale.trainwatch.model.getStopFinderResponseExample
 import com.samleatherdale.trainwatch.presentation.*
-import com.samleatherdale.trainwatch.presentation.components.LoadingSpinner
 import com.samleatherdale.trainwatch.presentation.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.trainwatch.presentation.theme.AppTheme
-import com.samleatherdale.trainwatch.presentation.theme.getStationColor
 import com.samleatherdale.trainwatch.presentation.viewmodel.*
 
 
@@ -172,9 +152,9 @@ fun SettingsScreen(
                 scalingLazyColumnComposable(
                     route = SettingsScreenRoute.Origin.route,
                     scrollStateBuilder = { ScalingLazyListState() },
-                ) {
+                ) { context ->
                     StopSelectionScreen(
-                        state = it.scrollableState,
+                        state = context.scrollableState,
                         label = stringResource(R.string.label_origin),
                         value = inputOrigin,
                         onValueChange = { search ->
@@ -196,9 +176,9 @@ fun SettingsScreen(
                 scalingLazyColumnComposable(
                     route = SettingsScreenRoute.Destination.route,
                     scrollStateBuilder = { ScalingLazyListState() },
-                ) {
+                ) { context ->
                     StopSelectionScreen(
-                        state = it.scrollableState,
+                        state = context.scrollableState,
                         label = stringResource(R.string.label_destination),
                         value = inputDestination,
                         onValueChange = { search ->
@@ -215,6 +195,19 @@ fun SettingsScreen(
                             )
                         },
                         model = model
+                    )
+                }
+
+                scalingLazyColumnComposable(
+                    route = SettingsScreenRoute.Modes.route,
+                    scrollStateBuilder = { ScalingLazyListState() },
+                ) {
+                    ModeSelectionScreen(
+                        state = it.scrollableState,
+                        excludedModes = model.excludedModes,
+                        onChange = { mode, on ->
+                            model.setTripMode(mode, on)
+                        }
                     )
                 }
             }
@@ -239,6 +232,11 @@ private fun LandingScreen(
         navController = navController,
         R.string.label_destination,
         SettingsScreenRoute.Destination,
+    )
+    val itemModes = menuNameAndCallback(
+        navController = navController,
+        R.string.label_modes,
+        SettingsScreenRoute.Modes,
     )
     val surfaceBg = chipColors(backgroundColor = MaterialTheme.colors.surface)
 
@@ -270,7 +268,7 @@ private fun LandingScreen(
                 modifier = modifier,
                 label = { Text(text = itemOrigin.name) },
                 secondaryLabel = { Text(text = model.originStopName) },
-                onClick = itemOrigin.clickHander,
+                onClick = itemOrigin.clickHandler,
                 colors = surfaceBg,
                 icon = {
                     Icon(
@@ -286,7 +284,7 @@ private fun LandingScreen(
                 modifier = modifier,
                 label = { Text(text = itemDestination.name) },
                 secondaryLabel = { Text(text = model.destinationStopName) },
-                onClick = itemDestination.clickHander,
+                onClick = itemDestination.clickHandler,
                 colors = surfaceBg,
                 icon = {
                     Icon(
@@ -313,195 +311,23 @@ private fun LandingScreen(
                 }
             )
         }
-        item(key = "settings_trains_only") {
-            ToggleChip(
+        item(key = "settings_transit_modes") {
+            Chip(
                 modifier = modifier,
-                checked = model.trainsOnly,
-                onCheckedChange = {
-                    model.trainsOnly = it
-                    preferences.getEditor().putBoolean(PrefKey.TRAINS_ONLY.key, it).apply()
-                },
+                onClick = itemModes.clickHandler,
                 label = {
-                    Text(text = "Trains only")
+                    Text(text = itemModes.name)
                 },
-                toggleControl = {
+                icon = {
                     Icon(
-                        imageVector = ToggleChipDefaults.switchIcon(
-                            checked = model.trainsOnly
-                        ),
-                        contentDescription = if (model.trainsOnly) "On" else "Off"
+                        imageVector = Commute,
+                        contentDescription = itemModes.name,
+                        modifier = iconModifier
                     )
                 }
             )
         }
     }
-}
-
-@OptIn(ExperimentalComposeUiApi::class)
-@Composable
-private fun StopSelectionScreen(
-    state: ScalingLazyListState = rememberScalingLazyListState(),
-    label: String,
-    value: String,
-    onValueChange: (value: String) -> Unit,
-    onValueEnter: () -> Unit,
-    onSelect: (stop: GenericStopFinderLocation) -> Unit,
-    model: SettingsViewModelInterface
-) {
-    val stopFinderState = model.stopFinderState
-    val focusManager = LocalFocusManager.current
-    val focusRequester = remember { FocusRequester() }
-    val hasGps = model.checkGps()
-
-    var staticListItemCount = 0
-    val keyLabel = "stop_label"
-    staticListItemCount++
-    val keyTextInput = "stop_text_input"
-    staticListItemCount++
-
-    ScalingLazyColumnWithRotary(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(color = MaterialTheme.colors.background),
-        verticalArrangement = Arrangement.spacedBy(4.dp, alignment = Alignment.CenterVertically),
-        state = state,
-        focusRequester = focusRequester
-    ) {
-        item(key = keyLabel) {
-            Text(text = "Search for $label")
-        }
-        item(key = keyTextInput) {
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                keyboardOptions = KeyboardOptions.Default.copy(
-                    imeAction = ImeAction.Search
-                ),
-                textStyle = TextStyle.Default.copy(
-                    color = Color.White
-                ),
-                keyboardActions = KeyboardActions(
-                    onSearch = {
-                        onValueEnter()
-                        this.defaultKeyboardAction(ImeAction.Search)
-                        focusManager.moveFocus(focusDirection = FocusDirection.Exit)
-                    }
-                ),
-                singleLine = true
-            ) { innerTextField ->
-                Column {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .border(
-                                width = 2.dp,
-                                color = Color.White,
-                                shape = RoundedCornerShape(8.dp)
-                            )
-                            .padding(4.dp),
-                    ) {
-                        Icon(Icons.Default.Search, contentDescription = "Search")
-                        innerTextField()
-                    }
-                }
-            }
-        }
-        if (hasGps) {
-            val keyLocation = "stop_location"
-            staticListItemCount++
-            item(key = keyLocation) {
-                CompactChip(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = chipColors(backgroundColor = if (model.permissionDenied) MaterialTheme.colors.surface else MaterialTheme.colors.secondary),
-                    label = { Text(text = if (model.permissionDenied) "Location denied" else "Use location") },
-                    icon = {
-                        Icon(
-                            imageVector = if (model.permissionDenied) LocationOff else Icons.Default.LocationOn,
-                            contentDescription = "Location",
-                            modifier = iconModifier
-                        )
-                    },
-                    onClick = {
-                        model.initGetStopsByLocation()
-                    }
-                )
-            }
-        }
-
-        when (stopFinderState) {
-            is StopFinderState.Success ->
-                if (stopFinderState.response.locations.isEmpty()) {
-                    val align = TextAlign.Center
-                    item(key = "stop_no_results_title") {
-                        Text(text = "No results found.", textAlign = align)
-                    }
-                    item(key = "stop_no_results_subtitle") {
-                        val flavourText = if (stopFinderState.response.initialLength == 0) {
-                            "Check the spelling and try again."
-                        } else {
-                            "Try being more specific."
-                        }
-                        Text(text = flavourText, textAlign = align)
-                    }
-                } else {
-                    items(stopFinderState.response.locations.size) {
-                        StopItem(stop = stopFinderState.response.locations[it], onSelect = onSelect)
-                    }
-                }
-            is StopFinderState.Initial -> {
-                if (model.recentStops.isNotEmpty()) {
-                    item(key = "stop_recents") {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = History,
-                                contentDescription = "Recent",
-                                modifier = Modifier
-                                    .padding(end = 4.dp)
-                                    .size(16.dp)
-                            )
-                            Text(text = "Recents", fontSize = 16.sp)
-                        }
-                    }
-                }
-                items(model.recentStops.size) {
-                    StopItem(stop = model.recentStops[it], onSelect = onSelect)
-                }
-            }
-            is StopFinderState.Loading ->
-                item(key = "stop_results_loading") {
-                    LoadingSpinner()
-                }
-            is StopFinderState.Error ->
-                item(key = "stop_results_error") {
-                    Text(
-                        text = stopFinderState.e.message ?: stringResource(R.string.loading_failed),
-                        color = MaterialTheme.colors.error
-                    )
-                }
-        }
-    }
-
-    if (stopFinderState is StopFinderState.Success) {
-        LaunchedEffect(stopFinderState.timestamp) {
-            if (stopFinderState.response.locations.isNotEmpty()) {
-                state.animateScrollToItem(staticListItemCount + 1, 0)
-                focusRequester.requestFocus()
-            }
-        }
-    }
-}
-
-@Composable
-private fun StopItem(
-    stop: GenericStopFinderLocation,
-    onSelect: (stop: GenericStopFinderLocation) -> Unit
-) {
-    Chip(
-        modifier = Modifier.fillMaxWidth(),
-        colors = chipColors(backgroundColor = getStationColor(stop.transportModes)),
-        onClick = { onSelect(stop) },
-        label = { Text(text = stop.name) }
-    )
 }
 
 @Composable
@@ -511,7 +337,7 @@ private fun menuNameAndCallback(
     screen: SettingsScreenRoute
 ) = MenuItem(stringResource(menuNameResource)) { navController.navigate(screen.route) }
 
-data class MenuItem(val name: String, val clickHander: () -> Unit)
+data class MenuItem(val name: String, val clickHandler: () -> Unit)
 
 
 @Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
@@ -521,10 +347,6 @@ fun LandingScreenPreview() {
     AppTheme {
         LandingScreen(
             preferences = object : PreferencesInterface {
-                override fun getValues(): PreferenceValues {
-                    TODO("Not yet implemented")
-                }
-
                 override fun getEditor(): SharedPreferences.Editor {
                     TODO("Not yet implemented")
                 }
@@ -535,62 +357,5 @@ fun LandingScreenPreview() {
             onClose = { }
         )
     }
-
 }
 
-@Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
-@Composable
-fun StopSelectionPreviewEmpty() {
-    AppTheme {
-        StopSelectionScreen(
-            model = MockSettingsViewModel(
-                permissionDenied = true
-            ),
-            label = "Origin",
-            onSelect = { },
-            onValueChange = { },
-            onValueEnter = { },
-            value = "",
-        )
-    }
-
-}
-
-@Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
-@Composable
-fun StopSelectionPreviewLoading() {
-    AppTheme {
-        StopSelectionScreen(
-            model = MockSettingsViewModel(
-                StopFinderState.Loading
-            ),
-            label = "Origin",
-            onSelect = { },
-            onValueChange = { },
-            onValueEnter = { },
-            value = "",
-        )
-    }
-}
-
-@Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
-@Composable
-fun StopSelectionPreviewResults() {
-    AppTheme {
-        StopSelectionScreen(
-            model = MockSettingsViewModel(
-                StopFinderState.Success(
-                    GenericStopFinderResponse(
-                        getStopFinderResponseExample(), 20
-                    )
-                )
-            ),
-            label = "Origin",
-            onSelect = { },
-            onValueChange = { },
-            onValueEnter = { },
-            value = "Parra",
-        )
-    }
-
-}

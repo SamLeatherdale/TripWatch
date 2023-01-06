@@ -5,7 +5,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.wear.compose.material.Text
 import com.samleatherdale.trainwatch.materialicons.*
 import com.samleatherdale.trainwatch.model.TripPlannerJourney
-import com.samleatherdale.trainwatch.presentation.*
+import com.samleatherdale.trainwatch.presentation.LegInfo
+import com.samleatherdale.trainwatch.presentation.NextEventTime
+import com.samleatherdale.trainwatch.presentation.StopInfo
+import com.samleatherdale.trainwatch.presentation.parseApiDateTime
 import com.samleatherdale.trainwatch.presentation.viewmodel.TripUiState
 import com.samleatherdale.trainwatch.presentation.viewmodel.TripViewModelInterface
 import java.time.ZonedDateTime
@@ -22,7 +25,9 @@ fun mainTripDetails(
     uiState: TripUiState.Success
 ): TripUiElements? {
     if (uiState.journeys.isEmpty()) {
-        EmptyScreen()
+        CenterRow {
+            Text(text = "No trips found 🤷")
+        }
         return null
     }
     var journey = uiState.journeys.first()
@@ -115,7 +120,7 @@ fun mainTripDetails(
 
 @Composable
 fun MissingTrackedTrip() {
-    Center {
+    CenterColumn {
         Text(text = "Can't find watched trip 🤷")
         Text(text = "Refresh or select new trip")
     }

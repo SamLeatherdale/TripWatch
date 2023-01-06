@@ -105,7 +105,7 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
                             tripCount = tripListCount,
                             fromStop = preferences.getOriginId(),
                             toStop = preferences.getDestinationId(),
-                            trainsOnly = preferences.getTrainsOnly()
+                            excludedModes = preferences.getExcludedModes()
                         )
                     )
                 }
@@ -200,7 +200,7 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
             savedTrip = SavedTripPlannerJourney(
                 originId = preferences.getOriginId(),
                 destinationId = preferences.getDestinationId(),
-                trainsOnly = preferences.getTrainsOnly(),
+                excludedModes = preferences.getExcludedModes(),
                 realtimeId = trip.getId(),
                 timestampEpochMilli = startTime.toInstant().toEpochMilli()
             )

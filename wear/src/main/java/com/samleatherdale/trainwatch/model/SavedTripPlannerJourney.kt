@@ -8,10 +8,10 @@ open class SavedTripPlannerJourney(
     open val realtimeId: String,
     val originId: String,
     val destinationId: String,
-    val trainsOnly: Boolean,
+    val excludedModes: Set<String>,
     val timestampEpochMilli: Long = ZonedDateTime.now().toInstant().toEpochMilli()
 )
 
 data class MockSavedTripPlannerJourney(
     override val realtimeId: String = ""
-) : SavedTripPlannerJourney(realtimeId, "", "", false)
+) : SavedTripPlannerJourney(realtimeId, "", "", setOf())

@@ -7,7 +7,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.PermissionChecker
 
 /**
- * @see https://stackoverflow.com/questions/30719047/android-m-check-runtime-permission-how-to-determine-if-the-user-checked-nev
+ * [Get Permission Status](https://stackoverflow.com/questions/30719047/android-m-check-runtime-permission-how-to-determine-if-the-user-checked-nev)
  */
 fun getPermissionStatus(activity: Activity, androidPermissionName: String): Int {
     if (ContextCompat.checkSelfPermission(
