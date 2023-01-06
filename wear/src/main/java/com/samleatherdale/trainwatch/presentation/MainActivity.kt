@@ -170,6 +170,7 @@ fun DetailsScreen(
 ) {
     val context = LocalContext.current
     val iconModifier = Modifier.size(24.dp)
+    val buttonRowHeight = 36.dp
 
     @Composable
     fun iconButtonColors(color: Color? = null) =
@@ -181,7 +182,7 @@ fun DetailsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = 8.dp, bottom = 8.dp),
+            .padding(top = 8.dp, bottom = 12.dp),
         verticalArrangement = Arrangement.Center
     ) {
         Column(
@@ -189,7 +190,9 @@ fun DetailsScreen(
             verticalArrangement = Arrangement.SpaceEvenly,
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(buttonRowHeight),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -225,7 +228,9 @@ fun DetailsScreen(
             }
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(buttonRowHeight),
                 horizontalArrangement = Arrangement.Center
             ) {
                 CompactButton(
