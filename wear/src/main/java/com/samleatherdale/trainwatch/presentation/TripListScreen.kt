@@ -28,7 +28,6 @@ import com.samleatherdale.trainwatch.model.TripPlannerLeg
 import com.samleatherdale.trainwatch.model.getTripPlannerResponseExample
 import com.samleatherdale.trainwatch.presentation.components.*
 import com.samleatherdale.trainwatch.presentation.theme.ColorVeryLate
-import com.samleatherdale.trainwatch.presentation.theme.Green500
 import com.samleatherdale.trainwatch.presentation.theme.AppTheme
 import com.samleatherdale.trainwatch.presentation.theme.getLineColor
 import com.samleatherdale.trainwatch.presentation.viewmodel.MockTripViewModel
@@ -202,7 +201,7 @@ private fun TripIconStack(legs: List<TripPlannerLeg>) {
                     text = "+${legs.size - icons.size + 1}"
                 )
             } else {
-                TransportIcon(transport = leg.transportation, useMode = true)
+                TransportIcon(transport = leg.transportation, letterOnly = true)
             }
         }
     }

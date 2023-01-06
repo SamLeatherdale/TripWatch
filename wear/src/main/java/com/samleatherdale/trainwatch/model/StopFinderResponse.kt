@@ -1,6 +1,9 @@
 package com.samleatherdale.trainwatch.model
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.samleatherdale.trainwatch.materialicons.TransferWithinAStation
+import com.samleatherdale.trainwatch.materialicons.Walk
 import com.samleatherdale.trainwatch.presentation.theme.*
 import kotlinx.serialization.Serializable
 
@@ -38,7 +41,8 @@ enum class TransportMode(
     val value: Int,
     val niceName: String,
     val color: Color,
-    val letter: String = niceName.substring(0, 1)
+    val icon: ImageVector? = null,
+    val letter: String = niceName.substring(0, 1),
 ) {
     TRAIN(1, "Train", trainColor),
     METRO(2, "Metro", metroColor),
@@ -47,11 +51,14 @@ enum class TransportMode(
     COACH(7, "Coach", coachColor),
     FERRY(9, "Ferry", ferryColor),
     SCHOOL_BUS(11, "School Bus", schoolBusColor),
-    WALK(99, "Walk", Color.DarkGray)
+    WALK(98, "Walk", Color.DarkGray, Walk),
+    CHANGE(99, "Change", Color.DarkGray, TransferWithinAStation)
 }
 
+val nonStandardTransportModes = listOf(TransportMode.WALK, TransportMode.CHANGE)
+
 fun getStandardTransportModes() = TransportMode.values().filter {
-    it.value != TransportMode.WALK.value
+    !nonStandardTransportModes.contains(it)
 }
 
 fun getIncludedModes(excludedModes: Set<String>) =

@@ -16,18 +16,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.Text
-import com.samleatherdale.trainwatch.materialicons.Walk
 import com.samleatherdale.trainwatch.model.TransportMode
 import com.samleatherdale.trainwatch.model.TripPlannerTransportation
 import com.samleatherdale.trainwatch.presentation.theme.*
 
 @Composable
-fun TransportIcon(transport: TripPlannerTransportation, useMode: Boolean = false) {
-    val mode = if (useMode) getTransportMode(transport) else null
-    val text = mode?.letter ?: transport.resolveName()
+fun TransportIcon(transport: TripPlannerTransportation, letterOnly: Boolean = false) {
+    val mode = getTransportMode(transport)
+    val text = if (letterOnly && mode != null) mode.letter else transport.resolveName()
     TransportIcon(
         color = getLineColor(transport),
-        text = if (useMode) text.substring(0, 1) else text,
+        text = if (letterOnly) text.substring(0, 1) else text,
         mode = mode
     )
 }
@@ -55,8 +54,12 @@ fun TransportIcon(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (mode == TransportMode.WALK || text == TransportMode.WALK.niceName) {
-            Icon(imageVector = Walk, contentDescription = text, modifier = Modifier.size(11.dp))
+        if (mode?.icon != null) {
+            Icon(
+                imageVector = mode.icon,
+                contentDescription = text,
+                modifier = Modifier.size(11.dp)
+            )
         } else {
             Text(
                 lineHeight = 10.sp,

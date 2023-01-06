@@ -66,6 +66,9 @@ internal val wearColorPalette: Colors = Colors(
 )
 
 fun getTransportMode(transport: TripPlannerTransportation): TransportMode? {
+    if (transport.mode != null) {
+        return transport.mode
+    }
     if (transport.resolveName() == TransportMode.WALK.niceName) {
         return TransportMode.WALK
     }

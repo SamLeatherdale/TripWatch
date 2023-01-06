@@ -51,7 +51,8 @@ data class TripPlannerJourney(
                                 arrivalTimeEstimated = next.origin.departureTimeEstimated
                             ),
                             transportation = TripPlannerTransportation(
-                                name = TransportMode.WALK.niceName
+                                name = TransportMode.CHANGE.niceName,
+                                mode = TransportMode.CHANGE
                             )
                         )
                     )
@@ -79,6 +80,7 @@ data class TripPlannerJourney(
      * Gets the next leg of the journey that has not yet departed
      */
     fun getLiveLegInfo(time: ZonedDateTime = ZonedDateTime.now()): LiveLegInfo {
+        val legs = getLegsWithChangeovers()
         val nextIdx = legs.indexOfFirst {
             val departureEst = parseApiDateTime(it.origin.departureTimeEstimated)
             time.isBefore(departureEst)
@@ -199,7 +201,9 @@ data class TripPlannerTransportation(
     val number: String? = null,
     val product: TripPlannerTransportationProduct? = null,
     val properties: TripPlannerTransportationProperties? = null,
-    val operator: TripPlannerOperator? = null
+    val operator: TripPlannerOperator? = null,
+    // Not a TFNSW field, allows us to set custom modes
+    val mode: TransportMode? = null
 ) {
     fun resolveName(): String {
         return (disassembledName ?: product?.name ?: name).replace(
