@@ -214,7 +214,9 @@ fun DetailsScreen(
 
             when (uiState) {
                 is TripUiState.Initial -> Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     StopName(name = formatStationName(model.originName))

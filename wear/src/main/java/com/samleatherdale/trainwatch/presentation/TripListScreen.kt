@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -69,6 +70,15 @@ fun TripList(
     onViewTrip: (trip: TripPlannerJourney) -> Unit,
     state: ScalingLazyListState
 ) {
+    val savedTrip = model.savedTrip
+    LaunchedEffect(savedTrip?.realtimeId) {
+        if (savedTrip != null) {
+            val index = journeys.indexOfFirst { it.getId() == savedTrip.realtimeId }
+            if (index >= 0) {
+                state.animateScrollToItem(index)
+            }
+        }
+    }
     ScalingLazyColumnWithRotary(
         modifier = Modifier
             .fillMaxSize()
@@ -104,7 +114,7 @@ fun TripList(
             if (savedTrip != null && savedTrip.realtimeId == journey.getId()) {
                 modifier = Modifier
                     .border(
-                        color = Green500,
+                        color = Color.White,
                         width = 4.dp,
                         shape = RoundedCornerShape(22.dp)
                     )
@@ -183,7 +193,7 @@ private fun TripIconStack(legs: List<TripPlannerLeg>) {
         val offsetMultiplier = icons.size - index - 1
         val offsetExtra = if (shouldShowMore && index < icons.lastIndex) -2 else 0
         Row(
-            modifier = Modifier.offset(x = (offsetMultiplier * -12 + offsetExtra).dp)
+            modifier = Modifier.absoluteOffset(x = (offsetMultiplier * -12 + offsetExtra).dp)
         ) {
             if (index == icons.lastIndex && shouldShowMore) {
                 TransportIcon(
