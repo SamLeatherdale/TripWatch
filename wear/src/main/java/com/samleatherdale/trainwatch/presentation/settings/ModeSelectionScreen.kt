@@ -74,7 +74,8 @@ fun ModeSelectionChip(
         ),
         label = {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 LineIconCustom(
                     color = color,

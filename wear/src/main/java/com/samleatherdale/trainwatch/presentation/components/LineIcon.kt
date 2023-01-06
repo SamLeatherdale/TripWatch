@@ -12,10 +12,11 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
+import com.samleatherdale.trainwatch.model.TransportMode
 import com.samleatherdale.trainwatch.model.TripPlannerTransportation
-import com.samleatherdale.trainwatch.presentation.theme.getLineColor
-import com.samleatherdale.trainwatch.presentation.theme.trainColor
+import com.samleatherdale.trainwatch.presentation.theme.*
 
 @Composable
 fun LineIcon(transport: TripPlannerTransportation) {
@@ -37,10 +38,12 @@ fun LineIconCustom(
                 width = 1.dp, color = Color.White, shape = CircleShape
             )
             .height(18.dp)
+            .widthIn(min = 18.dp)
             .padding(horizontal = 4.dp, vertical = 2.dp),
         horizontalArrangement = Arrangement.Center,
     ) {
         Text(
+            lineHeight = 10.sp,
             text = text,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
@@ -53,6 +56,17 @@ fun LineIconCustom(
 @Composable
 fun LineItemPreview() {
     CenterColumn {
-        LineIconCustom(color = trainColor, text = "T")
+        TransportMode.values().forEach { _ ->
+            CenterRow {
+                val items = TransportMode.values()
+                items.shuffle()
+                items.forEach {
+                    LineIconCustom(
+                        color = productColors[it] ?: MaterialTheme.colors.surface,
+                        text = it.name.substring(0, 1)
+                    )
+                }
+            }
+        }
     }
 }
