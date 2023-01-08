@@ -9,6 +9,7 @@ import com.samleatherdale.trainwatch.model.TripPlannerTransportation
 
 val Purple200 = Color(0xFFBB86FC)
 val Purple700 = Color(0xFF3700B3)
+val Yellow400 = Color(0xFFFFEE58)
 val Orange300 = Color(0xFFF79210)
 val Orange400 = Color(0xFFFF7043)
 val Orange800 = Color(0xFFD84315)
@@ -25,7 +26,8 @@ val Red500 = Color(0xFFF44336)
 data class FgBgColor(val fg: Color, val bg: Color = fg)
 
 val ColorVeryLate = FgBgColor(Red500)
-val ColorLate = FgBgColor(Orange400)
+val ColorLate = FgBgColor(Orange300)
+val ColorBitLate = FgBgColor(Yellow400)
 val ColorEarly = FgBgColor(Blue200, Blue500)
 val ColorOnTime = FgBgColor(Green200, Green500)
 

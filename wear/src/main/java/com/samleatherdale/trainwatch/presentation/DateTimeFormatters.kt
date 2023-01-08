@@ -14,7 +14,10 @@ import kotlin.math.abs
 fun getRelativeTimeString(
     compare: Temporal,
     now: Temporal = ZonedDateTime.now(),
-    affix: Boolean = true
+    affix: Boolean = true,
+    prefix: Boolean = affix,
+    suffix: Boolean = affix,
+    showNow: Boolean = affix
 ): String {
     val diff = Duration.between(now, compare)
     val hours = abs(diff.toHours())
@@ -22,10 +25,10 @@ fun getRelativeTimeString(
     val upcoming = !diff.isNegative
     val result = StringBuilder()
 
-    if (hours == 0L && minutes == 0L && affix) {
+    if (hours == 0L && minutes == 0L && showNow) {
         return "now"
     }
-    if (upcoming && affix) {
+    if (upcoming && prefix) {
         result.append("in ")
     }
     if (hours > 0) {
@@ -33,7 +36,7 @@ fun getRelativeTimeString(
     } else {
         result.append("$minutes min${if (minutes == 1L) "" else "s"}")
     }
-    if (!upcoming && affix) {
+    if (!upcoming && suffix) {
         result.append(" ago")
     }
     return result.toString()
@@ -66,7 +69,8 @@ fun getRelativeTimeInfo(
     val minutesLate = getMinsLate(planned = departurePlanned, estimated = departureEst)
     val minsLateColor = when {
         minutesLate > 5 -> ColorVeryLate
-        minutesLate > 0 -> ColorLate
+        minutesLate > 2 -> ColorLate
+        minutesLate > 0 -> ColorBitLate
         minutesLate < 0 -> ColorEarly
         else -> ColorOnTime
     }

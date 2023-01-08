@@ -37,7 +37,7 @@ fun TripDetailsScreen(
     modifier: Modifier = Modifier,
     model: TripViewModelInterface,
     trip: TripPlannerJourney,
-    onSelectTrip: (trip: TripPlannerJourney) -> Unit,
+    onSelectTrip: (trip: TripPlannerJourney?) -> Unit,
     state: ScalingLazyListState
 ) {
     AppTheme {
@@ -52,18 +52,15 @@ fun TripDetailsScreen(
             state = state,
         ) {
             item {
-                CompactChip(
-                    onClick = {
-                        onSelectTrip(trip)
-                    },
-                    colors = ChipDefaults.chipColors(backgroundColor = Green500),
-                    icon = {
-                        Icon(imageVector = Icons.Default.Check, contentDescription = "Select")
-                    },
-                    label = {
-                        Text(text = "Select trip")
+                if (model.savedTrip != null) {
+                    ClearTripChip {
+                        onSelectTrip(null)
                     }
-                )
+                } else {
+                    SelectTripChip {
+                        onSelectTrip(trip)
+                    }
+                }
             }
             item {
                 Text(text = "Segments")

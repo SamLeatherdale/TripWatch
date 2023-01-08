@@ -48,11 +48,15 @@ interface TripViewModelInterface {
     fun selectTrip(trip: TripPlannerJourney?)
 
     fun getTripById(id: String): TripPlannerJourney? {
-        val tripList = tripListState
-        if (tripList !is TripUiState.Success) {
-            return null
+        for (tripList in listOf(tripListState, tripTrackState)) {
+            if (tripList is TripUiState.Success) {
+                val trip = tripList.journeys.firstOrNull { it.getId() == id }
+                if (trip != null) {
+                    return trip
+                }
+            }
         }
-        return tripList.journeys.firstOrNull { it.getId() == id }
+        return null
     }
 
     fun getSelectedTrip(): TripPlannerJourney? {

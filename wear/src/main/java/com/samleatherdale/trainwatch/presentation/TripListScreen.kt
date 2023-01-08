@@ -85,19 +85,29 @@ fun TripList(
         verticalArrangement = Arrangement.spacedBy(4.dp, alignment = Alignment.CenterVertically),
         state = state,
     ) {
-        if (model.savedTrip != null) {
+        val savedTrip = model.savedTrip
+        if (savedTrip != null) {
             item(key = "trip_list_clear") {
-                CompactChip(
-                    onClick = { onSelectTrip(null) },
-                    colors = ChipDefaults.chipColors(backgroundColor = ColorVeryLate.bg),
-                    label = { Text(text = "Clear selected trip") },
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Default.Delete,
-                            contentDescription = "Clear"
+                ClearTripChip {
+                    onSelectTrip(null)
+                }
+            }
+            val tripTrackState = model.tripTrackState
+            if (tripTrackState is TripUiState.Success
+                // Don't show again if already in below list
+                && findTrackedTrip(savedTrip, journeys) == null
+            ) {
+                val selectedTrip = findTrackedTrip(savedTrip, tripTrackState.journeys)
+                if (selectedTrip != null) {
+                    item {
+                        TripListChip(
+                            model = model,
+                            journey = selectedTrip,
+                            onSelectTrip = onSelectTrip,
+                            onViewTrip = onViewTrip
                         )
                     }
-                )
+                }
             }
         } else {
             item(key = "trip_list_label") {
@@ -106,82 +116,97 @@ fun TripList(
         }
         items(journeys.size) { idx ->
             val journey = journeys[idx]
-            val departTimeInfo =
-                getRelativeTimeInfo(journey.getDepartureEst(), journey.getDeparturePlanned())
-            val savedTrip = model.savedTrip
-            var modifier = Modifier.fillMaxWidth()
-            if (savedTrip != null && savedTrip.realtimeId == journey.getId()) {
-                modifier = Modifier
-                    .border(
-                        color = Color.White,
-                        width = 4.dp,
-                        shape = RoundedCornerShape(22.dp)
-                    )
-                    .fillMaxWidth()
-            }
-
-            SplitChip(
-                modifier = modifier,
-                contentPadding = PaddingValues(start = 12.dp, end = 6.dp),
-                onClick = {
-                    onSelectTrip(journey)
-                },
-                onClickSecondary = {
-                    onViewTrip(journey)
-                },
-                colors = ToggleChipDefaults.splitToggleChipColors(
-                    backgroundColor = getLineColor(journey.legs.first().transportation)
-                ),
-                secondaryControl = {
-                    Icon(imageVector = Icons.Default.MoreVert, contentDescription = "Details")
-                },
-                label = {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            if (model.isError == null) {
-                                Box(
-                                    modifier = Modifier
-                                        .padding(end = 4.dp)
-                                        .size(8.dp)
-                                        .background(departTimeInfo.color.bg)
-                                        .border(
-                                            color = Color.White,
-                                            shape = RectangleShape,
-                                            width = 1.dp
-                                        )
-                                )
-                            }
-                            Text(
-                                text = getRelativeTimeString(
-                                    journey.getDepartureEst(),
-                                    affix = false
-                                )
-                            )
-                        }
-
-                        Box(
-                            modifier = Modifier
-                                .zIndex(1f)
-                                .fillMaxWidth()
-                                .offset(x = 4.dp),
-                            contentAlignment = Alignment.CenterEnd
-                        ) {
-                            TripIconStack(legs = journey.legs)
-                        }
-                    }
-                },
-                secondaryLabel = {
-                    TripIconRow(journey = journey)
-                },
+            TripListChip(
+                model = model,
+                journey = journey,
+                onSelectTrip = onSelectTrip,
+                onViewTrip = onViewTrip
             )
         }
     }
+}
+
+@Composable
+fun TripListChip(
+    model: TripViewModelInterface,
+    journey: TripPlannerJourney,
+    onViewTrip: (trip: TripPlannerJourney) -> Unit,
+    onSelectTrip: (journey: TripPlannerJourney) -> Unit
+) {
+    val departTimeInfo =
+        getRelativeTimeInfo(journey.getDepartureEst(), journey.getDeparturePlanned())
+    val savedTrip = model.savedTrip
+    var modifier = Modifier.fillMaxWidth()
+    if (savedTrip != null && savedTrip.realtimeId == journey.getId()) {
+        modifier = Modifier
+            .border(
+                color = Color.White,
+                width = 4.dp,
+                shape = RoundedCornerShape(22.dp)
+            )
+            .fillMaxWidth()
+    }
+
+    SplitChip(
+        modifier = modifier,
+        contentPadding = PaddingValues(start = 12.dp, end = 6.dp),
+        onClick = {
+            onSelectTrip(journey)
+        },
+        onClickSecondary = {
+            onViewTrip(journey)
+        },
+        colors = ToggleChipDefaults.splitToggleChipColors(
+            backgroundColor = getLineColor(journey.legs.first().transportation)
+        ),
+        secondaryControl = {
+            Icon(imageVector = Icons.Default.MoreVert, contentDescription = "Details")
+        },
+        label = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (model.isError == null) {
+                        Box(
+                            modifier = Modifier
+                                .padding(end = 4.dp)
+                                .size(8.dp)
+                                .background(departTimeInfo.color.bg)
+                                .border(
+                                    color = Color.White,
+                                    shape = RectangleShape,
+                                    width = 1.dp
+                                )
+                        )
+                    }
+                    Text(
+                        text = getRelativeTimeString(
+                            journey.getDepartureEst(),
+                            prefix = false
+                        )
+                    )
+                }
+
+                Box(
+                    modifier = Modifier
+                        .zIndex(1f)
+                        .fillMaxWidth()
+                        .offset(x = 4.dp),
+                    contentAlignment = Alignment.CenterEnd
+                ) {
+                    TripIconStack(legs = journey.legs)
+                }
+            }
+        },
+        secondaryLabel = {
+            TripIconRow(journey = journey)
+        },
+    )
 }
 
 @Composable

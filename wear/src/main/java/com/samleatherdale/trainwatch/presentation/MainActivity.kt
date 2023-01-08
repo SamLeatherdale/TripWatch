@@ -248,9 +248,17 @@ fun DetailsScreen(
                     )
                 }
                 CompactButton(
-                    colors = iconButtonColors(color = if (model.isNavigation) Green500 else MaterialTheme.colors.primary),
+                    colors = iconButtonColors(
+                        color = if (model.isNavigation) {
+                            if (tripUiElements?.journey != null) Green500 else Red500
+                        } else MaterialTheme.colors.primary
+                    ),
                     onClick = {
-                        model.toggleIsNavigation()
+                        if (model.isNavigation && tripUiElements?.journey != null) {
+                            navHostController.navigate(route = "${MainActivityRoute.TripDetails.route}/${tripUiElements!!.journey!!.getId()}")
+                        } else {
+                            model.toggleIsNavigation()
+                        }
                     },
                 ) {
                     Icon(
@@ -276,10 +284,10 @@ fun DetailsScreen(
     }
 
 
-    if (tripUiElements != null) {
+    if (tripUiElements?.journey != null && tripUiElements?.tripDurationStart != null) {
         BottomTimeText(
-            depart = tripUiElements!!.tripDurationStart,
-            arrive = tripUiElements!!.journey.getArrivalEst()
+            depart = tripUiElements!!.tripDurationStart!!,
+            arrive = tripUiElements!!.journey!!.getArrivalEst()
         )
     }
 }
@@ -405,6 +413,21 @@ fun EmptyPreview() {
     TripViewScreen(
         model = MockTripViewModel(
             tripListState = TripUiState.Success(listOf())
+        ),
+        navHostController = rememberSwipeDismissableNavController()
+    )
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+fun NoSelectedTrip() {
+    TripViewScreen(
+        model = MockTripViewModel(
+            tripListState = TripUiState.Success(getTripPlannerResponseLateExample()),
+            savedTrip = MockSavedTripPlannerJourney(
+                realtimeId = ""
+            ),
+            isNavigation = true,
         ),
         navHostController = rememberSwipeDismissableNavController()
     )

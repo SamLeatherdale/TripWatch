@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.wear.compose.material.Text
 import com.samleatherdale.trainwatch.materialicons.*
+import com.samleatherdale.trainwatch.model.SavedTripPlannerJourney
 import com.samleatherdale.trainwatch.model.TripPlannerJourney
 import com.samleatherdale.trainwatch.presentation.LegInfo
 import com.samleatherdale.trainwatch.presentation.NextEventTime
@@ -15,8 +16,8 @@ import java.time.ZonedDateTime
 
 data class TripUiElements(
     val tripListIcon: ImageVector,
-    val tripDurationStart: ZonedDateTime,
-    val journey: TripPlannerJourney
+    val tripDurationStart: ZonedDateTime? = null,
+    val journey: TripPlannerJourney? = null
 )
 
 @Composable
@@ -36,15 +37,15 @@ fun mainTripDetails(
     // First, check which trip we're taking
     val savedTrip = model.savedTrip
     if (savedTrip != null) {
-        val selectedTrip = uiState.journeys.find {
-            it.getId() == savedTrip.realtimeId
-        }
+        val selectedTrip = findTrackedTrip(savedTrip, uiState.journeys)
         if (selectedTrip == null) {
             tripListIcon = ListCross
             if (model.isNavigation) {
                 // We can't find the navigating trip, this is bad
                 MissingTrackedTrip()
-                return null
+                return TripUiElements(
+                    tripListIcon = tripListIcon
+                )
             }
         } else {
             tripListIcon = ListCheck
@@ -120,8 +121,13 @@ fun mainTripDetails(
 
 @Composable
 fun MissingTrackedTrip() {
-    CenterColumn {
-        Text(text = "Can't find watched trip 🤷")
-        Text(text = "Refresh or select new trip")
-    }
+    Text(text = "Can't find watched trip 🤷")
+    Text(text = "Refresh or select new trip")
+}
+
+fun findTrackedTrip(
+    savedTrip: SavedTripPlannerJourney,
+    journeys: List<TripPlannerJourney>
+) = journeys.find {
+    it.getId() == savedTrip.realtimeId
 }
