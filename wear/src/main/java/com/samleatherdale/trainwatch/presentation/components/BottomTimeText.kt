@@ -83,6 +83,7 @@ fun BottomTimeTextStraight(duration: String, arrive: String) {
     Box(
         modifier = Modifier
             .fillMaxSize()
+            .padding(bottom = 6.dp)
     ) {
         Row(
             modifier = Modifier.align(alignment = Alignment.BottomCenter),

@@ -152,15 +152,13 @@ sealed class MainActivityRoute(val route: String) {
 @Composable
 fun TripViewScreen(model: TripViewModelInterface, navHostController: NavHostController) {
     AppTheme {
-        if (LocalContext.current.resources.configuration.isScreenRound) {
-            RefreshTimer(
-                lastRefresh = model.lastRefresh,
-                isLoading = model.isLoading,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .zIndex(-1f)
-            )
-        }
+        RefreshTimer(
+            lastRefresh = model.lastRefresh,
+            isLoading = model.isLoading,
+            modifier = Modifier
+                .fillMaxSize()
+                .zIndex(-1f)
+        )
         DetailsScreen(model = model, navHostController = navHostController)
     }
 }
@@ -198,10 +196,13 @@ fun DetailsScreen(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                RefreshButton(model = model)
+                RefreshButton(
+                    retryAction = { model.getTrips() },
+                    isError = model.isError != null,
+                    isLoading = model.isLoading
+                )
                 CompactButton(
                     onClick = { model.reverseTrip() },
-                    enabled = !model.isLoading,
                     colors = iconButtonColors(),
                 ) {
                     Icon(
