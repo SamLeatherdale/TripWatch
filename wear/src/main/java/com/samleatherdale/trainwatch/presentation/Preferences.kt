@@ -26,7 +26,7 @@ const val DEFAULT_ORIGIN_NAME = "Parramatta"
 const val DEFAULT_DESTINATION_ID = "200060"
 const val DEFAULT_DESTINATION_NAME = "Central"
 const val DEFAULT_IS_NAVIGATION = false
-const val MAX_RECENT_STOPS = 8
+const val MAX_RECENT_STOPS = 20
 
 val decoder = Json
 
