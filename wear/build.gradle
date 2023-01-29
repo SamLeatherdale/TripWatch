@@ -18,7 +18,7 @@ android {
             keyPassword keyPassword
         }
     }
-    namespace 'com.samleatherdale.trainwatch'
+    namespace 'com.samleatherdale.tripwatch.wear'
     compileSdk 33
 
     defaultConfig {

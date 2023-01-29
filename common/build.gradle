@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace 'com.samleatherdale.common'
+    namespace 'com.samleatherdale.tripwatch.common'
     compileSdk 33
 
     defaultConfig {

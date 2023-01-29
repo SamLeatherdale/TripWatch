@@ -8,7 +8,7 @@ def env = new Properties()
 env.load(new FileInputStream(envFile))
 
 android {
-    namespace 'com.samleatherdale.trainwatch'
+    namespace 'com.samleatherdale.tripwatch.phone'
     compileSdk 33
 
     defaultConfig {

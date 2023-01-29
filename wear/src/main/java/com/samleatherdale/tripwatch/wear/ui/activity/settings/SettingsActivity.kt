@@ -1,0 +1,366 @@
+package com.samleatherdale.tripwatch.wear.ui.activity.settings
+
+import android.Manifest
+import android.content.Intent
+import android.content.SharedPreferences
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Bundle
+import android.provider.Settings
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Devices
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import androidx.navigation.NavDestination
+import androidx.navigation.NavHostController
+import androidx.wear.compose.material.*
+import androidx.wear.compose.material.ChipDefaults.chipColors
+import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
+import com.google.android.horologist.compose.navscaffold.WearNavScaffold
+import com.google.android.horologist.compose.navscaffold.scalingLazyColumnComposable
+import com.samleatherdale.tripwatch.common.data.AppContainer
+import com.samleatherdale.tripwatch.common.data.DefaultAppContainer
+import com.samleatherdale.tripwatch.wear.BuildConfig
+import com.samleatherdale.tripwatch.wear.R
+import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
+import com.samleatherdale.tripwatch.wear.ui.getPermissionStatus
+import com.samleatherdale.tripwatch.wear.ui.icons.Commute
+import com.samleatherdale.tripwatch.wear.ui.icons.CompareArrowsVert
+import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
+import com.samleatherdale.tripwatch.wear.util.Preferences
+import com.samleatherdale.tripwatch.wear.util.PreferencesInterface
+
+
+class SettingsActivity : ComponentActivity() {
+    private lateinit var preferences: Preferences
+    private lateinit var navController: NavHostController
+    private lateinit var container: AppContainer
+    private lateinit var model: SettingsViewModel
+    private lateinit var fusedLocationClient: FusedLocationProviderClient
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        container = DefaultAppContainer(BuildConfig.API_KEY)
+        preferences = Preferences(this)
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+
+        val locationPermissionRequest = registerForActivityResult(
+            ActivityResultContracts.RequestMultiplePermissions()
+        ) { permissions ->
+            when {
+                permissions.getOrDefault(Manifest.permission.ACCESS_FINE_LOCATION, false) -> {
+                    model.permissionResult(true)
+                }
+                permissions.getOrDefault(Manifest.permission.ACCESS_COARSE_LOCATION, false) -> {
+                    model.permissionResult(true)
+                }
+                else -> {
+                    Toast.makeText(this, "Location permission denied!", Toast.LENGTH_SHORT).show()
+                    model.permissionResult(false)
+                }
+            }
+        }
+
+        val checkGps = { packageManager.hasSystemFeature(PackageManager.FEATURE_LOCATION_GPS) }
+        val checkLocationPermission = {
+            getPermissionStatus(
+                this,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            )
+        }
+        val openAppSettings = {
+            startActivity(Intent().apply {
+                action = Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+                data = Uri.fromParts("package", packageName, null)
+            })
+        }
+
+        model = SettingsViewModel(
+            container.apiRepository,
+            preferences = preferences,
+            permissionRequest = locationPermissionRequest,
+            checkGps = checkGps,
+            checkPermission = checkLocationPermission,
+            openAppSettings = openAppSettings,
+            locationProvider = fusedLocationClient
+        )
+
+
+        setContent {
+            navController = rememberSwipeDismissableNavController()
+            LaunchedEffect(Unit) {
+                navController.addOnDestinationChangedListener { _: NavController, _: NavDestination, _: Bundle? ->
+                    model.clearSearchedStops()
+                }
+            }
+            SettingsScreen(
+                preferences = preferences,
+                navController = navController,
+                model = model,
+                onClose = {
+                    finish()
+                }
+            )
+        }
+    }
+}
+
+val iconModifier = Modifier.size(24.dp)
+
+@Composable
+fun SettingsScreen(
+    navController: NavHostController,
+    preferences: Preferences,
+    model: SettingsViewModel,
+    onClose: () -> Unit
+) {
+    var inputOrigin by remember { mutableStateOf("") }
+    var inputDestination by remember { mutableStateOf("") }
+
+    AppTheme {
+        WearNavScaffold(
+            navController = navController,
+            startDestination = SettingsScreenRoute.Landing.route,
+            modifier = Modifier.background(MaterialTheme.colors.background)
+        ) {
+            scalingLazyColumnComposable(
+                route = SettingsScreenRoute.Landing.route,
+                scrollStateBuilder = { ScalingLazyListState() }
+            ) {
+                LandingScreen(
+                    model = model,
+                    preferences = preferences,
+                    navController = navController,
+                    onClose = onClose,
+                    state = it.scrollableState
+                )
+            }
+            scalingLazyColumnComposable(
+                route = SettingsScreenRoute.Origin.route,
+                scrollStateBuilder = { ScalingLazyListState() },
+            ) { context ->
+                StopSelectionScreen(
+                    state = context.scrollableState,
+                    label = stringResource(R.string.label_origin),
+                    value = inputOrigin,
+                    onValueChange = { search ->
+                        inputOrigin = search
+                    },
+                    onValueEnter = {
+                        model.getStops(inputOrigin)
+                    },
+                    onSelect = {
+                        model.selectOrigin(it)
+                        navController.popBackStack(
+                            route = SettingsScreenRoute.Landing.route,
+                            inclusive = false
+                        )
+                    },
+                    model = model
+                )
+            }
+            scalingLazyColumnComposable(
+                route = SettingsScreenRoute.Destination.route,
+                scrollStateBuilder = { ScalingLazyListState() },
+            ) { context ->
+                StopSelectionScreen(
+                    state = context.scrollableState,
+                    label = stringResource(R.string.label_destination),
+                    value = inputDestination,
+                    onValueChange = { search ->
+                        inputDestination = search
+                    },
+                    onValueEnter = {
+                        model.getStops(inputDestination)
+                    },
+                    onSelect = {
+                        model.selectDestination(it)
+                        navController.popBackStack(
+                            route = SettingsScreenRoute.Landing.route,
+                            inclusive = false
+                        )
+                    },
+                    model = model
+                )
+            }
+
+            scalingLazyColumnComposable(
+                route = SettingsScreenRoute.Modes.route,
+                scrollStateBuilder = { ScalingLazyListState() },
+            ) {
+                ModeSelectionScreen(
+                    state = it.scrollableState,
+                    excludedModes = model.excludedModes,
+                    onChange = { mode, on ->
+                        model.setTripMode(mode, on)
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LandingScreen(
+    navController: NavHostController,
+    state: ScalingLazyListState,
+    preferences: PreferencesInterface,
+    model: SettingsViewModelInterface,
+    onClose: () -> Unit
+) {
+    val itemOrigin = menuNameAndCallback(
+        navController = navController,
+        R.string.label_origin,
+        SettingsScreenRoute.Origin,
+    )
+    val itemDestination = menuNameAndCallback(
+        navController = navController,
+        R.string.label_destination,
+        SettingsScreenRoute.Destination,
+    )
+    val itemModes = menuNameAndCallback(
+        navController = navController,
+        R.string.label_modes,
+        SettingsScreenRoute.Modes,
+    )
+    val surfaceBg = chipColors(backgroundColor = MaterialTheme.colors.surface)
+
+    ScalingLazyColumnWithRotary(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colors.background),
+        verticalArrangement = Arrangement.spacedBy(4.dp, alignment = Alignment.CenterVertically),
+        state = state,
+        autoCentering = AutoCenteringParams(0)
+    ) {
+        val modifier = Modifier.fillMaxWidth()
+        item(key = "settings_close") {
+            Chip(
+                modifier = modifier,
+                label = { Text(text = "Back to home") },
+                colors = surfaceBg,
+                icon = {
+                    Icon(
+                        imageVector = Icons.Default.ArrowBack,
+                        contentDescription = "Close",
+                        modifier = iconModifier
+                    )
+                },
+                onClick = onClose
+            )
+        }
+        item(key = "settings_origin") {
+            Chip(
+                modifier = modifier,
+                label = { Text(text = itemOrigin.name) },
+                secondaryLabel = { Text(text = model.originStopName) },
+                onClick = itemOrigin.clickHandler,
+                colors = surfaceBg,
+                icon = {
+                    Icon(
+                        imageVector = Icons.Default.LocationOn,
+                        contentDescription = itemOrigin.name,
+                        modifier = iconModifier
+                    )
+                },
+            )
+        }
+        item(key = "settings_destination") {
+            Chip(
+                modifier = modifier,
+                label = { Text(text = itemDestination.name) },
+                secondaryLabel = { Text(text = model.destinationStopName) },
+                onClick = itemDestination.clickHandler,
+                colors = surfaceBg,
+                icon = {
+                    Icon(
+                        imageVector = Icons.Default.LocationOn,
+                        contentDescription = itemDestination.name,
+                        modifier = iconModifier
+                    )
+                },
+            )
+        }
+        item(key = "settings_reverse_trip") {
+            Chip(
+                modifier = modifier,
+                label = { Text(text = "Reverse trip") },
+                icon = {
+                    Icon(
+                        imageVector = CompareArrowsVert,
+                        contentDescription = "Reverse trip",
+                        modifier = iconModifier
+                    )
+                },
+                onClick = {
+                    model.reverseTrip()
+                }
+            )
+        }
+        item(key = "settings_transit_modes") {
+            Chip(
+                modifier = modifier,
+                onClick = itemModes.clickHandler,
+                label = {
+                    Text(text = itemModes.name)
+                },
+                icon = {
+                    Icon(
+                        imageVector = Commute,
+                        contentDescription = itemModes.name,
+                        modifier = iconModifier
+                    )
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun menuNameAndCallback(
+    navController: NavHostController,
+    menuNameResource: Int,
+    screen: SettingsScreenRoute
+) = MenuItem(stringResource(menuNameResource)) { navController.navigate(screen.route) }
+
+data class MenuItem(val name: String, val clickHandler: () -> Unit)
+
+
+@Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
+@Composable
+fun LandingScreenPreview() {
+    val navController = rememberSwipeDismissableNavController()
+    AppTheme {
+        LandingScreen(
+            state = rememberScalingLazyListState(),
+            preferences = object : PreferencesInterface {
+                override fun getEditor(): SharedPreferences.Editor {
+                    TODO("Not yet implemented")
+                }
+
+            },
+            model = MockSettingsViewModel(),
+            navController = navController,
+            onClose = { }
+        )
+    }
+}
+
