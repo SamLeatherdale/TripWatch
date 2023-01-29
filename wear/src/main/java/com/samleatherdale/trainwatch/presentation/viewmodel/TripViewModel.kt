@@ -8,9 +8,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.samleatherdale.trainwatch.model.SavedTripPlannerJourney
-import com.samleatherdale.trainwatch.model.TripPlannerJourney
-import com.samleatherdale.trainwatch.network.TFNSWApiRepository
+import com.samleatherdale.common.model.SavedTripPlannerJourney
+import com.samleatherdale.common.model.TripPlannerJourney
+import com.samleatherdale.common.network.TFNSWApiRepository
+import com.samleatherdale.common.parseApiDateTime
 import com.samleatherdale.trainwatch.presentation.*
 import kotlinx.coroutines.launch
 import retrofit2.HttpException

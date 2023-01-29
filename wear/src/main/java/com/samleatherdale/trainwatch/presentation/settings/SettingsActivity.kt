@@ -34,8 +34,9 @@ import com.google.android.gms.location.LocationServices
 import com.google.android.horologist.compose.navscaffold.WearNavScaffold
 import com.google.android.horologist.compose.navscaffold.scalingLazyColumnComposable
 import com.samleatherdale.trainwatch.R
-import com.samleatherdale.trainwatch.data.AppContainer
-import com.samleatherdale.trainwatch.data.DefaultAppContainer
+import com.samleatherdale.common.data.AppContainer
+import com.samleatherdale.common.data.DefaultAppContainer
+import com.samleatherdale.trainwatch.BuildConfig
 import com.samleatherdale.trainwatch.materialicons.Commute
 import com.samleatherdale.trainwatch.materialicons.CompareArrowsVert
 import com.samleatherdale.trainwatch.presentation.*
@@ -53,7 +54,7 @@ class SettingsActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        container = DefaultAppContainer()
+        container = DefaultAppContainer(BuildConfig.API_KEY)
         preferences = Preferences(this)
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
 

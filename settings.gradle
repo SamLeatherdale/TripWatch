@@ -14,3 +14,5 @@ dependencyResolutionManagement {
 }
 rootProject.name = "TripWatch"
 include ':wear'
+include ':phone'
+include ':common'

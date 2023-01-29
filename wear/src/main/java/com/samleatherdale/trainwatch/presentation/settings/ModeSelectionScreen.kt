@@ -13,10 +13,11 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.*
-import com.samleatherdale.trainwatch.model.TransportMode
+import com.samleatherdale.common.model.TransportMode
 import com.samleatherdale.trainwatch.presentation.components.TransportIcon
 import com.samleatherdale.trainwatch.presentation.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.trainwatch.presentation.theme.AppTheme
+import com.samleatherdale.trainwatch.presentation.theme.getModeColor
 
 @Composable
 fun ModeSelectionScreen(
@@ -64,7 +65,7 @@ fun ModeSelectionChip(
     checked: Boolean,
     onChange: (value: TransportMode, on: Boolean) -> Unit
 ) {
-    val color = mode.color
+    val color = getModeColor(mode)
     ToggleChip(
         modifier = Modifier.fillMaxWidth(),
         checked = checked,

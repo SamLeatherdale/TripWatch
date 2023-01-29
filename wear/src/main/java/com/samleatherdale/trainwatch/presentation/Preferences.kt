@@ -4,9 +4,9 @@ import android.app.Activity
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.SharedPreferences.Editor
-import com.samleatherdale.trainwatch.model.GenericStopFinderLocation
-import com.samleatherdale.trainwatch.model.SavedTripPlannerJourney
-import com.samleatherdale.trainwatch.model.TransportMode
+import com.samleatherdale.common.model.GenericStopFinderLocation
+import com.samleatherdale.common.model.SavedTripPlannerJourney
+import com.samleatherdale.common.model.TransportMode
 import kotlinx.serialization.*
 import kotlinx.serialization.json.Json
 

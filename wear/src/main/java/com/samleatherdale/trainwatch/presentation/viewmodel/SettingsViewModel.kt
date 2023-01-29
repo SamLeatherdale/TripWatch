@@ -11,19 +11,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.Priority
-import com.samleatherdale.trainwatch.model.GenericStopFinderLocation
-import com.samleatherdale.trainwatch.model.TransportMode
-import com.samleatherdale.trainwatch.network.TFNSWApiRepository
+import com.samleatherdale.common.model.GenericStopFinderLocation
+import com.samleatherdale.common.model.GenericStopFinderResponse
+import com.samleatherdale.common.model.TransportMode
+import com.samleatherdale.common.network.TFNSWApiRepository
 import com.samleatherdale.trainwatch.presentation.*
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import java.io.IOException
 import java.util.Date
-
-data class GenericStopFinderResponse(
-    val locations: List<GenericStopFinderLocation>,
-    val initialLength: Int,
-)
 
 sealed interface StopFinderState {
     data class Success(
@@ -204,8 +200,16 @@ class MockSettingsViewModel(
     override var destinationStopName: String = DEFAULT_DESTINATION_NAME,
     override var excludedModes: Set<String> = setOf(),
     override var recentStops: List<GenericStopFinderLocation> = listOf(
-        GenericStopFinderLocation("10000", "Central", listOf(TransportMode.TRAIN.value)),
-        GenericStopFinderLocation("10001", "Parramatta", listOf(TransportMode.TRAIN.value)),
+        GenericStopFinderLocation(
+            "10000",
+            "Central",
+            listOf(TransportMode.TRAIN.value)
+        ),
+        GenericStopFinderLocation(
+            "10001",
+            "Parramatta",
+            listOf(TransportMode.TRAIN.value)
+        ),
         GenericStopFinderLocation(
             "10002",
             "Surry Hills",

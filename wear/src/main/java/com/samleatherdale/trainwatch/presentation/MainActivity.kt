@@ -23,7 +23,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Devices
@@ -37,14 +36,22 @@ import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.google.android.horologist.compose.navscaffold.WearNavScaffold
 import com.google.android.horologist.compose.navscaffold.scalingLazyColumnComposable
+import com.samleatherdale.common.data.AppContainer
+import com.samleatherdale.common.data.DefaultAppContainer
+import com.samleatherdale.common.formatStationName
+import com.samleatherdale.common.getPlatformName
+import com.samleatherdale.common.model.*
+import com.samleatherdale.trainwatch.BuildConfig
 import com.samleatherdale.trainwatch.R
-import com.samleatherdale.trainwatch.data.AppContainer
-import com.samleatherdale.trainwatch.data.DefaultAppContainer
-import com.samleatherdale.trainwatch.materialicons.*
-import com.samleatherdale.trainwatch.model.*
+import com.samleatherdale.trainwatch.materialicons.CompareArrowsVert
+import com.samleatherdale.trainwatch.materialicons.Directions
+import com.samleatherdale.trainwatch.materialicons.ListGo
 import com.samleatherdale.trainwatch.presentation.components.*
 import com.samleatherdale.trainwatch.presentation.settings.SettingsActivity
-import com.samleatherdale.trainwatch.presentation.theme.*
+import com.samleatherdale.trainwatch.presentation.theme.AppTheme
+import com.samleatherdale.trainwatch.presentation.theme.Green500
+import com.samleatherdale.trainwatch.presentation.theme.Red500
+import com.samleatherdale.trainwatch.presentation.util.getRelativeTimeInfo
 import com.samleatherdale.trainwatch.presentation.viewmodel.MockTripViewModel
 import com.samleatherdale.trainwatch.presentation.viewmodel.TripUiState
 import com.samleatherdale.trainwatch.presentation.viewmodel.TripViewModel
@@ -58,7 +65,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        container = DefaultAppContainer()
+        container = DefaultAppContainer(BuildConfig.API_KEY)
         val preferences = Preferences(this)
         tripViewModel = TripViewModel(container.apiRepository, preferences)
         tripViewModel.enableTimerAndFetch()

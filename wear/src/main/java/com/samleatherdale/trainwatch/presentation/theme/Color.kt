@@ -4,8 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.wear.compose.material.Colors
 import androidx.wear.compose.material.MaterialTheme
-import com.samleatherdale.trainwatch.model.TransportMode
-import com.samleatherdale.trainwatch.model.TripPlannerTransportation
+import com.samleatherdale.common.model.TransportMode
+import com.samleatherdale.common.model.TripPlannerTransportation
 
 val Purple200 = Color(0xFFBB86FC)
 val Purple700 = Color(0xFF3700B3)
@@ -38,6 +38,18 @@ val lightRailColor = Color(228, 3, 46)
 val ferryColor = Color(90, 175, 49)
 val coachColor = Color(116, 34, 131)
 val schoolBusColor = Color(0, 215, 247)
+
+val modeColors = mapOf(
+    TransportMode.TRAIN to trainColor,
+    TransportMode.METRO to metroColor,
+    TransportMode.LIGHT_RAIL to lightRailColor,
+    TransportMode.BUS to busColor,
+    TransportMode.COACH to coachColor,
+    TransportMode.FERRY to ferryColor,
+    TransportMode.SCHOOL_BUS to schoolBusColor,
+    TransportMode.WALK to Color.DarkGray,
+    TransportMode.CHANGE to Color.DarkGray,
+)
 
 val trainLineColors = mapOf(
     "M" to Color(0xFF05969f),
@@ -99,6 +111,11 @@ fun getTransportMode(transport: TripPlannerTransportation): TransportMode? {
 }
 
 @Composable
+fun getModeColor(mode: TransportMode?): Color {
+    return modeColors[mode] ?: MaterialTheme.colors.surface
+}
+
+@Composable
 fun getLineColor(transport: TripPlannerTransportation): Color {
     val name = transport.disassembledName
     if (name != null) {
@@ -107,7 +124,7 @@ fun getLineColor(transport: TripPlannerTransportation): Color {
             return trainColor
         }
     }
-    return getTransportMode(transport)?.color ?: MaterialTheme.colors.surface
+    return getModeColor(getTransportMode(transport))
 }
 
 @Composable
@@ -124,7 +141,8 @@ fun getStationColor(modes: List<Int>): Color {
     if (modes.contains(TransportMode.LIGHT_RAIL.value)) {
         return lightRailColor
     }
-    if (modes.contains(TransportMode.BUS.value) || modes.contains(TransportMode.SCHOOL_BUS.value)) {
+    if (modes.contains(TransportMode.BUS.value) || modes.contains(
+            TransportMode.SCHOOL_BUS.value)) {
         return busColor
     }
     if (modes.contains(TransportMode.COACH.value)) {

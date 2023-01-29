@@ -4,12 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.wear.compose.material.Text
 import com.samleatherdale.trainwatch.materialicons.*
-import com.samleatherdale.trainwatch.model.SavedTripPlannerJourney
-import com.samleatherdale.trainwatch.model.TripPlannerJourney
+import com.samleatherdale.common.model.SavedTripPlannerJourney
+import com.samleatherdale.common.model.TripPlannerJourney
+import com.samleatherdale.common.parseApiDateTime
 import com.samleatherdale.trainwatch.presentation.LegInfo
 import com.samleatherdale.trainwatch.presentation.NextEventTime
 import com.samleatherdale.trainwatch.presentation.StopInfo
-import com.samleatherdale.trainwatch.presentation.parseApiDateTime
 import com.samleatherdale.trainwatch.presentation.viewmodel.TripUiState
 import com.samleatherdale.trainwatch.presentation.viewmodel.TripViewModelInterface
 import java.time.ZonedDateTime
