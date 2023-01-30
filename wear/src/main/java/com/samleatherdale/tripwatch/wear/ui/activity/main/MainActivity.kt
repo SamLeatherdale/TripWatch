@@ -38,7 +38,12 @@ import com.google.android.horologist.compose.navscaffold.WearNavScaffold
 import com.google.android.horologist.compose.navscaffold.scalingLazyColumnComposable
 import com.samleatherdale.tripwatch.common.data.AppContainer
 import com.samleatherdale.tripwatch.common.data.DefaultAppContainer
+import com.samleatherdale.tripwatch.common.icons.CompareArrowsVert
+import com.samleatherdale.tripwatch.common.icons.Directions
+import com.samleatherdale.tripwatch.common.icons.ListGo
 import com.samleatherdale.tripwatch.common.model.*
+import com.samleatherdale.tripwatch.common.theme.Green500
+import com.samleatherdale.tripwatch.common.theme.Red500
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.getPlatformName
 import com.samleatherdale.tripwatch.wear.BuildConfig
@@ -48,12 +53,7 @@ import com.samleatherdale.tripwatch.wear.ui.components.BottomTimeText
 import com.samleatherdale.tripwatch.wear.ui.components.RefreshButton
 import com.samleatherdale.tripwatch.wear.ui.components.RefreshTimer
 import com.samleatherdale.tripwatch.wear.ui.components.TransportIcon
-import com.samleatherdale.tripwatch.wear.ui.icons.CompareArrowsVert
-import com.samleatherdale.tripwatch.wear.ui.icons.Directions
-import com.samleatherdale.tripwatch.wear.ui.icons.ListGo
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
-import com.samleatherdale.tripwatch.wear.ui.theme.Green500
-import com.samleatherdale.tripwatch.wear.ui.theme.Red500
 import com.samleatherdale.tripwatch.wear.ui.util.getRelativeTimeInfo
 import com.samleatherdale.tripwatch.wear.util.Preferences
 import java.time.ZonedDateTime

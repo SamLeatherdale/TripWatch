@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -26,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.NavHostController
@@ -34,19 +36,27 @@ import androidx.wear.compose.material.ChipDefaults.chipColors
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
+import com.google.android.gms.wearable.CapabilityClient
+import com.google.android.gms.wearable.Wearable
 import com.google.android.horologist.compose.navscaffold.WearNavScaffold
 import com.google.android.horologist.compose.navscaffold.scalingLazyColumnComposable
 import com.samleatherdale.tripwatch.common.data.AppContainer
 import com.samleatherdale.tripwatch.common.data.DefaultAppContainer
+import com.samleatherdale.tripwatch.common.icons.Commute
+import com.samleatherdale.tripwatch.common.icons.CompareArrowsVert
+import com.samleatherdale.tripwatch.common.model.MessagePayload
 import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.getPermissionStatus
-import com.samleatherdale.tripwatch.wear.ui.icons.Commute
-import com.samleatherdale.tripwatch.wear.ui.icons.CompareArrowsVert
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.util.Preferences
 import com.samleatherdale.tripwatch.wear.util.PreferencesInterface
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
+import kotlin.coroutines.cancellation.CancellationException
 
 
 class SettingsActivity : ComponentActivity() {
@@ -55,6 +65,18 @@ class SettingsActivity : ComponentActivity() {
     private lateinit var container: AppContainer
     private lateinit var model: SettingsViewModel
     private lateinit var fusedLocationClient: FusedLocationProviderClient
+    private val messageClient by lazy { Wearable.getMessageClient(this) }
+    private val capabilityClient by lazy { Wearable.getCapabilityClient(this) }
+
+    override fun onResume() {
+        super.onResume()
+        messageClient.addListener(model)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        messageClient.removeListener(model)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -100,8 +122,10 @@ class SettingsActivity : ComponentActivity() {
             checkGps = checkGps,
             checkPermission = checkLocationPermission,
             openAppSettings = openAppSettings,
+            sendMessage = ::sendMessage,
             locationProvider = fusedLocationClient
         )
+        model.sendWearHello(null)
 
 
         setContent {
@@ -120,6 +144,46 @@ class SettingsActivity : ComponentActivity() {
                 }
             )
         }
+    }
+
+    private fun sendMessage(path: String, byteArray: ByteArray, nodeId: String?) {
+        lifecycleScope.launch {
+            try {
+                val nodeIds = if (nodeId != null) listOf(nodeId) else {
+                    capabilityClient
+                        .getCapability(
+                            MessagePayload.CAPABILITY_MOBILE,
+                            CapabilityClient.FILTER_REACHABLE
+                        )
+                        .await()
+                        .nodes.map { node -> node.id }
+                }
+                Log.d(TAG, nodeIds.toString())
+
+                if (nodeIds.isEmpty()) {
+                    Log.d(TAG, "Watch hello screams into the void...")
+
+                } else {
+                    // Send a message to all nodes in parallel
+                    nodeIds.map { id ->
+                        async {
+                            messageClient.sendMessage(id, path, byteArray)
+                                .await()
+                        }
+                    }.awaitAll()
+
+                    Log.d(TAG, "Watch hello requests sent successfully")
+                }
+            } catch (cancellationException: CancellationException) {
+                throw cancellationException
+            } catch (exception: Exception) {
+                Log.d(TAG, "Starting activity failed: $exception")
+            }
+        }
+    }
+
+    companion object {
+        const val TAG = "WearSettingsActivity"
     }
 }
 

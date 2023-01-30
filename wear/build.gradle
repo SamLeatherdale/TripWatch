@@ -12,10 +12,10 @@ env.load(new FileInputStream(envFile))
 android {
     signingConfigs {
         release {
-            storeFile file(keyStoreFile)
-            storePassword keyStorePassword
-            keyAlias keyAlias
-            keyPassword keyPassword
+            storeFile file(key_store_file)
+            storePassword key_store_password
+            keyAlias key_alias
+            keyPassword key_password
         }
     }
     namespace 'com.samleatherdale.tripwatch.wear'
@@ -39,11 +39,11 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            buildConfigField 'String', 'API_KEY', apiKey
+            buildConfigField 'String', 'API_KEY', api_key
             signingConfig signingConfigs.release
         }
         debug {
-            buildConfigField 'String', 'API_KEY', apiKey
+            buildConfigField 'String', 'API_KEY', api_key
         }
     }
     compileOptions {
@@ -70,8 +70,6 @@ android {
 dependencies {
     implementation commonLibraries
     implementation project(':common')
-    implementation 'androidx.core:core-ktx:1.9.0'
-    implementation 'com.google.android.gms:play-services-wearable:18.0.0'
     implementation 'com.google.android.gms:play-services-location:21.0.1'
     implementation 'com.google.android.horologist:horologist-composables:0.2.5'
     implementation 'com.google.android.horologist:horologist-compose-layout:0.2.5'

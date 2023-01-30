@@ -11,12 +11,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.Priority
-import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
-import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
-import com.samleatherdale.tripwatch.common.model.TransportMode
+import com.google.android.gms.wearable.MessageClient
+import com.google.android.gms.wearable.MessageEvent
+import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.network.TFNSWApiRepository
 import com.samleatherdale.tripwatch.wear.util.*
 import kotlinx.coroutines.launch
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import retrofit2.HttpException
 import java.io.IOException
 import java.util.*
@@ -52,9 +55,12 @@ class SettingsViewModel(
     private val permissionRequest: ActivityResultLauncher<Array<String>>,
     private val checkPermission: () -> Int,
     private val openAppSettings: () -> Unit,
+    private val sendMessage: (path: String, byteArray: ByteArray, nodeId: String?) -> Unit,
     override val checkGps: () -> Boolean,
     private val locationProvider: FusedLocationProviderClient
-) : ViewModel(), SettingsViewModelInterface {
+) : ViewModel(),
+    MessageClient.OnMessageReceivedListener,
+    SettingsViewModelInterface {
     private val logTag = "StopFinderModel"
 
     /** The mutable State that stores the status of the most recent request */
@@ -164,6 +170,7 @@ class SettingsViewModel(
     fun selectOrigin(stop: GenericStopFinderLocation) {
         preferences.setOrigin(stop)
         originStopName = stop.name
+        originStopId = stop.id
         recentStops = preferences.addRecentStop(stop)
         clearSearchedStops()
     }
@@ -190,6 +197,43 @@ class SettingsViewModel(
     fun clearSearchedStops() {
         stopFinderState = StopFinderState.Initial
     }
+
+    override fun onMessageReceived(messageEvent: MessageEvent) {
+        val data = String(messageEvent.data)
+        val path = messageEvent.path
+        Log.d("WearMsgRecv", path)
+        when (path) {
+            MessagePayload.PATH_PHONE_HELLO -> {
+                sendWearHello(messageEvent.sourceNodeId)
+            }
+            MessagePayload.PATH_SET_ORIGIN, MessagePayload.PATH_SET_DESTINATION -> {
+                val payload = Json.decodeFromString<GenericStopFinderLocation>(data)
+
+                if (path == MessagePayload.PATH_SET_ORIGIN) {
+                    selectOrigin(payload)
+                } else {
+                    selectDestination(payload)
+                }
+            }
+            MessagePayload.PATH_REVERSE_STOPS -> {
+                reverseTrip()
+            }
+        }
+    }
+
+    fun sendWearHello(nodeId: String?) {
+        sendMessage(
+            MessagePayload.PATH_WEAR_HELLO,
+            Json.encodeToString(
+                WearHelloPayload(
+                    originName = originStopName,
+                    destinationName = destinationStopName
+                )
+            ).toByteArray(),
+            nodeId
+        )
+    }
+
 }
 
 class MockSettingsViewModel(

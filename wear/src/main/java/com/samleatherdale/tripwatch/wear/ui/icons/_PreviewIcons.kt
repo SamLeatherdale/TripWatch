@@ -1,4 +1,4 @@
-package com.samleatherdale.tripwatch.wear.ui.icons
+package com.samleatherdale.tripwatch.common.icons
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues

@@ -12,9 +12,9 @@ import androidx.wear.compose.foundation.*
 import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.Text
 import androidx.wear.compose.material.curvedText
+import com.samleatherdale.tripwatch.common.icons.ArriveLocation
+import com.samleatherdale.tripwatch.common.icons.TripTime
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
-import com.samleatherdale.tripwatch.wear.ui.icons.ArriveLocation
-import com.samleatherdale.tripwatch.wear.ui.icons.TripTime
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle

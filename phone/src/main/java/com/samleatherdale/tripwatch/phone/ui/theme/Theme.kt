@@ -10,17 +10,20 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.ViewCompat
+import com.samleatherdale.tripwatch.common.theme.Orange100
+import com.samleatherdale.tripwatch.common.theme.Teal200
+import com.samleatherdale.tripwatch.common.theme.trainColor
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = trainColor,
+    secondary = Teal200,
+    tertiary = Orange100
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+    primary = trainColor,
+    secondary = Teal200,
+    tertiary = Orange100
 
     /* Other default colors to override
     background = Color(0xFFFFFBFE),
@@ -40,14 +43,7 @@ fun TripWatchTheme(
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
+    val colorScheme = getTheme()
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
@@ -61,4 +57,18 @@ fun TripWatchTheme(
         typography = Typography,
         content = content
     )
+}
+
+@Composable
+fun getTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    // Dynamic color is available on Android 12+
+    dynamicColor: Boolean = true,
+) = when {
+    dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+        val context = LocalContext.current
+        if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    }
+    darkTheme -> DarkColorScheme
+    else -> LightColorScheme
 }

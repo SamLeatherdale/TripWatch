@@ -1,11 +1,13 @@
 package com.samleatherdale.tripwatch.phone.ui.theme
 
-import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.Composable
+import com.samleatherdale.tripwatch.common.model.TripPlannerTransportation
+import com.samleatherdale.tripwatch.common.theme.maybeGetLineColor
+import com.samleatherdale.tripwatch.common.theme.maybeGetStationColor
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+@Composable
+fun getLineColor(transport: TripPlannerTransportation) =
+    maybeGetLineColor(transport) ?: getTheme().surface
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+@Composable
+fun getStationColor(modes: List<Int>) = maybeGetStationColor(modes) ?: getTheme().surface

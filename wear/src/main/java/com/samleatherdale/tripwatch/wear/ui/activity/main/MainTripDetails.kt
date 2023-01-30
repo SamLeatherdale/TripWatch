@@ -3,11 +3,11 @@ package com.samleatherdale.tripwatch.wear.ui.activity.main
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.wear.compose.material.Text
+import com.samleatherdale.tripwatch.common.icons.*
 import com.samleatherdale.tripwatch.common.model.SavedTripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
 import com.samleatherdale.tripwatch.common.util.parseApiDateTime
 import com.samleatherdale.tripwatch.wear.ui.components.CenterRow
-import com.samleatherdale.tripwatch.wear.ui.icons.*
 import java.time.ZonedDateTime
 
 data class TripUiElements(

@@ -28,14 +28,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material.*
 import com.google.android.horologist.compose.focus.rememberActiveFocusRequester
+import com.samleatherdale.tripwatch.common.icons.History
+import com.samleatherdale.tripwatch.common.icons.LocationOff
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
 import com.samleatherdale.tripwatch.common.model.getStopFinderResponseExample
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.components.LoadingSpinner
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
-import com.samleatherdale.tripwatch.wear.ui.icons.History
-import com.samleatherdale.tripwatch.wear.ui.icons.LocationOff
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getStationColor
 

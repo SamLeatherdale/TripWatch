@@ -18,9 +18,8 @@ import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.Text
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.TripPlannerTransportation
+import com.samleatherdale.tripwatch.common.model.getTransportMode
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
-import com.samleatherdale.tripwatch.wear.ui.theme.getModeColor
-import com.samleatherdale.tripwatch.wear.ui.theme.getTransportMode
 import com.samleatherdale.tripwatch.wear.ui.theme.getTransportModeIcon
 
 @Composable
@@ -57,7 +56,7 @@ fun TransportIcon(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        val icon = getTransportModeIcon(mode)
+        val icon = mode?.icon
         if (icon != null) {
             Icon(
                 imageVector = icon,
@@ -86,7 +85,7 @@ fun TransportIconPreview() {
                 items.shuffle()
                 items.forEach {
                     TransportIcon(
-                        color = getModeColor(it),
+                        color = it.color,
                         mode = it,
                         text = it.letter
                     )

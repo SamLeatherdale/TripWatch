@@ -8,8 +8,8 @@ import androidx.wear.compose.material.ChipDefaults
 import androidx.wear.compose.material.CompactChip
 import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.Text
-import com.samleatherdale.tripwatch.wear.ui.theme.ColorVeryLate
-import com.samleatherdale.tripwatch.wear.ui.theme.Green500
+import com.samleatherdale.tripwatch.common.theme.FgBgColor
+import com.samleatherdale.tripwatch.common.theme.Green500
 
 @Composable
 fun SelectTripChip(
@@ -33,7 +33,7 @@ fun ClearTripChip(
 ) {
     CompactChip(
         onClick = onClearTrip,
-        colors = ChipDefaults.chipColors(backgroundColor = ColorVeryLate.bg),
+        colors = ChipDefaults.chipColors(backgroundColor = FgBgColor.VeryLate.bg),
         label = { Text(text = "Clear selected trip") },
         icon = {
             Icon(

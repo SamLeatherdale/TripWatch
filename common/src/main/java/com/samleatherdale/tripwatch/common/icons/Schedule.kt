@@ -1,4 +1,4 @@
-package com.samleatherdale.tripwatch.wear.ui.icons
+package com.samleatherdale.tripwatch.common.icons
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType.Companion.NonZero

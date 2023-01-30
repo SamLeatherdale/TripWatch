@@ -17,7 +17,6 @@ import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.components.TransportIcon
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
-import com.samleatherdale.tripwatch.wear.ui.theme.getModeColor
 
 @Composable
 fun ModeSelectionScreen(
@@ -65,7 +64,7 @@ fun ModeSelectionChip(
     checked: Boolean,
     onChange: (value: TransportMode, on: Boolean) -> Unit
 ) {
-    val color = getModeColor(mode)
+    val color = mode.color
     ToggleChip(
         modifier = Modifier.fillMaxWidth(),
         checked = checked,

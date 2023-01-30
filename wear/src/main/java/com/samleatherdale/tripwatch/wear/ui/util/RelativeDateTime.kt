@@ -1,8 +1,8 @@
 package com.samleatherdale.tripwatch.wear.ui.util
 
+import com.samleatherdale.tripwatch.common.theme.FgBgColor
 import com.samleatherdale.tripwatch.common.util.getMinsLate
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
-import com.samleatherdale.tripwatch.wear.ui.theme.*
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -24,11 +24,11 @@ fun getRelativeTimeInfo(
     val absTime = formatter.format(departureEst)
     val minutesLate = getMinsLate(planned = departurePlanned, estimated = departureEst)
     val minsLateColor = when {
-        minutesLate > 5 -> ColorVeryLate
-        minutesLate > 2 -> ColorLate
-        minutesLate > 0 -> ColorBitLate
-        minutesLate < 0 -> ColorEarly
-        else -> ColorOnTime
+        minutesLate > 5 -> FgBgColor.VeryLate
+        minutesLate > 2 -> FgBgColor.Late
+        minutesLate > 0 -> FgBgColor.BitLate
+        minutesLate < 0 -> FgBgColor.Early
+        else -> FgBgColor.OnTime
     }
     return RelativeTimeInfo(
         absTime = absTime,

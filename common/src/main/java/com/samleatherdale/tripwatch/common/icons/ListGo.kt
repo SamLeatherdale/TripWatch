@@ -1,4 +1,4 @@
-package com.samleatherdale.tripwatch.wear.ui.icons
+package com.samleatherdale.tripwatch.common.icons
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType.Companion.NonZero
@@ -10,13 +10,13 @@ import androidx.compose.ui.graphics.vector.ImageVector.Builder
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
-val Timer: ImageVector
+val ListGo: ImageVector
     get() {
         if (imageVector != null) {
             return imageVector!!
         }
         imageVector = Builder(
-            name = "Timer", defaultWidth = 48.0.dp, defaultHeight = 48.0.dp,
+            name = "ListGo", defaultWidth = 48.0.dp, defaultHeight = 48.0.dp,
             viewportWidth = 48.0f, viewportHeight = 48.0f
         ).apply {
             path(
@@ -24,25 +24,24 @@ val Timer: ImageVector
                 strokeLineCap = Butt, strokeLineJoin = Miter, strokeLineMiter = 4.0f,
                 pathFillType = NonZero
             ) {
-                moveTo(16.1f, 25.5f)
-                lineTo(16.1f, 9.7f)
-                lineToRelative(-6.0f, 6.0f)
-                lineTo(8.0f, 13.6f)
-                lineToRelative(9.65f, -9.65f)
-                lineToRelative(9.65f, 9.65f)
-                lineToRelative(-2.1f, 2.1f)
-                lineToRelative(-6.1f, -6.05f)
-                lineTo(19.1f, 25.5f)
+                moveTo(5.0f, 31.5f)
+                verticalLineToRelative(-3.0f)
+                horizontalLineToRelative(15.3f)
+                verticalLineToRelative(3.0f)
                 close()
-                moveTo(30.35f, 43.95f)
-                lineTo(20.7f, 34.25f)
-                lineTo(22.8f, 32.2f)
-                lineTo(28.8f, 38.2f)
-                lineTo(28.8f, 22.4f)
-                horizontalLineToRelative(3.0f)
-                verticalLineToRelative(15.85f)
-                lineToRelative(6.1f, -6.05f)
-                lineToRelative(2.1f, 2.1f)
+                moveTo(5.0f, 23.25f)
+                verticalLineToRelative(-3.0f)
+                horizontalLineToRelative(23.65f)
+                verticalLineToRelative(3.0f)
+                close()
+                moveTo(5.0f, 15.0f)
+                verticalLineToRelative(-3.0f)
+                horizontalLineToRelative(23.65f)
+                verticalLineToRelative(3.0f)
+                close()
+                moveTo(32.1f, 42.0f)
+                lineTo(32.1f, 25.9f)
+                lineTo(43.0f, 33.95f)
                 close()
             }
         }

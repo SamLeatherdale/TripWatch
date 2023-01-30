@@ -20,6 +20,7 @@ import androidx.compose.ui.zIndex
 import androidx.navigation.NavHostController
 import androidx.wear.compose.material.*
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
+import com.samleatherdale.tripwatch.common.icons.TripTime
 import com.samleatherdale.tripwatch.common.model.MockSavedTripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.TripPlannerLeg
@@ -28,7 +29,6 @@ import com.samleatherdale.tripwatch.common.util.dateTimeFormatter12HoursOnly
 import com.samleatherdale.tripwatch.common.util.getRelativeHours
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
 import com.samleatherdale.tripwatch.wear.ui.components.*
-import com.samleatherdale.tripwatch.wear.ui.icons.TripTime
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
 import com.samleatherdale.tripwatch.wear.ui.util.getRelativeTimeInfo
