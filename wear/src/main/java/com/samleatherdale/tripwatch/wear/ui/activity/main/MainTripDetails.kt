@@ -1,7 +1,9 @@
 package com.samleatherdale.tripwatch.wear.ui.activity.main
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
 import androidx.wear.compose.material.Text
 import com.samleatherdale.tripwatch.common.model.SavedTripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
@@ -117,8 +119,12 @@ fun mainTripDetails(
 
 @Composable
 fun MissingTrackedTrip() {
-    Text(text = "Can't find watched trip 🤷")
-    Text(text = "Refresh or select new trip")
+    CenterRow {
+        Text(
+            text = "Can't find watched trip 🤷\nRefresh or select new trip",
+            textAlign = TextAlign.Center
+        )
+    }
 }
 
 fun findTrackedTrip(
