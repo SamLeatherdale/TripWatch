@@ -104,17 +104,14 @@ class MainActivity : ComponentActivity() {
                 } else {
 
                     // Send a message to all nodes in parallel
-                    nodes.map { node ->
+                    val results = nodes.map { node ->
                         async {
                             messageClient.sendMessage(node.id, path, byteArray)
                                 .await()
                         }
                     }.awaitAll()
 
-                    Log.d(TAG, "Phone sent $path")
-//                    if (path === MessagePayload.PATH_PHONE_HELLO) {
-//                        model.wearableConnected === ConnectedState.CONNECTED
-//                    }
+                    Log.d(TAG, "Phone sent $path, result $results")
                 }
 
             } catch (cancellationException: CancellationException) {

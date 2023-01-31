@@ -96,11 +96,16 @@ class PhoneSettingsModel(
         val data = String(messageEvent.data)
         val path = messageEvent.path
         Log.d("PhoneMsgRecv", path)
-        if (path == MessagePayload.PATH_WEAR_HELLO) {
-            val payload = Json.decodeFromString<WearHelloPayload>(data)
-            originStopName = payload.originName
-            destinationStopName = payload.destinationName
-            wearableConnected = ConnectedState.Connected()
+        when (path) {
+            MessagePayload.PATH_WEAR_HELLO -> {
+                val payload = Json.decodeFromString<WearHelloPayload>(data)
+                originStopName = payload.originName
+                destinationStopName = payload.destinationName
+                wearableConnected = ConnectedState.Connected()
+            }
+            MessagePayload.PATH_WEAR_CLOSE -> {
+                wearableConnected = ConnectedState.Disconnected
+            }
         }
     }
 
