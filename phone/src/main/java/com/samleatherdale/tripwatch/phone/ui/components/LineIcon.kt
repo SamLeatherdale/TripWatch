@@ -20,7 +20,6 @@ import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.TripPlannerTransportation
 import com.samleatherdale.tripwatch.common.model.getTransportMode
 import com.samleatherdale.tripwatch.phone.ui.theme.getLineColor
-import com.samleatherdale.tripwatch.phone.ui.theme.getTheme
 
 @Composable
 fun TransportIcon(transport: TripPlannerTransportation, letterOnly: Boolean = false) {

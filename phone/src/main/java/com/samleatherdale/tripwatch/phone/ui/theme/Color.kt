@@ -7,7 +7,7 @@ import com.samleatherdale.tripwatch.common.theme.maybeGetStationColor
 
 @Composable
 fun getLineColor(transport: TripPlannerTransportation) =
-    maybeGetLineColor(transport) ?: getTheme().surface
+    maybeGetLineColor(transport) ?: getColorScheme().surface
 
 @Composable
-fun getStationColor(modes: List<Int>) = maybeGetStationColor(modes) ?: getTheme().surface
+fun getStationColor(modes: List<Int>) = maybeGetStationColor(modes) ?: getColorScheme().surface

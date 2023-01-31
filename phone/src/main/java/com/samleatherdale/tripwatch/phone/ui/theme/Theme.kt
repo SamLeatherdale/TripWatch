@@ -1,15 +1,10 @@
 package com.samleatherdale.tripwatch.phone.ui.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
-import androidx.core.view.ViewCompat
 import com.samleatherdale.tripwatch.common.theme.Orange100
 import com.samleatherdale.tripwatch.common.theme.Teal200
 import com.samleatherdale.tripwatch.common.theme.trainColor
@@ -43,15 +38,7 @@ fun TripWatchTheme(
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = getTheme()
-    val view = LocalView.current
-    if (!view.isInEditMode) {
-        SideEffect {
-            (view.context as Activity).window.statusBarColor = colorScheme.primary.toArgb()
-            ViewCompat.getWindowInsetsController(view)?.isAppearanceLightStatusBars = darkTheme
-        }
-    }
-
+    val colorScheme = getColorScheme(darkTheme = darkTheme, dynamicColor = dynamicColor)
     MaterialTheme(
         colorScheme = colorScheme,
         typography = Typography,
@@ -60,7 +47,7 @@ fun TripWatchTheme(
 }
 
 @Composable
-fun getTheme(
+fun getColorScheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = true,

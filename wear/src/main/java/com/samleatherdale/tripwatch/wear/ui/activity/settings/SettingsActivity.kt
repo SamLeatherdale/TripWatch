@@ -37,6 +37,7 @@ import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.wearable.CapabilityClient
+import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.Wearable
 import com.google.android.horologist.compose.navscaffold.WearNavScaffold
 import com.google.android.horologist.compose.navscaffold.scalingLazyColumnComposable
@@ -65,17 +66,13 @@ class SettingsActivity : ComponentActivity() {
     private lateinit var container: AppContainer
     private lateinit var model: SettingsViewModel
     private lateinit var fusedLocationClient: FusedLocationProviderClient
-    private val messageClient by lazy { Wearable.getMessageClient(this) }
+    private lateinit var messageClient: MessageClient
     private val capabilityClient by lazy { Wearable.getCapabilityClient(this) }
 
-    override fun onResume() {
-        super.onResume()
-        messageClient.addListener(model)
-    }
-
-    override fun onPause() {
-        super.onPause()
-        messageClient.removeListener(model)
+    override fun onDestroy() {
+        super.onDestroy()
+        Log.v(TAG, "onDestroy")
+        sendMessage(MessagePayload.PATH_WEAR_CLOSE, byteArrayOf(), null)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -83,6 +80,7 @@ class SettingsActivity : ComponentActivity() {
         container = DefaultAppContainer(BuildConfig.API_KEY)
         preferences = Preferences(this)
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+        messageClient = Wearable.getMessageClient(this)
 
         val locationPermissionRequest = registerForActivityResult(
             ActivityResultContracts.RequestMultiplePermissions()
@@ -125,6 +123,7 @@ class SettingsActivity : ComponentActivity() {
             sendMessage = ::sendMessage,
             locationProvider = fusedLocationClient
         )
+        messageClient.addListener(model)
         model.sendWearHello(null)
 
 
