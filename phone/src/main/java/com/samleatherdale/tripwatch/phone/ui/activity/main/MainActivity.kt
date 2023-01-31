@@ -104,17 +104,14 @@ class MainActivity : ComponentActivity() {
                 } else {
 
                     // Send a message to all nodes in parallel
-                    nodes.map { node ->
+                    val results = nodes.map { node ->
                         async {
                             messageClient.sendMessage(node.id, path, byteArray)
                                 .await()
                         }
                     }.awaitAll()
 
-                    Log.d(TAG, "Phone sent $path")
-//                    if (path === MessagePayload.PATH_PHONE_HELLO) {
-//                        model.wearableConnected === ConnectedState.CONNECTED
-//                    }
+                    Log.d(TAG, "Phone sent $path, result $results")
                 }
 
             } catch (cancellationException: CancellationException) {
@@ -200,10 +197,9 @@ fun MainScreen(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
-        if (model.wearableConnected is ConnectedState.Connected) {
+        if (model.wearableConnected is ConnectedState.Connected || model.wearableConnected is ConnectedState.Disconnected) {
             ConnectedSettings(
                 model = model,
-                connectedState = model.wearableConnected as ConnectedState.Connected
             )
         } else {
             InitialMessage(
@@ -281,12 +277,15 @@ fun InitialMessage(
 @Composable
 fun ConnectedSettings(
     model: PhoneSettingsModelInterface,
-    connectedState: ConnectedState.Connected,
 ) {
+    val connected = model.wearableConnected is ConnectedState.Connected
     Column(
         modifier = Modifier.padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        Row {
+            Text(text = "${if (connected) "🟢" else "🔴"} Watch ${if (connected) "connected" else "disconnected"}")
+        }
         OutlinedButton(onClick = { model.reverseStops() }) {
             Icon(
                 imageVector = CompareArrowsVert,
@@ -298,7 +297,6 @@ fun ConnectedSettings(
         }
         StopSelection(
             state = model.fromState,
-            timestamp = connectedState.timestamp,
             placeholder = model.originStopName,
             onChange = { model.selectOrigin(it) },
             onSearch = { model.getStops(true, it) },
@@ -306,7 +304,6 @@ fun ConnectedSettings(
         )
         StopSelection(
             state = model.toState,
-            timestamp = connectedState.timestamp,
             placeholder = model.destinationStopName,
             onChange = { model.selectDestination(it) },
             onSearch = { model.getStops(false, it) },
@@ -320,13 +317,12 @@ fun ConnectedSettings(
 fun StopSelection(
     state: StopFinderState,
     placeholder: String,
-    timestamp: String,
     onChange: (stop: GenericStopFinderLocation) -> Unit,
     onSearch: (search: String) -> Unit,
     label: String
 ) {
-    var value by remember(timestamp) { mutableStateOf("") }
-    var expanded by remember(timestamp) { mutableStateOf(false) }
+    var value by remember { mutableStateOf("") }
+    var expanded by remember { mutableStateOf(false) }
     var doSearch = {
         onSearch(value)
         expanded = true
