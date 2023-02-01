@@ -426,7 +426,7 @@ fun EmptyPreview() {
     )
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
 @Composable
 fun NoSelectedTrip() {
     TripViewScreen(
