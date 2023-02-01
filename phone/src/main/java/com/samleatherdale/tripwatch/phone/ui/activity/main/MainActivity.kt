@@ -24,8 +24,10 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.lifecycleScope
 import androidx.wear.remote.interactions.RemoteActivityHelper
 import com.google.android.gms.wearable.CapabilityClient
@@ -237,9 +239,9 @@ fun InitialMessage(
             )
         }
 
-        Text(text = "Welcome to the TripWatch Companion app.")
+        Text(text = "Welcome to the TripWatch companion app.")
         Text(text = "This app allows you to remotely control settings of your watch app, such as searching for your origin and destination, right from your phone.")
-        Text(text = "Get started by opening the TripWatch app on your WearOS watch, and then enter the settings menu.")
+        Text(text = "Get started by opening the TripWatch app on your WearOS watch, and then open the settings menu.")
         Button(modifier = Modifier.fillMaxWidth(), onClick = onConnect) {
             Icon(
                 imageVector = if (disconnected) WatchOff else Watch,
@@ -278,26 +280,20 @@ fun ConnectedSettings(
         modifier = Modifier.padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { model.wearableConnected = ConnectedState.Initial }) {
-                Icon(
-                    imageVector = WatchOff,
-                    contentDescription = "Disconnect",
-                    modifier = buttonIconModifier
-                )
-                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                Text(text = "Disconnect watch")
-            }
-            OutlinedButton(onClick = { model.reverseStops() }) {
-                Icon(
-                    imageVector = CompareArrowsVert,
-                    contentDescription = "Reverse",
-                    modifier = buttonIconModifier
-                )
-                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                Text(text = "Reverse trip")
-            }
+        OutlinedButton(
+            onClick = { model.wearableConnected = ConnectedState.Initial },
+//            modifier = Modifier.fillMaxWidth()
+        ) {
+            Icon(
+                imageVector = WatchOff,
+                contentDescription = "Disconnect",
+                modifier = buttonIconModifier
+            )
+            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+            Text(text = "Disconnect watch")
         }
+
+        Text(text = "Watch settings", fontSize = 32.sp)
 
         StopSelection(
             state = model.fromState,
@@ -313,6 +309,18 @@ fun ConnectedSettings(
             onSearch = { model.getStops(false, it) },
             label = "Destination"
         )
+        OutlinedButton(
+            onClick = { model.reverseStops() },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Icon(
+                imageVector = CompareArrowsVert,
+                contentDescription = "Reverse",
+                modifier = buttonIconModifier
+            )
+            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+            Text(text = "Reverse trip")
+        }
     }
 }
 
@@ -456,8 +464,9 @@ fun StopSelection(
     }
 }
 
+const val previewDevice = Devices.NEXUS_5
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, device = previewDevice)
 @Composable
 private fun InitialPreview() {
     TripWatchTheme(darkTheme = true) {
@@ -470,7 +479,7 @@ private fun InitialPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, device = previewDevice)
 @Composable
 private fun ConnectedPreview() {
     TripWatchTheme(darkTheme = true) {
