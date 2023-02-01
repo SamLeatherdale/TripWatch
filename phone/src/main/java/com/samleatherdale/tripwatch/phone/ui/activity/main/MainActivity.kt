@@ -11,8 +11,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -22,6 +23,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
@@ -30,10 +32,7 @@ import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.Wearable
 import com.samleatherdale.tripwatch.common.data.AppContainer
 import com.samleatherdale.tripwatch.common.data.DefaultAppContainer
-import com.samleatherdale.tripwatch.common.icons.CompareArrowsVert
-import com.samleatherdale.tripwatch.common.icons.TripTime
-import com.samleatherdale.tripwatch.common.icons.Watch
-import com.samleatherdale.tripwatch.common.icons.WatchOff
+import com.samleatherdale.tripwatch.common.icons.*
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.MessagePayload
 import com.samleatherdale.tripwatch.common.model.getTransportMode
@@ -41,11 +40,8 @@ import com.samleatherdale.tripwatch.common.theme.Orange300
 import com.samleatherdale.tripwatch.phone.BuildConfig
 import com.samleatherdale.tripwatch.phone.ui.components.TransportIcon
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
-import kotlinx.coroutines.CoroutineExceptionHandler
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.*
 import kotlinx.coroutines.guava.await
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -197,7 +193,7 @@ fun MainScreen(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
-        if (model.wearableConnected is ConnectedState.Connected || model.wearableConnected is ConnectedState.Disconnected) {
+        if (model.wearableConnected is ConnectedState.Connected) {
             ConnectedSettings(
                 model = model,
             )
@@ -255,7 +251,7 @@ fun InitialMessage(
         }
         OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = onRemoteInstall) {
             Icon(
-                imageVector = Watch,
+                imageVector = Download,
                 contentDescription = "Install app",
                 modifier = buttonIconModifier
             )
@@ -264,7 +260,7 @@ fun InitialMessage(
         }
         OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = onLocalStore) {
             Icon(
-                imageVector = Icons.Default.PlayArrow,
+                imageVector = Shop,
                 contentDescription = "Open Play Store",
                 modifier = buttonIconModifier
             )
@@ -278,23 +274,31 @@ fun InitialMessage(
 fun ConnectedSettings(
     model: PhoneSettingsModelInterface,
 ) {
-    val connected = model.wearableConnected is ConnectedState.Connected
     Column(
         modifier = Modifier.padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row {
-            Text(text = "${if (connected) "🟢" else "🔴"} Watch ${if (connected) "connected" else "disconnected"}")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { model.wearableConnected = ConnectedState.Initial }) {
+                Icon(
+                    imageVector = WatchOff,
+                    contentDescription = "Disconnect",
+                    modifier = buttonIconModifier
+                )
+                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                Text(text = "Disconnect watch")
+            }
+            OutlinedButton(onClick = { model.reverseStops() }) {
+                Icon(
+                    imageVector = CompareArrowsVert,
+                    contentDescription = "Reverse",
+                    modifier = buttonIconModifier
+                )
+                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                Text(text = "Reverse trip")
+            }
         }
-        OutlinedButton(onClick = { model.reverseStops() }) {
-            Icon(
-                imageVector = CompareArrowsVert,
-                contentDescription = "Reverse",
-                modifier = buttonIconModifier
-            )
-            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-            Text(text = "Reverse trip")
-        }
+
         StopSelection(
             state = model.fromState,
             placeholder = model.originStopName,
@@ -321,11 +325,18 @@ fun StopSelection(
     onSearch: (search: String) -> Unit,
     label: String
 ) {
-    var value by remember { mutableStateOf("") }
+    var value by remember { mutableStateOf(TextFieldValue("")) }
     var expanded by remember { mutableStateOf(false) }
-    var doSearch = {
-        onSearch(value)
+    val doSearch = {
+        onSearch(value.text)
         expanded = true
+    }
+
+    LaunchedEffect(key1 = value) {
+        if (value.text.isNotBlank()) {
+            delay(1000)
+            onSearch(value.text)
+        }
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -339,10 +350,7 @@ fun StopSelection(
             modifier = Modifier.fillMaxWidth(),
             expanded = expanded,
             onExpandedChange = {
-                // Only allow us to expand the menu, don't let it be done automatically
-                if (!it) {
-                    expanded = false
-                }
+                expanded = it
             },
         ) {
             TextField(
@@ -373,32 +381,75 @@ fun StopSelection(
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                 colors = ExposedDropdownMenuDefaults.textFieldColors(),
             )
-            if (state is StopFinderState.Success) {
+            if (state !is StopFinderState.Initial) {
                 ExposedDropdownMenu(
                     expanded = expanded,
                     onDismissRequest = { expanded = false },
+                    modifier = Modifier.exposedDropdownSize(matchTextFieldWidth = true)
                 ) {
-                    state.response.locations.forEach {
-                        DropdownMenuItem(
-                            text = { Text(it.name) },
-                            onClick = {
-                                onChange(it)
-                                expanded = false
-                            },
-                            contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
-                            leadingIcon = {
-                                val mode = getTransportMode(it.transportModes)
-                                if (mode != null) {
-                                    TransportIcon(mode = mode)
-                                } else {
+                    when (state) {
+                        is StopFinderState.Success -> {
+                            if (state.response.locations.isEmpty()) {
+                                DropdownMenuItem(
+                                    text = { Text("No results found.") },
+                                    onClick = { },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Default.Info,
+                                            contentDescription = "Info"
+                                        )
+                                    }
+                                )
+                            }
+                            state.response.locations.forEach {
+                                DropdownMenuItem(
+                                    text = { Text(it.name) },
+                                    onClick = {
+                                        onChange(it)
+                                        expanded = false
+                                    },
+                                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+                                    leadingIcon = {
+                                        val mode = getTransportMode(it.transportModes)
+                                        if (mode != null) {
+                                            TransportIcon(mode = mode)
+                                        } else {
+                                            Icon(
+                                                imageVector = Icons.Default.LocationOn,
+                                                contentDescription = "Stop"
+                                            )
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                        is StopFinderState.Loading -> {
+                            DropdownMenuItem(
+                                text = {
+                                    Text(text = "Loading...")
+                                },
+                                onClick = { },
+                                leadingIcon = {
+                                    CircularProgressIndicator()
+                                }
+                            )
+                        }
+                        else -> {
+                            DropdownMenuItem(
+                                text = {
+                                    Text(text = "Loading failed.")
+                                },
+                                onClick = { },
+                                leadingIcon = {
                                     Icon(
-                                        imageVector = Icons.Default.LocationOn,
-                                        contentDescription = "Stop"
+                                        imageVector = Icons.Default.Warning,
+                                        contentDescription = "Loading failed"
                                     )
                                 }
-                            }
-                        )
+                            )
+                        }
                     }
+
                 }
             }
         }
