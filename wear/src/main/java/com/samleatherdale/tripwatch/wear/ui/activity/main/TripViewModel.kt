@@ -81,7 +81,9 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
     override var isError: Exception? by mutableStateOf(null)
     override var lastRefresh: LocalDateTime? by mutableStateOf(null)
     override var originName: String by mutableStateOf(preferences.getOriginName())
+    private var originId: String by mutableStateOf(preferences.getOriginId())
     override var destinationName: String by mutableStateOf(preferences.getDestinationName())
+    private var destinationId: String by mutableStateOf(preferences.getDestinationId())
     override var savedTrip: SavedTripPlannerJourney? by mutableStateOf(preferences.getSelectedTrip())
     override var isNavigation: Boolean by mutableStateOf(preferences.getIsNavigation())
     override val testOverrideNavTime: ZonedDateTime? = null
@@ -169,8 +171,18 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
     }
 
     fun refreshPreferences() {
+        val oldOriginId = originId
+        val oldDestinationId = destinationId
+
         originName = preferences.getOriginName()
+        originId = preferences.getOriginId()
         destinationName = preferences.getDestinationName()
+        destinationId = preferences.getDestinationId()
+
+        if (oldOriginId != originId || oldDestinationId != destinationId) {
+            tripListState = TripUiState.Initial
+        }
+
         savedTrip = preferences.getSelectedTrip()
         isNavigation = preferences.getIsNavigation()
         if (savedTrip == null) {
