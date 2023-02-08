@@ -16,6 +16,8 @@ import com.samleatherdale.tripwatch.wear.util.DEFAULT_DESTINATION_NAME
 import com.samleatherdale.tripwatch.wear.util.DEFAULT_ORIGIN_NAME
 import com.samleatherdale.tripwatch.wear.util.Preferences
 import com.samleatherdale.tripwatch.wear.util.setIsNavigation
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import java.io.IOException
@@ -71,7 +73,10 @@ interface TripViewModelInterface {
 
 class TripViewModel(private val repo: TFNSWApiRepository, private val preferences: Preferences) :
     ViewModel(), TripViewModelInterface {
-    private val logTag = "TripViewModel"
+    companion object {
+        const val TAG = "TripViewModel"
+    }
+
     private val tripListCount = 10
 
     /** The mutable State that stores the status of the most recent request */
@@ -92,6 +97,7 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
         getTrips()
     }
     private var isTimerActive = false
+    private var tripsJob: Job? = null
     var isTripList = false
 
     override fun getTrips() {
@@ -100,7 +106,8 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
         }
         unscheduleTimer()
         isLoading = true
-        viewModelScope.launch {
+        tripsJob?.cancel()
+        tripsJob = viewModelScope.launch {
             try {
                 val localSavedTrip = savedTrip
                 if (isNavigation && localSavedTrip != null && !isTripList) {
@@ -121,11 +128,14 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
                 }
                 isError = null
             } catch (e: IOException) {
-                Log.e(logTag, e.toString())
+                Log.e(TAG, e.toString())
                 isError = e
             } catch (e: HttpException) {
-                Log.e(logTag, e.toString())
+                Log.e(TAG, e.toString())
                 isError = e
+            } catch (e: CancellationException) {
+                Log.v(TAG, "getTrips cancelled")
+                throw e
             }
             isLoading = false
             lastRefresh = LocalDateTime.now()
@@ -134,6 +144,7 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
     }
 
     override fun reverseTrip() {
+        tripsJob?.cancel()
         preferences.reverseTrip()
         refreshPreferences()
         getTrips()
