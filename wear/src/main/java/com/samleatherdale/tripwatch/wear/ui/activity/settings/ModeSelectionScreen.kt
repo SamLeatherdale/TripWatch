@@ -72,7 +72,9 @@ fun ModeSelectionChip(
         colors = ToggleChipDefaults.toggleChipColors(
             checkedStartBackgroundColor = color,
             checkedEndBackgroundColor = color,
-            checkedToggleControlColor = Color.White
+            checkedToggleControlColor = Color.White,
+            checkedContentColor = Color.White,
+            uncheckedContentColor = Color.White,
         ),
         label = {
             Row(
