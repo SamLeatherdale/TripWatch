@@ -29,7 +29,6 @@ import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 @Composable
 fun LegDetailsScreen(
     modifier: Modifier = Modifier,
-    model: TripViewModelInterface,
     leg: TripPlannerLeg,
     onViewStops: () -> Unit,
     onViewAlerts: () -> Unit,
@@ -118,9 +117,6 @@ private fun LegDetailsPreview() {
     val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
     val leg = trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
     LegDetailsScreen(
-        model = MockTripViewModel(
-            tripListState = TripUiState.Success(getTripPlannerResponseExample())
-        ),
         leg = leg,
         onViewStops = { },
         onViewAlerts = { },

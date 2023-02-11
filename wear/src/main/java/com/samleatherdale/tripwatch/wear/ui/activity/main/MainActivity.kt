@@ -194,7 +194,6 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
             } else {
                 LegDetailsScreen(
                     state = context.scrollableState,
-                    model = model,
                     leg = leg,
                     onViewStops = { onViewStops(trip, leg) },
                     onViewAlerts = { onViewAlerts(trip, leg) }

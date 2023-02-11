@@ -2,7 +2,6 @@ package com.samleatherdale.tripwatch.wear.ui.activity.settings
 
 import android.Manifest
 import android.content.Intent
-import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
@@ -53,7 +52,6 @@ import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRota
 import com.samleatherdale.tripwatch.wear.ui.components.columnStartCentered
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.util.Preferences
-import com.samleatherdale.tripwatch.wear.util.PreferencesInterface
 import com.samleatherdale.tripwatch.wear.util.getPermissionStatus
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -137,7 +135,6 @@ class SettingsActivity : ComponentActivity() {
                 }
             }
             SettingsScreen(
-                preferences = preferences,
                 navController = navController,
                 model = model,
                 onClose = {
@@ -194,7 +191,6 @@ val iconModifier = Modifier.size(24.dp)
 @Composable
 fun SettingsScreen(
     navController: NavHostController,
-    preferences: Preferences,
     model: SettingsViewModel,
     onClose: () -> Unit
 ) {
@@ -213,7 +209,6 @@ fun SettingsScreen(
             ) {
                 LandingScreen(
                     model = model,
-                    preferences = preferences,
                     navController = navController,
                     onClose = onClose,
                     state = it.scrollableState
@@ -290,7 +285,6 @@ fun SettingsScreen(
 private fun LandingScreen(
     navController: NavHostController,
     state: ScalingLazyListState,
-    preferences: PreferencesInterface,
     model: SettingsViewModelInterface,
     onClose: () -> Unit
 ) {
@@ -419,12 +413,6 @@ fun LandingScreenPreview() {
     AppTheme {
         LandingScreen(
             state = rememberScalingLazyListState(),
-            preferences = object : PreferencesInterface {
-                override fun getEditor(): SharedPreferences.Editor {
-                    TODO("Not yet implemented")
-                }
-
-            },
             model = MockSettingsViewModel(),
             navController = navController,
             onClose = { }
