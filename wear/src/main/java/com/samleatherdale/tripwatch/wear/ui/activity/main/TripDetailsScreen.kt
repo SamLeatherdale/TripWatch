@@ -12,9 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material.*
 import com.samleatherdale.tripwatch.common.icons.*
-import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
-import com.samleatherdale.tripwatch.common.model.TripPlannerLeg
-import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
+import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
 import com.samleatherdale.tripwatch.wear.ui.components.*
@@ -148,7 +146,7 @@ private fun TripSegment(
         .padding(top = 4.dp, end = 2.dp)
         .size(14.dp)
     val bgColor = getLineColor(transport)
-    val hasDetailsView = leg.stopSequence.isNotEmpty()
+    val hasDetailsView = leg.getStops().isNotEmpty()
     AppCard(
         onClick = {
             if (hasDetailsView) {
@@ -200,15 +198,21 @@ private fun TripSegment(
             }
         }
     ) {
-        IconRow(model = model, leg = leg, departTimeInfo = departTimeInfo)
+        RealtimeRow(
+            model = model,
+            leg = leg,
+            departTimeInfo = departTimeInfo,
+            isRealtime = getTransportMode(transport) != TransportMode.WALK
+        )
     }
 }
 
 @Composable
-private fun IconRow(
+private fun RealtimeRow(
     model: TripViewModelInterface,
     leg: TripPlannerLeg,
-    departTimeInfo: RelativeTimeInfo
+    departTimeInfo: RelativeTimeInfo,
+    isRealtime: Boolean
 ) {
     val fontSize = 14.sp
     val dateTimeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
@@ -217,9 +221,10 @@ private fun IconRow(
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (model.isError == null) {
-            RealtimeStatusIndicator(color = departTimeInfo.color.bg)
-        }
+        RealtimeStatusIndicator(
+            color = departTimeInfo.color.bg,
+            visible = model.isError == null && isRealtime
+        )
         Text(
             text = "${dateTimeFormatter.format(leg.getDepartureEst())} - ${
                 dateTimeFormatter.format(
@@ -238,16 +243,16 @@ private fun TripDetailsPreview() {
         TripUiState.Success(getTripPlannerResponseExample())
     )
     val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
-    val legWithPos = trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
+    val leg = trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
     Box(
         modifier = Modifier.offset(y = 30.dp)
     ) {
         TripSegment(
             model = model,
-            leg = legWithPos.leg,
+            leg = leg,
             onViewLeg = {},
-            isFirst = legWithPos.isFirst,
-            isLast = legWithPos.isLast,
+            isFirst = leg.isFirst,
+            isLast = leg.isLast,
         )
     }
 }

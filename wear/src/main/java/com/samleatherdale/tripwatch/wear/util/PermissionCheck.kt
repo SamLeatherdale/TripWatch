@@ -1,4 +1,4 @@
-package com.samleatherdale.tripwatch.wear.ui
+package com.samleatherdale.tripwatch.wear.util
 
 import android.app.Activity
 import android.content.pm.PackageManager

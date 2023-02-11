@@ -34,8 +34,11 @@ import androidx.navigation.*
 import androidx.wear.compose.material.*
 import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
+import com.google.android.horologist.compose.layout.ScalingLazyColumnDefaults
+import com.google.android.horologist.compose.layout.ScalingLazyColumnState
+import com.google.android.horologist.compose.navscaffold.ExperimentalHorologistComposeLayoutApi
 import com.google.android.horologist.compose.navscaffold.WearNavScaffold
-import com.google.android.horologist.compose.navscaffold.scalingLazyColumnComposable
+import com.google.android.horologist.compose.navscaffold.scrollable
 import com.samleatherdale.tripwatch.common.data.AppContainer
 import com.samleatherdale.tripwatch.common.data.DefaultAppContainer
 import com.samleatherdale.tripwatch.common.icons.CompareArrowsVert
@@ -49,10 +52,7 @@ import com.samleatherdale.tripwatch.common.util.getPlatformName
 import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.activity.settings.SettingsActivity
-import com.samleatherdale.tripwatch.wear.ui.components.BottomTimeText
-import com.samleatherdale.tripwatch.wear.ui.components.RefreshButton
-import com.samleatherdale.tripwatch.wear.ui.components.RefreshTimer
-import com.samleatherdale.tripwatch.wear.ui.components.TransportIcon
+import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.util.getRelativeTimeInfo
 import com.samleatherdale.tripwatch.wear.util.Preferences
@@ -99,6 +99,7 @@ data class LegInfo(
     var icon: ImageVector
 )
 
+@OptIn(ExperimentalHorologistComposeLayoutApi::class)
 @Composable
 fun WearApp(navHostController: NavHostController, model: TripViewModel) {
     fun onSelectTrip(trip: TripPlannerJourney?) {
@@ -114,7 +115,19 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
     }
 
     fun onViewLeg(trip: TripPlannerJourney, leg: TripPlannerLeg) {
-        navHostController.navigate(route = "${MainActivityRoute.LegDetails.route}/${trip.getId()}/${leg.getId()}")
+        navHostController.navigate(route = "${MainActivityRoute.LegDetails.route}/${trip.getId()}/${leg.legIndex}")
+    }
+
+    fun onViewStops(trip: TripPlannerJourney, leg: TripPlannerLeg) {
+        navHostController.navigate(route = "${MainActivityRoute.StopDetails.route}/${trip.getId()}/${leg.legIndex}")
+    }
+
+    fun onViewAlerts(trip: TripPlannerJourney, leg: TripPlannerLeg) {
+        navHostController.navigate(route = "${MainActivityRoute.AlertList.route}/${trip.getId()}/${leg.legIndex}")
+    }
+
+    fun onViewAlert(trip: TripPlannerJourney, leg: TripPlannerLeg, alert: TripPlannerAlert) {
+        navHostController.navigate(route = "${MainActivityRoute.AlertDetails.route}/${trip.getId()}/${leg.legIndex}/${alert.id}")
     }
 
     WearNavScaffold(
@@ -124,9 +137,9 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
         composable(route = MainActivityRoute.Main.route) {
             TripViewScreen(model = model, navHostController = navHostController)
         }
-        scalingLazyColumnComposable(
+        scrollable(
             route = MainActivityRoute.TripList.route,
-            scrollStateBuilder = { ScalingLazyListState() }
+            columnStateFactory = columnStartCentered
         ) { context ->
             TripListScreen(
                 model = model,
@@ -135,10 +148,13 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
                 onViewTrip = { onViewTrip(it) }
             )
         }
-        scalingLazyColumnComposable(
+
+        scrollable(
             route = "${MainActivityRoute.TripDetails.route}/{tripId}",
-            arguments = listOf(navArgument("tripId") { type = NavType.StringType }),
-            scrollStateBuilder = { ScalingLazyListState() }
+            columnStateFactory = columnStartCentered,
+            arguments = listOf(
+                navArgument("tripId") { type = NavType.StringType }
+            ),
         ) { context ->
             val tripId = context.arguments?.getString("tripId", "")
             val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
@@ -157,28 +173,114 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
                 )
             }
         }
-        scalingLazyColumnComposable(
-            route = "${MainActivityRoute.LegDetails.route}/{tripId}/{legId}",
+
+        scrollable(
+            route = "${MainActivityRoute.LegDetails.route}/{tripId}/{legIdx}",
+            columnStateFactory = columnStartCentered,
             arguments = listOf(
                 navArgument("tripId") { type = NavType.StringType },
-                navArgument("legId") { type = NavType.StringType }),
-            scrollStateBuilder = { ScalingLazyListState() }
+                navArgument("legIdx") { type = NavType.IntType }
+            ),
         ) { context ->
             val tripId = context.arguments?.getString("tripId", "")
-            val legId = context.arguments?.getString("legId", "")
+            val legIdx = context.arguments?.getInt("legIdx", -1)
             val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
-            val legWithPos =
-                if (!legId.isNullOrEmpty() && trip != null) trip.getLeg(legId) else null
-            if (trip == null || legWithPos == null) {
+            val leg = legIdx?.let { trip?.getLegByIndex(legIdx) }
+            if (trip == null || leg == null) {
                 navHostController.popBackStack(
-                    route = MainActivityRoute.TripList.route,
+                    route = "${MainActivityRoute.TripDetails.route}/${tripId}",
                     inclusive = false
                 )
             } else {
                 LegDetailsScreen(
                     state = context.scrollableState,
                     model = model,
-                    legWithPos = legWithPos,
+                    leg = leg,
+                    onViewStops = { onViewStops(trip, leg) },
+                    onViewAlerts = { onViewAlerts(trip, leg) }
+                )
+            }
+        }
+
+        scrollable(
+            route = "${MainActivityRoute.StopDetails.route}/{tripId}/{legIdx}",
+            columnStateFactory = columnStartCentered,
+            arguments = listOf(
+                navArgument("tripId") { type = NavType.StringType },
+                navArgument("legIdx") { type = NavType.IntType }
+            ),
+        ) { context ->
+            val tripId = context.arguments?.getString("tripId", "")
+            val legIdx = context.arguments?.getInt("legIdx", -1)
+            val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
+            val leg = legIdx?.let { trip?.getLegByIndex(legIdx) }
+            if (leg == null) {
+                navHostController.popBackStack(
+                    route = "${MainActivityRoute.TripDetails.route}/${tripId}",
+                    inclusive = false
+                )
+            } else {
+                StopDetailsScreen(
+                    state = context.scrollableState,
+                    model = model,
+                    leg = leg,
+                )
+            }
+        }
+
+        scrollable(
+            route = "${MainActivityRoute.AlertList.route}/{tripId}/{legIdx}",
+            columnStateFactory = columnStartCentered,
+            arguments = listOf(
+                navArgument("tripId") { type = NavType.StringType },
+                navArgument("legIdx") { type = NavType.IntType }
+            ),
+        ) { context ->
+            val tripId = context.arguments?.getString("tripId", "")
+            val legIdx = context.arguments?.getInt("legIdx", -1)
+            val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
+            val leg = legIdx?.let { trip?.getLegByIndex(legIdx) }
+            if (trip == null || leg == null) {
+                navHostController.popBackStack(
+                    route = "${MainActivityRoute.TripDetails.route}/${tripId}",
+                    inclusive = false
+                )
+            } else {
+                AlertListScreen(
+                    state = context.scrollableState,
+                    leg = leg,
+                    onViewAlert = { onViewAlert(trip, leg, it) }
+                )
+            }
+        }
+
+        scrollable(
+            route = "${MainActivityRoute.AlertDetails.route}/{tripId}/{legIdx}/{alertId}",
+            columnStateFactory = ScalingLazyColumnDefaults.scalingLazyColumnDefaults(
+                rotaryMode = ScalingLazyColumnState.RotaryMode.Scroll,
+                initialCenterIndex = 0
+            ),
+            arguments = listOf(
+                navArgument("tripId") { type = NavType.StringType },
+                navArgument("legIdx") { type = NavType.IntType },
+                navArgument("alertId") { type = NavType.StringType }
+            ),
+        ) { context ->
+            val tripId = context.arguments?.getString("tripId", null)
+            val legIdx = context.arguments?.getInt("legIdx", -1)
+            val alertId = context.arguments?.getString("alertId", null)
+            val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
+            val leg = legIdx?.let { trip?.getLegByIndex(legIdx) }
+            val alert = leg?.getAlerts()?.firstOrNull { it.id == alertId }
+            if (alert == null) {
+                navHostController.popBackStack(
+                    route = "${MainActivityRoute.TripDetails.route}/${tripId}",
+                    inclusive = false
+                )
+            } else {
+                AlertDetailsScreen(
+                    state = context.scrollableState,
+                    alert = alert
                 )
             }
         }
@@ -190,6 +292,9 @@ sealed class MainActivityRoute(val route: String) {
     object TripList : MainActivityRoute("tripList")
     object TripDetails : MainActivityRoute("tripDetails")
     object LegDetails : MainActivityRoute("legDetails")
+    object StopDetails : MainActivityRoute("stopDetails")
+    object AlertList : MainActivityRoute("alertList")
+    object AlertDetails : MainActivityRoute("alertDetails")
 }
 
 @Composable

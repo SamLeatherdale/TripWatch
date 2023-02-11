@@ -12,7 +12,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -423,7 +422,7 @@ fun StopSelection(
                                             TransportIcon(mode = mode)
                                         } else {
                                             Icon(
-                                                imageVector = Icons.Default.LocationOn,
+                                                imageVector = PinLocation,
                                                 contentDescription = "Stop"
                                             )
                                         }

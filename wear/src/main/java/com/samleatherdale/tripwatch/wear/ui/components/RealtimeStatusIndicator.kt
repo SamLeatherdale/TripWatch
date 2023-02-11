@@ -13,17 +13,22 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun RealtimeStatusIndicator(
-    color: Color
+    color: Color,
+    visible: Boolean = true
 ) {
-    Box(
-        modifier = Modifier
-            .padding(end = 4.dp)
-            .size(8.dp)
+    var modifier = Modifier
+        .padding(end = 4.dp)
+        .size(8.dp)
+    if (visible) {
+        modifier = modifier
             .background(color)
             .border(
                 color = Color.White,
                 shape = RectangleShape,
                 width = 1.dp
             )
+    }
+    Box(
+        modifier = modifier
     )
 }

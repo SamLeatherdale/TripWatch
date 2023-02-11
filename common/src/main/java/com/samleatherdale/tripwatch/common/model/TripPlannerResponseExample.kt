@@ -341,6 +341,28 @@ private const val testJson = """
                 "arrivalTimePlanned": "2023-02-11T07:20:00Z",
                 "arrivalTimeEstimated": "2023-02-11T07:21:00Z"
             }
+        ],
+        "infos": [
+            {
+                "priority": "normal",
+                "id": "ems-7417",
+                "version": 13982365,
+                "type": "lineInfo",
+                "infoLinks": [
+                    {
+                        "urlText": "Buses may be operating at reduced service levels",
+                        "url": "https://transportnsw.info/alerts/details#/ems-7417",
+                        "content": "<div>Buses may be operating at reduced service levels, please check the <a href=\"https://transportnsw.info/trip\">Trip Planner</a> before you travel</div>",
+                        "subtitle": "Buses may be operating at reduced service levels",
+                        "smsText": "Buses may be operating at reduced service levels",
+                        "speechText": "Buses may operate a reduced service level, please check the Trip Planner before you travel"
+                    }
+                ],
+                "properties": {
+                    "publisher": "ems.comm.addinfo",
+                    "infoType": "lineInfo"
+                }
+            }
         ]
       }
     ]

@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,20 +38,23 @@ import com.google.android.gms.location.LocationServices
 import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.Wearable
+import com.google.android.horologist.compose.navscaffold.ExperimentalHorologistComposeLayoutApi
 import com.google.android.horologist.compose.navscaffold.WearNavScaffold
-import com.google.android.horologist.compose.navscaffold.scalingLazyColumnComposable
+import com.google.android.horologist.compose.navscaffold.scrollable
 import com.samleatherdale.tripwatch.common.data.AppContainer
 import com.samleatherdale.tripwatch.common.data.DefaultAppContainer
 import com.samleatherdale.tripwatch.common.icons.Commute
 import com.samleatherdale.tripwatch.common.icons.CompareArrowsVert
+import com.samleatherdale.tripwatch.common.icons.PinLocation
 import com.samleatherdale.tripwatch.common.model.MessagePayload
 import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
-import com.samleatherdale.tripwatch.wear.ui.getPermissionStatus
+import com.samleatherdale.tripwatch.wear.ui.components.columnStartCentered
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.util.Preferences
 import com.samleatherdale.tripwatch.wear.util.PreferencesInterface
+import com.samleatherdale.tripwatch.wear.util.getPermissionStatus
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
@@ -188,6 +190,7 @@ class SettingsActivity : ComponentActivity() {
 
 val iconModifier = Modifier.size(24.dp)
 
+@OptIn(ExperimentalHorologistComposeLayoutApi::class)
 @Composable
 fun SettingsScreen(
     navController: NavHostController,
@@ -204,9 +207,9 @@ fun SettingsScreen(
             startDestination = SettingsScreenRoute.Landing.route,
             modifier = Modifier.background(MaterialTheme.colors.background)
         ) {
-            scalingLazyColumnComposable(
+            scrollable(
                 route = SettingsScreenRoute.Landing.route,
-                scrollStateBuilder = { ScalingLazyListState() }
+                columnStateFactory = columnStartCentered
             ) {
                 LandingScreen(
                     model = model,
@@ -216,9 +219,10 @@ fun SettingsScreen(
                     state = it.scrollableState
                 )
             }
-            scalingLazyColumnComposable(
+
+            scrollable(
                 route = SettingsScreenRoute.Origin.route,
-                scrollStateBuilder = { ScalingLazyListState() },
+                columnStateFactory = columnStartCentered
             ) { context ->
                 StopSelectionScreen(
                     state = context.scrollableState,
@@ -240,9 +244,10 @@ fun SettingsScreen(
                     model = model
                 )
             }
-            scalingLazyColumnComposable(
+
+            scrollable(
                 route = SettingsScreenRoute.Destination.route,
-                scrollStateBuilder = { ScalingLazyListState() },
+                columnStateFactory = columnStartCentered
             ) { context ->
                 StopSelectionScreen(
                     state = context.scrollableState,
@@ -265,9 +270,9 @@ fun SettingsScreen(
                 )
             }
 
-            scalingLazyColumnComposable(
+            scrollable(
                 route = SettingsScreenRoute.Modes.route,
-                scrollStateBuilder = { ScalingLazyListState() },
+                columnStateFactory = columnStartCentered
             ) {
                 ModeSelectionScreen(
                     state = it.scrollableState,
@@ -339,7 +344,7 @@ private fun LandingScreen(
                 colors = surfaceBg,
                 icon = {
                     Icon(
-                        imageVector = Icons.Default.LocationOn,
+                        imageVector = PinLocation,
                         contentDescription = itemOrigin.name,
                         modifier = iconModifier
                     )
@@ -355,7 +360,7 @@ private fun LandingScreen(
                 colors = surfaceBg,
                 icon = {
                     Icon(
-                        imageVector = Icons.Default.LocationOn,
+                        imageVector = PinLocation,
                         contentDescription = itemDestination.name,
                         modifier = iconModifier
                     )

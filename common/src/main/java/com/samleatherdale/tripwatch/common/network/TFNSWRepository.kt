@@ -73,6 +73,7 @@ class NetworkTFNSWApiRepository(
             options += dateTimeOptions
         }
         val response = apiService.getTrips(options)
+        response.init()
         val journeys = if (!options.containsKey("itdDate")) {
             response.journeys.filter {
                 it.isDepartureInFuture()

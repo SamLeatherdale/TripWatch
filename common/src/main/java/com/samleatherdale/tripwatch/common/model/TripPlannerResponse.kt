@@ -8,7 +8,11 @@ import java.time.ZonedDateTime
 data class TripPlannerResponse(
     val systemMessages: List<TripPlannerSystemMessage> = listOf(),
     val journeys: List<TripPlannerJourney> = listOf()
-)
+) {
+    fun init() {
+        journeys.forEach { it.init() }
+    }
+}
 
 @Serializable
 data class TripPlannerSystemMessage(
@@ -28,18 +32,16 @@ data class TripPlannerJourney(
     val legs: List<TripPlannerLeg>,
     val fare: TripPlannerFare? = null
 ) {
+    fun init() {
+        legs.forEachIndexed { index, leg -> leg.init(this, index) }
+    }
 
-    fun getLeg(id: String): LegWithPos? {
-        legs.forEachIndexed { index, leg ->
-            if (leg.getId() == id) {
-                return LegWithPos(
-                    leg = leg,
-                    isFirst = index == 0,
-                    isLast = index == legs.lastIndex
-                )
-            }
-        }
-        return null
+    fun getLeg(id: String): TripPlannerLeg? {
+        return legs.firstOrNull { it.getId() == id }
+    }
+
+    fun getLegByIndex(idx: Int): TripPlannerLeg? {
+        return if (idx >= 0 && idx <= legs.lastIndex) legs[idx] else null
     }
 
     fun getLegsWithChangeovers(): List<TripPlannerLeg> {
@@ -146,9 +148,19 @@ data class TripPlannerLeg(
     val destination: TripPlannerDestination,
     val transportation: TripPlannerTransportation,
     val stopSequence: List<TripPlannerStop> = listOf(),
+    val infos: List<TripPlannerAlert> = listOf(),
     // Not a TFNSW field, denotes this trip as a custom changeover
-    val isChangeover: Boolean = false
+    val isChangeover: Boolean = false,
+    var legIndex: Int = -1,
+    var isFirst: Boolean = false,
+    var isLast: Boolean = false
 ) {
+    fun init(journey: TripPlannerJourney, idx: Int) {
+        legIndex = idx
+        isFirst = idx == 0
+        isLast = idx == journey.legs.lastIndex
+    }
+
     fun getId() = transportation.properties?.RealtimeTripId
     fun getFromName() = origin.resolveName()
     fun getToName() = destination.resolveName()
@@ -156,6 +168,7 @@ data class TripPlannerLeg(
     fun getDeparturePlanned() = parseApiDateTime(origin.departureTimePlanned)
     fun getArrivalEst() = parseApiDateTime(destination.arrivalTimeEstimated)
     fun getStops() = stopSequence.filter { it.isIncludedStop() }
+    fun getAlerts() = infos.filter { it.infoLinks.isNotEmpty() }
 }
 
 @Serializable
@@ -229,7 +242,7 @@ data class TripPlannerStop(
         else null
 
     fun isTimeInFuture(): Boolean {
-        val time = getTimeEst()
+        val time = getTimeEst() ?: getTimePlanned()
         return if (time != null) ZonedDateTime.now() < time else false
     }
 }
@@ -274,4 +287,19 @@ data class TripPlannerTransportationProperties(
 @Serializable
 data class TripPlannerOperator(
     val name: String
+)
+
+@Serializable
+data class TripPlannerAlert(
+    val priority: String,
+    val id: String,
+    val infoLinks: List<TripPlannerAlertLink>
+)
+
+@Serializable
+data class TripPlannerAlertLink(
+    val subtitle: String,
+    val content: String,
+    val smsText: String,
+    val speechText: String,
 )
