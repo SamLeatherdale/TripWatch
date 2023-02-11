@@ -16,6 +16,30 @@ fun formatStationName(name: String, clean: Boolean = false): String {
     return replaced
 }
 
+data class NameParts(
+    val station: String,
+    val platform: String?
+)
+
+fun getNameParts(disassembledName: String?, name: String): NameParts {
+    val disNameParts =
+        (if (!disassembledName.isNullOrEmpty()) disassembledName else name).split(", ")
+    val station = disNameParts[0]
+    var platform = if (disNameParts.size > 1) disNameParts[1] else null
+    if (platform.isNullOrEmpty()) {
+        val parts = name.split(", ")
+        platform = parts[parts.lastIndex]
+        if (platform == station) {
+            platform = null
+        }
+    }
+    return NameParts(
+        station = station,
+        platform = platform
+    )
+
+}
+
 fun getStationName(name: String) = Regex("(.*)\\s+Station", RegexOption.IGNORE_CASE)
     .find(name)
     ?.groups?.get(1)?.value

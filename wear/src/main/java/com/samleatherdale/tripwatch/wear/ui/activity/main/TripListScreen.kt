@@ -11,15 +11,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import androidx.navigation.NavHostController
 import androidx.wear.compose.material.*
-import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.samleatherdale.tripwatch.common.icons.TripTime
 import com.samleatherdale.tripwatch.common.model.MockSavedTripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
@@ -36,8 +33,8 @@ import com.samleatherdale.tripwatch.wear.ui.util.getRelativeTimeInfo
 @Composable
 fun TripListScreen(
     model: TripViewModelInterface,
-    navHostController: NavHostController,
     onSelectTrip: (trip: TripPlannerJourney?) -> Unit,
+    onViewTrip: (trip: TripPlannerJourney) -> Unit,
     state: ScalingLazyListState
 ) {
     AppTheme {
@@ -49,9 +46,7 @@ fun TripListScreen(
                     state = state,
                     journeys = uiState.journeys,
                     onSelectTrip = onSelectTrip,
-                    onViewTrip = {
-                        navHostController.navigate(route = "${MainActivityRoute.TripDetails.route}/${it.getId()}")
-                    },
+                    onViewTrip = onViewTrip
                 )
             } else {
                 LoadingScreen()
@@ -84,7 +79,6 @@ fun TripList(
         verticalArrangement = Arrangement.spacedBy(4.dp, alignment = Alignment.CenterVertically),
         state = state,
     ) {
-        val savedTrip = model.savedTrip
         if (savedTrip != null) {
             item(key = "trip_list_clear") {
                 ClearTripChip {
@@ -171,17 +165,7 @@ fun TripListChip(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (model.isError == null) {
-                        Box(
-                            modifier = Modifier
-                                .padding(end = 4.dp)
-                                .size(8.dp)
-                                .background(departTimeInfo.color.bg)
-                                .border(
-                                    color = Color.White,
-                                    shape = RectangleShape,
-                                    width = 1.dp
-                                )
-                        )
+                        RealtimeStatusIndicator(color = departTimeInfo.color.bg)
                     }
                     Text(
                         text = getRelativeTimeString(
@@ -280,8 +264,8 @@ private fun TripListPreview() {
         model = MockTripViewModel(
             TripUiState.Success(getTripPlannerResponseExample())
         ),
-        navHostController = rememberSwipeDismissableNavController(),
         onSelectTrip = { },
+        onViewTrip = { },
         state = rememberScalingLazyListState()
     )
 }
@@ -295,8 +279,8 @@ private fun TripListNoLivePreview() {
             isError = Exception("Test"),
             savedTrip = MockSavedTripPlannerJourney("122V.959.133.12.A.8.74118085")
         ),
-        navHostController = rememberSwipeDismissableNavController(),
         onSelectTrip = { },
+        onViewTrip = { },
         state = rememberScalingLazyListState()
     )
 }

@@ -2,9 +2,6 @@ package com.samleatherdale.tripwatch.common.model
 
 import com.samleatherdale.tripwatch.common.util.parseApiDateTime
 import kotlinx.serialization.Serializable
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.time.ZoneOffset
 import java.time.ZonedDateTime
 
 @Serializable
@@ -19,12 +16,32 @@ data class TripPlannerSystemMessage(
     val text: String,
 )
 
+data class LegWithPos(
+    val leg: TripPlannerLeg,
+    val isFirst: Boolean,
+    val isLast: Boolean
+)
+
 @Serializable
 data class TripPlannerJourney(
     val interchanges: Int,
     val legs: List<TripPlannerLeg>,
     val fare: TripPlannerFare? = null
 ) {
+
+    fun getLeg(id: String): LegWithPos? {
+        legs.forEachIndexed { index, leg ->
+            if (leg.getId() == id) {
+                return LegWithPos(
+                    leg = leg,
+                    isFirst = index == 0,
+                    isLast = index == legs.lastIndex
+                )
+            }
+        }
+        return null
+    }
+
     fun getLegsWithChangeovers(): List<TripPlannerLeg> {
         if (legs.size == 1) {
             return legs
@@ -53,7 +70,8 @@ data class TripPlannerJourney(
                             transportation = TripPlannerTransportation(
                                 name = TransportMode.CHANGE.niceName,
                                 mode = TransportMode.CHANGE
-                            )
+                            ),
+                            stopSequence = listOf()
                         )
                     )
                 }
@@ -127,6 +145,7 @@ data class TripPlannerLeg(
     val origin: TripPlannerOrigin,
     val destination: TripPlannerDestination,
     val transportation: TripPlannerTransportation,
+    val stopSequence: List<TripPlannerStop> = listOf(),
     // Not a TFNSW field, denotes this trip as a custom changeover
     val isChangeover: Boolean = false
 ) {
@@ -136,6 +155,7 @@ data class TripPlannerLeg(
     fun getDepartureEst() = parseApiDateTime(origin.departureTimeEstimated)
     fun getDeparturePlanned() = parseApiDateTime(origin.departureTimePlanned)
     fun getArrivalEst() = parseApiDateTime(destination.arrivalTimeEstimated)
+    fun getStops() = stopSequence.filter { it.isIncludedStop() }
 }
 
 @Serializable
@@ -152,6 +172,10 @@ interface TripPlannerLocation {
     val id: String
     val name: String
     val disassembledName: String?
+    fun resolveName(): String {
+        return disassembledName ?: name
+    }
+
 }
 
 @Serializable
@@ -162,19 +186,9 @@ data class TripPlannerOrigin(
     val departureTimePlanned: String,
     val departureTimeEstimated: String,
 ) : TripPlannerLocation {
-    fun resolveName(): String {
-        return disassembledName ?: name
-    }
-
-    fun getDepartureTime(): LocalDateTime {
-        return LocalDateTime.parse(this.departureTimeEstimated.substringBefore('Z'))
-            .atZone(ZoneOffset.UTC)
-            .withZoneSameInstant(ZoneId.of("Australia/Sydney"))
-            .toLocalDateTime()
-    }
 
     fun isDepartureInFuture(): Boolean {
-        return LocalDateTime.now() < this.getDepartureTime()
+        return ZonedDateTime.now() < parseApiDateTime(this.departureTimeEstimated)
     }
 }
 
@@ -185,9 +199,38 @@ data class TripPlannerDestination(
     override val disassembledName: String? = null,
     val arrivalTimePlanned: String,
     val arrivalTimeEstimated: String
+) : TripPlannerLocation
+
+@Serializable
+data class TripPlannerStop(
+    override val id: String,
+    override val name: String,
+    override val disassembledName: String? = null,
+    // Can have departure, arrival, both, or neither if the train does not stop
+    val departureTimePlanned: String? = null,
+    val departureTimeEstimated: String? = null,
+    val arrivalTimePlanned: String? = null,
+    val arrivalTimeEstimated: String? = null
 ) : TripPlannerLocation {
-    fun resolveName(): String {
-        return disassembledName ?: name
+    fun isIncludedStop(): Boolean =
+        departureTimePlanned != null
+                || departureTimeEstimated != null
+                || arrivalTimePlanned != null
+                || arrivalTimeEstimated != null
+
+    fun getTimeEst(): ZonedDateTime? =
+        if (departureTimeEstimated != null) parseApiDateTime(departureTimeEstimated)
+        else if (arrivalTimeEstimated != null) parseApiDateTime(arrivalTimeEstimated)
+        else null
+
+    fun getTimePlanned(): ZonedDateTime? =
+        if (departureTimePlanned != null) parseApiDateTime(departureTimePlanned)
+        else if (arrivalTimePlanned != null) parseApiDateTime(arrivalTimePlanned)
+        else null
+
+    fun isTimeInFuture(): Boolean {
+        val time = getTimeEst()
+        return if (time != null) ZonedDateTime.now() < time else false
     }
 }
 

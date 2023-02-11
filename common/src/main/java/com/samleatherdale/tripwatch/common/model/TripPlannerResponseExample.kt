@@ -201,6 +201,147 @@ private const val testJson = """
             "RealtimeTripId": "122V.959.133.12.A.8.74118085"
           }
         }
+        "stopSequence": [
+            {
+                "isGlobalId": true,
+                "id": "2000382",
+                "name": "Sydney, St James Station, Platform 2",
+                "disassembledName": "St James Station, Platform 2",
+                "type": "platform",
+                "coord": [
+                    3755809.0,
+                    4889685.0
+                ],
+                "niveau": -3,
+                "parent": {
+                    "isGlobalId": true,
+                    "id": "200050",
+                    "name": "Sydney, St James Station, Platform 2",
+                    "disassembledName": "St James Station, Platform 2",
+                    "type": "stop",
+                    "parent": {
+                        "id": "placeID:95301001:1",
+                        "name": "Sydney",
+                        "type": "locality"
+                    },
+                    "properties": {
+                        "stopId": "10101105"
+                    },
+                    "coord": [
+                        3755749.0,
+                        4889674.0
+                    ],
+                    "niveau": 0
+                },
+                "productClasses": [
+                    1,
+                    5,
+                    11
+                ],
+                "properties": {
+                    "WheelchairAccess": "true",
+                    "AREA_NIVEAU_DIVA": "-3",
+                    "occupancy": "MANY_SEATS",
+                    "area": "30",
+                    "platform": "STJ2"
+                },
+                "departureTimePlanned": "2023-02-11T07:15:30Z",
+                "departureTimeEstimated": "2023-02-11T07:16:30Z"
+            },
+            {
+                "isGlobalId": true,
+                "id": "2000372",
+                "name": "Sydney, Museum Station, Platform 2",
+                "disassembledName": "Museum Station, Platform 2",
+                "type": "platform",
+                "coord": [
+                    3756409.0,
+                    4889480.0
+                ],
+                "niveau": -3,
+                "parent": {
+                    "isGlobalId": true,
+                    "id": "200040",
+                    "name": "Sydney, Museum Station, Platform 2",
+                    "disassembledName": "Museum Station, Platform 2",
+                    "type": "stop",
+                    "parent": {
+                        "id": "placeID:95301001:1",
+                        "name": "Sydney",
+                        "type": "locality"
+                    },
+                    "properties": {
+                        "stopId": "10101104"
+                    },
+                    "coord": [
+                        3756344.0,
+                        4889479.0
+                    ],
+                    "niveau": 0
+                },
+                "productClasses": [
+                    1
+                ],
+                "properties": {
+                    "WheelchairAccess": "true",
+                    "AREA_NIVEAU_DIVA": "-3",
+                    "occupancy": "MANY_SEATS",
+                    "area": "31",
+                    "platform": "MSM2"
+                },
+                "arrivalTimePlanned": "2023-02-11T07:17:00Z",
+                "departureTimePlanned": "2023-02-11T07:17:30Z",
+                "arrivalTimeEstimated": "2023-02-11T07:18:00Z",
+                "departureTimeEstimated": "2023-02-11T07:18:30Z"
+            },
+            {
+                "isGlobalId": true,
+                "id": "2000343",
+                "name": "Sydney, Central Station, Platform 23",
+                "disassembledName": "Central Station, Platform 23",
+                "type": "platform",
+                "coord": [
+                    3757316.0,
+                    4889187.0
+                ],
+                "niveau": 1,
+                "parent": {
+                    "isGlobalId": true,
+                    "id": "200060",
+                    "name": "Sydney, Central Station, Platform 23",
+                    "disassembledName": "Central Station, Platform 23",
+                    "type": "stop",
+                    "parent": {
+                        "id": "placeID:95301001:1",
+                        "name": "Sydney",
+                        "type": "locality"
+                    },
+                    "properties": {
+                        "stopId": "10101100"
+                    },
+                    "coord": [
+                        3757275.0,
+                        4889102.0
+                    ],
+                    "niveau": 0
+                },
+                "productClasses": [
+                    1,
+                    4,
+                    5,
+                    11
+                ],
+                "properties": {
+                    "WheelchairAccess": "true",
+                    "AREA_NIVEAU_DIVA": "1",
+                    "occupancy": "MANY_SEATS",
+                    "area": "61",
+                    "platform": "CE23"
+                },
+                "arrivalTimePlanned": "2023-02-11T07:20:00Z",
+                "arrivalTimeEstimated": "2023-02-11T07:21:00Z"
+            }
+        ]
       }
     ]
   },

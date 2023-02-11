@@ -108,6 +108,15 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
             inclusive = false
         )
     }
+
+    fun onViewTrip(trip: TripPlannerJourney) {
+        navHostController.navigate(route = "${MainActivityRoute.TripDetails.route}/${trip.getId()}")
+    }
+
+    fun onViewLeg(trip: TripPlannerJourney, leg: TripPlannerLeg) {
+        navHostController.navigate(route = "${MainActivityRoute.LegDetails.route}/${trip.getId()}/${leg.getId()}")
+    }
+
     WearNavScaffold(
         navController = navHostController,
         startDestination = MainActivityRoute.Main.route
@@ -121,9 +130,9 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
         ) { context ->
             TripListScreen(
                 model = model,
-                navHostController = navHostController,
                 state = context.scrollableState,
-                onSelectTrip = { onSelectTrip(it) }
+                onSelectTrip = { onSelectTrip(it) },
+                onViewTrip = { onViewTrip(it) }
             )
         }
         scalingLazyColumnComposable(
@@ -144,6 +153,32 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
                     model = model,
                     trip = trip,
                     onSelectTrip = { onSelectTrip(it) },
+                    onViewLeg = { onViewLeg(trip, it) }
+                )
+            }
+        }
+        scalingLazyColumnComposable(
+            route = "${MainActivityRoute.LegDetails.route}/{tripId}/{legId}",
+            arguments = listOf(
+                navArgument("tripId") { type = NavType.StringType },
+                navArgument("legId") { type = NavType.StringType }),
+            scrollStateBuilder = { ScalingLazyListState() }
+        ) { context ->
+            val tripId = context.arguments?.getString("tripId", "")
+            val legId = context.arguments?.getString("legId", "")
+            val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
+            val legWithPos =
+                if (!legId.isNullOrEmpty() && trip != null) trip.getLeg(legId) else null
+            if (trip == null || legWithPos == null) {
+                navHostController.popBackStack(
+                    route = MainActivityRoute.TripList.route,
+                    inclusive = false
+                )
+            } else {
+                LegDetailsScreen(
+                    state = context.scrollableState,
+                    model = model,
+                    legWithPos = legWithPos,
                 )
             }
         }
@@ -154,6 +189,7 @@ sealed class MainActivityRoute(val route: String) {
     object Main : MainActivityRoute("main")
     object TripList : MainActivityRoute("tripList")
     object TripDetails : MainActivityRoute("tripDetails")
+    object LegDetails : MainActivityRoute("legDetails")
 }
 
 @Composable

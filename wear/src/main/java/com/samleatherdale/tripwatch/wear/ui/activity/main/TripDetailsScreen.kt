@@ -1,14 +1,11 @@
 package com.samleatherdale.tripwatch.wear.ui.activity.main
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -20,10 +17,7 @@ import com.samleatherdale.tripwatch.common.model.TripPlannerLeg
 import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
-import com.samleatherdale.tripwatch.wear.ui.components.ClearTripChip
-import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
-import com.samleatherdale.tripwatch.wear.ui.components.SelectTripChip
-import com.samleatherdale.tripwatch.wear.ui.components.TransportIcon
+import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
 import com.samleatherdale.tripwatch.wear.ui.util.RelativeTimeInfo
@@ -39,6 +33,7 @@ fun TripDetailsScreen(
     model: TripViewModelInterface,
     trip: TripPlannerJourney,
     onSelectTrip: (trip: TripPlannerJourney?) -> Unit,
+    onViewLeg: (leg: TripPlannerLeg) -> Unit,
     state: ScalingLazyListState
 ) {
     AppTheme {
@@ -74,7 +69,13 @@ fun TripDetailsScreen(
                 } else {
                     val isFirst = idx == 0
                     val isLast = idx == legs.lastIndex
-                    TripSegment(model = model, leg = leg, isFirst = isFirst, isLast = isLast)
+                    TripSegment(
+                        model = model,
+                        leg = leg,
+                        onViewLeg = onViewLeg,
+                        isFirst = isFirst,
+                        isLast = isLast
+                    )
                 }
             }
             item {
@@ -103,34 +104,11 @@ fun TripDetailsScreen(
             }
             items(infoItems.size) {
                 val item = infoItems[it]
-                Chip(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ChipDefaults.chipColors(backgroundColor = MaterialTheme.colors.surface),
-                    onClick = { },
-                    icon = {
-                        Icon(
-                            imageVector = item.icon,
-                            contentDescription = item.icon.name,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    },
-                    label = {
-                        Text(text = item.title)
-                    },
-                    secondaryLabel = {
-                        Text(text = item.body)
-                    }
-                )
+                InfoItemChip(item = item)
             }
         }
     }
 }
-
-data class InfoItem(
-    val title: String,
-    val body: String,
-    val icon: ImageVector,
-)
 
 @Composable
 private fun ChangeoverSegment(leg: TripPlannerLeg) {
@@ -158,6 +136,7 @@ private fun ChangeoverSegment(leg: TripPlannerLeg) {
 private fun TripSegment(
     model: TripViewModelInterface,
     leg: TripPlannerLeg,
+    onViewLeg: (leg: TripPlannerLeg) -> Unit,
     isFirst: Boolean,
     isLast: Boolean
 ) {
@@ -169,8 +148,13 @@ private fun TripSegment(
         .padding(top = 4.dp, end = 2.dp)
         .size(14.dp)
     val bgColor = getLineColor(transport)
+    val hasDetailsView = leg.stopSequence.isNotEmpty()
     AppCard(
-        onClick = { },
+        onClick = {
+            if (hasDetailsView) {
+                onViewLeg(leg)
+            }
+        },
         appImage = {
             TransportIcon(transport = transport)
         },
@@ -180,7 +164,15 @@ private fun TripSegment(
                 ?: transport.resolveName()
             )
         },
-        time = {},
+        time = {
+            if (hasDetailsView) {
+                Icon(
+                    imageVector = ChevronRight,
+                    contentDescription = "Show details",
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        },
         backgroundPainter = CardDefaults.cardBackgroundPainter(
             startBackgroundColor = bgColor,
         ),
@@ -218,7 +210,6 @@ private fun IconRow(
     leg: TripPlannerLeg,
     departTimeInfo: RelativeTimeInfo
 ) {
-    val iconModifier = Modifier.size(14.dp)
     val fontSize = 14.sp
     val dateTimeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
     Row(
@@ -227,17 +218,7 @@ private fun IconRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (model.isError == null) {
-            Box(
-                modifier = Modifier
-                    .padding(end = 4.dp)
-                    .size(8.dp)
-                    .background(departTimeInfo.color.bg)
-                    .border(
-                        color = Color.White,
-                        shape = RectangleShape,
-                        width = 1.dp
-                    )
-            )
+            RealtimeStatusIndicator(color = departTimeInfo.color.bg)
         }
         Text(
             text = "${dateTimeFormatter.format(leg.getDepartureEst())} - ${
@@ -256,10 +237,17 @@ private fun TripDetailsPreview() {
     val model = MockTripViewModel(
         TripUiState.Success(getTripPlannerResponseExample())
     )
-    TripDetailsScreen(
-        model = model,
-        trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible"),
-        onSelectTrip = { },
-        state = rememberScalingLazyListState()
-    )
+    val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
+    val legWithPos = trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
+    Box(
+        modifier = Modifier.offset(y = 30.dp)
+    ) {
+        TripSegment(
+            model = model,
+            leg = legWithPos.leg,
+            onViewLeg = {},
+            isFirst = legWithPos.isFirst,
+            isLast = legWithPos.isLast,
+        )
+    }
 }
