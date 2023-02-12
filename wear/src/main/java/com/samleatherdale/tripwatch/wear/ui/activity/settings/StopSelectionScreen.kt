@@ -55,9 +55,9 @@ fun StopSelectionScreen(
     val hasGps = model.checkGps()
 
     var staticListItemCount = 0
-    val keyLabel = "stop_label"
+    val keyLabel = "stopLabel"
     staticListItemCount++
-    val keyTextInput = "stop_text_input"
+    val keyTextInput = "stopTextInput"
     staticListItemCount++
 
     ScalingLazyColumnWithRotary(
@@ -108,7 +108,7 @@ fun StopSelectionScreen(
             }
         }
         if (hasGps) {
-            val keyLocation = "stop_location"
+            val keyLocation = "stopLocation"
             staticListItemCount++
             item(key = keyLocation) {
                 CompactChip(

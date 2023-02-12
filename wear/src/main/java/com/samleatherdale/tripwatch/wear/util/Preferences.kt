@@ -11,6 +11,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.time.LocalTime
 
 enum class PrefKey(val key: String) {
     ORIGIN_ID("originId"),
@@ -19,6 +20,7 @@ enum class PrefKey(val key: String) {
     DESTINATION_NAME("destinationName"),
     RECENT_STOPS("recentStops"),
     TRIP_MODES("tripModes"),
+    PLANNER_TIME("plannerTime"),
     SELECTED_TRIP("selectedTrip"),
     IS_NAVIGATION("isNavigation"),
 }
@@ -72,6 +74,11 @@ class Preferences(activity: Activity) : PreferencesInterface {
     fun getExcludedModes(): Set<String> = sharedPref.getStringSet(
         PrefKey.TRIP_MODES.key, setOf()
     ) ?: setOf()
+
+    fun getPlannerTime(): LocalTime? {
+        val time = sharedPref.getString(PrefKey.PLANNER_TIME.key, null)
+        return if (!time.isNullOrEmpty()) LocalTime.parse(time) else null
+    }
 
     fun getIsNavigation() = sharedPref.getBoolean(PrefKey.IS_NAVIGATION.key, DEFAULT_IS_NAVIGATION)
 

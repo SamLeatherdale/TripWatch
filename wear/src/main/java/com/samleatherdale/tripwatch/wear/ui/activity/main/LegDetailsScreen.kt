@@ -2,25 +2,23 @@ package com.samleatherdale.tripwatch.wear.ui.activity.main
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.text.InlineTextContent
-import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.*
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material.*
 import com.samleatherdale.tripwatch.common.icons.PinLocation
 import com.samleatherdale.tripwatch.common.icons.Train
 import com.samleatherdale.tripwatch.common.icons.TripTime
-import com.samleatherdale.tripwatch.common.model.*
+import com.samleatherdale.tripwatch.common.model.TransportMode
+import com.samleatherdale.tripwatch.common.model.TripPlannerLeg
+import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
+import com.samleatherdale.tripwatch.common.model.parseTripId
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
@@ -37,7 +35,6 @@ fun LegDetailsScreen(
     val iconModifier = Modifier.size(24.dp)
     val alerts = leg.getAlerts()
     val transport = leg.transportation
-    val transportLongName = transport.getLongName()
     val isWalk = transport.getTransportMode() == TransportMode.WALK
 
     AppTheme {
@@ -52,19 +49,13 @@ fun LegDetailsScreen(
             ),
             state = state,
         ) {
-            itemsIndexed(transportLongName) { index, text ->
+            item {
                 CenterRow {
-                    if (index == 0) {
-                        LineIconWithName(
-                            name = text,
-                            transport = transport
-                        )
-                    } else {
-                        Text(
-                            text = text,
-                            textAlign = TextAlign.Center
-                        )
+                    Box(modifier = Modifier.padding(end = 4.dp)) {
+
+                        TransportIcon(transport = transport)
                     }
+                    Text(text = transport.getOperatorName(), maxLines = 1)
                 }
             }
             item {
@@ -136,42 +127,6 @@ fun LegDetailsScreen(
             }
         }
     }
-}
-
-@Composable
-fun LineIconWithName(
-    name: String,
-    transport: TripPlannerTransportation
-) {
-    if (name.isEmpty()) {
-        TransportIcon(transport = transport)
-        return
-    }
-    val lineId = "[LINE]"
-    val line = transport.getLineName()
-    Text(
-        textAlign = TextAlign.Center,
-        text = buildAnnotatedString {
-            appendInlineContent(lineId)
-            append(
-                AnnotatedString(
-                    text = name,
-                    spanStyle = SpanStyle(Color.White)
-                )
-            )
-        },
-        inlineContent = mapOf(
-            lineId to InlineTextContent(
-                Placeholder(
-                    height = 18.sp,
-                    width = (16 + 3 * line.length).sp,
-                    placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
-                )
-            ) {
-                TransportIcon(transport = transport)
-            }
-        ),
-    )
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)

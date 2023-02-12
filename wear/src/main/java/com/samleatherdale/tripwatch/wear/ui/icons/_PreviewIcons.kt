@@ -14,6 +14,8 @@ import androidx.wear.compose.material.Text
 import com.samleatherdale.tripwatch.common.icons.*
 
 private val allIcons = listOf(
+    Alarm,
+    AlarmOff,
     ArriveLocation,
     ArrowDown,
     Change,

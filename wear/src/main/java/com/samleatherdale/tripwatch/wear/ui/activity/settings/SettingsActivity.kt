@@ -31,6 +31,7 @@ import androidx.navigation.NavDestination
 import androidx.navigation.NavHostController
 import androidx.wear.compose.material.*
 import androidx.wear.compose.material.ChipDefaults.chipColors
+import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
@@ -42,10 +43,9 @@ import com.google.android.horologist.compose.navscaffold.WearNavScaffold
 import com.google.android.horologist.compose.navscaffold.scrollable
 import com.samleatherdale.tripwatch.common.data.AppContainer
 import com.samleatherdale.tripwatch.common.data.DefaultAppContainer
-import com.samleatherdale.tripwatch.common.icons.Commute
-import com.samleatherdale.tripwatch.common.icons.CompareArrowsVert
-import com.samleatherdale.tripwatch.common.icons.PinLocation
+import com.samleatherdale.tripwatch.common.icons.*
 import com.samleatherdale.tripwatch.common.model.MessagePayload
+import com.samleatherdale.tripwatch.common.theme.FgBgColor
 import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
@@ -201,7 +201,7 @@ fun SettingsScreen(
         WearNavScaffold(
             navController = navController,
             startDestination = SettingsScreenRoute.Landing.route,
-            modifier = Modifier.background(MaterialTheme.colors.background)
+            modifier = Modifier.background(MaterialTheme.colors.background),
         ) {
             scrollable(
                 route = SettingsScreenRoute.Landing.route,
@@ -277,6 +277,21 @@ fun SettingsScreen(
                     }
                 )
             }
+
+            composable(
+                route = SettingsScreenRoute.PlannerTime.route,
+            ) {
+                DateTimeScreen(
+                    onChange = {
+                        model.setPlannedTime(it)
+                        navController.popBackStack(
+                            route = SettingsScreenRoute.Landing.route,
+                            inclusive = false
+                        )
+                    },
+                    time = model.plannerTime
+                )
+            }
         }
     }
 }
@@ -303,6 +318,11 @@ private fun LandingScreen(
         R.string.label_modes,
         SettingsScreenRoute.Modes,
     )
+    val itemPlannerTime = menuNameAndCallback(
+        navController = navController,
+        R.string.label_modes,
+        SettingsScreenRoute.PlannerTime,
+    )
     val surfaceBg = chipColors(backgroundColor = MaterialTheme.colors.surface)
 
     ScalingLazyColumnWithRotary(
@@ -314,7 +334,7 @@ private fun LandingScreen(
         autoCentering = AutoCenteringParams(0)
     ) {
         val modifier = Modifier.fillMaxWidth()
-        item(key = "settings_close") {
+        item(key = "settingsClose") {
             Chip(
                 modifier = modifier,
                 label = { Text(text = "Back to home") },
@@ -329,7 +349,7 @@ private fun LandingScreen(
                 onClick = onClose
             )
         }
-        item(key = "settings_origin") {
+        item(key = "settingsOrigin") {
             Chip(
                 modifier = modifier,
                 label = { Text(text = itemOrigin.name) },
@@ -345,7 +365,7 @@ private fun LandingScreen(
                 },
             )
         }
-        item(key = "settings_destination") {
+        item(key = "settingsDestination") {
             Chip(
                 modifier = modifier,
                 label = { Text(text = itemDestination.name) },
@@ -361,7 +381,7 @@ private fun LandingScreen(
                 },
             )
         }
-        item(key = "settings_reverse_trip") {
+        item(key = "settingsReverseTrip") {
             Chip(
                 modifier = modifier,
                 label = { Text(text = "Reverse trip") },
@@ -377,7 +397,7 @@ private fun LandingScreen(
                 }
             )
         }
-        item(key = "settings_transit_modes") {
+        item(key = "settingsTransitModes") {
             Chip(
                 modifier = modifier,
                 onClick = itemModes.clickHandler,
@@ -392,6 +412,41 @@ private fun LandingScreen(
                     )
                 }
             )
+        }
+        item(key = "settingsPlannerTime") {
+            Chip(
+                modifier = modifier,
+                onClick = itemPlannerTime.clickHandler,
+                label = {
+                    Text(text = "Set trip time")
+                },
+                icon = {
+                    Icon(
+                        imageVector = Alarm,
+                        contentDescription = itemPlannerTime.name,
+                        modifier = iconModifier
+                    )
+                }
+            )
+        }
+        if (model.plannerTime != null) {
+            item(key = "settingsClearDateTime") {
+                Chip(
+                    modifier = modifier,
+                    onClick = { model.setPlannedTime(null) },
+                    label = {
+                        Text(text = "Clear trip time")
+                    },
+                    colors = chipColors(backgroundColor = FgBgColor.VeryLate.bg),
+                    icon = {
+                        Icon(
+                            imageVector = AlarmOff,
+                            contentDescription = itemPlannerTime.name,
+                            modifier = iconModifier
+                        )
+                    }
+                )
+            }
         }
     }
 }

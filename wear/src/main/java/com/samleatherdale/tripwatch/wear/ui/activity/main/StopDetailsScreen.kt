@@ -36,8 +36,8 @@ fun StopDetailsScreen(
     isPreview: Boolean = false,
 ) {
     val staticListItemCount = 2
-    val keyLabel = "stop_label"
-    val keyBtnJump = "stop_btn_jump"
+    val keyLabel = "stopLabel"
+    val keyBtnJump = "stopBtnJumpCurrent"
 
     val stops = leg.getStops()
 

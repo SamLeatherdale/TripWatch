@@ -3,6 +3,7 @@ package com.samleatherdale.tripwatch.wear.ui.activity.main
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -23,6 +24,7 @@ import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
 import com.samleatherdale.tripwatch.wear.ui.util.RelativeTimeInfo
 import com.samleatherdale.tripwatch.wear.ui.util.getRelativeTimeInfo
+import kotlinx.coroutines.delay
 import java.text.DecimalFormat
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -38,6 +40,20 @@ fun TripDetailsScreen(
     state: ScalingLazyListState,
     isPreview: Boolean = false,
 ) {
+    val staticListItemCount = 2
+    val keySegmentsLabel = "tripSegmentsLabel"
+    val keyBtnSelect = "tripSelect"
+
+    fun getCurrentLegIndex() = trip.legs.indexOfFirst { it.isCurrentOrFuture() }
+
+    LaunchedEffect(key1 = trip.getId()) {
+        val selectedItem = getCurrentLegIndex()
+        if (selectedItem > 0) {
+            delay(250)
+            state.animateScrollToItem(staticListItemCount + selectedItem)
+        }
+    }
+
     AppTheme {
         ScalingLazyColumnWithRotary(
             isPreview = isPreview,
@@ -50,7 +66,7 @@ fun TripDetailsScreen(
             ),
             state = state,
         ) {
-            item {
+            item(key = keyBtnSelect) {
                 if (model.savedTrip != null) {
                     ClearTripChip {
                         onSelectTrip(null)
@@ -61,7 +77,7 @@ fun TripDetailsScreen(
                     }
                 }
             }
-            item {
+            item(key = keySegmentsLabel) {
                 Text(text = "Segments")
             }
             val legs = trip.getLegsWithChangeovers()
@@ -147,8 +163,8 @@ private fun TripSegment(
     val departTimeInfo =
         getRelativeTimeInfo(leg.getDepartureEst(), leg.getDeparturePlanned())
 
-
-    val bgColor = getLineColor(transport)
+    val bgColor =
+        if (leg.isCurrentOrFuture()) getLineColor(transport) else MaterialTheme.colors.surface
     val hasDetailsView = leg.getStops().isNotEmpty()
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val maximumWidth = maxWidth
@@ -164,8 +180,7 @@ private fun TripSegment(
             appName = {
                 Text(
                     modifier = Modifier.widthIn(max = maximumWidth - 80.dp),
-                    text = transport.operator?.name ?: transport.number
-                    ?: transport.getLineName()
+                    text = transport.getOperatorName()
                 )
             },
             time = {
@@ -205,23 +220,27 @@ private fun TripSegment(
 }
 
 @Composable
-private fun StationPlatformRow(
+fun StationPlatformRow(
     name: String,
-    icon: ImageVector
+    icon: ImageVector? = null,
+    horizontalArrangement: Arrangement.Horizontal = Arrangement.Start
 ) {
     val platform = getPlatformName(name)
     val station = formatStationName(name, platform.isNotEmpty())
 
     Row(
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = horizontalArrangement
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = icon.name,
-            modifier = Modifier
-                .padding(end = 2.dp)
-                .size(14.dp)
-        )
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = icon.name,
+                modifier = Modifier
+                    .padding(end = 2.dp)
+                    .size(14.dp)
+            )
+        }
         Text(text = station)
         if (platform.isNotEmpty()) {
             Box(modifier = Modifier.padding(start = 4.dp, top = 2.dp)) {

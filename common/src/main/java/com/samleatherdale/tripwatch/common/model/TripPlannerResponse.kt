@@ -51,32 +51,38 @@ data class TripPlannerJourney(
         val newLegs = mutableListOf<TripPlannerLeg>()
         legs.forEachIndexed { index, leg ->
             newLegs.add(leg)
-            if (index < legs.lastIndex) {
-                val next = legs[index + 1]
-                if (!leg.transportation.isWalk() && !next.transportation.isWalk()) {
-                    newLegs.add(
-                        TripPlannerLeg(
-                            isChangeover = true,
-                            origin = TripPlannerOrigin(
-                                id = leg.destination.id,
-                                name = leg.destination.resolveName(),
-                                departureTimePlanned = leg.destination.arrivalTimePlanned,
-                                departureTimeEstimated = leg.destination.arrivalTimeEstimated
-                            ),
-                            destination = TripPlannerDestination(
-                                id = next.origin.id,
-                                name = next.origin.resolveName(),
-                                arrivalTimePlanned = next.origin.departureTimePlanned,
-                                arrivalTimeEstimated = next.origin.departureTimeEstimated
-                            ),
-                            transportation = TripPlannerTransportation(
-                                name = TransportMode.CHANGE.niceName,
-                                mode = TransportMode.CHANGE
-                            ),
-                        )
-                    )
-                }
+            if (index >= legs.lastIndex) {
+                return@forEachIndexed
             }
+            val next = legs[index + 1]
+            if (leg.transportation.isWalk() || next.transportation.isWalk()) {
+                return@forEachIndexed
+            }
+            if (leg.destination.name == next.origin.name) {
+                // No changeover required
+                return@forEachIndexed
+            }
+            newLegs.add(
+                TripPlannerLeg(
+                    isChangeover = true,
+                    origin = TripPlannerOrigin(
+                        id = leg.destination.id,
+                        name = leg.destination.resolveName(),
+                        departureTimePlanned = leg.destination.arrivalTimePlanned,
+                        departureTimeEstimated = leg.destination.arrivalTimeEstimated
+                    ),
+                    destination = TripPlannerDestination(
+                        id = next.origin.id,
+                        name = next.origin.resolveName(),
+                        arrivalTimePlanned = next.origin.departureTimePlanned,
+                        arrivalTimeEstimated = next.origin.departureTimeEstimated
+                    ),
+                    transportation = TripPlannerTransportation(
+                        name = TransportMode.CHANGE.niceName,
+                        mode = TransportMode.CHANGE
+                    ),
+                )
+            )
         }
         return newLegs
     }
@@ -169,6 +175,7 @@ data class TripPlannerLeg(
     fun getArrivalEst() = parseApiDateTime(destination.arrivalTimeEstimated)
     fun getStops() = stopSequence.filter { it.isIncludedStop() }
     fun getAlerts() = infos.filter { it.isNotEmpty() }
+    fun isCurrentOrFuture() = ZonedDateTime.now() < getArrivalEst()
 }
 
 @Serializable
@@ -282,6 +289,8 @@ data class TripPlannerTransportation(
             ignoreCase = true
         )
     }
+
+    fun getOperatorName() = operator?.name ?: number ?: getLineName()
 
     fun isWalk(): Boolean {
         return getLineName() == TransportMode.WALK.niceName

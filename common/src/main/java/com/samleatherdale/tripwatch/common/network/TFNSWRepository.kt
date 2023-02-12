@@ -2,9 +2,7 @@ package com.samleatherdale.tripwatch.common.network
 
 import android.util.Log
 import com.samleatherdale.tripwatch.common.model.*
-import java.time.Instant
-import java.time.LocalDateTime
-import java.time.ZoneId
+import java.time.*
 import java.time.format.DateTimeFormatter
 
 interface TFNSWApiRepository {
@@ -13,7 +11,8 @@ interface TFNSWApiRepository {
         fromStop: String,
         toStop: String,
         excludedModes: Set<String>,
-        savedTrip: SavedTripPlannerJourney? = null
+        savedTrip: SavedTripPlannerJourney? = null,
+        plannerTime: LocalTime? = null
     ): List<TripPlannerJourney>
 
     suspend fun getTripsBySaved(savedTrip: SavedTripPlannerJourney): List<TripPlannerJourney>
@@ -38,7 +37,8 @@ class NetworkTFNSWApiRepository(
         fromStop: String,
         toStop: String,
         excludedModes: Set<String>,
-        savedTrip: SavedTripPlannerJourney?
+        savedTrip: SavedTripPlannerJourney?,
+        plannerTime: LocalTime?
     ): List<TripPlannerJourney> {
         Log.v("NetworkAPIRequest getTrips", "$fromStop -> $toStop")
         val options = mutableMapOf(
@@ -51,27 +51,21 @@ class NetworkTFNSWApiRepository(
             "name_destination" to toStop,
             "calcNumberOfTrips" to tripCount.toString(),
         )
-        if (excludedModes.isNotEmpty()) {
-            options["excludedMeans"] = "checkbox"
-        }
-        excludedModes.forEach {
-            options["exclMOT_$it"] = "1"
-        }
+
+        options += getExcludedModesOptions(excludedModes)
+
         if (savedTrip != null) {
             val date =
                 LocalDateTime.ofInstant(
                     Instant.ofEpochMilli(savedTrip.timestampEpochMilli),
                     ZoneId.systemDefault()
                 ).minusMinutes(SavedTripBufferMins)
-            val dateStr = DateTimeFormatter.ofPattern("yyyyMMdd").format(date)
-            val timeStr = DateTimeFormatter.ofPattern("HHmm").format(date)
-            val dateTimeOptions = mapOf(
-                "depArrMacro" to "dep",
-                "itdDate" to dateStr,
-                "itdTime" to timeStr,
-            )
-            options += dateTimeOptions
+            options += getDateTimeOptions(date)
+        } else if (plannerTime != null) {
+            val date = plannerTime.atDate(LocalDate.now())
+            options += getDateTimeOptions(date)
         }
+
         val response = apiService.getTrips(options)
         response.init()
         val journeys = if (!options.containsKey("itdDate")) {
@@ -82,6 +76,27 @@ class NetworkTFNSWApiRepository(
             response.journeys
         }
         return journeys
+    }
+
+    private fun getExcludedModesOptions(excludedModes: Set<String>): Map<String, String> {
+        val options = mutableMapOf<String, String>()
+        if (excludedModes.isNotEmpty()) {
+            options["excludedMeans"] = "checkbox"
+        }
+        excludedModes.forEach {
+            options["exclMOT_$it"] = "1"
+        }
+        return options
+    }
+
+    private fun getDateTimeOptions(dateTime: LocalDateTime): Map<String, String> {
+        val dateStr = DateTimeFormatter.ofPattern("yyyyMMdd").format(dateTime)
+        val timeStr = DateTimeFormatter.ofPattern("HHmm").format(dateTime)
+        return mapOf(
+            "depArrMacro" to "dep",
+            "itdDate" to dateStr,
+            "itdTime" to timeStr,
+        )
     }
 
     override suspend fun getTripsBySaved(savedTrip: SavedTripPlannerJourney): List<TripPlannerJourney> {

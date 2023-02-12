@@ -22,6 +22,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import retrofit2.HttpException
 import java.io.IOException
+import java.time.LocalTime
 import java.util.*
 
 sealed interface StopFinderState {
@@ -42,11 +43,13 @@ interface SettingsViewModelInterface {
     var destinationStopId: String
     var destinationStopName: String
     var excludedModes: Set<String>
+    var plannerTime: LocalTime?
     var recentStops: List<GenericStopFinderLocation>
     var permissionDenied: Boolean
     val checkGps: () -> Boolean
     fun reverseTrip()
     fun initGetStopsByLocation()
+    fun setPlannedTime(time: LocalTime?)
 }
 
 class SettingsViewModel(
@@ -70,6 +73,7 @@ class SettingsViewModel(
     override var destinationStopId: String by mutableStateOf(preferences.getDestinationId())
     override var destinationStopName: String by mutableStateOf(preferences.getDestinationName())
     override var excludedModes: Set<String> by mutableStateOf(preferences.getExcludedModes())
+    override var plannerTime: LocalTime? by mutableStateOf(preferences.getPlannerTime())
     override var recentStops: List<GenericStopFinderLocation> by mutableStateOf(preferences.getRecentStops())
     override var permissionDenied: Boolean by mutableStateOf(checkPermission() == PermissionChecker.PERMISSION_DENIED)
 
@@ -187,6 +191,11 @@ class SettingsViewModel(
         excludedModes = preferences.setTripMode(mode, on)
     }
 
+    override fun setPlannedTime(time: LocalTime?) {
+        plannerTime = time
+        preferences.getEditor().putString(PrefKey.PLANNER_TIME.key, time?.toString()).apply()
+    }
+
     private fun refreshPreferences() {
         originStopId = preferences.getOriginId()
         originStopName = preferences.getOriginName()
@@ -243,6 +252,7 @@ class MockSettingsViewModel(
     override var destinationStopId: String = DEFAULT_DESTINATION_ID,
     override var destinationStopName: String = DEFAULT_DESTINATION_NAME,
     override var excludedModes: Set<String> = setOf(),
+    override var plannerTime: LocalTime? = null,
     override var recentStops: List<GenericStopFinderLocation> = listOf(
         GenericStopFinderLocation(
             "10000",
@@ -265,4 +275,5 @@ class MockSettingsViewModel(
 ) : SettingsViewModelInterface {
     override fun reverseTrip() {}
     override fun initGetStopsByLocation() {}
+    override fun setPlannedTime(time: LocalTime?) {}
 }

@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import java.io.IOException
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZonedDateTime
 
 const val REFRESH_INTERVAL_MS = 30000L
@@ -45,6 +46,7 @@ interface TripViewModelInterface {
     var lastRefresh: LocalDateTime?
     var originName: String
     var destinationName: String
+    var plannerTime: LocalTime?
     var savedTrip: SavedTripPlannerJourney?
     var isNavigation: Boolean
     val testOverrideNavTime: ZonedDateTime?
@@ -90,6 +92,7 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
     private var originId: String by mutableStateOf(preferences.getOriginId())
     override var destinationName: String by mutableStateOf(preferences.getDestinationName())
     private var destinationId: String by mutableStateOf(preferences.getDestinationId())
+    override var plannerTime: LocalTime? by mutableStateOf(preferences.getPlannerTime())
     override var savedTrip: SavedTripPlannerJourney? by mutableStateOf(preferences.getSelectedTrip())
     override var isNavigation: Boolean by mutableStateOf(preferences.getIsNavigation())
     override val testOverrideNavTime: ZonedDateTime? = null
@@ -123,7 +126,8 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
                             tripCount = tripListCount,
                             fromStop = preferences.getOriginId(),
                             toStop = preferences.getDestinationId(),
-                            excludedModes = preferences.getExcludedModes()
+                            excludedModes = preferences.getExcludedModes(),
+                            plannerTime = preferences.getPlannerTime()
                         )
                     )
                 }
@@ -195,8 +199,10 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
             tripListState = TripUiState.Initial
         }
 
+        plannerTime = preferences.getPlannerTime()
         savedTrip = preferences.getSelectedTrip()
         isNavigation = preferences.getIsNavigation()
+
         if (savedTrip == null) {
             // Don't show stale trip tracker data
             tripTrackState = TripUiState.Initial
@@ -249,6 +255,7 @@ class MockTripViewModel(
     override var lastRefresh: LocalDateTime? = LocalDateTime.now(),
     override var originName: String = DEFAULT_ORIGIN_NAME,
     override var destinationName: String = DEFAULT_DESTINATION_NAME,
+    override var plannerTime: LocalTime? = null,
     override var savedTrip: SavedTripPlannerJourney? = null,
     override var isNavigation: Boolean = false,
     override val testOverrideNavTime: ZonedDateTime? = null
