@@ -73,7 +73,6 @@ data class TripPlannerJourney(
                                 name = TransportMode.CHANGE.niceName,
                                 mode = TransportMode.CHANGE
                             ),
-                            stopSequence = listOf()
                         )
                     )
                 }
@@ -149,7 +148,8 @@ data class TripPlannerLeg(
     val transportation: TripPlannerTransportation,
     val stopSequence: List<TripPlannerStop> = listOf(),
     val infos: List<TripPlannerAlert> = listOf(),
-    // Not a TFNSW field, denotes this trip as a custom changeover
+    // Custom fields
+    /** Denotes this trip as a custom changeover */
     val isChangeover: Boolean = false,
     var legIndex: Int = -1,
     var isFirst: Boolean = false,
@@ -168,7 +168,7 @@ data class TripPlannerLeg(
     fun getDeparturePlanned() = parseApiDateTime(origin.departureTimePlanned)
     fun getArrivalEst() = parseApiDateTime(destination.arrivalTimeEstimated)
     fun getStops() = stopSequence.filter { it.isIncludedStop() }
-    fun getAlerts() = infos.filter { it.infoLinks.isNotEmpty() }
+    fun getAlerts() = infos.filter { it.isNotEmpty() }
 }
 
 @Serializable
@@ -255,13 +255,27 @@ data class TripPlannerTransportation(
     val disassembledName: String? = null,
     /** Shorter than the verbose name, eg T1 North Shore & Western Line */
     val number: String? = null,
+    val description: String? = null,
     val product: TripPlannerTransportationProduct? = null,
-    val properties: TripPlannerTransportationProperties? = null,
     val operator: TripPlannerOperator? = null,
-    // Not a TFNSW field, allows us to set custom modes
+    val properties: TripPlannerTransportationProperties? = null,
+    // Custom fields
+    /** Allows us to set custom modes */
     val mode: TransportMode? = null
 ) {
-    fun resolveName(): String {
+    fun getLongName(): List<String> {
+        val result = mutableListOf<String>()
+        if (!number.isNullOrEmpty()) {
+            result.add(number.replace(getLineName(), ""))
+            if (!description.isNullOrEmpty()) {
+                result.add(description)
+            }
+            return result
+        }
+        return listOf(name)
+    }
+
+    fun getLineName(): String {
         return (disassembledName ?: product?.name ?: name).replace(
             "footpath",
             TransportMode.WALK.niceName,
@@ -270,8 +284,10 @@ data class TripPlannerTransportation(
     }
 
     fun isWalk(): Boolean {
-        return resolveName() == TransportMode.WALK.niceName
+        return getLineName() == TransportMode.WALK.niceName
     }
+
+    fun getTransportMode() = getTransportMode(this)
 }
 
 @Serializable
@@ -291,15 +307,17 @@ data class TripPlannerOperator(
 
 @Serializable
 data class TripPlannerAlert(
-    val priority: String,
     val id: String,
-    val infoLinks: List<TripPlannerAlertLink>
-)
+    private val infoLinks: List<TripPlannerAlertLink> = listOf(),
+    // Custom fields
+    private val filteredInfos: List<TripPlannerAlertLink> = infoLinks.filter { it.subtitle.isNotEmpty() && it.content.isNotEmpty() }
+) {
+    fun getInfo() = filteredInfos.first()
+    fun isNotEmpty() = filteredInfos.isNotEmpty()
+}
 
 @Serializable
 data class TripPlannerAlertLink(
-    val subtitle: String,
-    val content: String,
-    val smsText: String,
-    val speechText: String,
+    val subtitle: String = "",
+    val content: String = "",
 )

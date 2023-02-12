@@ -159,10 +159,7 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
             val tripId = context.arguments?.getString("tripId", "")
             val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
             if (trip == null) {
-                navHostController.popBackStack(
-                    route = MainActivityRoute.TripList.route,
-                    inclusive = false
-                )
+                navHostController.popBackStack()
             } else {
                 TripDetailsScreen(
                     state = context.scrollableState,
@@ -187,10 +184,7 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
             val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
             val leg = legIdx?.let { trip?.getLegByIndex(legIdx) }
             if (trip == null || leg == null) {
-                navHostController.popBackStack(
-                    route = "${MainActivityRoute.TripDetails.route}/${tripId}",
-                    inclusive = false
-                )
+                navHostController.popBackStack()
             } else {
                 LegDetailsScreen(
                     state = context.scrollableState,
@@ -214,10 +208,7 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
             val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
             val leg = legIdx?.let { trip?.getLegByIndex(legIdx) }
             if (leg == null) {
-                navHostController.popBackStack(
-                    route = "${MainActivityRoute.TripDetails.route}/${tripId}",
-                    inclusive = false
-                )
+                navHostController.popBackStack()
             } else {
                 StopDetailsScreen(
                     state = context.scrollableState,
@@ -240,10 +231,7 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
             val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
             val leg = legIdx?.let { trip?.getLegByIndex(legIdx) }
             if (trip == null || leg == null) {
-                navHostController.popBackStack(
-                    route = "${MainActivityRoute.TripDetails.route}/${tripId}",
-                    inclusive = false
-                )
+                navHostController.popBackStack()
             } else {
                 AlertListScreen(
                     state = context.scrollableState,
@@ -272,10 +260,7 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
             val leg = legIdx?.let { trip?.getLegByIndex(legIdx) }
             val alert = leg?.getAlerts()?.firstOrNull { it.id == alertId }
             if (alert == null) {
-                navHostController.popBackStack(
-                    route = "${MainActivityRoute.TripDetails.route}/${tripId}",
-                    inclusive = false
-                )
+                navHostController.popBackStack()
             } else {
                 AlertDetailsScreen(
                     state = context.scrollableState,
@@ -345,7 +330,7 @@ fun DetailsScreen(
             ) {
                 RefreshButton(
                     retryAction = { model.getTrips() },
-                    isError = model.isError != null,
+                    isError = model.hasError(),
                     isLoading = model.isLoading
                 )
                 CompactButton(
@@ -477,7 +462,7 @@ fun StopInfo(info: LegInfo, isNavigation: Boolean) {
                 }
             }
             val transport = info.transport
-            if (transport != null && transport.resolveName().isNotEmpty()) {
+            if (transport != null && transport.getLineName().isNotEmpty()) {
                 Box(modifier = Modifier.padding(start = 4.dp)) {
                     TransportIcon(transport = transport)
                 }
@@ -521,7 +506,7 @@ fun NextEventTime(
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
-fun DefaultPreview() {
+private fun DefaultPreview() {
     TripViewScreen(
         model = MockTripViewModel(
             tripListState = TripUiState.Success(getTripPlannerResponseExample())
@@ -532,7 +517,7 @@ fun DefaultPreview() {
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
-fun EarlyPreview() {
+private fun EarlyPreview() {
     TripViewScreen(
         model = MockTripViewModel(
             tripListState = TripUiState.Success(getTripPlannerResponseEarlyExample()),
@@ -544,7 +529,7 @@ fun EarlyPreview() {
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
-fun LatePreview() {
+private fun LatePreview() {
     TripViewScreen(
         model = MockTripViewModel(
             tripListState = TripUiState.Success(getTripPlannerResponseLateExample()),
@@ -557,7 +542,7 @@ fun LatePreview() {
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
-fun EmptyPreview() {
+private fun EmptyPreview() {
     TripViewScreen(
         model = MockTripViewModel(
             tripListState = TripUiState.Success(listOf())
@@ -566,9 +551,9 @@ fun EmptyPreview() {
     )
 }
 
-@Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
-fun NoSelectedTrip() {
+private fun NoSelectedTrip() {
     TripViewScreen(
         model = MockTripViewModel(
             tripListState = TripUiState.Success(getTripPlannerResponseLateExample()),
@@ -583,7 +568,7 @@ fun NoSelectedTrip() {
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
-fun LoadingPreview() {
+private fun LoadingPreview() {
     TripViewScreen(
         model = MockTripViewModel(
             tripListState = TripUiState.Initial
@@ -594,11 +579,11 @@ fun LoadingPreview() {
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
-fun ErrorPreview() {
+private fun ErrorPreview() {
     TripViewScreen(
         model = MockTripViewModel(
             tripListState = TripUiState.Success(getTripPlannerResponseExample()),
-            isError = Exception("Test")
+            error = Exception("Test")
         ),
         navHostController = rememberSwipeDismissableNavController()
     )

@@ -35,21 +35,37 @@ fun TripListScreen(
     model: TripViewModelInterface,
     onSelectTrip: (trip: TripPlannerJourney?) -> Unit,
     onViewTrip: (trip: TripPlannerJourney) -> Unit,
-    state: ScalingLazyListState
+    state: ScalingLazyListState,
+    isPreview: Boolean = false,
 ) {
+    @Composable
+    fun ErrorDisplay() {
+        ErrorScreen(
+            retryAction = { model.getTrips() }
+        )
+    }
     AppTheme {
         when (val uiState = model.tripListState) {
-            is TripUiState.Initial -> LoadingScreen()
+            is TripUiState.Initial -> if (model.isLoading) LoadingScreen() else ErrorDisplay()
             is TripUiState.Success -> if (uiState.journeys.isNotEmpty()) {
                 TripList(
                     model = model,
                     state = state,
+                    isPreview = isPreview,
                     journeys = uiState.journeys,
                     onSelectTrip = onSelectTrip,
                     onViewTrip = onViewTrip
                 )
-            } else {
+            } else if (model.isLoading) {
                 LoadingScreen()
+            } else if (model.hasError()) {
+                if (model.hasError()) {
+                    ErrorDisplay()
+                }
+            } else {
+                CenterColumn {
+                    Text(text = "No trips found 🤷")
+                }
             }
         }
     }
@@ -59,6 +75,7 @@ fun TripListScreen(
 fun TripList(
     model: TripViewModelInterface,
     journeys: List<TripPlannerJourney>,
+    isPreview: Boolean,
     onSelectTrip: (trip: TripPlannerJourney?) -> Unit,
     onViewTrip: (trip: TripPlannerJourney) -> Unit,
     state: ScalingLazyListState
@@ -78,6 +95,7 @@ fun TripList(
             .background(MaterialTheme.colors.background),
         verticalArrangement = Arrangement.spacedBy(4.dp, alignment = Alignment.CenterVertically),
         state = state,
+        isPreview = isPreview
     ) {
         if (savedTrip != null) {
             item(key = "trip_list_clear") {
@@ -164,9 +182,10 @@ fun TripListChip(
                 Row(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (model.isError == null) {
-                        RealtimeStatusIndicator(color = departTimeInfo.color.bg)
-                    }
+                    RealtimeStatusIndicator(
+                        color = departTimeInfo.color.bg,
+                        isError = model.hasError()
+                    )
                     Text(
                         text = getRelativeTimeString(
                             journey.getDepartureEst(),
@@ -261,8 +280,9 @@ private fun TripIconRow(
 @Composable
 private fun TripListPreview() {
     TripListScreen(
+        isPreview = true,
         model = MockTripViewModel(
-            TripUiState.Success(getTripPlannerResponseExample())
+            tripListState = TripUiState.Success(getTripPlannerResponseExample())
         ),
         onSelectTrip = { },
         onViewTrip = { },
@@ -274,10 +294,41 @@ private fun TripListPreview() {
 @Composable
 private fun TripListNoLivePreview() {
     TripListScreen(
+        isPreview = true,
         model = MockTripViewModel(
-            TripUiState.Success(getTripPlannerResponseExample()),
-            isError = Exception("Test"),
+            tripListState = TripUiState.Success(getTripPlannerResponseExample()),
+            error = Exception("Test"),
             savedTrip = MockSavedTripPlannerJourney("122V.959.133.12.A.8.74118085")
+        ),
+        onSelectTrip = { },
+        onViewTrip = { },
+        state = rememberScalingLazyListState()
+    )
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun LoadingPreview() {
+    TripListScreen(
+        isPreview = true,
+        model = MockTripViewModel(
+            tripListState = TripUiState.Initial,
+        ),
+        onSelectTrip = { },
+        onViewTrip = { },
+        state = rememberScalingLazyListState()
+    )
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun ErrorPreview() {
+    TripListScreen(
+        isPreview = true,
+        model = MockTripViewModel(
+            tripListState = TripUiState.Initial,
+            isLoading = false,
+            error = Exception("Test")
         ),
         onSelectTrip = { },
         onViewTrip = { },

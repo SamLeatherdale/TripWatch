@@ -46,7 +46,7 @@ private val allIcons = listOf(
     WatchOff
 )
 
-@Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 private fun Icons() {
     val size = 12

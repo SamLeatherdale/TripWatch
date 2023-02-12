@@ -25,12 +25,14 @@ fun AlertListScreen(
     modifier: Modifier = Modifier,
     leg: TripPlannerLeg,
     onViewAlert: (alert: TripPlannerAlert) -> Unit,
-    state: ScalingLazyListState
+    state: ScalingLazyListState,
+    isPreview: Boolean = false,
 ) {
     val alerts = leg.getAlerts()
 
     AppTheme {
         ScalingLazyColumnWithRotary(
+            isPreview = isPreview,
             modifier = modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colors.background),
@@ -55,13 +57,15 @@ fun AlertListScreen(
 fun AlertDetailsScreen(
     state: ScalingLazyListState,
     alert: TripPlannerAlert,
+    isPreview: Boolean = false,
 ) {
-    val infoLink = alert.infoLinks.first()
+    val infoLink = alert.getInfo()
     val parsed = Html.fromHtml(infoLink.content, Html.FROM_HTML_SEPARATOR_LINE_BREAK_PARAGRAPH)
     val paragraphs = parsed.toString().split(Regex("\n[\n\\s]*"))
 
     AppTheme {
         ScalingLazyColumnWithRotary(
+            isPreview = isPreview,
             snap = false,
             modifier = Modifier
                 .fillMaxSize()
@@ -112,7 +116,7 @@ private fun AlertChip(
     alert: TripPlannerAlert,
     onViewAlert: () -> Unit,
 ) {
-    val infoLink = alert.infoLinks.first()
+    val infoLink = alert.getInfo()
     val iconModifier = Modifier
         .padding(top = 1.dp, end = 4.dp)
         .size(14.dp)
@@ -150,14 +154,12 @@ private fun AlertListPreview() {
     )
     val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
     val leg = trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
-    Box(
-        modifier = Modifier.offset(y = 30.dp)
-    ) {
-        AlertChip(
-            alert = leg.getAlerts().first(),
-            onViewAlert = {}
-        )
-    }
+    AlertListScreen(
+        isPreview = true,
+        leg = leg,
+        onViewAlert = {},
+        state = rememberScalingLazyListState()
+    )
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
@@ -168,12 +170,9 @@ private fun AlertDetailsPreview() {
     )
     val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
     val leg = trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
-    Box(
-        modifier = Modifier.offset(y = 30.dp)
-    ) {
-        AlertDetailsScreen(
-            state = rememberScalingLazyListState(),
-            alert = leg.getAlerts().first(),
-        )
-    }
+    AlertDetailsScreen(
+        isPreview = true,
+        state = rememberScalingLazyListState(),
+        alert = leg.getAlerts().first(),
+    )
 }

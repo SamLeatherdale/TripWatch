@@ -20,9 +20,10 @@ import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 
 @Composable
 fun ModeSelectionScreen(
-    state: ScalingLazyListState = rememberScalingLazyListState(),
+    state: ScalingLazyListState,
     excludedModes: Set<String>,
-    onChange: (value: TransportMode, on: Boolean) -> Unit
+    onChange: (value: TransportMode, on: Boolean) -> Unit,
+    isPreview: Boolean = false,
 ) {
     val modes = listOf(
         TransportMode.TRAIN,
@@ -35,6 +36,7 @@ fun ModeSelectionScreen(
 
         )
     ScalingLazyColumnWithRotary(
+        isPreview = isPreview,
         modifier = Modifier
             .fillMaxSize()
             .background(color = MaterialTheme.colors.background),
@@ -100,13 +102,15 @@ fun ModeSelectionChip(
     )
 }
 
-@Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
-fun ModeSelectionPreview() {
+private fun ModeSelectionPreview() {
     AppTheme {
         ModeSelectionScreen(
-            excludedModes = setOf()
-        ) { _, _ -> }
+            isPreview = true,
+            state = rememberScalingLazyListState(),
+            excludedModes = setOf(),
+            onChange = { _, _ -> }
+        )
     }
-
 }

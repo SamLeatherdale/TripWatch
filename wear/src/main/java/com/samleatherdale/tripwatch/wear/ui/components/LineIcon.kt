@@ -24,7 +24,7 @@ import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
 @Composable
 fun TransportIcon(transport: TripPlannerTransportation, letterOnly: Boolean = false) {
     val mode = getTransportMode(transport)
-    val text = if (letterOnly && mode != null) mode.letter else transport.resolveName()
+    val text = if (letterOnly && mode != null) mode.letter else transport.getLineName()
     TransportIcon(
         color = getLineColor(transport),
         text = if (letterOnly) text.substring(0, 1) else text,
@@ -74,9 +74,9 @@ fun TransportIcon(
     }
 }
 
-@Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
-fun TransportIconPreview() {
+private fun TransportIconPreview() {
     CenterColumn {
         TransportMode.values().forEach { _ ->
             CenterRow {

@@ -41,7 +41,7 @@ interface TripViewModelInterface {
     var tripListState: TripUiState
     var tripTrackState: TripUiState
     var isLoading: Boolean
-    var isError: Exception?
+    var error: Exception?
     var lastRefresh: LocalDateTime?
     var originName: String
     var destinationName: String
@@ -52,6 +52,7 @@ interface TripViewModelInterface {
     fun reverseTrip()
     fun toggleIsNavigation()
     fun selectTrip(trip: TripPlannerJourney?)
+    fun hasError() = error != null
 
     fun getTripById(id: String): TripPlannerJourney? {
         for (tripList in listOf(tripListState, tripTrackState)) {
@@ -83,7 +84,7 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
     override var tripListState: TripUiState by mutableStateOf(TripUiState.Initial)
     override var tripTrackState: TripUiState by mutableStateOf(TripUiState.Initial)
     override var isLoading: Boolean by mutableStateOf(true)
-    override var isError: Exception? by mutableStateOf(null)
+    override var error: Exception? by mutableStateOf(null)
     override var lastRefresh: LocalDateTime? by mutableStateOf(null)
     override var originName: String by mutableStateOf(preferences.getOriginName())
     private var originId: String by mutableStateOf(preferences.getOriginId())
@@ -126,13 +127,13 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
                         )
                     )
                 }
-                isError = null
+                error = null
             } catch (e: IOException) {
                 Log.e(TAG, e.toString())
-                isError = e
+                error = e
             } catch (e: HttpException) {
                 Log.e(TAG, e.toString())
-                isError = e
+                error = e
             } catch (e: CancellationException) {
                 Log.v(TAG, "getTrips cancelled")
                 throw e
@@ -244,7 +245,7 @@ class MockTripViewModel(
     override var tripListState: TripUiState,
     override var tripTrackState: TripUiState = tripListState,
     override var isLoading: Boolean = tripListState == TripUiState.Initial,
-    override var isError: Exception? = null,
+    override var error: Exception? = null,
     override var lastRefresh: LocalDateTime? = LocalDateTime.now(),
     override var originName: String = DEFAULT_ORIGIN_NAME,
     override var destinationName: String = DEFAULT_DESTINATION_NAME,

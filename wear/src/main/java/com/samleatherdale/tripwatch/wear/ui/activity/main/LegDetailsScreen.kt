@@ -1,29 +1,28 @@
 package com.samleatherdale.tripwatch.wear.ui.activity.main
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.*
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material.*
 import com.samleatherdale.tripwatch.common.icons.PinLocation
 import com.samleatherdale.tripwatch.common.icons.Train
 import com.samleatherdale.tripwatch.common.icons.TripTime
-import com.samleatherdale.tripwatch.common.model.TripPlannerLeg
-import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
-import com.samleatherdale.tripwatch.common.model.parseTripId
+import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
-import com.samleatherdale.tripwatch.wear.ui.components.InfoItem
-import com.samleatherdale.tripwatch.wear.ui.components.InfoItemChip
-import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
+import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 
 @Composable
@@ -32,12 +31,17 @@ fun LegDetailsScreen(
     leg: TripPlannerLeg,
     onViewStops: () -> Unit,
     onViewAlerts: () -> Unit,
-    state: ScalingLazyListState
+    state: ScalingLazyListState,
+    isPreview: Boolean = false,
 ) {
     val iconModifier = Modifier.size(24.dp)
+    val alerts = leg.getAlerts()
+    val transport = leg.transportation
+    val isWalk = transport.getTransportMode() == TransportMode.WALK
 
     AppTheme {
         ScalingLazyColumnWithRotary(
+            isPreview = isPreview,
             modifier = modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colors.background),
@@ -48,10 +52,29 @@ fun LegDetailsScreen(
             state = state,
         ) {
             item {
+                CenterColumn {
+                    transport.getLongName().forEachIndexed { index, text ->
+                        CenterRow {
+                            if (index == 0) {
+                                LineIconWithName(
+                                    name = text,
+                                    transport = transport
+                                )
+                            } else {
+                                Text(
+                                    text = text,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            item {
                 Chip(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = onViewStops,
-                    label = { Text(text = "View stops") },
+                    label = { Text(text = "View ${if (isWalk) "route" else "stops"}") },
                     icon = {
                         Icon(
                             modifier = iconModifier,
@@ -61,19 +84,29 @@ fun LegDetailsScreen(
                     }
                 )
             }
-            item {
-                Chip(
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = onViewAlerts,
-                    label = { Text(text = "View alerts") },
-                    icon = {
-                        Icon(
-                            modifier = iconModifier,
-                            imageVector = Icons.Default.Warning,
-                            contentDescription = "Alerts"
-                        )
-                    }
-                )
+            if (alerts.isNotEmpty()) {
+                item {
+                    Chip(
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = onViewAlerts,
+                        label = {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(text = "View alerts")
+                                Badge(fgColor = Color.Black, text = alerts.size.toString())
+                            }
+                        },
+                        icon = {
+                            Icon(
+                                modifier = iconModifier,
+                                imageVector = Icons.Default.Warning,
+                                contentDescription = "Alerts"
+                            )
+                        }
+                    )
+                }
             }
             item {
                 Text(text = "Info")
@@ -108,6 +141,42 @@ fun LegDetailsScreen(
     }
 }
 
+@Composable
+fun LineIconWithName(
+    name: String,
+    transport: TripPlannerTransportation
+) {
+    if (name.isEmpty()) {
+        TransportIcon(transport = transport)
+        return
+    }
+    val lineId = "[LINE]"
+    val line = transport.getLineName()
+    Text(
+        textAlign = TextAlign.Center,
+        text = buildAnnotatedString {
+            appendInlineContent(lineId)
+            append(
+                AnnotatedString(
+                    text = name,
+                    spanStyle = SpanStyle(Color.White)
+                )
+            )
+        },
+        inlineContent = mapOf(
+            lineId to InlineTextContent(
+                Placeholder(
+                    height = 18.sp,
+                    width = (16 + 3 * line.length).sp,
+                    placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
+                )
+            ) {
+                TransportIcon(transport = transport)
+            }
+        ),
+    )
+}
+
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 private fun LegDetailsPreview() {
@@ -117,6 +186,7 @@ private fun LegDetailsPreview() {
     val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
     val leg = trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
     LegDetailsScreen(
+        isPreview = true,
         leg = leg,
         onViewStops = { },
         onViewAlerts = { },

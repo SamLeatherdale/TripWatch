@@ -25,19 +25,19 @@ import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
 import com.samleatherdale.tripwatch.wear.ui.util.RelativeTimeInfo
 import com.samleatherdale.tripwatch.wear.ui.util.getRelativeTimeInfo
+import kotlinx.coroutines.delay
 
 @Composable
 fun StopDetailsScreen(
     modifier: Modifier = Modifier,
     model: TripViewModelInterface,
     leg: TripPlannerLeg,
-    state: ScalingLazyListState
+    state: ScalingLazyListState,
+    isPreview: Boolean = false,
 ) {
-    var staticListItemCount = 0
+    val staticListItemCount = 2
     val keyLabel = "stop_label"
-    staticListItemCount++
     val keyBtnJump = "stop_btn_jump"
-    staticListItemCount++
 
     val stops = leg.getStops()
 
@@ -47,21 +47,24 @@ fun StopDetailsScreen(
     }
 
     var selectedItem by remember { mutableStateOf(getCurrentStopIndex()) }
+    var animationCount by remember { mutableStateOf(0) }
     val iconModifier = Modifier.size(24.dp)
 
-    LaunchedEffect(key1 = selectedItem) {
-        if (selectedItem >= 0) {
-            state.animateScrollToItem(staticListItemCount + selectedItem)
+    LaunchedEffect(key1 = animationCount) {
+        if (animationCount == 0) {
+            delay(250)
         }
+        state.animateScrollToItem(staticListItemCount + selectedItem)
     }
 
     fun scrollToCurrentItem() {
-        selectedItem = -1 // Reset it so we can animate again
         selectedItem = getCurrentStopIndex()
+        animationCount++
     }
 
     AppTheme {
         ScalingLazyColumnWithRotary(
+            isPreview = isPreview,
             modifier = modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colors.background),
@@ -86,7 +89,7 @@ fun StopDetailsScreen(
                             contentDescription = "Jump to current"
                         )
                     },
-                    label = { Text(text = "Jump to current stop") },
+                    label = { Text(text = "Jump to current") },
                 )
             }
             items(stops.size) { idx ->
@@ -189,8 +192,11 @@ private fun RealtimeRow(
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (model.isError == null && isRealtime) {
-            RealtimeStatusIndicator(color = departTimeInfo.color.bg)
+        if (isRealtime) {
+            RealtimeStatusIndicator(
+                color = departTimeInfo.color.bg,
+                isError = model.hasError()
+            )
         }
         Text(
             text = "${departTimeInfo.relTime} / ${departTimeInfo.absTime}",
@@ -207,14 +213,27 @@ private fun LegDetailsPreview() {
     )
     val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
     val leg = trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
-    Box(
-        modifier = Modifier.offset(y = 30.dp)
-    ) {
-        StopChip(
-            model = model,
-            leg = leg,
-            stop = leg.stopSequence[0],
-            stopType = StopType.ORIGIN
-        )
-    }
+    StopDetailsScreen(
+        isPreview = true,
+        model = model,
+        leg = leg,
+        state = rememberScalingLazyListState()
+    )
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun LegDetailsErrorPreview() {
+    val model = MockTripViewModel(
+        TripUiState.Success(getTripPlannerResponseExample()),
+        error = Exception("No data!")
+    )
+    val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
+    val leg = trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
+    StopDetailsScreen(
+        isPreview = true,
+        model = model,
+        leg = leg,
+        state = rememberScalingLazyListState()
+    )
 }

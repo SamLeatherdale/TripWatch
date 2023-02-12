@@ -406,9 +406,9 @@ private fun menuNameAndCallback(
 data class MenuItem(val name: String, val clickHandler: () -> Unit)
 
 
-@Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
-fun LandingScreenPreview() {
+private fun LandingScreenPreview() {
     val navController = rememberSwipeDismissableNavController()
     AppTheme {
         LandingScreen(

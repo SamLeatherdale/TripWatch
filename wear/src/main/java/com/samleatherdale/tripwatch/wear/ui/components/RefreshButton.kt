@@ -45,25 +45,25 @@ fun RefreshButton(
     }
 }
 
-@Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
-fun DefaultPreview() {
+private fun DefaultPreview() {
     AppTheme {
         RefreshButton(retryAction = { }, isError = false, isLoading = false)
     }
 }
 
-@Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
-fun LoadingPreview() {
+private fun LoadingPreview() {
     AppTheme {
         RefreshButton(retryAction = { }, isError = false, isLoading = true)
     }
 }
 
-@Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
-fun ErrorPreview() {
+private fun ErrorPreview() {
     AppTheme {
         RefreshButton(retryAction = { }, isError = true, isLoading = false)
     }

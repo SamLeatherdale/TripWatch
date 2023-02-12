@@ -32,10 +32,12 @@ fun TripDetailsScreen(
     trip: TripPlannerJourney,
     onSelectTrip: (trip: TripPlannerJourney?) -> Unit,
     onViewLeg: (leg: TripPlannerLeg) -> Unit,
-    state: ScalingLazyListState
+    state: ScalingLazyListState,
+    isPreview: Boolean = false,
 ) {
     AppTheme {
         ScalingLazyColumnWithRotary(
+            isPreview = isPreview,
             modifier = modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colors.background),
@@ -159,7 +161,7 @@ private fun TripSegment(
         appName = {
             Text(
                 text = transport.operator?.name ?: transport.number
-                ?: transport.resolveName()
+                ?: transport.getLineName()
             )
         },
         time = {
@@ -223,7 +225,8 @@ private fun RealtimeRow(
     ) {
         RealtimeStatusIndicator(
             color = departTimeInfo.color.bg,
-            visible = model.isError == null && isRealtime
+            isRealtime = isRealtime,
+            isError = model.hasError()
         )
         Text(
             text = "${dateTimeFormatter.format(leg.getDepartureEst())} - ${
@@ -243,16 +246,12 @@ private fun TripDetailsPreview() {
         TripUiState.Success(getTripPlannerResponseExample())
     )
     val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
-    val leg = trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
-    Box(
-        modifier = Modifier.offset(y = 30.dp)
-    ) {
-        TripSegment(
-            model = model,
-            leg = leg,
-            onViewLeg = {},
-            isFirst = leg.isFirst,
-            isLast = leg.isLast,
-        )
-    }
+    TripDetailsScreen(
+        isPreview = true,
+        model = model,
+        trip = trip,
+        onSelectTrip = {},
+        onViewLeg = {},
+        state = rememberScalingLazyListState()
+    )
 }

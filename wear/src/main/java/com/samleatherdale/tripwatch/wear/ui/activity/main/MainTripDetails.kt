@@ -103,7 +103,7 @@ fun mainTripDetails(
 
     StopInfo(info = fromInfo, isNavigation = model.isNavigation)
     NextEventTime(
-        isError = model.isError != null,
+        isError = model.hasError(),
         isArrival = onFinalLeg,
         departureEst = timeEst,
         departurePlanned = timePlan

@@ -31,7 +31,23 @@ fun mockJourneys(
                 ),
                 transportation = it.transportation.copy(
                     disassembledName = lines[idx]
-                )
+                ),
+                stopSequence = it.stopSequence.mapIndexed { index, stop ->
+                    stop.copy(
+                        arrivalTimePlanned = if (!stop.arrivalTimePlanned.isNullOrEmpty()) {
+                            now.plusMinutes(departPlanned + index * 3).toString()
+                        } else null,
+                        arrivalTimeEstimated = if (!stop.arrivalTimeEstimated.isNullOrEmpty()) {
+                            now.plusMinutes(departPlanned + index * 4).toString()
+                        } else null,
+                        departureTimePlanned = if (!stop.departureTimePlanned.isNullOrEmpty()) {
+                            now.plusMinutes(departPlanned + index * 3).toString()
+                        } else null,
+                        departureTimeEstimated = if (!stop.departureTimeEstimated.isNullOrEmpty()) {
+                            now.plusMinutes(departPlanned + index * 4).toString()
+                        } else null,
+                    )
+                }
             )
         }
         if (idx == 1) {

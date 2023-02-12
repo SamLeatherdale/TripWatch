@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -33,7 +32,7 @@ import com.samleatherdale.tripwatch.common.icons.LocationOff
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
 import com.samleatherdale.tripwatch.common.model.getStopFinderResponseExample
-import com.samleatherdale.tripwatch.wear.R
+import com.samleatherdale.tripwatch.wear.ui.components.ErrorStack
 import com.samleatherdale.tripwatch.wear.ui.components.LoadingSpinner
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
@@ -42,7 +41,7 @@ import com.samleatherdale.tripwatch.wear.ui.theme.getStationColor
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun StopSelectionScreen(
-    state: ScalingLazyListState = rememberScalingLazyListState(),
+    state: ScalingLazyListState,
     label: String,
     value: String,
     onValueChange: (value: String) -> Unit,
@@ -174,10 +173,7 @@ fun StopSelectionScreen(
                 }
             is StopFinderState.Error ->
                 item(key = "stop_results_error") {
-                    Text(
-                        text = stopFinderState.e.message ?: stringResource(R.string.loading_failed),
-                        color = MaterialTheme.colors.error
-                    )
+                    ErrorStack()
                 }
         }
     }
@@ -205,9 +201,9 @@ fun StopItem(
     )
 }
 
-@Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
-fun StopSelectionPreviewEmpty() {
+private fun StopSelectionPreviewEmpty() {
     AppTheme {
         StopSelectionScreen(
             state = rememberScalingLazyListState(),
@@ -224,27 +220,9 @@ fun StopSelectionPreviewEmpty() {
 
 }
 
-@Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
-fun StopSelectionPreviewLoading() {
-    AppTheme {
-        StopSelectionScreen(
-            state = rememberScalingLazyListState(),
-            model = MockSettingsViewModel(
-                StopFinderState.Loading
-            ),
-            label = "Origin",
-            onSelect = { },
-            onValueChange = { },
-            onValueEnter = { },
-            value = "",
-        )
-    }
-}
-
-@Preview(device = Devices.WEAR_OS_LARGE_ROUND, showSystemUi = true)
-@Composable
-fun StopSelectionPreviewResults() {
+private fun StopSelectionPreviewResults() {
     AppTheme {
         StopSelectionScreen(
             state = rememberScalingLazyListState(),
@@ -260,6 +238,44 @@ fun StopSelectionPreviewResults() {
             onValueChange = { },
             onValueEnter = { },
             value = "Parra",
+        )
+    }
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun StopSelectionPreviewLoading() {
+    AppTheme {
+        StopSelectionScreen(
+            state = rememberScalingLazyListState(
+                initialCenterItemIndex = 2
+            ),
+            model = MockSettingsViewModel(
+                StopFinderState.Loading
+            ),
+            label = "Origin",
+            onSelect = { },
+            onValueChange = { },
+            onValueEnter = { },
+            value = "",
+        )
+    }
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun StopSelectionPreviewError() {
+    AppTheme {
+        StopSelectionScreen(
+            state = rememberScalingLazyListState(),
+            model = MockSettingsViewModel(
+                StopFinderState.Error(Exception("Oh no!"))
+            ),
+            label = "Origin",
+            onSelect = { },
+            onValueChange = { },
+            onValueEnter = { },
+            value = "",
         )
     }
 }

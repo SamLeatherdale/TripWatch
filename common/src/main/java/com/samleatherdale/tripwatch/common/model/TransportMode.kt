@@ -37,7 +37,7 @@ fun getTransportMode(transport: TripPlannerTransportation): TransportMode? {
     if (transport.mode != null) {
         return transport.mode
     }
-    if (transport.resolveName() == TransportMode.WALK.niceName) {
+    if (transport.getLineName() == TransportMode.WALK.niceName) {
         return TransportMode.WALK
     }
     val name = transport.disassembledName

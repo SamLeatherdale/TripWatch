@@ -18,8 +18,9 @@ import kotlinx.coroutines.*
 @OptIn(ExperimentalHorologistComposeLayoutApi::class)
 @Composable
 fun ScalingLazyColumnWithRotary(
+    state: ScalingLazyListState,
     modifier: Modifier = Modifier,
-    state: ScalingLazyListState = rememberScalingLazyListState(),
+    isPreview: Boolean = false,
     focusRequester: FocusRequester = rememberActiveFocusRequester(),
     scalingParams: ScalingParams = ScalingLazyColumnDefaults.scalingParams(),
     reverseLayout: Boolean = false,
@@ -46,7 +47,7 @@ fun ScalingLazyColumnWithRotary(
         flingBehavior = flingBehavior,
         horizontalAlignment = horizontalAlignment,
         verticalArrangement = verticalArrangement,
-        autoCentering = autoCentering,
+        autoCentering = if (isPreview) null else autoCentering,
         content = content
     )
     LaunchedEffect(Unit) {
