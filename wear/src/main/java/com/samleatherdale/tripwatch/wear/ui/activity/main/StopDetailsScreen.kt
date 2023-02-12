@@ -79,7 +79,6 @@ fun StopDetailsScreen(
             }
             item(key = keyBtnJump) {
                 CompactChip(
-                    modifier = Modifier.fillMaxWidth(),
                     onClick = { scrollToCurrentItem() },
                     colors = ChipDefaults.secondaryChipColors(),
                     icon = {

@@ -6,6 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -14,6 +16,7 @@ import androidx.wear.compose.material.*
 import com.samleatherdale.tripwatch.common.icons.*
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.util.formatStationName
+import com.samleatherdale.tripwatch.common.util.getPlatformName
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
@@ -144,68 +147,91 @@ private fun TripSegment(
     val departTimeInfo =
         getRelativeTimeInfo(leg.getDepartureEst(), leg.getDeparturePlanned())
 
-    val iconModifier = Modifier
-        .padding(top = 4.dp, end = 2.dp)
-        .size(14.dp)
+
     val bgColor = getLineColor(transport)
     val hasDetailsView = leg.getStops().isNotEmpty()
-    AppCard(
-        onClick = {
-            if (hasDetailsView) {
-                onViewLeg(leg)
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val maximumWidth = maxWidth
+        AppCard(
+            onClick = {
+                if (hasDetailsView) {
+                    onViewLeg(leg)
+                }
+            },
+            appImage = {
+                TransportIcon(transport = transport)
+            },
+            appName = {
+                Text(
+                    modifier = Modifier.widthIn(max = maximumWidth - 80.dp),
+                    text = transport.operator?.name ?: transport.number
+                    ?: transport.getLineName()
+                )
+            },
+            time = {
+                if (hasDetailsView) {
+                    Icon(
+                        imageVector = ChevronRight,
+                        contentDescription = "Show details",
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            },
+            backgroundPainter = CardDefaults.cardBackgroundPainter(
+                startBackgroundColor = bgColor,
+            ),
+            contentColor = Color.White,
+            title = {
+                Column {
+                    StationPlatformRow(
+                        name = leg.getFromName(),
+                        icon = if (isFirst) LineStart else Change
+                    )
+                    StationPlatformRow(
+                        name = leg.getToName(),
+                        icon = if (isLast) LineEnd else Change
+                    )
+                }
             }
-        },
-        appImage = {
-            TransportIcon(transport = transport)
-        },
-        appName = {
-            Text(
-                text = transport.operator?.name ?: transport.number
-                ?: transport.getLineName()
+        ) {
+            RealtimeRow(
+                model = model,
+                leg = leg,
+                departTimeInfo = departTimeInfo,
+                isRealtime = getTransportMode(transport) != TransportMode.WALK
             )
-        },
-        time = {
-            if (hasDetailsView) {
-                Icon(
-                    imageVector = ChevronRight,
-                    contentDescription = "Show details",
-                    modifier = Modifier.size(18.dp)
+        }
+    }
+}
+
+@Composable
+private fun StationPlatformRow(
+    name: String,
+    icon: ImageVector
+) {
+    val platform = getPlatformName(name)
+    val station = formatStationName(name, platform.isNotEmpty())
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = icon.name,
+            modifier = Modifier
+                .padding(end = 2.dp)
+                .size(14.dp)
+        )
+        Text(text = station)
+        if (platform.isNotEmpty()) {
+            Box(modifier = Modifier.padding(start = 4.dp, top = 2.dp)) {
+                TransportIcon(
+                    color = Color.Transparent,
+                    text = platform,
+                    shape = RectangleShape,
                 )
             }
-        },
-        backgroundPainter = CardDefaults.cardBackgroundPainter(
-            startBackgroundColor = bgColor,
-        ),
-        contentColor = Color.White,
-        title = {
-            Column {
-                Row {
-                    val icon = if (isFirst) LineStart else Change
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = icon.name,
-                        modifier = iconModifier
-                    )
-                    Text(text = formatStationName(leg.getFromName()))
-                }
-                Row {
-                    val icon = if (isLast) LineEnd else Change
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = icon.name,
-                        modifier = iconModifier
-                    )
-                    Text(text = formatStationName(leg.getToName()))
-                }
-            }
         }
-    ) {
-        RealtimeRow(
-            model = model,
-            leg = leg,
-            departTimeInfo = departTimeInfo,
-            isRealtime = getTransportMode(transport) != TransportMode.WALK
-        )
     }
 }
 

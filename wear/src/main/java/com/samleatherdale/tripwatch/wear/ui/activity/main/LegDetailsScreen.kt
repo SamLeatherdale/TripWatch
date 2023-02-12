@@ -37,6 +37,7 @@ fun LegDetailsScreen(
     val iconModifier = Modifier.size(24.dp)
     val alerts = leg.getAlerts()
     val transport = leg.transportation
+    val transportLongName = transport.getLongName()
     val isWalk = transport.getTransportMode() == TransportMode.WALK
 
     AppTheme {
@@ -51,22 +52,18 @@ fun LegDetailsScreen(
             ),
             state = state,
         ) {
-            item {
-                CenterColumn {
-                    transport.getLongName().forEachIndexed { index, text ->
-                        CenterRow {
-                            if (index == 0) {
-                                LineIconWithName(
-                                    name = text,
-                                    transport = transport
-                                )
-                            } else {
-                                Text(
-                                    text = text,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                        }
+            itemsIndexed(transportLongName) { index, text ->
+                CenterRow {
+                    if (index == 0) {
+                        LineIconWithName(
+                            name = text,
+                            transport = transport
+                        )
+                    } else {
+                        Text(
+                            text = text,
+                            textAlign = TextAlign.Center
+                        )
                     }
                 }
             }
