@@ -88,13 +88,16 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
     override var isLoading: Boolean by mutableStateOf(true)
     override var error: Exception? by mutableStateOf(null)
     override var lastRefresh: LocalDateTime? by mutableStateOf(null)
+
     override var originName: String by mutableStateOf(preferences.getOriginName())
     private var originId: String by mutableStateOf(preferences.getOriginId())
     override var destinationName: String by mutableStateOf(preferences.getDestinationName())
     private var destinationId: String by mutableStateOf(preferences.getDestinationId())
+
     override var scheduledTrip: ScheduledTripSettings? by mutableStateOf(preferences.getScheduledTrip())
     override var savedTrip: SavedTripPlannerJourney? by mutableStateOf(preferences.getSelectedTrip())
     override var isNavigation: Boolean by mutableStateOf(preferences.getIsNavigation())
+    
     override val testOverrideNavTime: ZonedDateTime? = null
     private val handler = Handler(Looper.getMainLooper())
     private val runnable = Runnable {
