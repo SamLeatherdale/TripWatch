@@ -1,17 +1,192 @@
 package com.samleatherdale.tripwatch.wear.ui.activity.settings
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import androidx.wear.compose.material.*
+import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
+import com.google.android.horologist.composables.DatePicker
 import com.google.android.horologist.composables.TimePickerWith12HourClock
+import com.samleatherdale.tripwatch.common.icons.Schedule
+import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
+import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
+import java.time.LocalDate
 import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 @Composable
 fun DateTimeScreen(
+    navController: NavController,
+    state: ScalingLazyListState,
+    scheduledTrip: ScheduledTripSettings?,
+    isPreview: Boolean = false,
+    onChange: (settings: ScheduledTripSettings) -> Unit
+) {
+    fun getSettings(): ScheduledTripSettings {
+        return scheduledTrip ?: ScheduledTripSettings()
+    }
+
+    val chipModifier = Modifier.fillMaxWidth()
+    val isActive = scheduledTrip?.isActive == true
+
+    ScalingLazyColumnWithRotary(
+        isPreview = isPreview,
+        modifier = Modifier
+            .fillMaxSize()
+            .background(color = MaterialTheme.colors.background),
+        verticalArrangement = Arrangement.spacedBy(
+            4.dp,
+            alignment = Alignment.CenterVertically
+        ),
+        state = state
+    ) {
+        item(key = "settings_schedule_onoff") {
+            ToggleChip(
+                modifier = chipModifier,
+                checked = isActive,
+                onCheckedChange = {
+                    var settings = getSettings().copy(isActive = it)
+                    val date = settings.date
+                    if (it && date != null && date < LocalDate.now().minusDays(2)) {
+                        settings = settings.copy(date = null)
+                    }
+                    onChange(settings)
+                },
+                label = { Text(text = "Enable schedule") },
+                toggleControl = {
+                    Icon(
+                        imageVector = ToggleChipDefaults.switchIcon(
+                            checked = isActive
+                        ),
+                        contentDescription = if (isActive) "On" else "Off"
+                    )
+                }
+            )
+        }
+        item(key = "settings_schedule_time") {
+            Chip(
+                modifier = chipModifier,
+                onClick = { navController.navigate(route = SettingsScreenRoute.ScheduleTime.route) },
+                enabled = isActive,
+                label = {
+                    Text(text = "Set time")
+                },
+                secondaryLabel = if (scheduledTrip?.time != null) {
+                    {
+                        Text(
+                            text = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+                                .format(scheduledTrip.time)
+                        )
+
+                    }
+                } else null,
+                icon = {
+                    Icon(
+                        imageVector = Schedule,
+                        contentDescription = "Set time",
+                        modifier = iconModifier
+                    )
+                }
+            )
+        }
+        item(key = "settings_schedule_date") {
+            Chip(
+                modifier = chipModifier,
+                onClick = { navController.navigate(route = SettingsScreenRoute.ScheduleDate.route) },
+                enabled = isActive,
+                label = {
+                    Text(text = "Set date")
+                },
+                secondaryLabel = if (scheduledTrip?.date != null) {
+                    {
+                        Text(
+                            text = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
+                                .format(scheduledTrip.date)
+                        )
+                    }
+                } else null,
+                icon = {
+                    Icon(
+                        imageVector = Icons.Default.DateRange,
+                        contentDescription = "Set date",
+                        modifier = iconModifier
+                    )
+                }
+            )
+        }
+        val isDeparture = scheduledTrip?.isDeparture == true
+        item(key = "settings_schedule_departure") {
+            ToggleChip(
+                modifier = chipModifier,
+                checked = isDeparture,
+                enabled = isActive,
+                onCheckedChange = {
+                    if (it) {
+                        onChange(getSettings().copy(isDeparture = true))
+                    }
+                },
+                label = { Text(text = "Departure") },
+                toggleControl = {
+                    Icon(
+                        imageVector = ToggleChipDefaults.radioIcon(
+                            checked = isDeparture
+                        ),
+                        contentDescription = "Departure"
+                    )
+                }
+            )
+        }
+        item(key = "settings_schedule_arrival") {
+            ToggleChip(
+                modifier = chipModifier,
+                checked = !isDeparture,
+                enabled = isActive,
+                onCheckedChange = {
+                    if (it) {
+                        onChange(getSettings().copy(isDeparture = false))
+                    }
+                },
+                label = { Text(text = "Arrival") },
+                toggleControl = {
+                    Icon(
+                        imageVector = ToggleChipDefaults.radioIcon(
+                            checked = !isDeparture
+                        ),
+                        contentDescription = "Arrival"
+                    )
+                }
+            )
+        }
+    }
+}
+
+@Composable
+fun ScheduleDateScreen(
+    onChange: (dateTime: LocalDate) -> Unit,
+    date: LocalDate?
+) {
+    DatePicker(
+        modifier = Modifier.padding(top = 4.dp),
+        onDateConfirm = onChange,
+        date = date ?: LocalDate.now()
+    )
+}
+
+@Composable
+fun ScheduleTimeScreen(
     onChange: (dateTime: LocalTime) -> Unit,
     time: LocalTime?
 ) {
@@ -24,9 +199,51 @@ fun DateTimeScreen(
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
-private fun DateTimePreview() {
+private fun DateTimeScreenActivePreview() {
     AppTheme {
         DateTimeScreen(
+            onChange = {},
+            navController = rememberSwipeDismissableNavController(),
+            state = rememberScalingLazyListState(),
+            scheduledTrip = ScheduledTripSettings(
+                date = LocalDate.now(),
+                time = LocalTime.now()
+            ),
+            isPreview = true,
+        )
+    }
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun DateTimeScreenInactivePreview() {
+    AppTheme {
+        DateTimeScreen(
+            onChange = {},
+            navController = rememberSwipeDismissableNavController(),
+            state = rememberScalingLazyListState(),
+            scheduledTrip = null,
+            isPreview = true
+        )
+    }
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun ScheduleDatePreview() {
+    AppTheme {
+        ScheduleDateScreen(
+            onChange = { },
+            date = null
+        )
+    }
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun ScheduleTimePreview() {
+    AppTheme {
+        ScheduleTimeScreen(
             onChange = { },
             time = null
         )

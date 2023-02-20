@@ -22,6 +22,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import retrofit2.HttpException
 import java.io.IOException
+import java.time.LocalDate
 import java.time.LocalTime
 import java.util.*
 
@@ -43,13 +44,23 @@ interface SettingsViewModelInterface {
     var destinationStopId: String
     var destinationStopName: String
     var excludedModes: Set<String>
-    var plannerTime: LocalTime?
+    var scheduledTrip: ScheduledTripSettings?
     var recentStops: List<GenericStopFinderLocation>
     var permissionDenied: Boolean
     val checkGps: () -> Boolean
-    fun reverseTrip()
-    fun initGetStopsByLocation()
-    fun setPlannedTime(time: LocalTime?)
+    fun reverseTrip() {}
+    fun initGetStopsByLocation() {}
+    fun setScheduledTime(time: LocalTime) {
+        val settings = scheduledTrip ?: ScheduledTripSettings()
+        setScheduledTripSettings(settings.copy(time = time))
+    }
+
+    fun setScheduleDate(date: LocalDate) {
+        val settings = scheduledTrip ?: ScheduledTripSettings()
+        setScheduledTripSettings(settings.copy(date = date))
+    }
+
+    fun setScheduledTripSettings(settings: ScheduledTripSettings) {}
 }
 
 class SettingsViewModel(
@@ -73,7 +84,7 @@ class SettingsViewModel(
     override var destinationStopId: String by mutableStateOf(preferences.getDestinationId())
     override var destinationStopName: String by mutableStateOf(preferences.getDestinationName())
     override var excludedModes: Set<String> by mutableStateOf(preferences.getExcludedModes())
-    override var plannerTime: LocalTime? by mutableStateOf(preferences.getPlannerTime())
+    override var scheduledTrip: ScheduledTripSettings? by mutableStateOf(preferences.getScheduledTrip())
     override var recentStops: List<GenericStopFinderLocation> by mutableStateOf(preferences.getRecentStops())
     override var permissionDenied: Boolean by mutableStateOf(checkPermission() == PermissionChecker.PERMISSION_DENIED)
 
@@ -191,9 +202,9 @@ class SettingsViewModel(
         excludedModes = preferences.setTripMode(mode, on)
     }
 
-    override fun setPlannedTime(time: LocalTime?) {
-        plannerTime = time
-        preferences.getEditor().putString(PrefKey.PLANNER_TIME.key, time?.toString()).apply()
+    override fun setScheduledTripSettings(settings: ScheduledTripSettings) {
+        scheduledTrip = settings
+        preferences.setScheduledTrip(settings)
     }
 
     private fun refreshPreferences() {
@@ -252,7 +263,7 @@ class MockSettingsViewModel(
     override var destinationStopId: String = DEFAULT_DESTINATION_ID,
     override var destinationStopName: String = DEFAULT_DESTINATION_NAME,
     override var excludedModes: Set<String> = setOf(),
-    override var plannerTime: LocalTime? = null,
+    override var scheduledTrip: ScheduledTripSettings? = null,
     override var recentStops: List<GenericStopFinderLocation> = listOf(
         GenericStopFinderLocation(
             "10000",
@@ -272,8 +283,4 @@ class MockSettingsViewModel(
     ),
     override var permissionDenied: Boolean = false,
     override var checkGps: () -> Boolean = { true }
-) : SettingsViewModelInterface {
-    override fun reverseTrip() {}
-    override fun initGetStopsByLocation() {}
-    override fun setPlannedTime(time: LocalTime?) {}
-}
+) : SettingsViewModelInterface

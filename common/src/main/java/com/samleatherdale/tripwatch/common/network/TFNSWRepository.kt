@@ -2,7 +2,9 @@ package com.samleatherdale.tripwatch.common.network
 
 import android.util.Log
 import com.samleatherdale.tripwatch.common.model.*
-import java.time.*
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 interface TFNSWApiRepository {
@@ -12,7 +14,7 @@ interface TFNSWApiRepository {
         toStop: String,
         excludedModes: Set<String>,
         savedTrip: SavedTripPlannerJourney? = null,
-        plannerTime: LocalTime? = null
+        scheduledTrip: ScheduledTripSettings? = null
     ): List<TripPlannerJourney>
 
     suspend fun getTripsBySaved(savedTrip: SavedTripPlannerJourney): List<TripPlannerJourney>
@@ -38,7 +40,7 @@ class NetworkTFNSWApiRepository(
         toStop: String,
         excludedModes: Set<String>,
         savedTrip: SavedTripPlannerJourney?,
-        plannerTime: LocalTime?
+        scheduledTrip: ScheduledTripSettings?
     ): List<TripPlannerJourney> {
         Log.v("NetworkAPIRequest getTrips", "$fromStop -> $toStop")
         val options = mutableMapOf(
@@ -55,15 +57,14 @@ class NetworkTFNSWApiRepository(
         options += getExcludedModesOptions(excludedModes)
 
         if (savedTrip != null) {
-            val date =
+            val dateTime =
                 LocalDateTime.ofInstant(
                     Instant.ofEpochMilli(savedTrip.timestampEpochMilli),
                     ZoneId.systemDefault()
                 ).minusMinutes(SavedTripBufferMins)
-            options += getDateTimeOptions(date)
-        } else if (plannerTime != null) {
-            val date = plannerTime.atDate(LocalDate.now())
-            options += getDateTimeOptions(date)
+            options += getDateTimeOptions(dateTime = dateTime)
+        } else if (scheduledTrip?.isActive == true) {
+            options += getDateTimeOptions(settings = scheduledTrip)
         }
 
         val response = apiService.getTrips(options)
@@ -97,6 +98,19 @@ class NetworkTFNSWApiRepository(
             "itdDate" to dateStr,
             "itdTime" to timeStr,
         )
+    }
+
+    private fun getDateTimeOptions(settings: ScheduledTripSettings): Map<String, String> {
+        val options = mutableMapOf(
+            "depArrMacro" to if (settings.isDeparture) "dep" else "arr"
+        )
+        if (settings.date != null) {
+            options["itdDate"] = DateTimeFormatter.ofPattern("yyyyMMdd").format(settings.date)
+        }
+        if (settings.time != null) {
+            options["itdTime"] = DateTimeFormatter.ofPattern("HHmm").format(settings.time)
+        }
+        return options
     }
 
     override suspend fun getTripsBySaved(savedTrip: SavedTripPlannerJourney): List<TripPlannerJourney> {

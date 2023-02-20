@@ -10,5 +10,7 @@ sealed class SettingsScreenRoute(
     object Origin : SettingsScreenRoute("origin")
     object Destination : SettingsScreenRoute("destination")
     object Modes : SettingsScreenRoute("modes")
-    object PlannerTime : SettingsScreenRoute("plannerTime")
+    object ScheduleTrip : SettingsScreenRoute("scheduleTrip")
+    object ScheduleDate : SettingsScreenRoute("scheduleDate")
+    object ScheduleTime : SettingsScreenRoute("scheduleTime")
 }

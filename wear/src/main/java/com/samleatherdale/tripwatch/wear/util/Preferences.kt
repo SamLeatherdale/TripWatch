@@ -6,12 +6,12 @@ import android.content.SharedPreferences
 import android.content.SharedPreferences.Editor
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.SavedTripPlannerJourney
+import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import java.time.LocalTime
 
 enum class PrefKey(val key: String) {
     ORIGIN_ID("originId"),
@@ -20,7 +20,7 @@ enum class PrefKey(val key: String) {
     DESTINATION_NAME("destinationName"),
     RECENT_STOPS("recentStops"),
     TRIP_MODES("tripModes"),
-    PLANNER_TIME("plannerTime"),
+    SCHEDULED_TRIP("scheduledTrip"),
     SELECTED_TRIP("selectedTrip"),
     IS_NAVIGATION("isNavigation"),
 }
@@ -75,9 +75,18 @@ class Preferences(activity: Activity) : PreferencesInterface {
         PrefKey.TRIP_MODES.key, setOf()
     ) ?: setOf()
 
-    fun getPlannerTime(): LocalTime? {
-        val time = sharedPref.getString(PrefKey.PLANNER_TIME.key, null)
-        return if (!time.isNullOrEmpty()) LocalTime.parse(time) else null
+    fun getScheduledTrip(): ScheduledTripSettings? {
+        val scheduleJson = sharedPref.getString(PrefKey.SCHEDULED_TRIP.key, null)
+        return if (!scheduleJson.isNullOrEmpty()) try {
+            decoder.decodeFromString(scheduleJson)
+        } catch (e: SerializationException) {
+            null
+        } else null
+    }
+
+    fun setScheduledTrip(settings: ScheduledTripSettings) {
+        val scheduleJson = decoder.encodeToString(settings)
+        getEditor().putString(PrefKey.SCHEDULED_TRIP.key, scheduleJson).apply()
     }
 
     fun getIsNavigation() = sharedPref.getBoolean(PrefKey.IS_NAVIGATION.key, DEFAULT_IS_NAVIGATION)

@@ -37,7 +37,7 @@ import com.samleatherdale.tripwatch.common.icons.*
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.MessagePayload
 import com.samleatherdale.tripwatch.common.model.getTransportMode
-import com.samleatherdale.tripwatch.common.theme.Orange300
+import com.samleatherdale.tripwatch.common.theme.Orange850
 import com.samleatherdale.tripwatch.phone.BuildConfig
 import com.samleatherdale.tripwatch.phone.ui.components.TransportIcon
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
@@ -233,7 +233,7 @@ fun InitialMessage(
             Icon(
                 imageVector = TripTime,
                 contentDescription = "App icon",
-                tint = Orange300,
+                tint = Orange850,
                 modifier = Modifier.size(72.dp)
             )
         }

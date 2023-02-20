@@ -45,7 +45,6 @@ import com.samleatherdale.tripwatch.common.data.AppContainer
 import com.samleatherdale.tripwatch.common.data.DefaultAppContainer
 import com.samleatherdale.tripwatch.common.icons.*
 import com.samleatherdale.tripwatch.common.model.MessagePayload
-import com.samleatherdale.tripwatch.common.theme.FgBgColor
 import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
@@ -278,18 +277,48 @@ fun SettingsScreen(
                 )
             }
 
-            composable(
-                route = SettingsScreenRoute.PlannerTime.route,
+            scrollable(
+                route = SettingsScreenRoute.ScheduleTrip.route,
+                columnStateFactory = columnStartCentered
             ) {
                 DateTimeScreen(
+                    navController = navController,
+                    state = it.scrollableState,
+                    scheduledTrip = model.scheduledTrip,
                     onChange = {
-                        model.setPlannedTime(it)
+                        model.setScheduledTripSettings(it)
+                    }
+                )
+            }
+
+
+            composable(
+                route = SettingsScreenRoute.ScheduleDate.route,
+            ) {
+                ScheduleDateScreen(
+                    onChange = {
+                        model.setScheduleDate(it)
                         navController.popBackStack(
-                            route = SettingsScreenRoute.Landing.route,
+                            route = SettingsScreenRoute.ScheduleTrip.route,
                             inclusive = false
                         )
                     },
-                    time = model.plannerTime
+                    date = model.scheduledTrip?.date
+                )
+            }
+
+            composable(
+                route = SettingsScreenRoute.ScheduleTime.route,
+            ) {
+                ScheduleTimeScreen(
+                    onChange = {
+                        model.setScheduledTime(it)
+                        navController.popBackStack(
+                            route = SettingsScreenRoute.ScheduleTrip.route,
+                            inclusive = false
+                        )
+                    },
+                    time = model.scheduledTrip?.time
                 )
             }
         }
@@ -318,10 +347,10 @@ private fun LandingScreen(
         R.string.label_modes,
         SettingsScreenRoute.Modes,
     )
-    val itemPlannerTime = menuNameAndCallback(
+    val itemScheduleTrip = menuNameAndCallback(
         navController = navController,
-        R.string.label_modes,
-        SettingsScreenRoute.PlannerTime,
+        R.string.label_schedule_trip,
+        SettingsScreenRoute.ScheduleTrip,
     )
     val surfaceBg = chipColors(backgroundColor = MaterialTheme.colors.surface)
 
@@ -413,40 +442,21 @@ private fun LandingScreen(
                 }
             )
         }
-        item(key = "settingsPlannerTime") {
+        item(key = "settingsScheduleTrip") {
             Chip(
                 modifier = modifier,
-                onClick = itemPlannerTime.clickHandler,
+                onClick = itemScheduleTrip.clickHandler,
                 label = {
-                    Text(text = "Set trip time")
+                    Text(text = itemScheduleTrip.name)
                 },
                 icon = {
                     Icon(
-                        imageVector = Alarm,
-                        contentDescription = itemPlannerTime.name,
+                        imageVector = Schedule,
+                        contentDescription = itemScheduleTrip.name,
                         modifier = iconModifier
                     )
                 }
             )
-        }
-        if (model.plannerTime != null) {
-            item(key = "settingsClearDateTime") {
-                Chip(
-                    modifier = modifier,
-                    onClick = { model.setPlannedTime(null) },
-                    label = {
-                        Text(text = "Clear trip time")
-                    },
-                    colors = chipColors(backgroundColor = FgBgColor.VeryLate.bg),
-                    icon = {
-                        Icon(
-                            imageVector = AlarmOff,
-                            contentDescription = itemPlannerTime.name,
-                            modifier = iconModifier
-                        )
-                    }
-                )
-            }
         }
     }
 }

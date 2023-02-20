@@ -9,9 +9,9 @@ import com.samleatherdale.tripwatch.common.theme.*
 
 internal val wearColorPalette: Colors = Colors(
     primary = trainColor,
-    primaryVariant = Purple700,
-    secondary = Teal200,
-    secondaryVariant = Teal200,
+    primaryVariant = trainColor,
+    secondary = Orange850,
+    secondaryVariant = Orange850,
     error = Red400,
     onPrimary = Color.Black,
     onSecondary = Color.Black,
