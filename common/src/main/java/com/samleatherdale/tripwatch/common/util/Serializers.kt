@@ -7,6 +7,7 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 
 object LocalDateSerializer : KSerializer<LocalDate> {
@@ -25,7 +26,7 @@ object LocalDateSerializer : KSerializer<LocalDate> {
 
 object LocalTimeSerializer : KSerializer<LocalTime> {
     override val descriptor: SerialDescriptor =
-        PrimitiveSerialDescriptor("LocalDate", PrimitiveKind.STRING)
+        PrimitiveSerialDescriptor("LocalTime", PrimitiveKind.STRING)
 
     override fun deserialize(decoder: Decoder): LocalTime {
         val string = decoder.decodeString()
@@ -33,6 +34,20 @@ object LocalTimeSerializer : KSerializer<LocalTime> {
     }
 
     override fun serialize(encoder: Encoder, value: LocalTime) {
+        return encoder.encodeString(value.toString())
+    }
+}
+
+object LocalDateTimeSerializer : KSerializer<LocalDateTime> {
+    override val descriptor: SerialDescriptor =
+        PrimitiveSerialDescriptor("LocalDateTime", PrimitiveKind.STRING)
+
+    override fun deserialize(decoder: Decoder): LocalDateTime {
+        val string = decoder.decodeString()
+        return LocalDateTime.parse(string)
+    }
+
+    override fun serialize(encoder: Encoder, value: LocalDateTime) {
         return encoder.encodeString(value.toString())
     }
 }

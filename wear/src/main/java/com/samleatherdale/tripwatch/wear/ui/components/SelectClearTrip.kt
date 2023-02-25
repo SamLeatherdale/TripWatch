@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.wear.compose.material.ChipDefaults
 import androidx.wear.compose.material.CompactChip
 import androidx.wear.compose.material.Icon
@@ -29,9 +30,11 @@ fun SelectTripChip(
 
 @Composable
 fun ClearTripChip(
+    modifier: Modifier = Modifier,
     onClearTrip: () -> Unit
 ) {
     CompactChip(
+        modifier = modifier,
         onClick = onClearTrip,
         colors = ChipDefaults.chipColors(backgroundColor = FgBgColor.VeryLate.bg),
         label = { Text(text = "Clear selected trip") },

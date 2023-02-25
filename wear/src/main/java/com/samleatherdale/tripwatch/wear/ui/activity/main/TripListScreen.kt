@@ -17,11 +17,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.wear.compose.material.*
+import com.samleatherdale.tripwatch.common.icons.Schedule
 import com.samleatherdale.tripwatch.common.icons.TripTime
-import com.samleatherdale.tripwatch.common.model.MockSavedTripPlannerJourney
-import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
-import com.samleatherdale.tripwatch.common.model.TripPlannerLeg
-import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
+import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.util.dateTimeFormatter12HoursOnly
 import com.samleatherdale.tripwatch.common.util.getRelativeHours
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
@@ -29,6 +27,10 @@ import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
 import com.samleatherdale.tripwatch.wear.ui.util.getRelativeTimeInfo
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 @Composable
 fun TripListScreen(
@@ -81,6 +83,7 @@ fun TripList(
     state: ScalingLazyListState
 ) {
     val savedTrip = model.savedTrip
+    val scheduledTrip = model.scheduledTrip
     LaunchedEffect(savedTrip?.realtimeId) {
         if (savedTrip != null) {
             val index = journeys.indexOfFirst { it.getId() == savedTrip.realtimeId }
@@ -97,6 +100,33 @@ fun TripList(
         state = state,
         isPreview = isPreview
     ) {
+        if (savedTrip == null) {
+            item(key = "trip_list_label") {
+                Text(text = "Choose a trip to watch")
+            }
+        }
+        if (scheduledTrip != null) {
+            item(key = "trip_list_schedule") {
+                Row(
+                    modifier = Modifier
+                        .border(
+                            width = 2.dp,
+                            color = Color.White,
+                            shape = RoundedCornerShape(size = 8.dp)
+                        )
+                        .padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Schedule,
+                        contentDescription = "Schedule",
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(text = getScheduledText(scheduledTrip))
+                }
+            }
+        }
         if (savedTrip != null) {
             item(key = "trip_list_clear") {
                 ClearTripChip {
@@ -120,10 +150,6 @@ fun TripList(
                     }
                 }
             }
-        } else {
-            item(key = "trip_list_label") {
-                Text(text = "Choose a trip to watch")
-            }
         }
         items(journeys.size) { idx ->
             val journey = journeys[idx]
@@ -135,6 +161,20 @@ fun TripList(
             )
         }
     }
+}
+
+fun getScheduledText(scheduledTripSettings: ScheduledTripSettings): String {
+    val date =
+        scheduledTripSettings.date?.let {
+            DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
+                .format(it)
+        }
+    val time =
+        scheduledTripSettings.time?.let {
+            DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+                .format(it)
+        }
+    return listOf(date, time).filter { !it.isNullOrEmpty() }.joinToString(" ")
 }
 
 @Composable
@@ -282,7 +322,11 @@ private fun TripListPreview() {
     TripListScreen(
         isPreview = true,
         model = MockTripViewModel(
-            tripListState = TripUiState.Success(getTripPlannerResponseExample())
+            tripListState = TripUiState.Success(getTripPlannerResponseExample()),
+            scheduledTrip = ScheduledTripSettings(
+                date = LocalDate.now(),
+                time = LocalTime.now()
+            )
         ),
         onSelectTrip = { },
         onViewTrip = { },
@@ -298,7 +342,11 @@ private fun TripListNoLivePreview() {
         model = MockTripViewModel(
             tripListState = TripUiState.Success(getTripPlannerResponseExample()),
             error = Exception("Test"),
-            savedTrip = MockSavedTripPlannerJourney("122V.959.133.12.A.8.74118085")
+            savedTrip = MockSavedTripPlannerJourney("122V.959.133.12.A.8.74118085"),
+            scheduledTrip = ScheduledTripSettings(
+                date = LocalDate.now(),
+                time = LocalTime.now()
+            )
         ),
         onSelectTrip = { },
         onViewTrip = { },

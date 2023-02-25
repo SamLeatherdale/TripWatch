@@ -23,6 +23,7 @@ import kotlinx.serialization.json.Json
 import retrofit2.HttpException
 import java.io.IOException
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.util.*
 
@@ -52,12 +53,12 @@ interface SettingsViewModelInterface {
     fun initGetStopsByLocation() {}
     fun setScheduledTime(time: LocalTime) {
         val settings = scheduledTrip ?: ScheduledTripSettings()
-        setScheduledTripSettings(settings.copy(time = time))
+        setScheduledTripSettings(settings.copy(time = time, modified = LocalDateTime.now()))
     }
 
     fun setScheduleDate(date: LocalDate) {
         val settings = scheduledTrip ?: ScheduledTripSettings()
-        setScheduledTripSettings(settings.copy(date = date))
+        setScheduledTripSettings(settings.copy(date = date, modified = LocalDateTime.now()))
     }
 
     fun setScheduledTripSettings(settings: ScheduledTripSettings) {}

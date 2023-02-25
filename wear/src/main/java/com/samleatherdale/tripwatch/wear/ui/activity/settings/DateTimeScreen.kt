@@ -23,6 +23,7 @@ import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -53,15 +54,18 @@ fun DateTimeScreen(
         ),
         state = state
     ) {
-        item(key = "settings_schedule_onoff") {
+        item(key = "settings_schedule_label") {
+            Text(text = "Schedule trip")
+        }
+        item(key = "settings_schedule_enabled") {
             ToggleChip(
                 modifier = chipModifier,
                 checked = isActive,
                 onCheckedChange = {
-                    var settings = getSettings().copy(isActive = it)
-                    val date = settings.date
-                    if (it && date != null && date < LocalDate.now().minusDays(2)) {
-                        settings = settings.copy(date = null)
+                    var settings = getSettings().copy(isActive = it, modified = LocalDateTime.now())
+                    val modified = settings.modified
+                    if (it && modified < LocalDateTime.now().minusDays(1)) {
+                        settings = ScheduledTripSettings()
                     }
                     onChange(settings)
                 },
@@ -135,7 +139,12 @@ fun DateTimeScreen(
                 enabled = isActive,
                 onCheckedChange = {
                     if (it) {
-                        onChange(getSettings().copy(isDeparture = true))
+                        onChange(
+                            getSettings().copy(
+                                isDeparture = true,
+                                modified = LocalDateTime.now()
+                            )
+                        )
                     }
                 },
                 label = { Text(text = "Departure") },
@@ -156,7 +165,12 @@ fun DateTimeScreen(
                 enabled = isActive,
                 onCheckedChange = {
                     if (it) {
-                        onChange(getSettings().copy(isDeparture = false))
+                        onChange(
+                            getSettings().copy(
+                                isDeparture = false,
+                                modified = LocalDateTime.now()
+                            )
+                        )
                     }
                 },
                 label = { Text(text = "Arrival") },
