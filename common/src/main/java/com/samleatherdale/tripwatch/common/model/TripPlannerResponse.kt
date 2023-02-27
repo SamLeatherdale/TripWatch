@@ -1,6 +1,7 @@
 package com.samleatherdale.tripwatch.common.model
 
 import com.samleatherdale.tripwatch.common.util.parseApiDateTime
+import com.samleatherdale.tripwatch.common.util.serializeApiDateTime
 import kotlinx.serialization.Serializable
 import java.time.ZonedDateTime
 
@@ -30,7 +31,9 @@ data class LegWithPos(
 data class TripPlannerJourney(
     val interchanges: Int,
     val legs: List<TripPlannerLeg>,
-    val fare: TripPlannerFare? = null
+    val fare: TripPlannerFare? = null,
+    // Custom fields
+    val hasRealtime: Boolean? = null
 ) {
     fun init() {
         legs.forEachIndexed { index, leg -> leg.init(this, index) }
@@ -95,6 +98,12 @@ data class TripPlannerJourney(
         return legs.joinToString(";") { it.getId() ?: "null" }
     }
 
+    fun getLegIds(): List<String> {
+        return legs.map { it.getId() }.filterIsInstance<String>()
+    }
+
+    fun getLegsWithIds() = legs.filter { !it.getId().isNullOrEmpty() }
+
     fun getFromName() = legs.first().getFromName()
     fun getToName() = legs.last().getToName()
     fun getDepartureEst() = legs.first().getDepartureEst()
@@ -107,7 +116,7 @@ data class TripPlannerJourney(
     fun getLiveLegInfo(time: ZonedDateTime = ZonedDateTime.now()): LiveLegInfo {
         val legs = getLegsWithChangeovers()
         val nextIdx = legs.indexOfFirst {
-            val departureEst = parseApiDateTime(it.origin.departureTimeEstimated)
+            val departureEst = it.getDepartureEst()
             time.isBefore(departureEst)
         }
         if (nextIdx == -1) {
@@ -159,7 +168,8 @@ data class TripPlannerLeg(
     val isChangeover: Boolean = false,
     var legIndex: Int = -1,
     var isFirst: Boolean = false,
-    var isLast: Boolean = false
+    var isLast: Boolean = false,
+    val hasRealtime: Boolean? = null,
 ) {
     fun init(journey: TripPlannerJourney, idx: Int) {
         legIndex = idx
@@ -192,6 +202,9 @@ interface TripPlannerLocation {
     val id: String
     val name: String
     val disassembledName: String?
+
+    // Custom fields
+    val hasRealtime: Boolean?
     fun resolveName(): String {
         return disassembledName ?: name
     }
@@ -205,11 +218,22 @@ data class TripPlannerOrigin(
     override val disassembledName: String? = null,
     val departureTimePlanned: String,
     val departureTimeEstimated: String,
+    // Custom fields
+    override val hasRealtime: Boolean? = null,
 ) : TripPlannerLocation {
 
     fun isDepartureInFuture(): Boolean {
         return ZonedDateTime.now() < parseApiDateTime(this.departureTimeEstimated)
     }
+
+
+    fun applyStopTimeUpdate(departureDelay: Int?) = this.copy(
+        hasRealtime = departureDelay != null,
+        departureTimeEstimated = if (departureDelay != null && departureDelay != 0) applyDateTimeUpdate(
+            departureTimePlanned,
+            departureDelay
+        ) else departureTimePlanned,
+    )
 }
 
 @Serializable
@@ -218,8 +242,18 @@ data class TripPlannerDestination(
     override val name: String,
     override val disassembledName: String? = null,
     val arrivalTimePlanned: String,
-    val arrivalTimeEstimated: String
-) : TripPlannerLocation
+    val arrivalTimeEstimated: String,
+    // Custom fields
+    override val hasRealtime: Boolean? = null,
+) : TripPlannerLocation {
+    fun applyStopTimeUpdate(arrivalDelay: Int?) = this.copy(
+        hasRealtime = arrivalDelay != null,
+        arrivalTimeEstimated = if (arrivalDelay != null && arrivalDelay != 0) applyDateTimeUpdate(
+            arrivalTimePlanned,
+            arrivalDelay
+        ) else arrivalTimePlanned,
+    )
+}
 
 @Serializable
 data class TripPlannerStop(
@@ -230,7 +264,9 @@ data class TripPlannerStop(
     val departureTimePlanned: String? = null,
     val departureTimeEstimated: String? = null,
     val arrivalTimePlanned: String? = null,
-    val arrivalTimeEstimated: String? = null
+    val arrivalTimeEstimated: String? = null,
+    // Custom fields
+    override val hasRealtime: Boolean? = null,
 ) : TripPlannerLocation {
     fun isIncludedStop(): Boolean =
         departureTimePlanned != null
@@ -252,7 +288,25 @@ data class TripPlannerStop(
         val time = getTimeEst() ?: getTimePlanned()
         return if (time != null) ZonedDateTime.now() < time else false
     }
+
+    fun applyStopTimeUpdate(departureDelay: Int?, arrivalDelay: Int?) = this.copy(
+        hasRealtime = departureDelay != null && arrivalDelay != null,
+        departureTimeEstimated = if (departureTimePlanned != null && departureDelay != null && departureDelay != 0) applyDateTimeUpdate(
+            departureTimePlanned,
+            departureDelay
+        ) else departureTimePlanned,
+        arrivalTimeEstimated = if (arrivalTimePlanned != null && arrivalDelay != null && arrivalDelay != 0) applyDateTimeUpdate(
+            arrivalTimePlanned,
+            arrivalDelay
+        ) else arrivalTimePlanned,
+    )
 }
+
+private fun applyDateTimeUpdate(dateTime: String, update: Int) = serializeApiDateTime(
+    parseApiDateTime(
+        dateTime
+    ).plusSeconds(update.toLong())
+)
 
 @Serializable
 data class TripPlannerTransportation(
@@ -301,6 +355,7 @@ data class TripPlannerTransportation(
 
 @Serializable
 data class TripPlannerTransportationProduct(
+    val id: Int? = null,
     val name: String
 )
 

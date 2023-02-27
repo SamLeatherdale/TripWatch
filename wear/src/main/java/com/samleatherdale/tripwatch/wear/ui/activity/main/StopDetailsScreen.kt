@@ -23,7 +23,6 @@ import com.samleatherdale.tripwatch.wear.ui.components.RealtimeStatusIndicator
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
-import com.samleatherdale.tripwatch.wear.ui.util.RelativeTimeInfo
 import com.samleatherdale.tripwatch.wear.ui.util.getRelativeTimeInfo
 import kotlinx.coroutines.delay
 
@@ -120,8 +119,6 @@ private fun StopChip(
     stop: TripPlannerStop,
     stopType: StopType
 ) {
-    val timeEst = stop.getTimeEst()
-    val timePlanned = stop.getTimePlanned()
     val bgColor =
         if (stop.isTimeInFuture()) getLineColor(transport = leg.transportation)
         else MaterialTheme.colors.surface
@@ -163,45 +160,35 @@ private fun StopChip(
                 if (!platform.isNullOrEmpty()) {
                     Text(text = platform)
                 }
+
+                val timeEst = stop.getTimeEst()
+                val timePlanned = stop.getTimePlanned()
                 if (timePlanned != null) {
                     val departTimeInfo = getRelativeTimeInfo(
                         departureEst = timeEst ?: timePlanned,
                         departurePlanned = timePlanned
                     )
-                    RealtimeRow(
-                        model = model,
-                        departTimeInfo = departTimeInfo,
-                        isRealtime = timeEst != null
-                    )
+                    val fontSize = 14.sp
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RealtimeStatusIndicator(
+                            color = departTimeInfo.color.bg,
+                            isError = model.hasError(),
+                            isRealtime = if (stop.hasRealtime != null) stop.hasRealtime!! else timeEst != null,
+                            isRealtimeBg = stop.hasRealtime
+                        )
+                        Text(
+                            text = "${departTimeInfo.relTime} / ${departTimeInfo.absTime}",
+                            fontSize = fontSize
+                        )
+                    }
                 }
             }
         }
     )
-}
-
-@Composable
-private fun RealtimeRow(
-    model: TripViewModelInterface,
-    departTimeInfo: RelativeTimeInfo,
-    isRealtime: Boolean
-) {
-    val fontSize = 14.sp
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (isRealtime) {
-            RealtimeStatusIndicator(
-                color = departTimeInfo.color.bg,
-                isError = model.hasError()
-            )
-        }
-        Text(
-            text = "${departTimeInfo.relTime} / ${departTimeInfo.absTime}",
-            fontSize = fontSize
-        )
-    }
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)

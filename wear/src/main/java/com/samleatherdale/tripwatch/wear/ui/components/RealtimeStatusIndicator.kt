@@ -12,28 +12,33 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.Icon
 import com.samleatherdale.tripwatch.common.icons.CloudOff
+import com.samleatherdale.tripwatch.common.icons.NoRealtime
 
 @Composable
 fun RealtimeStatusIndicator(
     color: Color,
     isError: Boolean,
-    isRealtime: Boolean = true,
+    isRealtime: Boolean?,
+    isRealtimeBg: Boolean? = isRealtime,
+    showRealtime: Boolean = true,
 ) {
     val modifier = Modifier
         .padding(end = 4.dp)
         .size(8.dp)
-    if (isError) {
+    if (isError || isRealtime == false) {
         Icon(
             modifier = Modifier
                 .padding(top = 2.dp, end = 2.dp)
-                .size(14.dp), imageVector = CloudOff, contentDescription = "No realtime data"
+                .size(14.dp),
+            imageVector = if (isError) CloudOff else NoRealtime,
+            contentDescription = "No realtime data"
         )
-    } else if (isRealtime) {
+    } else if (showRealtime) {
         Box(
             modifier = modifier
                 .background(color)
                 .border(
-                    color = Color.White,
+                    color = if (isRealtimeBg == null) Color.White else Color.Black,
                     shape = RectangleShape,
                     width = 1.dp
                 )

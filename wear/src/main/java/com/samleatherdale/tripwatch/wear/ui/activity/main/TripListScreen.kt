@@ -84,9 +84,9 @@ fun TripList(
 ) {
     val savedTrip = model.savedTrip
     val scheduledTrip = model.scheduledTrip
-    LaunchedEffect(savedTrip?.realtimeId) {
+    LaunchedEffect(savedTrip?.journey?.getId()) {
         if (savedTrip != null) {
-            val index = journeys.indexOfFirst { it.getId() == savedTrip.realtimeId }
+            val index = journeys.indexOfFirst { it.getId() == savedTrip.journey.getId() }
             if (index >= 0) {
                 state.animateScrollToItem(index)
             }
@@ -134,20 +134,17 @@ fun TripList(
                 }
             }
             val tripTrackState = model.tripTrackState
-            if (tripTrackState is TripUiState.Success
+            if (tripTrackState != null
                 // Don't show again if already in below list
                 && findTrackedTrip(savedTrip, journeys) == null
             ) {
-                val selectedTrip = findTrackedTrip(savedTrip, tripTrackState.journeys)
-                if (selectedTrip != null) {
-                    item {
-                        TripListChip(
-                            model = model,
-                            journey = selectedTrip,
-                            onSelectTrip = onSelectTrip,
-                            onViewTrip = onViewTrip
-                        )
-                    }
+                item {
+                    TripListChip(
+                        model = model,
+                        journey = tripTrackState,
+                        onSelectTrip = onSelectTrip,
+                        onViewTrip = onViewTrip
+                    )
                 }
             }
         }
@@ -188,7 +185,7 @@ fun TripListChip(
         getRelativeTimeInfo(journey.getDepartureEst(), journey.getDeparturePlanned())
     val savedTrip = model.savedTrip
     var modifier = Modifier.fillMaxWidth()
-    if (savedTrip != null && savedTrip.realtimeId == journey.getId()) {
+    if (savedTrip != null && savedTrip.journey.getId() == journey.getId()) {
         modifier = Modifier
             .border(
                 color = Color.White,
@@ -224,7 +221,8 @@ fun TripListChip(
                 ) {
                     RealtimeStatusIndicator(
                         color = departTimeInfo.color.bg,
-                        isError = model.hasError()
+                        isError = model.hasError(),
+                        isRealtime = journey.hasRealtime
                     )
                     Text(
                         text = getRelativeTimeString(
@@ -342,7 +340,7 @@ private fun TripListNoLivePreview() {
         model = MockTripViewModel(
             tripListState = TripUiState.Success(getTripPlannerResponseExample()),
             error = Exception("Test"),
-            savedTrip = MockSavedTripPlannerJourney("122V.959.133.12.A.8.74118085"),
+            savedTrip = MockSavedTripPlannerJourney(),
             scheduledTrip = ScheduledTripSettings(
                 date = LocalDate.now(),
                 time = LocalTime.now()

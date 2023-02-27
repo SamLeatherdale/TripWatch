@@ -65,5 +65,7 @@ fun parseApiDateTime(time: String): ZonedDateTime =
     ZonedDateTime.parse(time)
         .withZoneSameInstant(ZoneId.of("Australia/Sydney"))
 
+fun serializeApiDateTime(dateTime: ZonedDateTime) = dateTime.toOffsetDateTime().toString()
+
 fun getMinsLate(planned: Temporal, estimated: Temporal) =
     Duration.between(planned, estimated).toMinutes()

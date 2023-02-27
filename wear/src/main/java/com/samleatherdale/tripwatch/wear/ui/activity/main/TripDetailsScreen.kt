@@ -67,7 +67,7 @@ fun TripDetailsScreen(
             state = state,
         ) {
             item(key = keyBtnSelect) {
-                if (model.savedTrip != null) {
+                if (model.savedTrip != null && model.savedTrip?.journey?.getId() == trip.getId()) {
                     ClearTripChip {
                         onSelectTrip(null)
                     }
@@ -213,7 +213,7 @@ private fun TripSegment(
                 model = model,
                 leg = leg,
                 departTimeInfo = departTimeInfo,
-                isRealtime = getTransportMode(transport) != TransportMode.WALK
+                showRealtime = getTransportMode(transport) != TransportMode.WALK
             )
         }
     }
@@ -241,7 +241,7 @@ fun StationPlatformRow(
                     .size(14.dp)
             )
         }
-        Text(text = station)
+        Text(modifier = Modifier.weight(weight = 1f, fill = false), text = station)
         if (platform.isNotEmpty()) {
             Box(modifier = Modifier.padding(start = 4.dp, top = 2.dp)) {
                 TransportIcon(
@@ -259,7 +259,7 @@ private fun RealtimeRow(
     model: TripViewModelInterface,
     leg: TripPlannerLeg,
     departTimeInfo: RelativeTimeInfo,
-    isRealtime: Boolean
+    showRealtime: Boolean
 ) {
     val fontSize = 14.sp
     val dateTimeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
@@ -270,8 +270,9 @@ private fun RealtimeRow(
     ) {
         RealtimeStatusIndicator(
             color = departTimeInfo.color.bg,
-            isRealtime = isRealtime,
-            isError = model.hasError()
+            showRealtime = showRealtime,
+            isError = model.hasError(),
+            isRealtime = leg.hasRealtime
         )
         Text(
             text = "${dateTimeFormatter.format(leg.getDepartureEst())} - ${

@@ -1,10 +1,10 @@
 package com.samleatherdale.tripwatch.common.network
 
 import android.util.Log
+import com.google.transit.realtime.GtfsRealtimeTrains.FeedEntity
+import com.google.transit.realtime.GtfsRealtimeTrains.FeedMessage
 import com.samleatherdale.tripwatch.common.model.*
-import java.time.Instant
 import java.time.LocalDateTime
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 interface TFNSWApiRepository {
@@ -24,6 +24,11 @@ interface TFNSWApiRepository {
         longitude: String,
         excludedModes: Set<String>
     ): GenericStopFinderResponse
+
+    suspend fun getRealtimeTrip(
+        journey: TripPlannerJourney,
+        isAllLegs: Boolean
+    ): TripPlannerJourney
 }
 
 const val TFNSWApiVersion = "10.5.17.3"
@@ -32,6 +37,7 @@ const val SavedTripBufferCount = 4
 
 class NetworkTFNSWApiRepository(
     private val apiService: TFNSWApiService,
+    private val realtimeService: TFNSWRealtimeService,
 ) : TFNSWApiRepository {
 
     override suspend fun getTrips(
@@ -57,12 +63,7 @@ class NetworkTFNSWApiRepository(
         options += getExcludedModesOptions(excludedModes)
 
         if (savedTrip != null) {
-            val dateTime =
-                LocalDateTime.ofInstant(
-                    Instant.ofEpochMilli(savedTrip.timestampEpochMilli),
-                    ZoneId.systemDefault()
-                ).minusMinutes(SavedTripBufferMins)
-            options += getDateTimeOptions(dateTime = dateTime)
+            options += getDateTimeOptions(settings = savedTrip.scheduleSettings)
         } else if (scheduledTrip?.isActive == true) {
             options += getDateTimeOptions(settings = scheduledTrip)
         }
@@ -221,5 +222,84 @@ class NetworkTFNSWApiRepository(
             locations = locationsList,
             initialLength = response.locations.size,
         )
+    }
+
+    override suspend fun getRealtimeTrip(
+        journey: TripPlannerJourney,
+        isAllLegs: Boolean
+    ): TripPlannerJourney {
+        val fetchLegs = if (isAllLegs) {
+            journey.getLegsWithIds()
+        } else {
+            listOf(journey.getLiveLegInfo().next)
+        }
+        val transportIds = fetchLegs.map { it.transportation.product?.id }.filterIsInstance<Int>()
+        val realtimes = transportIds.map { getRealtimeByTransport(it) }
+            .filterIsInstance<FeedMessage>()
+        return addRealtimeToJourney(journey = journey, fetchLegs = fetchLegs, realtimes = realtimes)
+    }
+
+    private suspend fun getRealtimeByTransport(transportId: Int): FeedMessage? {
+        when (transportId) {
+            TransportMode.TRAIN.value -> {
+                return realtimeService.getRealtimeTrains()
+            }
+            TransportMode.METRO.value -> {
+                return realtimeService.getRealtimeMetro()
+            }
+            TransportMode.BUS.value -> {
+                return realtimeService.getRealtimeBuses()
+            }
+            TransportMode.FERRY.value -> {
+                return realtimeService.getRealtimeFerries()
+            }
+        }
+        return null
+    }
+
+    private fun addRealtimeToJourney(
+        journey: TripPlannerJourney,
+        fetchLegs: List<TripPlannerLeg>,
+        realtimes: List<FeedMessage>
+    ): TripPlannerJourney {
+        return journey.copy(
+            hasRealtime = fetchLegs.all { findRealtimeLeg(realtimes, it.getId()) != null },
+            legs = journey.legs.map { leg ->
+                val realtimeLeg = findRealtimeLeg(realtimes, leg.getId())
+                val hasRealtime = realtimeLeg != null
+                val stopList = realtimeLeg?.tripUpdate?.stopTimeUpdateList ?: listOf()
+                val originStop = stopList.firstOrNull { it.stopId == leg.origin.id }
+                val destinationStop = stopList.firstOrNull { it.stopId == leg.destination.id }
+                leg.copy(
+                    hasRealtime = realtimeLeg != null,
+                    origin = if (hasRealtime && originStop == null) leg.origin else leg.origin.applyStopTimeUpdate(
+                        departureDelay = originStop?.departure?.delay
+                    ),
+                    destination = if (hasRealtime && destinationStop == null) leg.destination else leg.destination.applyStopTimeUpdate(
+                        arrivalDelay = destinationStop?.arrival?.delay
+                    ),
+                    stopSequence = leg.stopSequence.map { stop ->
+                        val stopUpdate = stopList.firstOrNull { it.stopId == stop.id }
+                        if (hasRealtime && stopUpdate == null) stop else stop.applyStopTimeUpdate(
+                            departureDelay = stopUpdate?.departure?.delay,
+                            arrivalDelay = stopUpdate?.arrival?.delay
+                        )
+                    }
+                )
+            }
+        )
+    }
+
+    private fun findRealtimeLeg(realtimes: List<FeedMessage>, id: String?): FeedEntity? {
+        if (!id.isNullOrEmpty()) {
+            for (realtime in realtimes) {
+                for (leg in realtime.entityList) {
+                    if (leg.tripUpdate.trip.tripId == id) {
+                        return leg
+                    }
+                }
+            }
+        }
+        return null
     }
 }

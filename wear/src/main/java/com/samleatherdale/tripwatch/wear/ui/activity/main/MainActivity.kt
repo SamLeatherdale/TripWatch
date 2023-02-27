@@ -23,12 +23,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.navigation.*
 import androidx.wear.compose.material.*
@@ -54,9 +52,7 @@ import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.activity.settings.SettingsActivity
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
-import com.samleatherdale.tripwatch.wear.ui.util.getRelativeTimeInfo
 import com.samleatherdale.tripwatch.wear.util.Preferences
-import java.time.ZonedDateTime
 
 class MainActivity : ComponentActivity() {
     private lateinit var container: AppContainer
@@ -73,7 +69,7 @@ class MainActivity : ComponentActivity() {
             navController = rememberSwipeDismissableNavController()
             LaunchedEffect(Unit) {
                 navController.addOnDestinationChangedListener { _: NavController, dest: NavDestination, _: Bundle? ->
-                    tripViewModel.isTripList = dest.route == MainActivityRoute.TripList.route
+                    tripViewModel.route = dest.route
                     tripViewModel.getTrips()
                 }
             }
@@ -308,7 +304,7 @@ fun DetailsScreen(
     fun iconButtonColors(color: Color? = null) =
         ButtonDefaults.primaryButtonColors(backgroundColor = color ?: MaterialTheme.colors.primary)
 
-    val uiState = if (model.isNavigation) model.tripTrackState else model.tripListState
+    val uiState = model.tripListState
     var tripUiElements: TripUiElements? = null
 
     Column(
@@ -481,29 +477,6 @@ fun StopName(name: String, modifier: Modifier = Modifier) {
     )
 }
 
-@Composable
-fun NextEventTime(
-    departureEst: ZonedDateTime,
-    departurePlanned: ZonedDateTime,
-    isError: Boolean,
-    isArrival: Boolean = false
-) {
-    val info = getRelativeTimeInfo(departureEst, departurePlanned)
-    val text = if (isArrival) {
-        val arrivalText = if (info.isUpcoming) "arriving" else "arrived"
-        "$arrivalText ${info.relTime}"
-    } else {
-        "${info.relTime} / ${info.absTime}"
-    }
-    Text(
-        modifier = Modifier.fillMaxWidth(),
-        textAlign = TextAlign.Center,
-        color = if (isError || (isArrival && !info.isUpcoming)) Color.Unspecified else info.color.fg,
-        text = text,
-        fontSize = if (LocalConfiguration.current.screenHeightDp >= 200) 18.sp else 16.sp
-    )
-}
-
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 private fun DefaultPreview() {
@@ -521,7 +494,7 @@ private fun EarlyPreview() {
     TripViewScreen(
         model = MockTripViewModel(
             tripListState = TripUiState.Success(getTripPlannerResponseEarlyExample()),
-            savedTrip = MockSavedTripPlannerJourney("122V.959.133.12.A.8.74118085")
+            savedTrip = MockSavedTripPlannerJourney(getTripPlannerResponseEarlyExample().first())
         ),
         navHostController = rememberSwipeDismissableNavController()
     )
@@ -533,7 +506,7 @@ private fun LatePreview() {
     TripViewScreen(
         model = MockTripViewModel(
             tripListState = TripUiState.Success(getTripPlannerResponseLateExample()),
-            savedTrip = MockSavedTripPlannerJourney("test")
+            savedTrip = MockSavedTripPlannerJourney(getTripPlannerResponseLateExample().first())
         ),
         navHostController = rememberSwipeDismissableNavController()
     )
@@ -557,9 +530,7 @@ private fun NoSelectedTrip() {
     TripViewScreen(
         model = MockTripViewModel(
             tripListState = TripUiState.Success(getTripPlannerResponseLateExample()),
-            savedTrip = MockSavedTripPlannerJourney(
-                realtimeId = ""
-            ),
+            savedTrip = null,
             isNavigation = true,
         ),
         navHostController = rememberSwipeDismissableNavController()

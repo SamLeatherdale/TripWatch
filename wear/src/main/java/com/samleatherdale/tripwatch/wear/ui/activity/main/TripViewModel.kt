@@ -12,7 +12,6 @@ import com.samleatherdale.tripwatch.common.model.SavedTripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
 import com.samleatherdale.tripwatch.common.network.TFNSWApiRepository
-import com.samleatherdale.tripwatch.common.util.parseApiDateTime
 import com.samleatherdale.tripwatch.wear.util.DEFAULT_DESTINATION_NAME
 import com.samleatherdale.tripwatch.wear.util.DEFAULT_ORIGIN_NAME
 import com.samleatherdale.tripwatch.wear.util.Preferences
@@ -22,7 +21,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import java.io.IOException
+import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZonedDateTime
 
 const val REFRESH_INTERVAL_MS = 30000L
@@ -40,7 +41,7 @@ sealed interface TripUiState {
 
 interface TripViewModelInterface {
     var tripListState: TripUiState
-    var tripTrackState: TripUiState
+    var tripTrackState: TripPlannerJourney?
     var isLoading: Boolean
     var error: Exception?
     var lastRefresh: LocalDateTime?
@@ -57,20 +58,21 @@ interface TripViewModelInterface {
     fun hasError() = error != null
 
     fun getTripById(id: String): TripPlannerJourney? {
-        for (tripList in listOf(tripListState, tripTrackState)) {
-            if (tripList is TripUiState.Success) {
-                val trip = tripList.journeys.firstOrNull { it.getId() == id }
-                if (trip != null) {
-                    return trip
-                }
+        val tripList = tripListState
+        if (tripList is TripUiState.Success) {
+            val trip = tripList.journeys.firstOrNull { it.getId() == id }
+            if (trip != null) {
+                return trip
             }
+        }
+        if (tripTrackState?.getId() == id) {
+            return tripTrackState
         }
         return null
     }
 
     fun getSelectedTrip(): TripPlannerJourney? {
-        val id = savedTrip?.realtimeId
-        return if (id != null) getTripById(id) else null
+        return savedTrip?.journey
     }
 }
 
@@ -84,7 +86,7 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
 
     /** The mutable State that stores the status of the most recent request */
     override var tripListState: TripUiState by mutableStateOf(TripUiState.Initial)
-    override var tripTrackState: TripUiState by mutableStateOf(TripUiState.Initial)
+    override var tripTrackState: TripPlannerJourney? by mutableStateOf(null)
     override var isLoading: Boolean by mutableStateOf(true)
     override var error: Exception? by mutableStateOf(null)
     override var lastRefresh: LocalDateTime? by mutableStateOf(null)
@@ -97,7 +99,7 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
     override var scheduledTrip: ScheduledTripSettings? by mutableStateOf(preferences.getScheduledTrip())
     override var savedTrip: SavedTripPlannerJourney? by mutableStateOf(preferences.getSelectedTrip())
     override var isNavigation: Boolean by mutableStateOf(preferences.getIsNavigation())
-    
+
     override val testOverrideNavTime: ZonedDateTime? = null
     private val handler = Handler(Looper.getMainLooper())
     private val runnable = Runnable {
@@ -105,7 +107,7 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
     }
     private var isTimerActive = false
     private var tripsJob: Job? = null
-    var isTripList = false
+    var route: String? = null
 
     override fun getTrips() {
         if (!isTimerActive) {
@@ -117,24 +119,25 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
         tripsJob = viewModelScope.launch {
             try {
                 val localSavedTrip = savedTrip
-                if (isNavigation && localSavedTrip != null && !isTripList) {
-                    tripTrackState = TripUiState.Success(
-                        repo.getTripsBySaved(
-                            savedTrip = localSavedTrip
-                        )
+                tripListState = TripUiState.Success(
+                    repo.getTrips(
+                        tripCount = tripListCount,
+                        fromStop = preferences.getOriginId(),
+                        toStop = preferences.getDestinationId(),
+                        excludedModes = preferences.getExcludedModes(),
+                        scheduledTrip = preferences.getScheduledTrip()
                     )
-                } else {
-                    tripListState = TripUiState.Success(
-                        repo.getTrips(
-                            tripCount = tripListCount,
-                            fromStop = preferences.getOriginId(),
-                            toStop = preferences.getDestinationId(),
-                            excludedModes = preferences.getExcludedModes(),
-                            scheduledTrip = preferences.getScheduledTrip()
+                )
+                // Only fetch realtime data if Trip Planner API fails us
+                if (isNavigation && localSavedTrip != null && getTripById(localSavedTrip.journey.getId()) == null) {
+                    tripTrackState =
+                        repo.getRealtimeTrip(
+                            journey = localSavedTrip.journey,
+                            isAllLegs = route?.contains(localSavedTrip.journey.getId()) == true
                         )
-                    )
                 }
                 error = null
+
             } catch (e: IOException) {
                 Log.e(TAG, e.toString())
                 error = e
@@ -173,11 +176,7 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
                     return
                 }
             }
-            tripTrackState = if (selectedTrip != null) {
-                TripUiState.Success(listOf(selectedTrip))
-            } else {
-                TripUiState.Initial
-            }
+            tripTrackState = selectedTrip
         } else {
             // Skip resetting if fresh
             if (!(tripList is TripUiState.Success && tripList.isFresh())) {
@@ -208,7 +207,7 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
 
         if (savedTrip == null) {
             // Don't show stale trip tracker data
-            tripTrackState = TripUiState.Initial
+            tripTrackState = null
         }
     }
 
@@ -234,16 +233,17 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
     override fun selectTrip(trip: TripPlannerJourney?) {
         if (trip == null) {
             savedTrip = null
+            tripTrackState = null
             isNavigation = false
             preferences.getEditor().setIsNavigation(isNavigation).apply()
         } else {
-            val startTime = parseApiDateTime(trip.legs[0].origin.departureTimePlanned)
             savedTrip = SavedTripPlannerJourney(
+                journey = trip,
                 originId = preferences.getOriginId(),
                 destinationId = preferences.getDestinationId(),
                 excludedModes = preferences.getExcludedModes(),
-                realtimeId = trip.getId(),
-                timestampEpochMilli = startTime.toInstant().toEpochMilli()
+                scheduleSettings = preferences.getScheduledTrip()
+                    ?: ScheduledTripSettings(date = LocalDate.now(), time = LocalTime.now())
             )
         }
         preferences.selectTrip(savedTrip)
@@ -252,8 +252,8 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
 
 class MockTripViewModel(
     override var tripListState: TripUiState,
-    override var tripTrackState: TripUiState = tripListState,
-    override var isLoading: Boolean = tripListState == TripUiState.Initial,
+    override var tripTrackState: TripPlannerJourney? = null,
+    override var isLoading: Boolean = tripListState is TripUiState.Initial,
     override var error: Exception? = null,
     override var lastRefresh: LocalDateTime? = LocalDateTime.now(),
     override var originName: String = DEFAULT_ORIGIN_NAME,

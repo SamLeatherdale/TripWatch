@@ -5,12 +5,14 @@ import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFact
 import com.samleatherdale.tripwatch.common.network.NetworkTFNSWApiRepository
 import com.samleatherdale.tripwatch.common.network.TFNSWApiRepository
 import com.samleatherdale.tripwatch.common.network.TFNSWApiService
+import com.samleatherdale.tripwatch.common.network.TFNSWRealtimeService
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
+import retrofit2.converter.protobuf.ProtoConverterFactory
 
 /**
  * Dependency Injection container at the application level.
@@ -19,7 +21,7 @@ interface AppContainer {
     val apiRepository: TFNSWApiRepository
 }
 
-const val BASE_URL = "https://api.transport.nsw.gov.au/v1/"
+const val BASE_URL = "https://api.transport.nsw.gov.au/"
 
 /**
  * Implementation for the Dependency Injection container at the application level.
@@ -46,23 +48,28 @@ class DefaultAppContainer(apiKey: String) : AppContainer {
      * Use the Retrofit builder to build a retrofit object using a kotlinx.serialization converter
      */
     @OptIn(ExperimentalSerializationApi::class)
-    private val retrofit: Retrofit = Retrofit.Builder()
+    private val retrofitJson: Retrofit = Retrofit.Builder()
         .addConverterFactory(jsonDecoder.asConverterFactory("application/json".toMediaType()))
         .client(httpClient.build())
         .baseUrl(BASE_URL)
         .build()
 
-    /**
-     * Retrofit service object for creating api calls
-     */
-    private val retrofitService: TFNSWApiService by lazy {
-        retrofit.create(TFNSWApiService::class.java)
+
+    private val retrofitProtobuf: Retrofit = Retrofit.Builder()
+        .addConverterFactory(ProtoConverterFactory.create())
+        .client(httpClient.build())
+        .baseUrl(BASE_URL)
+        .build()
+
+    private val apiService: TFNSWApiService by lazy {
+        retrofitJson.create(TFNSWApiService::class.java)
     }
 
-    /**
-     * DI implementation for repository
-     */
+    private val realtimeService: TFNSWRealtimeService by lazy {
+        retrofitProtobuf.create(TFNSWRealtimeService::class.java)
+    }
+
     override val apiRepository: TFNSWApiRepository by lazy {
-        NetworkTFNSWApiRepository(retrofitService)
+        NetworkTFNSWApiRepository(apiService, realtimeService)
     }
 }
