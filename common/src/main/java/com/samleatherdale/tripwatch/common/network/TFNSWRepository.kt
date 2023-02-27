@@ -62,10 +62,10 @@ class NetworkTFNSWApiRepository(
 
         options += getExcludedModesOptions(excludedModes)
 
-        if (savedTrip?.scheduleSettings?.isActive == true) {
-            options += getDateTimeOptions(settings = savedTrip.scheduleSettings)
-        } else if (scheduledTrip?.isActive == true) {
+        if (scheduledTrip?.isActive == true) {
             options += getDateTimeOptions(settings = scheduledTrip)
+        } else if (savedTrip?.scheduleSettings?.isActive == true) {
+            options += getDateTimeOptions(settings = savedTrip.scheduleSettings)
         }
 
         val response = apiService.getTrips(options)

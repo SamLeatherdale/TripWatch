@@ -133,6 +133,7 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
                         fromStop = preferences.getOriginId(),
                         toStop = preferences.getDestinationId(),
                         excludedModes = preferences.getExcludedModes(),
+                        savedTrip = localSavedTrip,
                         scheduledTrip = preferences.getScheduledTrip()
                     )
                 )
