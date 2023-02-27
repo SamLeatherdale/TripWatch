@@ -105,7 +105,7 @@ fun TripList(
                 Text(text = "Choose a trip to watch")
             }
         }
-        if (scheduledTrip != null) {
+        if (scheduledTrip?.isActive == true) {
             item(key = "trip_list_schedule") {
                 Row(
                     modifier = Modifier

@@ -62,7 +62,7 @@ class NetworkTFNSWApiRepository(
 
         options += getExcludedModesOptions(excludedModes)
 
-        if (savedTrip != null) {
+        if (savedTrip?.scheduleSettings?.isActive == true) {
             options += getDateTimeOptions(settings = savedTrip.scheduleSettings)
         } else if (scheduledTrip?.isActive == true) {
             options += getDateTimeOptions(settings = scheduledTrip)
