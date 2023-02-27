@@ -237,9 +237,9 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
     }
 
     override fun selectTrip(trip: TripPlannerJourney?) {
+        tripTrackState = null
         if (trip == null) {
             savedTrip = null
-            tripTrackState = null
             isNavigation = false
             preferences.getEditor().setIsNavigation(isNavigation).apply()
         } else {
