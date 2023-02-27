@@ -58,15 +58,23 @@ interface TripViewModelInterface {
     fun hasError() = error != null
 
     fun getTripById(id: String): TripPlannerJourney? {
+        val getTripFromList = getTripFromListById(id)
+        if (getTripFromList != null) {
+            return getTripFromList
+        }
+        if (tripTrackState?.getId() == id) {
+            return tripTrackState
+        }
+        return null
+    }
+
+    fun getTripFromListById(id: String): TripPlannerJourney? {
         val tripList = tripListState
         if (tripList is TripUiState.Success) {
             val trip = tripList.journeys.firstOrNull { it.getId() == id }
             if (trip != null) {
                 return trip
             }
-        }
-        if (tripTrackState?.getId() == id) {
-            return tripTrackState
         }
         return null
     }
@@ -129,15 +137,13 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
                     )
                 )
                 // Only fetch realtime data if Trip Planner API fails us
-                if (isNavigation && localSavedTrip != null && getTripById(localSavedTrip.journey.getId()) == null) {
-                    tripTrackState =
-                        repo.getRealtimeTrip(
-                            journey = localSavedTrip.journey,
-                            isAllLegs = route?.contains(localSavedTrip.journey.getId()) == true
-                        )
+                if (localSavedTrip != null && getTripFromListById(localSavedTrip.journey.getId()) == null) {
+                    tripTrackState = repo.getRealtimeTrip(
+                        journey = localSavedTrip.journey,
+                        isAllLegs = route?.contains(localSavedTrip.journey.getId()) == true
+                    )
                 }
                 error = null
-
             } catch (e: IOException) {
                 Log.e(TAG, e.toString())
                 error = e

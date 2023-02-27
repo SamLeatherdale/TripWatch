@@ -174,12 +174,14 @@ private fun StopChip(
                         horizontalArrangement = Arrangement.spacedBy(2.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        RealtimeStatusIndicator(
-                            color = departTimeInfo.color.bg,
-                            isError = model.hasError(),
-                            isRealtime = if (stop.hasRealtime != null) stop.hasRealtime!! else timeEst != null,
-                            isRealtimeBg = stop.hasRealtime
-                        )
+                        if (stop.hasRealtime != null || timeEst != null) {
+                            RealtimeStatusIndicator(
+                                color = departTimeInfo.color.bg,
+                                isError = model.hasError(),
+                                isRealtime = stop.hasRealtime
+                            )
+                        }
+
                         Text(
                             text = "${departTimeInfo.relTime} / ${departTimeInfo.absTime}",
                             fontSize = fontSize

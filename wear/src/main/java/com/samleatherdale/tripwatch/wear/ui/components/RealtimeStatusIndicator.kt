@@ -19,7 +19,6 @@ fun RealtimeStatusIndicator(
     color: Color,
     isError: Boolean,
     isRealtime: Boolean?,
-    isRealtimeBg: Boolean? = isRealtime,
     showRealtime: Boolean = true,
 ) {
     val modifier = Modifier
@@ -38,7 +37,7 @@ fun RealtimeStatusIndicator(
             modifier = modifier
                 .background(color)
                 .border(
-                    color = if (isRealtimeBg == null) Color.White else Color.Black,
+                    color = if (isRealtime == null) Color.White else Color.Black,
                     shape = RectangleShape,
                     width = 1.dp
                 )
