@@ -341,8 +341,15 @@ fun DetailsScreen(
                 }
             }
 
-            when (uiState) {
-                is TripUiState.Initial -> Column(
+            if (uiState is TripUiState.Success || model.savedTrip != null) {
+                Column {
+                    tripUiElements = mainTripDetails(
+                        model = model,
+                        journeys = if (uiState is TripUiState.Success) uiState.journeys else listOf()
+                    )
+                }
+            } else
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 4.dp),
@@ -355,10 +362,6 @@ fun DetailsScreen(
                     )
                     StopName(name = formatStationName(model.destinationName))
                 }
-                is TripUiState.Success -> Column {
-                    tripUiElements = mainTripDetails(model = model, uiState = uiState)
-                }
-            }
 
             Row(
                 modifier = Modifier

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,6 +21,7 @@ import com.google.android.horologist.composables.DatePicker
 import com.google.android.horologist.composables.TimePickerWith12HourClock
 import com.samleatherdale.tripwatch.common.icons.Schedule
 import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
+import com.samleatherdale.tripwatch.common.theme.Red500
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import java.time.LocalDate
@@ -34,7 +36,7 @@ fun DateTimeScreen(
     state: ScalingLazyListState,
     scheduledTrip: ScheduledTripSettings?,
     isPreview: Boolean = false,
-    onChange: (settings: ScheduledTripSettings) -> Unit
+    onChange: (settings: ScheduledTripSettings?) -> Unit
 ) {
     fun getSettings(): ScheduledTripSettings {
         return scheduledTrip ?: ScheduledTripSettings()
@@ -62,9 +64,9 @@ fun DateTimeScreen(
                 modifier = chipModifier,
                 checked = isActive,
                 onCheckedChange = {
+                    val modified = getSettings().modified
                     var settings = getSettings().copy(isActive = it, modified = LocalDateTime.now())
-                    val modified = settings.modified
-                    if (it && modified < LocalDateTime.now().minusDays(1)) {
+                    if (it && modified.isBefore(LocalDateTime.now().minusHours(12))) {
                         settings = ScheduledTripSettings()
                     }
                     onChange(settings)
@@ -131,7 +133,7 @@ fun DateTimeScreen(
                 }
             )
         }
-        val isDeparture = scheduledTrip?.isDeparture == true
+        val isDeparture = scheduledTrip == null || scheduledTrip.isDeparture
         item(key = "settings_schedule_departure") {
             ToggleChip(
                 modifier = chipModifier,
@@ -180,6 +182,23 @@ fun DateTimeScreen(
                             checked = !isDeparture
                         ),
                         contentDescription = "Arrival"
+                    )
+                }
+            )
+        }
+        item(key = "settings_schedule_reset") {
+            Chip(
+                modifier = chipModifier,
+                onClick = { onChange(null) },
+                colors = ChipDefaults.chipColors(backgroundColor = Red500),
+                label = {
+                    Text(text = "Reset schedule")
+                },
+                icon = {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Reset schedule",
+                        modifier = iconModifier
                     )
                 }
             )

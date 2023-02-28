@@ -61,7 +61,7 @@ interface SettingsViewModelInterface {
         setScheduledTripSettings(settings.copy(date = date, modified = LocalDateTime.now()))
     }
 
-    fun setScheduledTripSettings(settings: ScheduledTripSettings) {}
+    fun setScheduledTripSettings(settings: ScheduledTripSettings?) {}
 }
 
 class SettingsViewModel(
@@ -203,7 +203,7 @@ class SettingsViewModel(
         excludedModes = preferences.setTripMode(mode, on)
     }
 
-    override fun setScheduledTripSettings(settings: ScheduledTripSettings) {
+    override fun setScheduledTripSettings(settings: ScheduledTripSettings?) {
         scheduledTrip = settings
         preferences.setScheduledTrip(settings)
     }

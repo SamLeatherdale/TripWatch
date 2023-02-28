@@ -4,7 +4,9 @@ import android.util.Log
 import com.google.transit.realtime.GtfsRealtimeTrains.FeedEntity
 import com.google.transit.realtime.GtfsRealtimeTrains.FeedMessage
 import com.samleatherdale.tripwatch.common.model.*
+import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 interface TFNSWApiRepository {
@@ -105,11 +107,11 @@ class NetworkTFNSWApiRepository(
         val options = mutableMapOf(
             "depArrMacro" to if (settings.isDeparture) "dep" else "arr"
         )
-        if (settings.date != null) {
-            options["itdDate"] = DateTimeFormatter.ofPattern("yyyyMMdd").format(settings.date)
-        }
-        if (settings.time != null) {
-            options["itdTime"] = DateTimeFormatter.ofPattern("HHmm").format(settings.time)
+        if (settings.date != null || settings.time != null) {
+            options["itdDate"] =
+                DateTimeFormatter.ofPattern("yyyyMMdd").format(settings.date ?: LocalDate.now())
+            options["itdTime"] =
+                DateTimeFormatter.ofPattern("HHmm").format(settings.time ?: LocalTime.now())
         }
         return options
     }

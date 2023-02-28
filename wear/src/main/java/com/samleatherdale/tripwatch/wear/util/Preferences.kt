@@ -84,7 +84,12 @@ class Preferences(activity: Activity) : PreferencesInterface {
         } else null
     }
 
-    fun setScheduledTrip(settings: ScheduledTripSettings) {
+    fun getScheduledTripIfActive(): ScheduledTripSettings? {
+        val trip = getScheduledTrip()
+        return if (trip?.isActive == true) trip else null
+    }
+
+    fun setScheduledTrip(settings: ScheduledTripSettings?) {
         val scheduleJson = decoder.encodeToString(settings)
         getEditor().putString(PrefKey.SCHEDULED_TRIP.key, scheduleJson).apply()
     }

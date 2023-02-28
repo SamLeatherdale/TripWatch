@@ -12,6 +12,7 @@ import com.samleatherdale.tripwatch.common.model.SavedTripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
 import com.samleatherdale.tripwatch.common.network.TFNSWApiRepository
+import com.samleatherdale.tripwatch.common.util.parseApiDateTime
 import com.samleatherdale.tripwatch.wear.util.DEFAULT_DESTINATION_NAME
 import com.samleatherdale.tripwatch.wear.util.DEFAULT_ORIGIN_NAME
 import com.samleatherdale.tripwatch.wear.util.Preferences
@@ -21,9 +22,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import java.io.IOException
-import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.LocalTime
 import java.time.ZonedDateTime
 
 const val REFRESH_INTERVAL_MS = 30000L
@@ -133,12 +132,12 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
                         fromStop = preferences.getOriginId(),
                         toStop = preferences.getDestinationId(),
                         excludedModes = preferences.getExcludedModes(),
-                        savedTrip = localSavedTrip,
+                        savedTrip = if (isNavigation) localSavedTrip else null,
                         scheduledTrip = preferences.getScheduledTrip()
                     )
                 )
                 // Only fetch realtime data if Trip Planner API fails us
-                if (localSavedTrip != null && getTripFromListById(localSavedTrip.journey.getId()) == null) {
+                if (isNavigation && localSavedTrip != null && getTripFromListById(localSavedTrip.journey.getId()) == null) {
                     tripTrackState = repo.getRealtimeTrip(
                         journey = localSavedTrip.journey,
                         isAllLegs = route?.contains(localSavedTrip.journey.getId()) == true
@@ -244,13 +243,20 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
             isNavigation = false
             preferences.getEditor().setIsNavigation(isNavigation).apply()
         } else {
+            val departTime =
+                parseApiDateTime(trip.legs[0].origin.departureTimePlanned).toLocalDateTime()
+            val selectTime = LocalDateTime.now()
+            val useTime = if (selectTime.isBefore(departTime)) selectTime else departTime
             savedTrip = SavedTripPlannerJourney(
                 journey = trip,
                 originId = preferences.getOriginId(),
                 destinationId = preferences.getDestinationId(),
                 excludedModes = preferences.getExcludedModes(),
-                scheduleSettings = preferences.getScheduledTrip()
-                    ?: ScheduledTripSettings(date = LocalDate.now(), time = LocalTime.now())
+                scheduleSettings = preferences.getScheduledTripIfActive()
+                    ?: ScheduledTripSettings(
+                        date = useTime.toLocalDate(),
+                        time = useTime.toLocalTime().minusMinutes(2)
+                    )
             )
         }
         preferences.selectTrip(savedTrip)

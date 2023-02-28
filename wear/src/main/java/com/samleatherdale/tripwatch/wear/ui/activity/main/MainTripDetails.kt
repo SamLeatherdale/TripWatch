@@ -26,22 +26,24 @@ data class TripUiElements(
 @Composable
 fun mainTripDetails(
     model: TripViewModelInterface,
-    uiState: TripUiState.Success
+    journeys: List<TripPlannerJourney>
 ): TripUiElements? {
-    if (uiState.journeys.isEmpty()) {
+    if (journeys.isEmpty()) {
         CenterRow {
             Text(text = "No trips found 🤷")
         }
         return null
     }
-    var journey = uiState.journeys.first()
+    var journey = journeys.first()
     var tripListIcon = ListGo
 
     // First, check which trip we're taking
     val savedTrip = model.savedTrip
     if (savedTrip != null) {
-        journey = model.tripTrackState ?: savedTrip.journey
-        val selectedTrip = findTrackedTrip(savedTrip, uiState.journeys)
+        val selectedTrip = findTrackedTrip(savedTrip, journeys)
+        if (selectedTrip != null || model.isNavigation) {
+            journey = model.tripTrackState ?: savedTrip.journey
+        }
         tripListIcon = if (selectedTrip == null) ListCross else ListCheck
     }
 
