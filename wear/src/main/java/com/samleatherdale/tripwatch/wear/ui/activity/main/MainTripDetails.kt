@@ -28,13 +28,7 @@ fun mainTripDetails(
     model: TripViewModelInterface,
     journeys: List<TripPlannerJourney>
 ): TripUiElements? {
-    if (journeys.isEmpty()) {
-        CenterRow {
-            Text(text = "No trips found 🤷")
-        }
-        return null
-    }
-    var journey = journeys.first()
+    var journey = journeys.firstOrNull()
     var tripListIcon = ListGo
 
     // First, check which trip we're taking
@@ -45,6 +39,13 @@ fun mainTripDetails(
             journey = model.tripTrackState ?: savedTrip.journey
         }
         tripListIcon = if (selectedTrip == null) ListCross else ListCheck
+    }
+
+    if (journey == null) {
+        CenterRow {
+            Text(text = "No trips found 🤷")
+        }
+        return null
     }
 
     // Default to trip overview mode
