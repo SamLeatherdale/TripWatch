@@ -45,13 +45,13 @@ import com.samleatherdale.tripwatch.common.data.AppContainer
 import com.samleatherdale.tripwatch.common.data.DefaultAppContainer
 import com.samleatherdale.tripwatch.common.icons.*
 import com.samleatherdale.tripwatch.common.model.MessagePayload
+import com.samleatherdale.tripwatch.common.util.getPermissionStatus
 import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.components.columnStartCentered
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.util.Preferences
-import com.samleatherdale.tripwatch.wear.util.getPermissionStatus
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
@@ -119,9 +119,9 @@ class SettingsActivity : ComponentActivity() {
         model = SettingsViewModel(
             container.apiRepository,
             preferences = preferences,
-            permissionRequest = locationPermissionRequest,
+            locationPermissionRequest = locationPermissionRequest,
             checkGps = checkGps,
-            checkPermission = checkLocationPermission,
+            checkLocationPermission = checkLocationPermission,
             openAppSettings = openAppSettings,
             sendMessage = ::sendMessage,
             locationProvider = fusedLocationClient

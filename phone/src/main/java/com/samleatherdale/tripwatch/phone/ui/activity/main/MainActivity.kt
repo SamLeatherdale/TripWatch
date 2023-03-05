@@ -1,18 +1,23 @@
 package com.samleatherdale.tripwatch.phone.ui.activity.main
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -32,6 +37,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.lifecycleScope
 import androidx.wear.remote.interactions.RemoteActivityHelper
 import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
 import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.Wearable
 import com.samleatherdale.tripwatch.common.data.AppContainer
@@ -41,6 +48,7 @@ import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.MessagePayload
 import com.samleatherdale.tripwatch.common.model.getTransportMode
 import com.samleatherdale.tripwatch.common.theme.Orange850
+import com.samleatherdale.tripwatch.common.util.getPermissionStatus
 import com.samleatherdale.tripwatch.phone.BuildConfig
 import com.samleatherdale.tripwatch.phone.ui.components.TransportIcon
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
@@ -54,6 +62,7 @@ val buttonIconModifier = Modifier.size(24.dp)
 class MainActivity : ComponentActivity() {
     private lateinit var container: AppContainer
     private lateinit var model: PhoneSettingsModel
+    private lateinit var fusedLocationClient: FusedLocationProviderClient
     private val messageClient by lazy { Wearable.getMessageClient(this) }
     private val capabilityClient by lazy { Wearable.getCapabilityClient(this) }
     private val nodeClient by lazy { Wearable.getNodeClient(this) }
@@ -75,7 +84,49 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         container = DefaultAppContainer(BuildConfig.API_KEY)
-        model = PhoneSettingsModel(repo = container.apiRepository, sendRequest = ::sendRequest)
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+
+        val locationPermissionRequest = registerForActivityResult(
+            ActivityResultContracts.RequestMultiplePermissions()
+        ) { permissions ->
+            when {
+                permissions.getOrDefault(Manifest.permission.ACCESS_FINE_LOCATION, false) -> {
+                    model.permissionResult(true)
+                }
+                permissions.getOrDefault(Manifest.permission.ACCESS_COARSE_LOCATION, false) -> {
+                    model.permissionResult(true)
+                }
+                else -> {
+                    Toast.makeText(this, "Location permission denied!", Toast.LENGTH_SHORT).show()
+                    model.permissionResult(false)
+                }
+            }
+        }
+
+        val checkGps = { packageManager.hasSystemFeature(PackageManager.FEATURE_LOCATION_GPS) }
+        val checkLocationPermission = {
+            getPermissionStatus(
+                this,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            )
+        }
+        val openAppSettings = {
+            startActivity(Intent().apply {
+                action = Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+                data = Uri.fromParts("package", packageName, null)
+            })
+        }
+
+        model = PhoneSettingsModel(
+            repo = container.apiRepository,
+            sendRequest = ::sendRequest,
+            checkGps = checkGps,
+            checkLocationPermission = checkLocationPermission,
+            locationProvider = fusedLocationClient,
+            openAppSettings = openAppSettings,
+            locationPermissionRequest = locationPermissionRequest
+        )
+
         setContent {
             TripWatchTheme {
                 MainScreen(
@@ -224,7 +275,6 @@ fun MainScreen(
         if (model.wearableConnected is ConnectedState.Connected) {
             ConnectedSettings(
                 model = model,
-                onConnect = ::onConnect,
             )
         } else {
             InitialMessage(
@@ -306,9 +356,7 @@ fun InitialMessage(
 @Composable
 fun ConnectedSettings(
     model: PhoneSettingsModelInterface,
-    onConnect: () -> Unit,
 ) {
-    val wearableConnected = model.wearableConnected
     Column(
         modifier = Modifier.padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -356,17 +404,25 @@ fun ConnectedSettings(
         Text(text = "Watch settings", fontSize = 32.sp)
 
         StopSelection(
-            state = model.fromState,
+            model = model,
+            state = model.fromStopFinderState,
             placeholder = model.originStopName,
+            expanded = model.fromExpanded,
+            onToggleExpanded = { model.fromExpanded = it },
             onChange = { model.selectOrigin(it) },
             onSearch = { model.getStops(true, it) },
+            onSearchByLocation = { model.initGetStopsByLocation(true) },
             label = "Origin"
         )
         StopSelection(
-            state = model.toState,
+            model = model,
+            state = model.toStopFinderState,
             placeholder = model.destinationStopName,
+            expanded = model.toExpanded,
+            onToggleExpanded = { model.toExpanded = it },
             onChange = { model.selectDestination(it) },
             onSearch = { model.getStops(false, it) },
+            onSearchByLocation = { model.initGetStopsByLocation(false) },
             label = "Destination"
         )
         OutlinedButton(
@@ -387,17 +443,20 @@ fun ConnectedSettings(
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 fun StopSelection(
+    model: PhoneSettingsModelInterface,
     state: StopFinderState,
+    expanded: Boolean,
     placeholder: String,
+    onToggleExpanded: (expanded: Boolean) -> Unit,
     onChange: (stop: GenericStopFinderLocation) -> Unit,
     onSearch: (search: String) -> Unit,
+    onSearchByLocation: () -> Unit,
     label: String
 ) {
     var value by remember { mutableStateOf(TextFieldValue("")) }
-    var expanded by remember { mutableStateOf(false) }
     val doSearch = {
         onSearch(value.text)
-        expanded = true
+        onToggleExpanded(true)
     }
 
     LaunchedEffect(key1 = value) {
@@ -414,113 +473,134 @@ fun StopSelection(
             Text(text = "$label: ", fontWeight = FontWeight.Bold)
             Text(text = placeholder)
         }
-        ExposedDropdownMenuBox(
-            modifier = Modifier.fillMaxWidth(),
-            expanded = expanded,
-            onExpandedChange = {
-                expanded = it
-            },
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            TextField(
-                // The `menuAnchor` modifier must be passed to the text field for correctness.
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .menuAnchor()
-                    .onKeyEvent {
-                        if (it.key == Key.Enter) {
-                            doSearch()
-                            true
-                        } else {
-                            false
-                        }
+            ExposedDropdownMenuBox(
+                modifier = Modifier.weight(weight = 1f),
+                expanded = expanded,
+                onExpandedChange = {
+                    onToggleExpanded(it)
+                },
+            ) {
+                TextField(
+                    // The `menuAnchor` modifier must be passed to the text field for correctness.
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .menuAnchor()
+                        .onKeyEvent {
+                            if (it.key == Key.Enter) {
+                                doSearch()
+                                true
+                            } else {
+                                false
+                            }
+                        },
+                    value = value,
+                    label = { Text(text = label) },
+                    onValueChange = {
+                        value = it
                     },
-                value = value,
-                label = { Text(text = label) },
-                onValueChange = {
-                    value = it
-                },
-                keyboardOptions = KeyboardOptions(
-                    imeAction = ImeAction.Search
-                ),
-                keyboardActions = KeyboardActions {
-                    doSearch()
-                },
-                singleLine = true,
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                colors = ExposedDropdownMenuDefaults.textFieldColors(),
-            )
-            if (state !is StopFinderState.Initial) {
-                ExposedDropdownMenu(
-                    expanded = expanded,
-                    onDismissRequest = { expanded = false },
-                    modifier = Modifier.exposedDropdownSize(matchTextFieldWidth = true)
-                ) {
-                    when (state) {
-                        is StopFinderState.Success -> {
-                            if (state.response.locations.isEmpty()) {
+                    keyboardOptions = KeyboardOptions(
+                        imeAction = ImeAction.Search
+                    ),
+                    keyboardActions = KeyboardActions {
+                        doSearch()
+                    },
+                    singleLine = true,
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                    colors = ExposedDropdownMenuDefaults.textFieldColors(),
+                )
+                if (state !is StopFinderState.Initial) {
+                    ExposedDropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = { onToggleExpanded(false) },
+                        modifier = Modifier.exposedDropdownSize(matchTextFieldWidth = true)
+                    ) {
+                        when (state) {
+                            is StopFinderState.Success -> {
+                                if (state.response.locations.isEmpty()) {
+                                    DropdownMenuItem(
+                                        text = { Text("No results found.") },
+                                        onClick = { },
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = Icons.Default.Info,
+                                                contentDescription = "Info"
+                                            )
+                                        }
+                                    )
+                                }
+                                state.response.locations.forEach {
+                                    DropdownMenuItem(
+                                        text = { Text(it.name) },
+                                        onClick = {
+                                            onChange(it)
+                                            onToggleExpanded(false)
+                                        },
+                                        contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+                                        leadingIcon = {
+                                            val mode = getTransportMode(it.transportModes)
+                                            if (mode != null) {
+                                                TransportIcon(mode = mode)
+                                            } else {
+                                                Icon(
+                                                    modifier = Modifier.size(18.dp),
+                                                    imageVector = PinLocation,
+                                                    contentDescription = "Stop"
+                                                )
+                                            }
+                                        }
+                                    )
+                                }
+                            }
+                            is StopFinderState.Loading -> {
                                 DropdownMenuItem(
-                                    text = { Text("No results found.") },
+                                    text = {
+                                        Text(text = "Loading...")
+                                    },
+                                    onClick = { },
+                                    leadingIcon = {
+                                        CircularProgressIndicator()
+                                    }
+                                )
+                            }
+                            else -> {
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(text = "Loading failed.")
+                                    },
                                     onClick = { },
                                     leadingIcon = {
                                         Icon(
-                                            imageVector = Icons.Default.Info,
-                                            contentDescription = "Info"
+                                            imageVector = Icons.Default.Warning,
+                                            contentDescription = "Loading failed"
                                         )
                                     }
                                 )
                             }
-                            state.response.locations.forEach {
-                                DropdownMenuItem(
-                                    text = { Text(it.name) },
-                                    onClick = {
-                                        onChange(it)
-                                        expanded = false
-                                    },
-                                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
-                                    leadingIcon = {
-                                        val mode = getTransportMode(it.transportModes)
-                                        if (mode != null) {
-                                            TransportIcon(mode = mode)
-                                        } else {
-                                            Icon(
-                                                imageVector = PinLocation,
-                                                contentDescription = "Stop"
-                                            )
-                                        }
-                                    }
-                                )
-                            }
                         }
-                        is StopFinderState.Loading -> {
-                            DropdownMenuItem(
-                                text = {
-                                    Text(text = "Loading...")
-                                },
-                                onClick = { },
-                                leadingIcon = {
-                                    CircularProgressIndicator()
-                                }
-                            )
-                        }
-                        else -> {
-                            DropdownMenuItem(
-                                text = {
-                                    Text(text = "Loading failed.")
-                                },
-                                onClick = { },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Default.Warning,
-                                        contentDescription = "Loading failed"
-                                    )
-                                }
-                            )
-                        }
-                    }
 
+                    }
+                }
+            }
+            if (state is StopFinderState.Loading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(40.dp),
+                    strokeWidth = 4.dp
+                )
+            } else if (model.checkGps()) {
+                FilledIconButton(onClick = onSearchByLocation) {
+                    val icon = if (model.permissionDenied) LocationOff else Icons.Default.LocationOn
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = icon.name
+                    )
                 }
             }
         }
+
     }
 }
 

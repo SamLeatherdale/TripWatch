@@ -67,9 +67,9 @@ fun getTransportMode(transport: TripPlannerTransportation): TransportMode? {
 fun getTransportMode(modes: List<Int>): TransportMode? {
     val sortedModes = listOf(
         TransportMode.METRO,
-        TransportMode.FERRY,
         TransportMode.TRAIN,
         TransportMode.LIGHT_RAIL,
+        TransportMode.FERRY,
         TransportMode.BUS,
         TransportMode.SCHOOL_BUS,
         TransportMode.COACH,

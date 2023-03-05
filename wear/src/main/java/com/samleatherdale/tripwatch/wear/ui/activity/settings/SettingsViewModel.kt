@@ -68,8 +68,8 @@ interface SettingsViewModelInterface {
 class SettingsViewModel(
     private val repo: TFNSWApiRepository,
     private val preferences: Preferences,
-    private val permissionRequest: ActivityResultLauncher<Array<String>>,
-    private val checkPermission: () -> Int,
+    private val locationPermissionRequest: ActivityResultLauncher<Array<String>>,
+    private val checkLocationPermission: () -> Int,
     private val openAppSettings: () -> Unit,
     private val sendMessage: (path: String, byteArray: ByteArray, nodeId: String?) -> Unit,
     override val checkGps: () -> Boolean,
@@ -88,7 +88,7 @@ class SettingsViewModel(
     override var excludedModes: Set<String> by mutableStateOf(preferences.getExcludedModes())
     override var scheduledTrip: ScheduledTripSettings? by mutableStateOf(preferences.getScheduledTrip())
     override var recentStops: List<GenericStopFinderLocation> by mutableStateOf(preferences.getRecentStops())
-    override var permissionDenied: Boolean by mutableStateOf(checkPermission() == PermissionChecker.PERMISSION_DENIED)
+    override var permissionDenied: Boolean by mutableStateOf(checkLocationPermission() == PermissionChecker.PERMISSION_DENIED)
 
     fun getStops(search: String) {
         stopFinderState = StopFinderState.Loading
@@ -130,12 +130,12 @@ class SettingsViewModel(
     }
 
     override fun initGetStopsByLocation() {
-        val permission = checkPermission()
+        val permission = checkLocationPermission()
         permissionDenied = permission == PermissionChecker.PERMISSION_DENIED
         if (permission == PermissionChecker.PERMISSION_GRANTED) {
             getStopsByGps()
         } else {
-            permissionRequest.launch(
+            locationPermissionRequest.launch(
                 arrayOf(
                     Manifest.permission.ACCESS_FINE_LOCATION,
                     Manifest.permission.ACCESS_COARSE_LOCATION
@@ -148,7 +148,7 @@ class SettingsViewModel(
         permissionDenied = !allowed
         if (allowed) {
             getStopsByGps()
-        } else if (checkPermission() == PermissionChecker.PERMISSION_DENIED_APP_OP) {
+        } else if (checkLocationPermission() == PermissionChecker.PERMISSION_DENIED_APP_OP) {
             openAppSettings()
         }
     }
@@ -156,7 +156,7 @@ class SettingsViewModel(
     private fun getStopsByGps() {
         stopFinderState = StopFinderState.Loading
         try {
-            locationProvider.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
+            locationProvider.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
                 .addOnSuccessListener { location ->
                     if (location != null) {
                         Log.i("LocationPermission", "Successfully retrieved location")

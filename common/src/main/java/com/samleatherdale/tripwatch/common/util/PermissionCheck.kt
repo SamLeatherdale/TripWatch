@@ -1,4 +1,4 @@
-package com.samleatherdale.tripwatch.wear.util
+package com.samleatherdale.tripwatch.common.util
 
 import android.app.Activity
 import android.content.pm.PackageManager
@@ -17,13 +17,13 @@ fun getPermissionStatus(activity: Activity, androidPermissionName: String): Int 
     ) {
         return PermissionChecker.PERMISSION_GRANTED
     }
-    if (ActivityCompat.shouldShowRequestPermissionRationale(
+    return if (ActivityCompat.shouldShowRequestPermissionRationale(
             activity,
             androidPermissionName
         )
     ) {
-        return PermissionChecker.PERMISSION_DENIED
+        PermissionChecker.PERMISSION_DENIED
     } else {
-        return PermissionChecker.PERMISSION_DENIED_APP_OP
+        PermissionChecker.PERMISSION_DENIED_APP_OP
     }
 }
