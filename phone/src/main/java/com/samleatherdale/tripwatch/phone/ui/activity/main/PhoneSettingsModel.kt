@@ -45,6 +45,7 @@ interface PhoneSettingsModelInterface {
     var originStopName: String
     var destinationStopId: String
     var destinationStopName: String
+    var syncsInProgress: Int
     var wearableConnected: ConnectedState
     fun getStops(from: Boolean, search: String)
     fun selectOrigin(stop: GenericStopFinderLocation)
@@ -54,7 +55,7 @@ interface PhoneSettingsModelInterface {
 
 class PhoneSettingsModel(
     private val repo: TFNSWApiRepository,
-    private val sendMessage: (path: String, byteArray: ByteArray) -> Unit
+    private val sendRequest: (path: String, byteArray: ByteArray) -> Unit
 ) :
     ViewModel(),
     MessageClient.OnMessageReceivedListener,
@@ -66,6 +67,7 @@ class PhoneSettingsModel(
     override var originStopName: String by mutableStateOf("")
     override var destinationStopId: String by mutableStateOf("")
     override var destinationStopName: String by mutableStateOf("")
+    override var syncsInProgress: Int by mutableStateOf(0)
     override var wearableConnected: ConnectedState by mutableStateOf(ConnectedState.Initial)
 
     override fun getStops(from: Boolean, search: String) {
@@ -110,7 +112,7 @@ class PhoneSettingsModel(
     }
 
     override fun selectOrigin(stop: GenericStopFinderLocation) {
-        sendMessage(
+        sendRequest(
             MessagePayload.PATH_SET_ORIGIN,
             Json.encodeToString(stop).toByteArray()
         )
@@ -119,7 +121,7 @@ class PhoneSettingsModel(
     }
 
     override fun selectDestination(stop: GenericStopFinderLocation) {
-        sendMessage(
+        sendRequest(
             MessagePayload.PATH_SET_DESTINATION,
             Json.encodeToString(stop).toByteArray()
         )
@@ -128,7 +130,7 @@ class PhoneSettingsModel(
     }
 
     override fun reverseStops() {
-        sendMessage(
+        sendRequest(
             MessagePayload.PATH_REVERSE_STOPS,
             byteArrayOf()
         )
@@ -154,6 +156,7 @@ class MockPhoneSettingsModel(
     override var destinationStopId: String = DEFAULT_DESTINATION_ID,
     override var destinationStopName: String = DEFAULT_DESTINATION_NAME,
     override var wearableConnected: ConnectedState = ConnectedState.Initial,
+    override var syncsInProgress: Int = 0
 ) : PhoneSettingsModelInterface {
     override fun getStops(from: Boolean, search: String) {
         TODO("Not yet implemented")

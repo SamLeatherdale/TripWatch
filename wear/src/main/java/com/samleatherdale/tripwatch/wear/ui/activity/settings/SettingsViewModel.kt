@@ -11,8 +11,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.Priority
+import com.google.android.gms.tasks.Task
+import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.MessageClient
-import com.google.android.gms.wearable.MessageEvent
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.network.TFNSWApiRepository
 import com.samleatherdale.tripwatch.wear.util.*
@@ -74,7 +75,7 @@ class SettingsViewModel(
     override val checkGps: () -> Boolean,
     private val locationProvider: FusedLocationProviderClient
 ) : ViewModel(),
-    MessageClient.OnMessageReceivedListener,
+    MessageClient.RpcService,
     SettingsViewModelInterface {
     private val logTag = "StopFinderModel"
 
@@ -219,15 +220,13 @@ class SettingsViewModel(
         stopFinderState = StopFinderState.Initial
     }
 
-    override fun onMessageReceived(messageEvent: MessageEvent) {
-        val data = String(messageEvent.data)
-        val path = messageEvent.path
+    override fun onRequest(nodeId: String, path: String, bytes: ByteArray): Task<ByteArray> {
+        val data = String(bytes)
         Log.d("WearMsgRecv", path)
-        when (path) {
-            MessagePayload.PATH_PHONE_HELLO -> {
-                sendWearHello(messageEvent.sourceNodeId)
-            }
-            MessagePayload.PATH_SET_ORIGIN, MessagePayload.PATH_SET_DESTINATION -> {
+        if (path == MessagePayload.START_ACTIVITY_PATH) {
+            sendWearHello(nodeId)
+        } else {
+            if (path == MessagePayload.PATH_SET_ORIGIN || path == MessagePayload.PATH_SET_DESTINATION) {
                 val payload = Json.decodeFromString<GenericStopFinderLocation>(data)
 
                 if (path == MessagePayload.PATH_SET_ORIGIN) {
@@ -235,11 +234,12 @@ class SettingsViewModel(
                 } else {
                     selectDestination(payload)
                 }
-            }
-            MessagePayload.PATH_REVERSE_STOPS -> {
+            } else if (path == MessagePayload.PATH_REVERSE_STOPS) {
                 reverseTrip()
             }
         }
+
+        return Tasks.forResult(byteArrayOf())
     }
 
     fun sendWearHello(nodeId: String?) {

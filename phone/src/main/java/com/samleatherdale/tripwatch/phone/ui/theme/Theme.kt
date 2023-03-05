@@ -4,6 +4,7 @@ import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.samleatherdale.tripwatch.common.theme.Orange100
 import com.samleatherdale.tripwatch.common.theme.Teal200
@@ -11,12 +12,14 @@ import com.samleatherdale.tripwatch.common.theme.trainColor
 
 private val DarkColorScheme = darkColorScheme(
     primary = trainColor,
+    onPrimary = Color.Black,
     secondary = Teal200,
     tertiary = Orange100
 )
 
 private val LightColorScheme = lightColorScheme(
     primary = trainColor,
+    onPrimary = Color.Black,
     secondary = Teal200,
     tertiary = Orange100
 

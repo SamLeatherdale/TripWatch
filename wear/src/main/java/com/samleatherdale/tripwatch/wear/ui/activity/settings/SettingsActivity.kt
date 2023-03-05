@@ -68,14 +68,18 @@ class SettingsActivity : ComponentActivity() {
     private lateinit var messageClient: MessageClient
     private val capabilityClient by lazy { Wearable.getCapabilityClient(this) }
 
+
     override fun onDestroy() {
         super.onDestroy()
+        activityIsOpen = false
+        messageClient.removeRpcService(model)
         Log.v(TAG, "onDestroy")
         sendMessage(MessagePayload.PATH_WEAR_CLOSE, byteArrayOf(), null)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        activityIsOpen = true
         container = DefaultAppContainer(BuildConfig.API_KEY)
         preferences = Preferences(this)
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
@@ -122,7 +126,7 @@ class SettingsActivity : ComponentActivity() {
             sendMessage = ::sendMessage,
             locationProvider = fusedLocationClient
         )
-        messageClient.addListener(model)
+        messageClient.addRpcService(model, "/")
         model.sendWearHello(null)
 
 
@@ -157,10 +161,7 @@ class SettingsActivity : ComponentActivity() {
                 }
                 Log.d(TAG, nodeIds.toString())
 
-                if (nodeIds.isEmpty()) {
-                    Log.d(TAG, "Watch hello screams into the void...")
-
-                } else {
+                if (nodeIds.isNotEmpty()) {
                     // Send a message to all nodes in parallel
                     nodeIds.map { id ->
                         async {
@@ -180,6 +181,8 @@ class SettingsActivity : ComponentActivity() {
     }
 
     companion object {
+        @JvmStatic
+        var activityIsOpen: Boolean = false
         const val TAG = "WearSettingsActivity"
     }
 }

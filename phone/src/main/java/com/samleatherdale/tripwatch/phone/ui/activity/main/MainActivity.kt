@@ -11,10 +11,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
@@ -29,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.lifecycleScope
 import androidx.wear.remote.interactions.RemoteActivityHelper
+import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.Wearable
 import com.samleatherdale.tripwatch.common.data.AppContainer
@@ -72,12 +75,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         container = DefaultAppContainer(BuildConfig.API_KEY)
-        model = PhoneSettingsModel(repo = container.apiRepository, sendMessage = ::sendMessage)
+        model = PhoneSettingsModel(repo = container.apiRepository, sendRequest = ::sendRequest)
         setContent {
             TripWatchTheme {
                 MainScreen(
                     model = model,
-                    sendMessage = ::sendMessage,
+                    sendRequest = ::sendRequest,
                     onRemoteInstall = ::openPlayStoreOnWearable,
                     onLocalStore = ::openPlayStoreOnPhone,
                 )
@@ -85,9 +88,10 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun sendMessage(path: String, byteArray: ByteArray) {
+    private fun sendRequest(path: String, byteArray: ByteArray) {
         lifecycleScope.launch {
             try {
+                model.syncsInProgress++
                 val nodes = capabilityClient
                     .getCapability(
                         MessagePayload.CAPABILITY_WEAR,
@@ -97,25 +101,42 @@ class MainActivity : ComponentActivity() {
                     .nodes
 
                 if (nodes.isEmpty()) {
-                    model.wearableConnected = ConnectedState.Disconnected
+                    throw CancellationException()
                 } else {
-
                     // Send a message to all nodes in parallel
-                    val results = nodes.map { node ->
-                        async {
-                            messageClient.sendMessage(node.id, path, byteArray)
-                                .await()
-                        }
-                    }.awaitAll()
+                    withTimeout(2000L) {
+                        nodes.map { node ->
+                            async {
+                                try {
+                                    messageClient.sendRequest(node.id, path, byteArray).await()
+                                } catch (e: ApiException) {
+                                    // Probably a timeout
+                                    throw CancellationException()
+                                }
 
-                    Log.d(TAG, "Phone sent $path, result $results")
+                            }
+                        }.awaitAll()
+                    }
+
+                    Log.d(TAG, "Phone sent $path")
                 }
 
             } catch (cancellationException: CancellationException) {
+                if (model.wearableConnected is ConnectedState.Initial) {
+                    Toast.makeText(
+                        applicationContext,
+                        "Unable to connect to watch, check app is installed",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
                 model.wearableConnected = ConnectedState.Disconnected
+                Log.w(TAG, "Sending RPC request to watch timed out: $cancellationException")
                 throw cancellationException
+
             } catch (exception: Exception) {
-                Log.d(TAG, "Starting activity failed: $exception")
+                Log.e(TAG, "Sending RPC request to watch failed: $exception")
+            } finally {
+                model.syncsInProgress--
             }
         }
     }
@@ -185,10 +206,16 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun MainScreen(
     model: PhoneSettingsModelInterface,
-    sendMessage: (path: String, byteArray: ByteArray) -> Unit,
+    sendRequest: (path: String, byteArray: ByteArray) -> Unit,
     onRemoteInstall: () -> Unit,
     onLocalStore: () -> Unit,
 ) {
+    fun onConnect() {
+        sendRequest(
+            MessagePayload.START_ACTIVITY_PATH,
+            byteArrayOf()
+        )
+    }
     // A surface container using the 'background' color from the theme
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -197,16 +224,12 @@ fun MainScreen(
         if (model.wearableConnected is ConnectedState.Connected) {
             ConnectedSettings(
                 model = model,
+                onConnect = ::onConnect,
             )
         } else {
             InitialMessage(
                 model = model,
-                onConnect = {
-                    sendMessage(
-                        MessagePayload.PATH_PHONE_HELLO,
-                        byteArrayOf()
-                    )
-                },
+                onConnect = ::onConnect,
                 onRemoteInstall = onRemoteInstall,
                 onLocalStore = onLocalStore
             )
@@ -242,11 +265,20 @@ fun InitialMessage(
         Text(text = "This app allows you to remotely control settings of your watch app, such as searching for your origin and destination, right from your phone.")
         Text(text = "Get started by opening the TripWatch app on your WearOS watch, and then open the settings menu.")
         Button(modifier = Modifier.fillMaxWidth(), onClick = onConnect) {
-            Icon(
-                imageVector = if (disconnected) WatchOff else Watch,
-                contentDescription = "Reverse",
-                modifier = buttonIconModifier
-            )
+            if (model.syncsInProgress > 0) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(18.dp),
+                    strokeWidth = 1.dp,
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+            } else {
+                Icon(
+                    imageVector = if (disconnected) WatchOff else Watch,
+                    contentDescription = "Reverse",
+                    modifier = buttonIconModifier
+                )
+            }
+
             Spacer(Modifier.size(ButtonDefaults.IconSpacing))
             Text(text = if (disconnected) "Reconnect to watch" else "Connect to watch")
         }
@@ -274,23 +306,52 @@ fun InitialMessage(
 @Composable
 fun ConnectedSettings(
     model: PhoneSettingsModelInterface,
+    onConnect: () -> Unit,
 ) {
+    val wearableConnected = model.wearableConnected
     Column(
         modifier = Modifier.padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        OutlinedButton(
-            onClick = { model.wearableConnected = ConnectedState.Initial },
-//            modifier = Modifier.fillMaxWidth()
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Icon(
-                imageVector = WatchOff,
-                contentDescription = "Disconnect",
-                modifier = buttonIconModifier
-            )
-            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-            Text(text = "Disconnect watch")
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(text = "Status:")
+                if (model.syncsInProgress > 0) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 1.dp
+                    )
+                    Text(text = "Syncing")
+                } else {
+                    Icon(imageVector = Icons.Default.Check, contentDescription = "Synced")
+                    Text(text = "Up to date")
+                }
+            }
+
+            OutlinedButton(
+                onClick = {
+                    model.wearableConnected = ConnectedState.Initial
+                },
+            ) {
+                Icon(
+                    imageVector = WatchOff,
+                    contentDescription = "Disconnect",
+                    modifier = buttonIconModifier
+                )
+                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                Text(text = "Disconnect")
+            }
+
         }
+
+
 
         Text(text = "Watch settings", fontSize = 32.sp)
 
@@ -471,7 +532,7 @@ private fun InitialPreview() {
     TripWatchTheme(darkTheme = true) {
         MainScreen(
             model = MockPhoneSettingsModel(),
-            sendMessage = { _, _ -> },
+            sendRequest = { _, _ -> },
             onRemoteInstall = {},
             onLocalStore = {}
         )
@@ -484,7 +545,23 @@ private fun ConnectedPreview() {
     TripWatchTheme(darkTheme = true) {
         MainScreen(
             model = MockPhoneSettingsModel(wearableConnected = ConnectedState.Connected()),
-            sendMessage = { _, _ -> },
+            sendRequest = { _, _ -> },
+            onRemoteInstall = {},
+            onLocalStore = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, device = previewDevice)
+@Composable
+private fun SyncingPreview() {
+    TripWatchTheme(darkTheme = true) {
+        MainScreen(
+            model = MockPhoneSettingsModel(
+                wearableConnected = ConnectedState.Connected(),
+                syncsInProgress = 1
+            ),
+            sendRequest = { _, _ -> },
             onRemoteInstall = {},
             onLocalStore = {}
         )

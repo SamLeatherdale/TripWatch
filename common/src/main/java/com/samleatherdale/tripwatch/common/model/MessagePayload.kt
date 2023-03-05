@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 
 class MessagePayload {
     companion object {
-        const val PATH_PHONE_HELLO = "/phone-hello"
+        const val START_ACTIVITY_PATH = "/start-activity"
         const val PATH_WEAR_HELLO = "/wear-hello"
         const val PATH_WEAR_CLOSE = "/wear-close"
         const val PATH_SET_ORIGIN = "/set-origin"
