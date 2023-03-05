@@ -231,7 +231,7 @@ fun InitialMessage(
             horizontalArrangement = Arrangement.Center
         ) {
             Icon(
-                imageVector = TripTime,
+                imageVector = AppIcon,
                 contentDescription = "App icon",
                 tint = Orange850,
                 modifier = Modifier.size(72.dp)
