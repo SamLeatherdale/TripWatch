@@ -23,7 +23,7 @@ import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
 import com.samleatherdale.tripwatch.wear.ui.util.RelativeTimeInfo
-import com.samleatherdale.tripwatch.wear.ui.util.getRelativeTimeInfo
+import com.samleatherdale.tripwatch.wear.ui.util.getDepartureTimeInfo
 import kotlinx.coroutines.delay
 import java.text.DecimalFormat
 import java.time.format.DateTimeFormatter
@@ -161,7 +161,7 @@ private fun TripSegment(
 ) {
     val transport = leg.transportation
     val departTimeInfo =
-        getRelativeTimeInfo(leg.getDepartureEst(), leg.getDeparturePlanned())
+        getDepartureTimeInfo(leg.getDepartureEst(), leg.getDeparturePlanned())
 
     val bgColor =
         if (leg.isCurrentOrFuture()) getLineColor(transport) else MaterialTheme.colors.surface

@@ -6,36 +6,63 @@ import java.time.Duration
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.time.temporal.Temporal
 import kotlin.math.abs
 
 fun getRelativeTimeString(
-    compare: Temporal,
-    now: Temporal = ZonedDateTime.now(),
+    compare: ZonedDateTime,
+    now: ZonedDateTime = ZonedDateTime.now(),
     affix: Boolean = true,
     prefix: Boolean = affix,
     suffix: Boolean = affix,
     showNow: Boolean = affix
 ): String {
-    val diff = Duration.between(now, compare)
-    val hours = abs(diff.toHours())
-    val minutes = abs(diff.toMinutes() % 60)
-    val upcoming = !diff.isNegative
+    val upcoming = now.isBefore(compare)
     val result = StringBuilder()
 
-    if (hours == 0L && minutes == 0L && showNow) {
+    if (showNow && now.truncatedTo(ChronoUnit.MINUTES)
+            .isEqual(compare.truncatedTo(ChronoUnit.MINUTES))
+    ) {
         return "now"
     }
     if (upcoming && prefix) {
         result.append("in ")
     }
-    if (hours > 0) {
-        result.append("$hours:${minutes.toString().padStart(2, '0')} hrs")
-    } else {
-        result.append("$minutes min${if (minutes == 1L) "" else "s"}")
-    }
+    getHoursMinutesLate(compare, now, builder = result)
     if (!upcoming && suffix) {
         result.append(" ago")
+    }
+    return result.toString()
+}
+
+fun getHoursMinutesLate(
+    compare: ZonedDateTime,
+    now: ZonedDateTime = ZonedDateTime.now(),
+    builder: StringBuilder = StringBuilder()
+): String {
+    val diff = Duration.between(now, compare)
+    val hours = abs(diff.toHours())
+    val minutes = abs(diff.toMinutes() % 60)
+    if (hours > 0) {
+        builder.append("$hours:${minutes.toString().padStart(2, '0')} hrs")
+    } else {
+        builder.append("$minutes min${if (minutes == 1L) "" else "s"}")
+    }
+    return builder.toString()
+}
+
+fun getHoursMinutesLateSuffix(
+    est: ZonedDateTime,
+    planned: ZonedDateTime = ZonedDateTime.now(),
+): String {
+    val late = planned.isBefore(est)
+    val result = StringBuilder()
+    getHoursMinutesLate(est, planned, builder = result)
+    if (late) {
+        result.append(" late")
+    } else {
+        result.append(" early")
     }
     return result.toString()
 }

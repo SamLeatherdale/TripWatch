@@ -23,7 +23,7 @@ import com.samleatherdale.tripwatch.wear.ui.components.RealtimeStatusIndicator
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
-import com.samleatherdale.tripwatch.wear.ui.util.getRelativeTimeInfo
+import com.samleatherdale.tripwatch.wear.ui.util.getDepartureTimeInfo
 import kotlinx.coroutines.delay
 
 @Composable
@@ -164,7 +164,7 @@ private fun StopChip(
                 val timeEst = stop.getTimeEst()
                 val timePlanned = stop.getTimePlanned()
                 if (timePlanned != null) {
-                    val departTimeInfo = getRelativeTimeInfo(
+                    val departTimeInfo = getDepartureTimeInfo(
                         departureEst = timeEst ?: timePlanned,
                         departurePlanned = timePlanned
                     )

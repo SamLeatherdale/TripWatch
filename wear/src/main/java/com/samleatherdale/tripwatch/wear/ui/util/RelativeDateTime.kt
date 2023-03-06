@@ -11,11 +11,12 @@ import java.time.format.FormatStyle
 data class RelativeTimeInfo(
     val absTime: String,
     val relTime: String,
+    val minutesLate: Long,
     val color: FgBgColor,
-    val isUpcoming: Boolean
+    val isUpcoming: Boolean,
 )
 
-fun getRelativeTimeInfo(
+fun getDepartureTimeInfo(
     departureEst: ZonedDateTime,
     departurePlanned: ZonedDateTime
 ): RelativeTimeInfo {
@@ -33,6 +34,7 @@ fun getRelativeTimeInfo(
     return RelativeTimeInfo(
         absTime = absTime,
         relTime = getRelativeTimeString(departureEst, now = now),
+        minutesLate = minutesLate,
         color = minsLateColor,
         isUpcoming = now.isBefore(departureEst)
     )

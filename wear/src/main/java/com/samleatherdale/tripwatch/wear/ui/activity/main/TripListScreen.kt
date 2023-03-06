@@ -26,7 +26,7 @@ import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
-import com.samleatherdale.tripwatch.wear.ui.util.getRelativeTimeInfo
+import com.samleatherdale.tripwatch.wear.ui.util.getDepartureTimeInfo
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -182,7 +182,7 @@ fun TripListChip(
     onSelectTrip: (journey: TripPlannerJourney) -> Unit
 ) {
     val departTimeInfo =
-        getRelativeTimeInfo(journey.getDepartureEst(), journey.getDeparturePlanned())
+        getDepartureTimeInfo(journey.getDepartureEst(), journey.getDeparturePlanned())
     val savedTrip = model.savedTrip
     var modifier = Modifier.fillMaxWidth()
     if (savedTrip != null && savedTrip.journey.getId() == journey.getId()) {

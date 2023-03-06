@@ -8,11 +8,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.samleatherdale.tripwatch.common.icons.Change
+import com.samleatherdale.tripwatch.common.icons.LineEnd
+import com.samleatherdale.tripwatch.common.icons.LineStart
 import com.samleatherdale.tripwatch.common.model.SavedTripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
 import com.samleatherdale.tripwatch.common.network.TFNSWApiRepository
 import com.samleatherdale.tripwatch.common.util.parseApiDateTime
+import com.samleatherdale.tripwatch.wear.ui.activity.AmbientCallbackState
+import com.samleatherdale.tripwatch.wear.ui.activity.AmbientState
 import com.samleatherdale.tripwatch.wear.util.DEFAULT_DESTINATION_NAME
 import com.samleatherdale.tripwatch.wear.util.DEFAULT_ORIGIN_NAME
 import com.samleatherdale.tripwatch.wear.util.Preferences
@@ -55,6 +60,7 @@ interface TripViewModelInterface {
     fun toggleIsNavigation()
     fun selectTrip(trip: TripPlannerJourney?)
     fun hasError() = error != null
+    fun isAmbient(): Boolean
 
     fun getTripById(id: String): TripPlannerJourney? {
         val getTripFromList = getTripFromListById(id)
@@ -81,9 +87,74 @@ interface TripViewModelInterface {
     fun getSelectedTrip(): TripPlannerJourney? {
         return savedTrip?.journey
     }
+
+    fun getJourneyDetails(journey: TripPlannerJourney): JourneyDetails {
+        // Default to trip overview mode
+        val currentLeg = journey.legs.first()
+        val lastLeg = journey.legs.last()
+        var onFinalLeg = false
+
+        val fromInfo = LegInfo(
+            name = journey.getFromName(),
+            transport = currentLeg.transportation,
+            icon = LineStart
+        )
+        val toInfo = LegInfo(
+            name = journey.getToName(),
+            transport = if (journey.legs.size > 1) lastLeg.transportation else null,
+            icon = LineEnd
+        )
+        var timeEst = journey.getDepartureEst()
+        var timePlan = journey.getDeparturePlanned()
+
+        var tripDurationStart = journey.getDepartureEst()
+
+        // If navigation is on, use turn by turn navigation mode
+        if (isNavigation) {
+            val currentLegInfo =
+                journey.getLiveLegInfo(testOverrideNavTime ?: ZonedDateTime.now())
+            val nextLeg = currentLegInfo.next
+            val futureLeg = currentLegInfo.future
+
+            val now = ZonedDateTime.now()
+            if (now.isAfter(tripDurationStart)) {
+                tripDurationStart = ZonedDateTime.now()
+            }
+            fromInfo.name = nextLeg.origin.resolveName()
+            fromInfo.transport = nextLeg.transportation
+            toInfo.name = nextLeg.destination.resolveName()
+            toInfo.transport = futureLeg?.transportation
+            timeEst = parseApiDateTime(nextLeg.origin.departureTimeEstimated)
+            timePlan = parseApiDateTime(nextLeg.origin.departureTimePlanned)
+
+            if (!currentLegInfo.isFirst) {
+                fromInfo.icon = Change
+            }
+            if (!currentLegInfo.isLast) {
+                toInfo.icon = Change
+            }
+            if (currentLegInfo.onFinalLeg) {
+                onFinalLeg = true
+                timeEst = parseApiDateTime(nextLeg.destination.arrivalTimeEstimated)
+                timePlan = parseApiDateTime(nextLeg.destination.arrivalTimePlanned)
+            }
+        }
+        return JourneyDetails(
+            fromInfo = fromInfo,
+            toInfo = toInfo,
+            timeEst = timeEst,
+            timePlan = timePlan,
+            tripDurationStart = tripDurationStart,
+            onFinalLeg = onFinalLeg
+        )
+    }
 }
 
-class TripViewModel(private val repo: TFNSWApiRepository, private val preferences: Preferences) :
+class TripViewModel(
+    private val repo: TFNSWApiRepository,
+    private val preferences: Preferences,
+    val ambientCallbackState: AmbientCallbackState
+) :
     ViewModel(), TripViewModelInterface {
     companion object {
         const val TAG = "TripViewModel"
@@ -114,7 +185,7 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
     }
     private var isTimerActive = false
     private var tripsJob: Job? = null
-    var route: String? = null
+    var route: String = MainActivityRoute.Main.route
 
     override fun getTrips() {
         if (!isTimerActive) {
@@ -140,7 +211,7 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
                 if (isNavigation && localSavedTrip != null && getTripFromListById(localSavedTrip.journey.getId()) == null) {
                     tripTrackState = repo.getRealtimeTrip(
                         journey = localSavedTrip.journey,
-                        isAllLegs = route?.contains(localSavedTrip.journey.getId()) == true
+                        isAllLegs = route.contains(localSavedTrip.journey.getId())
                     )
                 }
                 error = null
@@ -261,7 +332,18 @@ class TripViewModel(private val repo: TFNSWApiRepository, private val preference
         }
         preferences.selectTrip(savedTrip)
     }
+
+    override fun isAmbient() = ambientCallbackState.ambientState is AmbientState.Ambient
 }
+
+data class JourneyDetails(
+    val fromInfo: LegInfo,
+    val toInfo: LegInfo,
+    val timeEst: ZonedDateTime,
+    val timePlan: ZonedDateTime,
+    val tripDurationStart: ZonedDateTime,
+    val onFinalLeg: Boolean
+)
 
 class MockTripViewModel(
     override var tripListState: TripUiState,
@@ -274,10 +356,12 @@ class MockTripViewModel(
     override var scheduledTrip: ScheduledTripSettings? = null,
     override var savedTrip: SavedTripPlannerJourney? = null,
     override var isNavigation: Boolean = false,
-    override val testOverrideNavTime: ZonedDateTime? = null
+    override val testOverrideNavTime: ZonedDateTime? = null,
+    val mockIsAmbient: Boolean = false
 ) : TripViewModelInterface {
     override fun getTrips() {}
     override fun reverseTrip() {}
     override fun toggleIsNavigation() {}
     override fun selectTrip(trip: TripPlannerJourney?) {}
+    override fun isAmbient() = mockIsAmbient
 }

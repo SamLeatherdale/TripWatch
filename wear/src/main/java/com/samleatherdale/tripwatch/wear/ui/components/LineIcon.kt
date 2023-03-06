@@ -15,6 +15,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material.Icon
+import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.TripPlannerTransportation
@@ -22,11 +23,11 @@ import com.samleatherdale.tripwatch.common.model.getTransportMode
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
 
 @Composable
-fun TransportIcon(transport: TripPlannerTransportation, letterOnly: Boolean = false) {
+fun TransportIcon(transport: TripPlannerTransportation, letterOnly: Boolean = false, isAmbient: Boolean = false) {
     val mode = getTransportMode(transport)
     val text = if (letterOnly && mode != null) mode.letter else transport.getLineName()
     TransportIcon(
-        color = getLineColor(transport),
+        color = if (isAmbient) MaterialTheme.colors.background else getLineColor(transport),
         text = if (letterOnly) text.substring(0, 1) else text,
         mode = mode
     )
