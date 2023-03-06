@@ -53,6 +53,8 @@ import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.util.getDepartureTimeInfo
 import com.samleatherdale.tripwatch.wear.util.Preferences
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 class MainActivity : FragmentActivity(), AmbientModeSupport.AmbientCallbackProvider {
     private val ambientCallbackState = AmbientCallbackState()
@@ -314,21 +316,16 @@ fun DetailsScreen(
         ButtonDefaults.primaryButtonColors(backgroundColor = color ?: MaterialTheme.colors.primary)
 
     val uiState = model.tripListState
-    var journey: TripPlannerJourney? = null
-    var journeyDetails: JourneyDetails? = null
+    val journeys = if (uiState is TripUiState.Success) uiState.journeys else listOf()
+    var journey: TripPlannerJourney? = journeys.firstOrNull()
     var tripListIcon = ListGo
-    if (uiState is TripUiState.Success) {
-        journey = uiState.journeys.firstOrNull()    // First, check which trip we're taking
-        val savedTrip = model.savedTrip
-        if (savedTrip != null) {
-            val selectedTrip = findTrackedTrip(savedTrip, uiState.journeys)
-            journey = model.tripTrackState ?: savedTrip.journey
-            tripListIcon = if (selectedTrip == null) ListCross else ListCheck
-        }
+    val savedTrip = model.savedTrip
+    if (savedTrip != null) {
+        val selectedTrip = findTrackedTrip(savedTrip, journeys)
+        journey = model.tripTrackState ?: savedTrip.journey
+        tripListIcon = if (selectedTrip == null) ListCross else ListCheck
     }
-    if (journey != null) {
-        journeyDetails = model.getJourneyDetails(journey)
-    }
+    val journeyDetails: JourneyDetails? = journey?.let { model.getJourneyDetails(it) }
 
     Column(
         modifier = Modifier
@@ -350,7 +347,7 @@ fun DetailsScreen(
                 if (model.isAmbient()) {
                     if (uiState is TripUiState.Success) {
                         Text(
-                            text = "Last updated ${getRelativeTimeString(uiState.time)}",
+                            text = "Last updated ${DateTimeFormatter.ofLocalizedTime(FormatStyle.MEDIUM).format(uiState.time)}",
                             fontSize = MaterialTheme.typography.caption2.fontSize
                         )
                     }
@@ -372,22 +369,21 @@ fun DetailsScreen(
                     }
                 }
             }
-
-            if (uiState is TripUiState.Success) {
+            if (journey != null && journeyDetails != null) {
                 Column {
-                    if (journey != null && journeyDetails != null) {
-                        MainTripDetails(
-                            model = model,
-                            journey = journey,
-                            journeyDetails = journeyDetails
-                        )
-                    } else {
-                        CenterRow {
-                            Text(text = "No trips found 🤷")
-                        }
+                    MainTripDetails(
+                        model = model,
+                        journey = journey,
+                        journeyDetails = journeyDetails
+                    )
+                }
+            } else if (uiState is TripUiState.Success) {
+                Column {
+                    CenterRow {
+                        Text(text = "No trips found")
                     }
                 }
-            } else
+            } else {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -397,10 +393,11 @@ fun DetailsScreen(
                     StopName(name = formatStationName(model.originName))
                     Text(
                         text = stringResource(R.string.loading),
-                        color = MaterialTheme.colors.secondary
+                        color = if (model.isAmbient()) Color.Unspecified else MaterialTheme.colors.secondary
                     )
                     StopName(name = formatStationName(model.destinationName))
                 }
+            }
 
             Row(
                 modifier = Modifier

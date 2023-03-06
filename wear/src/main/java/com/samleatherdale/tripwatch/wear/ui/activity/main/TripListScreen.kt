@@ -66,7 +66,7 @@ fun TripListScreen(
                 }
             } else {
                 CenterColumn {
-                    Text(text = "No trips found 🤷")
+                    Text(text = "No trips found")
                 }
             }
         }
