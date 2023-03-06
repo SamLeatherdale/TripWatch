@@ -35,9 +35,7 @@ fun mainTripDetails(
     val savedTrip = model.savedTrip
     if (savedTrip != null) {
         val selectedTrip = findTrackedTrip(savedTrip, journeys)
-        if (selectedTrip != null || model.isNavigation) {
-            journey = model.tripTrackState ?: savedTrip.journey
-        }
+        journey = model.tripTrackState ?: savedTrip.journey
         tripListIcon = if (selectedTrip == null) ListCross else ListCheck
     }
 
