@@ -41,10 +41,8 @@ import com.samleatherdale.tripwatch.common.data.DefaultAppContainer
 import com.samleatherdale.tripwatch.common.icons.*
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.theme.Green500
-import com.samleatherdale.tripwatch.common.theme.Red500
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.getHoursMinutesLateSuffix
-import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
 import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.activity.AmbientCallbackState
@@ -322,7 +320,7 @@ fun DetailsScreen(
     val savedTrip = model.savedTrip
     if (savedTrip != null) {
         val selectedTrip = findTrackedTrip(savedTrip, journeys)
-        journey = model.tripTrackState ?: savedTrip.journey
+        journey = selectedTrip ?: model.tripTrackState ?: savedTrip.journey
         tripListIcon = if (selectedTrip == null) ListCross else ListCheck
     }
     val journeyDetails: JourneyDetails? = journey?.let { model.getJourneyDetails(it) }
@@ -347,7 +345,10 @@ fun DetailsScreen(
                 if (model.isAmbient()) {
                     if (uiState is TripUiState.Success) {
                         Text(
-                            text = "Last updated ${DateTimeFormatter.ofLocalizedTime(FormatStyle.MEDIUM).format(uiState.time)}",
+                            text = "Last updated ${
+                                DateTimeFormatter.ofLocalizedTime(FormatStyle.MEDIUM)
+                                    .format(uiState.time)
+                            }",
                             fontSize = MaterialTheme.typography.caption2.fontSize
                         )
                     }
@@ -434,9 +435,7 @@ fun DetailsScreen(
                     }
                     CompactButton(
                         colors = iconButtonColors(
-                            color = if (model.isNavigation) {
-                                if (journey != null) Green500 else Red500
-                            } else MaterialTheme.colors.primary
+                            color = if (model.isNavigation) Green500 else MaterialTheme.colors.primary
                         ),
                         onClick = {
                             if (model.isNavigation && journey != null) {
