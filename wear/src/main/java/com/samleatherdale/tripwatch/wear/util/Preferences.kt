@@ -1,13 +1,15 @@
 package com.samleatherdale.tripwatch.wear.util
 
-import android.app.Activity
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.SharedPreferences.Editor
-import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
-import com.samleatherdale.tripwatch.common.model.SavedTripPlannerJourney
-import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
-import com.samleatherdale.tripwatch.common.model.TransportMode
+import android.util.Log
+import com.samleatherdale.tripwatch.common.model.*
+import com.samleatherdale.tripwatch.wear.App
+import com.samleatherdale.tripwatch.wear.ui.complication.ComplicationTapBroadcastReceiver
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
@@ -34,16 +36,17 @@ const val DEFAULT_DESTINATION_NAME = "Central"
 const val DEFAULT_IS_NAVIGATION = false
 const val MAX_RECENT_STOPS = 20
 
-val decoder = Json
+private val decoder = Json
 
 interface PreferencesInterface {
     fun getEditor(invalidate: Boolean = true): Editor
 }
 
-class Preferences(activity: Activity) : PreferencesInterface {
-    private val prefName: String = activity.packageName
+class Preferences : PreferencesInterface {
+    private val prefName: String = App.getInstance().packageName
     private val sharedPref: SharedPreferences =
-        activity.getSharedPreferences(prefName, Context.MODE_PRIVATE)
+        App.getInstance().getSharedPreferences(prefName, Context.MODE_PRIVATE)
+    private val dataStore = App.getInstance().dataStore
 
     fun getLastEdited() = sharedPref.getString(PrefKey.LAST_EDIT_TIMESTAMP.key, "") ?: ""
 
@@ -59,6 +62,7 @@ class Preferences(activity: Activity) : PreferencesInterface {
             .putString(PrefKey.ORIGIN_NAME.key, stop.name)
             .resetSelectedTrip()
             .apply()
+        resetSelectedTrips()
     }
 
     fun setDestination(stop: GenericStopFinderLocation) {
@@ -67,6 +71,7 @@ class Preferences(activity: Activity) : PreferencesInterface {
             .putString(PrefKey.DESTINATION_NAME.key, stop.name)
             .resetSelectedTrip()
             .apply()
+        resetSelectedTrips()
     }
 
     fun getDestinationId() =
@@ -121,7 +126,29 @@ class Preferences(activity: Activity) : PreferencesInterface {
     fun selectTrip(savedTripPlannerJourney: SavedTripPlannerJourney?) {
         val json = decoder.encodeToString(savedTripPlannerJourney)
         getEditor(invalidate = false).putString(PrefKey.SELECTED_TRIP.key, json).apply()
+        // Also update in the model
+        runBlocking {
+            setDataStoreSelectedTripAsync(savedTripPlannerJourney?.journey)
+        }
     }
+
+    private fun resetSelectedTrips() {
+        runBlocking {
+            async {
+                dataStore.setSelectedTrip(null)
+                dataStore.setCachedTrips(null)
+                ComplicationTapBroadcastReceiver.updateAll()
+            }
+        }
+    }
+
+    private suspend fun setDataStoreSelectedTripAsync(journey: TripPlannerJourney?) =
+        coroutineScope {
+            async {
+                dataStore.setSelectedTrip(journey)
+                ComplicationTapBroadcastReceiver.updateAll()
+            }
+        }
 
     fun getRecentStops(): MutableList<GenericStopFinderLocation> {
         val json = sharedPref.getString(PrefKey.RECENT_STOPS.key, "[]") ?: "[]"
@@ -153,16 +180,23 @@ class Preferences(activity: Activity) : PreferencesInterface {
     }
 
     // We commit so that we can then fetch with the stations reversed
-    fun reverseTrip() = getEditor()
-        .putString(PrefKey.ORIGIN_ID.key, this.getDestinationId())
-        .putString(PrefKey.ORIGIN_NAME.key, this.getDestinationName())
-        .putString(PrefKey.DESTINATION_ID.key, this.getOriginId())
-        .putString(PrefKey.DESTINATION_NAME.key, this.getOriginName())
-        .resetSelectedTrip()
-        .commit()
+    fun reverseTrip() {
+        getEditor()
+            .putString(PrefKey.ORIGIN_ID.key, this.getDestinationId())
+            .putString(PrefKey.ORIGIN_NAME.key, this.getDestinationName())
+            .putString(PrefKey.DESTINATION_ID.key, this.getOriginId())
+            .putString(PrefKey.DESTINATION_NAME.key, this.getOriginName())
+            .resetSelectedTrip()
+            .commit()
+        resetSelectedTrips()
+    }
 
-    fun setIsNavigation(nav: Boolean): Editor =
-        getEditor(invalidate = false).setIsNavigation(nav)
+    fun setIsNavigation(nav: Boolean) {
+        getEditor(invalidate = false).setIsNavigation(nav).commit()
+        // Need to also notify complications
+        ComplicationTapBroadcastReceiver.updateAll()
+    }
+
 
     override fun getEditor(invalidate: Boolean): Editor {
         val editor = sharedPref.edit()
@@ -172,6 +206,15 @@ class Preferences(activity: Activity) : PreferencesInterface {
             )
         }
         return editor
+    }
+}
+
+inline fun <reified T> tryParse(json: String?): T? {
+    return try {
+        return Json.decodeFromString(json ?: "")
+    } catch (e: SerializationException) {
+        Log.e("JSON Decoder", e.toString())
+        null
     }
 }
 

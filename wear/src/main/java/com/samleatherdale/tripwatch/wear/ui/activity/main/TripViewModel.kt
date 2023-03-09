@@ -16,13 +16,17 @@ import com.samleatherdale.tripwatch.common.model.SavedTripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
 import com.samleatherdale.tripwatch.common.network.TFNSWApiRepository
+import com.samleatherdale.tripwatch.common.util.ZonedDateTimeSerializer
 import com.samleatherdale.tripwatch.common.util.parseApiDateTime
+import com.samleatherdale.tripwatch.wear.App
 import com.samleatherdale.tripwatch.wear.ui.activity.AmbientCallbackState
 import com.samleatherdale.tripwatch.wear.ui.activity.AmbientState
+import com.samleatherdale.tripwatch.wear.ui.complication.ComplicationTapBroadcastReceiver
 import com.samleatherdale.tripwatch.wear.util.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 import retrofit2.HttpException
 import java.io.IOException
 import java.time.Duration
@@ -32,9 +36,11 @@ import java.time.ZonedDateTime
 const val REFRESH_INTERVAL_MS = 30000L
 
 sealed interface TripUiState {
+    @Serializable
     data class Success(
         val journeys: List<TripPlannerJourney>,
-        val fetchTime: ZonedDateTime = ZonedDateTime.now()
+        @Serializable(with = ZonedDateTimeSerializer::class)
+        val fetchTime: ZonedDateTime = ZonedDateTime.now(),
     ) : TripUiState {
         fun isFresh(buffer: Long = 0) =
             Duration.between(fetchTime, ZonedDateTime.now()) < Duration.ofMillis(
@@ -155,68 +161,80 @@ interface TripViewModelInterface {
     }
 
     fun getJourneyDetails(journey: TripPlannerJourney): JourneyDetails {
-        // Default to trip overview mode
-        val currentLeg = journey.legs.first()
-        val lastLeg = journey.legs.last()
-        var onFinalLeg = false
-
-        val fromInfo = LegInfo(
-            name = journey.getFromName(),
-            transport = currentLeg.transportation,
-            icon = LineStart
-        )
-        val toInfo = LegInfo(
-            name = journey.getToName(),
-            transport = if (journey.legs.size > 1) lastLeg.transportation else null,
-            icon = LineEnd
-        )
-        var timeEst = journey.getDepartureEst()
-        var timePlan = journey.getDeparturePlanned()
-
-        var tripDurationStart = journey.getDepartureEst()
-
-        // If navigation is on, use turn by turn navigation mode
-        if (isNavigation) {
-            val currentLegInfo =
-                journey.getLiveLegInfo(
-                    includeChangeover = true,
-                    time = testOverrideNavTime ?: ZonedDateTime.now()
-                )
-            val nextLeg = currentLegInfo.next
-            val futureLeg = currentLegInfo.future
-
-            val now = ZonedDateTime.now()
-            if (now.isAfter(tripDurationStart)) {
-                tripDurationStart = ZonedDateTime.now()
-            }
-            fromInfo.name = nextLeg.origin.resolveName()
-            fromInfo.transport = nextLeg.transportation
-            toInfo.name = nextLeg.destination.resolveName()
-            toInfo.transport = futureLeg?.transportation
-            timeEst = parseApiDateTime(nextLeg.origin.departureTimeEstimated)
-            timePlan = parseApiDateTime(nextLeg.origin.departureTimePlanned)
-
-            if (!currentLegInfo.isFirst) {
-                fromInfo.icon = Change
-            }
-            if (!currentLegInfo.isLast) {
-                toInfo.icon = Change
-            }
-            if (currentLegInfo.onFinalLeg) {
-                onFinalLeg = true
-                timeEst = parseApiDateTime(nextLeg.destination.arrivalTimeEstimated)
-                timePlan = parseApiDateTime(nextLeg.destination.arrivalTimePlanned)
-            }
-        }
-        return JourneyDetails(
-            fromInfo = fromInfo,
-            toInfo = toInfo,
-            timeEst = timeEst,
-            timePlan = timePlan,
-            tripDurationStart = tripDurationStart,
-            onFinalLeg = onFinalLeg
-        )
+        return getJourneyDetails(journey, isNavigation)
     }
+}
+
+fun getJourneyDetails(journey: TripPlannerJourney, isNavigation: Boolean): JourneyDetails {
+    // Default to trip overview mode
+    val currentLeg = journey.legs.first()
+    val lastLeg = journey.legs.last()
+    var onFinalLeg = false
+
+    val fromInfo = LegInfo(
+        name = journey.getFromName(),
+        transport = currentLeg.transportation,
+        icon = LineStart
+    )
+    val toInfo = LegInfo(
+        name = journey.getToName(),
+        transport = if (journey.legs.size > 1) lastLeg.transportation else null,
+        icon = LineEnd
+    )
+    var timeEst = journey.getDepartureEst()
+    var timePlan = journey.getDeparturePlanned()
+
+    var tripDurationStart = journey.getDepartureEst()
+    var verb = "departing"
+
+    // If navigation is on, use turn by turn navigation mode
+    if (isNavigation) {
+        val currentLegInfo =
+            journey.getLiveLegInfo(
+                includeChangeover = true,
+                time = ZonedDateTime.now()
+            )
+        val nextLeg = currentLegInfo.next
+        val futureLeg = currentLegInfo.future
+
+        val now = ZonedDateTime.now()
+        if (now.isAfter(tripDurationStart)) {
+            tripDurationStart = ZonedDateTime.now()
+        }
+        fromInfo.name = nextLeg.origin.resolveName()
+        fromInfo.transport = nextLeg.transportation
+        toInfo.name = nextLeg.destination.resolveName()
+        toInfo.transport = futureLeg?.transportation
+        timeEst = parseApiDateTime(nextLeg.origin.departureTimeEstimated)
+        timePlan = parseApiDateTime(nextLeg.origin.departureTimePlanned)
+
+        if (nextLeg.transportation.getTransportMode()?.isChangeover() == true) {
+            verb = "change"
+        }
+
+        if (!currentLegInfo.isFirst) {
+            fromInfo.icon = Change
+        }
+        if (!currentLegInfo.isLast) {
+            toInfo.icon = Change
+        }
+        if (currentLegInfo.onFinalLeg) {
+            onFinalLeg = true
+            timeEst = parseApiDateTime(nextLeg.destination.arrivalTimeEstimated)
+            timePlan = parseApiDateTime(nextLeg.destination.arrivalTimePlanned)
+            verb = if (timeEst.isAfter(ZonedDateTime.now())) "arriving" else "arrived"
+        }
+    }
+
+    return JourneyDetails(
+        fromInfo = fromInfo,
+        toInfo = toInfo,
+        timeEst = timeEst,
+        timePlan = timePlan,
+        tripDurationStart = tripDurationStart,
+        onFinalLeg = onFinalLeg,
+        verb = verb
+    )
 }
 
 class TripViewModel(
@@ -265,9 +283,10 @@ class TripViewModel(
         isLoading = true
         tripsJob?.cancel()
         tripsJob = viewModelScope.launch {
+            var saveSuccessTrips: TripUiState.Success? = null
             try {
                 val localSavedTrip = savedTrip
-                val successTrips = TripUiState.Success(
+                var successTrips = TripUiState.Success(
                     repo.getTrips(
                         tripCount = tripListCount,
                         fromStop = preferences.getOriginId(),
@@ -278,7 +297,7 @@ class TripViewModel(
                     )
                 )
                 // Save trip planner trips now in case something goes wrong with realtime
-                tripListState = successTrips
+                saveSuccessTrips = successTrips
 
                 // Now start realtime augmentation
                 var tripsToFetch = successTrips.journeys
@@ -294,26 +313,40 @@ class TripViewModel(
                 val realtimeJourneys = repo.getRealtimeForTrips(
                     journeys = tripsToFetch
                 )
-                tripListState = successTrips.copy(
+                successTrips = successTrips.copy(
                     journeys = if (missingSavedTrip) realtimeJourneys.subList(
                         1,
                         realtimeJourneys.size
                     ) else realtimeJourneys
                 )
+                tripListState = successTrips
                 tripTrackState = if (localSavedTrip != null) {
                     findTrackedTrip(localSavedTrip, realtimeJourneys)
                         ?: if (missingSavedTrip) realtimeJourneys.firstOrNull() else null
                 } else null
+
+                // Save results to datastore
+                App.getInstance().dataStore.setCachedTrips(successTrips)
+                App.getInstance().dataStore.setSelectedTrip(tripTrackState)
+                ComplicationTapBroadcastReceiver.updateAll()
                 error = null
-            } catch (e: IOException) {
-                Log.e(TAG, e.toString())
-                error = e
-            } catch (e: HttpException) {
-                Log.e(TAG, e.toString())
-                error = e
-            } catch (e: CancellationException) {
-                Log.v(TAG, "getTrips cancelled")
-                throw e
+            } catch (e: Exception) {
+                // Save progress we've made
+                if (saveSuccessTrips != null) {
+                    tripListState = saveSuccessTrips
+                    App.getInstance().dataStore.setCachedTrips(saveSuccessTrips)
+                    ComplicationTapBroadcastReceiver.updateAll()
+                }
+
+                if (e is IOException || e is HttpException) {
+                    Log.e(TAG, e.toString())
+                    error = e
+                } else {
+                    if (e is CancellationException) {
+                        Log.v(TAG, "getTrips cancelled")
+                    }
+                    throw e
+                }
             }
             isLoading = false
             lastRefresh = LocalDateTime.now()
@@ -362,7 +395,7 @@ class TripViewModel(
             tripListState = TripUiState.Initial
         }
         isNavigation = newIsNavigation
-        preferences.setIsNavigation(newIsNavigation).apply()
+        preferences.setIsNavigation(newIsNavigation)
         getTrips()
     }
 
@@ -446,7 +479,8 @@ data class JourneyDetails(
     val timeEst: ZonedDateTime,
     val timePlan: ZonedDateTime,
     val tripDurationStart: ZonedDateTime,
-    val onFinalLeg: Boolean
+    val onFinalLeg: Boolean,
+    val verb: String
 )
 
 class MockTripViewModel(

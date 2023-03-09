@@ -8,4 +8,6 @@
     <string name="label_destination">Destination</string>
     <string name="label_modes">Select modes</string>
     <string name="label_schedule_trip">Schedule trip</string>
+    <string name="complication_departure_time_absolute">Trip depart (absolute)</string>
+    <string name="complication_departure_time_relative">Trip depart (relative)</string>
 </resources>

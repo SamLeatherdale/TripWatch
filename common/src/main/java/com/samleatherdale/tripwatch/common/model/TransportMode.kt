@@ -23,7 +23,11 @@ enum class TransportMode(
     SCHOOL_BUS(11, "School Bus", schoolBusColor),
     WALK(98, "Walk", Color.DarkGray, Walk),
     CHANGE(99, "Change", Color.DarkGray, TransferWithinAStation),
-    WAIT(100, "Wait", Color.DarkGray, Schedule),
+    WAIT(100, "Wait", Color.DarkGray, Schedule);
+
+    fun isChangeover(): Boolean {
+        return this == CHANGE || this == WAIT
+    }
 }
 
 val nonStandardTransportModes = listOf(TransportMode.WALK, TransportMode.CHANGE, TransportMode.WAIT)

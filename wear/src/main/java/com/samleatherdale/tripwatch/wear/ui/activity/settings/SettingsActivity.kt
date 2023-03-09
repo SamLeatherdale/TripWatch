@@ -84,7 +84,7 @@ class SettingsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         activityIsOpen = true
         container = DefaultAppContainer(BuildConfig.API_KEY)
-        preferences = Preferences(this)
+        preferences = Preferences()
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         messageClient = Wearable.getMessageClient(this)
 

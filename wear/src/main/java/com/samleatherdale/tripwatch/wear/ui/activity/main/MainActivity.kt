@@ -70,7 +70,7 @@ class MainActivity : FragmentActivity(), AmbientModeSupport.AmbientCallbackProvi
         super.onCreate(savedInstanceState)
         ambientController = AmbientModeSupport.attach(this)
         container = DefaultAppContainer(BuildConfig.API_KEY)
-        val preferences = Preferences(this)
+        val preferences = Preferences()
         model = TripViewModel(container.apiRepository, preferences, ambientCallbackState)
         setContent {
             navController = rememberSwipeDismissableNavController()
