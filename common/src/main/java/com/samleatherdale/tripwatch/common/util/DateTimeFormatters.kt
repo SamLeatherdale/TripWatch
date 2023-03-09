@@ -6,7 +6,6 @@ import java.time.Duration
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
 import java.time.temporal.Temporal
 import kotlin.math.abs
 
@@ -21,9 +20,7 @@ fun getRelativeTimeString(
     val upcoming = now.isBefore(compare)
     val result = StringBuilder()
 
-    if (showNow && now.truncatedTo(ChronoUnit.MINUTES)
-            .isEqual(compare.truncatedTo(ChronoUnit.MINUTES))
-    ) {
+    if (showNow && Duration.between(now, compare).toMinutes() == 0L) {
         return "now"
     }
     if (upcoming && prefix) {
