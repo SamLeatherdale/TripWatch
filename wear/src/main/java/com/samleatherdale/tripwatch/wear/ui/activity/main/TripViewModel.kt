@@ -43,6 +43,17 @@ sealed interface TripUiState {
     object Initial : TripUiState
 }
 
+sealed interface JourneySource {
+    object Next : JourneySource
+    object Selected : JourneySource
+    object Realtime : JourneySource
+}
+
+data class JourneyWithSource(
+    val source: JourneySource,
+    val journey: TripPlannerJourney?
+)
+
 interface TripViewModelInterface {
     var tripListState: TripUiState
     var tripTrackState: TripPlannerJourney?
@@ -86,6 +97,29 @@ interface TripViewModelInterface {
 
     fun getSelectedTrip(): TripPlannerJourney? {
         return savedTrip?.journey
+    }
+
+    fun getCurrentTrip(): JourneyWithSource {
+        val tripListState = tripListState
+        val journeys =
+            if (tripListState is TripUiState.Success) tripListState.journeys else listOf()
+        var journey: TripPlannerJourney? = journeys.firstOrNull()
+        var source: JourneySource = JourneySource.Next
+        val savedTrip = savedTrip
+        if (savedTrip != null) {
+            val selectedTrip = findTrackedTrip(savedTrip, journeys)
+            if (selectedTrip != null) {
+                journey = selectedTrip
+                source = JourneySource.Selected
+            } else {
+                journey = tripTrackState
+                source = JourneySource.Realtime
+            }
+        }
+        return JourneyWithSource(
+            source = source,
+            journey = journey
+        )
     }
 
     fun getJourneyDetails(journey: TripPlannerJourney): JourneyDetails {

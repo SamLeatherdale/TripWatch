@@ -314,16 +314,20 @@ fun DetailsScreen(
         ButtonDefaults.primaryButtonColors(backgroundColor = color ?: MaterialTheme.colors.primary)
 
     val uiState = model.tripListState
-    val journeys = if (uiState is TripUiState.Success) uiState.journeys else listOf()
-    var journey: TripPlannerJourney? = journeys.firstOrNull()
-    var tripListIcon = ListGo
-    val savedTrip = model.savedTrip
-    if (savedTrip != null) {
-        val selectedTrip = findTrackedTrip(savedTrip, journeys)
-        journey = selectedTrip ?: model.tripTrackState ?: savedTrip.journey
-        tripListIcon = if (selectedTrip == null) ListCross else ListCheck
-    }
+    val currentJourney = model.getCurrentTrip()
+    val journey = currentJourney.journey
     val journeyDetails: JourneyDetails? = journey?.let { model.getJourneyDetails(it) }
+    val tripListIcon = when (currentJourney.source) {
+        JourneySource.Next -> {
+            ListGo
+        }
+        JourneySource.Selected -> {
+            ListCheck
+        }
+        JourneySource.Realtime -> {
+            ListCross
+        }
+    }
 
     Column(
         modifier = Modifier
