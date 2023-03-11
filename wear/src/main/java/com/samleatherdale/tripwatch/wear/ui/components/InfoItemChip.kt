@@ -10,8 +10,9 @@ import androidx.wear.compose.material.*
 
 data class InfoItem(
     val title: String,
-    val body: String,
     val icon: ImageVector,
+    val body: String? = null,
+    val content: (@Composable () -> Unit)? = null
 )
 
 @Composable
@@ -34,7 +35,7 @@ fun InfoItemChip(
             Text(text = item.title)
         },
         secondaryLabel = {
-            Text(text = item.body)
+            item.content?.invoke() ?: item.body?.let { Text(text = item.body) }
         }
     )
 }

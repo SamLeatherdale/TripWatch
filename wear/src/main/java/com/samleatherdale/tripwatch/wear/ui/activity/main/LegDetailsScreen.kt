@@ -12,13 +12,10 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.*
-import com.samleatherdale.tripwatch.common.icons.PinLocation
-import com.samleatherdale.tripwatch.common.icons.Train
-import com.samleatherdale.tripwatch.common.icons.TripTime
+import com.samleatherdale.tripwatch.common.icons.*
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.TripPlannerLeg
 import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
-import com.samleatherdale.tripwatch.common.model.parseTripId
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
@@ -110,14 +107,52 @@ fun LegDetailsScreen(
                     icon = TripTime
                 )
             )
-            val parsedTripId =
-                leg.transportation.properties?.RealtimeTripId?.let { parseTripId(it) }
+            val parsedTripId = leg.transportation.parseTripId()
             if (parsedTripId != null) {
                 infoItems.add(
                     InfoItem(
                         title = "Train type",
                         body = "${parsedTripId.countCars} cars - ${parsedTripId.setType.fullName}",
                         icon = Train
+                    )
+                )
+            }
+            if (leg.carriages.isNotEmpty()) {
+                infoItems.add(
+                    InfoItem(
+                        title = "Occupancy",
+                        icon = Group,
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(top = 2.dp),
+                            horizontalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            leg.carriages.asReversed().mapIndexed { index, occupancyStatus ->
+                                OccupancyIndicator(
+                                    status = occupancyStatus,
+                                    clip = index == leg.carriages.lastIndex
+                                )
+                            }
+                        }
+
+                    }
+                )
+            }
+            leg.origin.properties?.getTravelInCarsBody()?.let {
+                infoItems.add(
+                    InfoItem(
+                        title = "Travel in cars",
+                        body = it,
+                        icon = Train
+                    )
+                )
+            }
+            leg.isWheelchairAccessible()?.let {
+                infoItems.add(
+                    InfoItem(
+                        title = "Accessible",
+                        body = if (it) "Yes" else "No",
+                        icon = if (it) Accessible else NotAccessible
                     )
                 )
             }

@@ -76,12 +76,12 @@ interface TripViewModelInterface {
     fun getAmbientState(): AmbientState
 
     fun getTripById(id: String): TripPlannerJourney? {
+        if (tripTrackState?.getId() == id) {
+            return tripTrackState
+        }
         val getTripFromList = getTripFromListById(id)
         if (getTripFromList != null) {
             return getTripFromList
-        }
-        if (tripTrackState?.getId() == id) {
-            return tripTrackState
         }
         val savedTripJourney = savedTrip?.journey
         if (savedTripJourney?.getId() == id) {
@@ -113,17 +113,20 @@ interface TripViewModelInterface {
         var source: JourneySource = JourneySource.TripPlanner
         val savedTrip = savedTrip
         if (savedTrip != null) {
-            val selectedTrip = findTrackedTrip(savedTrip, journeys)
-            if (selectedTrip != null) {
-                journey = selectedTrip
-                source = JourneySource.TripPlannerSelected
-            } else if (tripTrackState != null) {
+            if (tripTrackState != null) {
                 journey = tripTrackState
                 source = JourneySource.Realtime
             } else {
-                journey = savedTrip.journey
-                source = JourneySource.Saved
+                val selectedTrip = findTrackedTrip(savedTrip, journeys)
+                if (selectedTrip != null) {
+                    journey = selectedTrip
+                    source = JourneySource.TripPlannerSelected
+                } else {
+                    journey = savedTrip.journey
+                    source = JourneySource.Saved
+                }
             }
+
         }
         return JourneyWithSource(
             source = source,
@@ -254,7 +257,7 @@ class TripViewModel(
                     )
                 )
                 // Only fetch realtime data if Trip Planner API fails us
-                if (isNavigation && localSavedTrip != null && getTripFromListById(localSavedTrip.journey.getId()) == null) {
+                if (localSavedTrip != null) {
                     tripTrackState = repo.getRealtimeTrip(
                         journey = localSavedTrip.journey,
                         isAllLegs = route.contains(localSavedTrip.journey.getId())

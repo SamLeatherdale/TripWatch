@@ -1,6 +1,8 @@
 package com.samleatherdale.tripwatch.common.data
 
 import android.util.Log
+import com.google.protobuf.ExtensionRegistry
+import com.google.transit.realtime.GtfsRealtimeTrains
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import com.samleatherdale.tripwatch.common.network.NetworkTFNSWApiRepository
 import com.samleatherdale.tripwatch.common.network.TFNSWApiRepository
@@ -55,11 +57,17 @@ class DefaultAppContainer(apiKey: String) : AppContainer {
         .build()
 
 
-    private val retrofitProtobuf: Retrofit = Retrofit.Builder()
-        .addConverterFactory(ProtoConverterFactory.create())
-        .client(httpClient.build())
-        .baseUrl(BASE_URL)
-        .build()
+    private val retrofitProtobuf: Retrofit by lazy {
+        val registry = ExtensionRegistry.newInstance()
+        GtfsRealtimeTrains.registerAllExtensions(registry)
+        Retrofit.Builder()
+            .addConverterFactory(
+                ProtoConverterFactory.createWithRegistry(registry)
+            )
+            .client(httpClient.build())
+            .baseUrl(BASE_URL)
+            .build()
+    }
 
     private val apiService: TFNSWApiService by lazy {
         retrofitJson.create(TFNSWApiService::class.java)

@@ -1,5 +1,6 @@
 package com.samleatherdale.tripwatch.common.model
 
+import com.google.transit.realtime.GtfsRealtimeTrains.CarriageDescriptor.OccupancyStatus
 import com.samleatherdale.tripwatch.common.util.capitalize
 import com.samleatherdale.tripwatch.common.util.parseApiDateTime
 import com.samleatherdale.tripwatch.common.util.serializeApiDateTime
@@ -172,6 +173,7 @@ data class TripPlannerLeg(
     val transportation: TripPlannerTransportation,
     val stopSequence: List<TripPlannerStop> = listOf(),
     val infos: List<TripPlannerAlert> = listOf(),
+    val properties: TripPlannerLegProperties? = null,
     // Custom fields
     /** Denotes this trip as a custom changeover */
     val isChangeover: Boolean = false,
@@ -179,6 +181,7 @@ data class TripPlannerLeg(
     var isFirst: Boolean = false,
     var isLast: Boolean = false,
     val hasRealtime: Boolean? = null,
+    val carriages: List<OccupancyStatus> = listOf()
 ) {
     fun init(journey: TripPlannerJourney, idx: Int) {
         legIndex = idx
@@ -195,6 +198,29 @@ data class TripPlannerLeg(
     fun getStops() = stopSequence.filter { it.isIncludedStop() }
     fun getAlerts() = infos.filter { it.isNotEmpty() }
     fun isCurrentOrFuture() = ZonedDateTime.now() < getArrivalEst()
+    fun isWheelchairAccessible(): Boolean? {
+        return if (properties?.isWheelchairAccessible() == true && origin.properties?.WheelchairAccess == "true" && destination.properties?.WheelchairAccess == "true") {
+            true
+        } else if (properties?.isWheelchairAccessible() == false || origin.properties?.WheelchairAccess == "false" || destination.properties?.WheelchairAccess == "false") {
+            false
+        } else null
+    }
+
+}
+
+@Serializable
+data class TripPlannerLegProperties(
+    val PlanLowFloorVehicle: String? = null,
+    val PlanWheelChairAccess: String? = null
+) {
+    fun isWheelchairAccessible(): Boolean? {
+        return if (PlanLowFloorVehicle == "1" && PlanWheelChairAccess == "1") {
+            true
+        } else if (PlanLowFloorVehicle == "0" || PlanWheelChairAccess == "0") {
+            false
+        } else null
+    }
+
 }
 
 @Serializable
@@ -227,6 +253,7 @@ data class TripPlannerOrigin(
     override val disassembledName: String? = null,
     val departureTimePlanned: String,
     val departureTimeEstimated: String,
+    val properties: TripPlannerOriginProperties? = null,
     // Custom fields
     override val hasRealtime: Boolean? = null,
 ) : TripPlannerLocation {
@@ -252,6 +279,7 @@ data class TripPlannerDestination(
     override val disassembledName: String? = null,
     val arrivalTimePlanned: String,
     val arrivalTimeEstimated: String,
+    val properties: TripPlannerStopProperties? = null,
     // Custom fields
     override val hasRealtime: Boolean? = null,
 ) : TripPlannerLocation {
@@ -274,6 +302,7 @@ data class TripPlannerStop(
     val departureTimeEstimated: String? = null,
     val arrivalTimePlanned: String? = null,
     val arrivalTimeEstimated: String? = null,
+    val properties: TripPlannerStopProperties? = null,
     // Custom fields
     override val hasRealtime: Boolean? = null,
 ) : TripPlannerLocation {
@@ -361,18 +390,50 @@ data class TripPlannerTransportation(
     }
 
     fun getTransportMode() = getTransportMode(this)
+
+    fun parseTripId() = properties?.RealtimeTripId?.let { parseTripId(it) }
 }
 
 @Serializable
 data class TripPlannerTransportationProduct(
-    val id: Int? = null,
+    val `class`: Int? = null,
     val name: String
 )
 
 @Serializable
 data class TripPlannerTransportationProperties(
-    val RealtimeTripId: String? = null
+    val RealtimeTripId: String? = null,
 )
+
+
+interface TripPlannerStopCommonProperties {
+    val WheelchairAccess: String?
+}
+
+@Serializable
+data class TripPlannerStopProperties(
+    override val WheelchairAccess: String? = null,
+) : TripPlannerStopCommonProperties
+
+@Serializable
+data class TripPlannerOriginProperties(
+    override val WheelchairAccess: String? = null,
+    val NumberOfCars: String? = null,
+    val TravelInCarsFrom: String? = null,
+    val TravelInCarsTo: String? = null,
+    val TravelInCarsMessage: String? = null,
+) : TripPlannerStopCommonProperties {
+    fun getTravelInCarsBody(): String? {
+        if (TravelInCarsMessage.isNullOrEmpty() || TravelInCarsMessage == "any") {
+            return null
+        }
+        return capitalize(
+            "$TravelInCarsMessage ${
+                if (!TravelInCarsFrom.isNullOrEmpty() && !TravelInCarsTo.isNullOrEmpty()) "($TravelInCarsFrom - $TravelInCarsTo)" else ""
+            }".trim()
+        )
+    }
+}
 
 @Serializable
 data class TripPlannerOperator(
