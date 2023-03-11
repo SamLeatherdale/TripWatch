@@ -81,6 +81,10 @@ interface TripViewModelInterface {
         if (tripTrackState?.getId() == id) {
             return tripTrackState
         }
+        val savedTripJourney = savedTrip?.journey
+        if (savedTripJourney?.getId() == id) {
+            return savedTripJourney
+        }
         return null
     }
 
