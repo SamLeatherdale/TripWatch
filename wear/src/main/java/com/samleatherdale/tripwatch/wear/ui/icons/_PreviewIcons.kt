@@ -28,6 +28,7 @@ private val allIcons = listOf(
     Download,
     Group,
     History,
+    HourglassEmpty,
     LineEnd,
     LineStart,
     ListCheck,

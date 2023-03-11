@@ -137,7 +137,7 @@ private fun ChangeoverSegment(leg: TripPlannerLeg) {
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Icon(
-            imageVector = TransferWithinAStation,
+            imageVector = leg.transportation.mode?.icon ?: TransferWithinAStation,
             contentDescription = "Transfer",
             modifier = Modifier.size(22.dp)
         )
@@ -202,10 +202,12 @@ private fun TripSegment(
                         name = leg.getFromName(),
                         icon = if (isFirst) LineStart else Change
                     )
+                    BorderLine()
                     StationPlatformRow(
                         name = leg.getToName(),
                         icon = if (isLast) LineEnd else Change
                     )
+                    BorderLine()
                 }
             }
         ) {
@@ -223,25 +225,23 @@ private fun TripSegment(
 fun StationPlatformRow(
     name: String,
     icon: ImageVector? = null,
-    horizontalArrangement: Arrangement.Horizontal = Arrangement.Start
 ) {
     val platform = getPlatformName(name)
     val station = formatStationName(name, platform.isNotEmpty())
 
     Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = horizontalArrangement
+        horizontalArrangement = Arrangement.Start
     ) {
         if (icon != null) {
             Icon(
                 imageVector = icon,
                 contentDescription = icon.name,
                 modifier = Modifier
-                    .padding(end = 2.dp)
+                    .padding(top = 4.dp, end = 4.dp)
                     .size(14.dp)
             )
         }
-        Text(modifier = Modifier.weight(weight = 1f, fill = false), text = station)
+        Text(modifier = Modifier.weight(weight = 1f, fill = true), text = station)
         if (platform.isNotEmpty()) {
             Box(modifier = Modifier.padding(start = 4.dp, top = 2.dp)) {
                 TransportIcon(

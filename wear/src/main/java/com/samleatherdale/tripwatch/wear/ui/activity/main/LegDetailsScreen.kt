@@ -101,7 +101,7 @@ fun LegDetailsScreen(
             }
             val infoItems = mutableListOf(
                 InfoItem(
-                    title = "Segment duration",
+                    title = "Duration",
                     body = getRelativeTimeString(
                         leg.getDepartureEst(),
                         leg.getArrivalEst(),
