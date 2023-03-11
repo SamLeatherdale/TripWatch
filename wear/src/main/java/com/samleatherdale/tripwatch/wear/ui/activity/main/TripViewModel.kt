@@ -72,6 +72,7 @@ interface TripViewModelInterface {
     fun selectTrip(trip: TripPlannerJourney?)
     fun hasError() = error != null
     fun isAmbient(): Boolean
+    fun getAmbientState(): AmbientState
 
     fun getTripById(id: String): TripPlannerJourney? {
         val getTripFromList = getTripFromListById(id)
@@ -194,7 +195,7 @@ interface TripViewModelInterface {
 class TripViewModel(
     private val repo: TFNSWApiRepository,
     private val preferences: Preferences,
-    val ambientCallbackState: AmbientCallbackState
+    private val ambientCallbackState: AmbientCallbackState
 ) :
     ViewModel(), TripViewModelInterface {
     companion object {
@@ -375,6 +376,7 @@ class TripViewModel(
     }
 
     override fun isAmbient() = ambientCallbackState.ambientState is AmbientState.Ambient
+    override fun getAmbientState() = ambientCallbackState.ambientState
 }
 
 data class JourneyDetails(
@@ -405,4 +407,9 @@ class MockTripViewModel(
     override fun toggleIsNavigation() {}
     override fun selectTrip(trip: TripPlannerJourney?) {}
     override fun isAmbient() = mockIsAmbient
+    override fun getAmbientState() =
+        if (mockIsAmbient) AmbientState.Ambient(
+            isLowBitAmbient = true,
+            doBurnInProtection = true
+        ) else AmbientState.Interactive
 }

@@ -12,7 +12,6 @@ import java.time.Instant
  * A description of the current ambient state of the app.
  */
 sealed interface AmbientState {
-
     /**
      * The app is interactive.
      */
@@ -31,18 +30,17 @@ sealed interface AmbientState {
          * If the display requires burn-in protection in ambient mode, rendered pixels need to be
          * intermittently offset to avoid screen burn-in.
          */
-        val doBurnInProtection: Boolean
+        val doBurnInProtection: Boolean,
+        val ambientUpdateTimestamp: Instant = Instant.now(clock)
     ) : AmbientState
 }
 
 internal var clock: Clock = Clock.systemDefaultZone()
 
+/**
+ * @see <a href="https://github.com/android/wear-os-samples/blob/main/AlwaysOnKotlin/compose/src/main/java/com/example/android/wearable/wear/alwayson/AmbientState.kt">AlwaysOnKotlin</a>
+ */
 class AmbientCallbackState : AmbientModeSupport.AmbientCallback() {
-
-    /**
-     * A ticker state that increase whenever we get a call to `onUpdateAmbient`
-     */
-    var ambientUpdateTimestamp by mutableStateOf(Instant.now(clock))
 
     /**
      * The current [AmbientState].
@@ -70,14 +68,16 @@ class AmbientCallbackState : AmbientModeSupport.AmbientCallback() {
     }
 
     /**
-     * Updates the display in ambient mode on the standard interval. Since we're using a custom
-     * refresh cycle, this method does NOT update the data in the display. Rather, this method
-     * simply updates the positioning of the data in the screen to avoid burn-in, if the display
-     * requires it.
+     * Updates the display in ambient mode on the standard interval.
      */
     override fun onUpdateAmbient() {
         super.onUpdateAmbient()
-        ambientUpdateTimestamp = Instant.now(clock)
+        val currentState = ambientState
+        ambientState = if (currentState is AmbientState.Ambient) currentState.copy(
+            ambientUpdateTimestamp = Instant.now(
+                clock
+            )
+        ) else currentState
     }
 
     /**

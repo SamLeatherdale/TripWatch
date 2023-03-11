@@ -332,7 +332,8 @@ fun DetailsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = 8.dp, bottom = 12.dp),
+            .padding(top = 8.dp, bottom = 12.dp)
+            .burnInTranslation(ambientState = model.getAmbientState()),
         verticalArrangement = Arrangement.Center
     ) {
         Column(
