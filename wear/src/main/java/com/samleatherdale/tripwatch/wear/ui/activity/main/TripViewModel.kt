@@ -44,9 +44,10 @@ sealed interface TripUiState {
 }
 
 sealed interface JourneySource {
-    object Next : JourneySource
-    object Selected : JourneySource
+    object TripPlanner : JourneySource
+    object TripPlannerSelected : JourneySource
     object Realtime : JourneySource
+    object Saved : JourneySource
 }
 
 data class JourneyWithSource(
@@ -109,16 +110,19 @@ interface TripViewModelInterface {
         val journeys =
             if (tripListState is TripUiState.Success) tripListState.journeys else listOf()
         var journey: TripPlannerJourney? = journeys.firstOrNull()
-        var source: JourneySource = JourneySource.Next
+        var source: JourneySource = JourneySource.TripPlanner
         val savedTrip = savedTrip
         if (savedTrip != null) {
             val selectedTrip = findTrackedTrip(savedTrip, journeys)
             if (selectedTrip != null) {
                 journey = selectedTrip
-                source = JourneySource.Selected
-            } else {
+                source = JourneySource.TripPlannerSelected
+            } else if (tripTrackState != null) {
                 journey = tripTrackState
                 source = JourneySource.Realtime
+            } else {
+                journey = savedTrip.journey
+                source = JourneySource.Saved
             }
         }
         return JourneyWithSource(
@@ -298,7 +302,7 @@ class TripViewModel(
             tripTrackState = selectedTrip
         } else {
             // Skip resetting if fresh
-            if (!(tripList is TripUiState.Success && tripList.isFresh())) {
+            if (!isFresh()) {
                 tripListState = TripUiState.Initial
             }
         }
@@ -330,15 +334,20 @@ class TripViewModel(
         }
     }
 
-    fun enableTimerAndFetch() {
+    fun enableTimerAndFetch(force: Boolean = true) {
         isTimerActive = true
-        getTrips()
+        if (force || !isFresh()) {
+            getTrips()
+        }
     }
 
     fun disableTimer() {
         isTimerActive = false
         unscheduleTimer()
     }
+
+    fun isFresh() =
+        tripListState is TripUiState.Success && (tripListState as TripUiState.Success).isFresh()
 
     private fun scheduleTimer() {
         unscheduleTimer()

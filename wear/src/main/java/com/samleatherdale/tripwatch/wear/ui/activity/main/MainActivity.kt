@@ -8,6 +8,7 @@ package com.samleatherdale.tripwatch.wear.ui.activity.main
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -46,6 +47,7 @@ import com.samleatherdale.tripwatch.common.util.getHoursMinutesLateSuffix
 import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.activity.AmbientCallbackState
+import com.samleatherdale.tripwatch.wear.ui.activity.AmbientState
 import com.samleatherdale.tripwatch.wear.ui.activity.settings.SettingsActivity
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
@@ -59,25 +61,33 @@ class MainActivity : FragmentActivity(), AmbientModeSupport.AmbientCallbackProvi
     private lateinit var ambientController: AmbientModeSupport.AmbientController
     private lateinit var container: AppContainer
     private lateinit var navController: NavHostController
-    private lateinit var tripViewModel: TripViewModel
+    private lateinit var model: TripViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         ambientController = AmbientModeSupport.attach(this)
         container = DefaultAppContainer(BuildConfig.API_KEY)
         val preferences = Preferences(this)
-        tripViewModel = TripViewModel(container.apiRepository, preferences, ambientCallbackState)
-        tripViewModel.enableTimerAndFetch()
+        model = TripViewModel(container.apiRepository, preferences, ambientCallbackState)
+        model.enableTimerAndFetch()
         setContent {
             navController = rememberSwipeDismissableNavController()
             LaunchedEffect(Unit) {
                 navController.addOnDestinationChangedListener { _: NavController, dest: NavDestination, _: Bundle? ->
-                    tripViewModel.route = dest.route!!
-                    tripViewModel.getTrips()
+                    model.route = dest.route!!
+                    model.getTrips()
+                }
+            }
+            LaunchedEffect(ambientCallbackState.ambientState) {
+                val ambientState = ambientCallbackState.ambientState
+                if (ambientState is AmbientState.Interactive) {
+                    model.enableTimerAndFetch(force = false)
+                } else {
+                    model.disableTimer()
                 }
             }
             WearApp(
-                model = tripViewModel,
+                model = model,
                 navHostController = navController
             )
         }
@@ -85,16 +95,22 @@ class MainActivity : FragmentActivity(), AmbientModeSupport.AmbientCallbackProvi
 
     override fun onResume() {
         super.onResume()
-        tripViewModel.refreshPreferences()
-        tripViewModel.enableTimerAndFetch()
+        Log.v(TAG, "onResume")
+        model.refreshPreferences()
+        model.enableTimerAndFetch()
     }
 
     override fun onPause() {
         super.onPause()
-        tripViewModel.disableTimer()
+        Log.v(TAG, "onPause")
+        model.disableTimer()
     }
 
     override fun getAmbientCallback(): AmbientModeSupport.AmbientCallback = ambientCallbackState
+
+    companion object {
+        const val TAG = "MainActivity"
+    }
 }
 
 data class LegInfo(
@@ -318,13 +334,16 @@ fun DetailsScreen(
     val journey = currentJourney.journey
     val journeyDetails: JourneyDetails? = journey?.let { model.getJourneyDetails(it) }
     val tripListIcon = when (currentJourney.source) {
-        JourneySource.Next -> {
+        JourneySource.TripPlanner -> {
             ListGo
         }
-        JourneySource.Selected -> {
+        JourneySource.TripPlannerSelected -> {
             ListCheck
         }
         JourneySource.Realtime -> {
+            ListCross
+        }
+        JourneySource.Saved -> {
             ListCross
         }
     }
@@ -383,13 +402,7 @@ fun DetailsScreen(
                         journeyDetails = journeyDetails
                     )
                 }
-            } else if (uiState is TripUiState.Success) {
-                Column {
-                    CenterRow {
-                        Text(text = "No trips found")
-                    }
-                }
-            } else {
+            } else if (model.isLoading) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -402,6 +415,12 @@ fun DetailsScreen(
                         color = if (model.isAmbient()) Color.Unspecified else MaterialTheme.colors.secondary
                     )
                     StopName(name = formatStationName(model.destinationName))
+                }
+            } else {
+                Column {
+                    CenterRow {
+                        Text(text = if (model.error == null) "No trips found" else "Failed to load trips")
+                    }
                 }
             }
 
@@ -519,6 +538,18 @@ private fun EmptyPreview() {
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
+private fun EmptyWithSelectedPreview() {
+    TripViewScreen(
+        model = MockTripViewModel(
+            tripListState = TripUiState.Success(listOf()),
+            savedTrip = MockSavedTripPlannerJourney()
+        ),
+        navHostController = rememberSwipeDismissableNavController()
+    )
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
 private fun NoSelectedTrip() {
     TripViewScreen(
         model = MockTripViewModel(
@@ -536,6 +567,19 @@ private fun LoadingPreview() {
     TripViewScreen(
         model = MockTripViewModel(
             tripListState = TripUiState.Initial
+        ),
+        navHostController = rememberSwipeDismissableNavController()
+    )
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun LoadingErrorPreview() {
+    TripViewScreen(
+        model = MockTripViewModel(
+            tripListState = TripUiState.Initial,
+            isLoading = false,
+            error = Exception("Test")
         ),
         navHostController = rememberSwipeDismissableNavController()
     )
