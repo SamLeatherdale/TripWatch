@@ -43,8 +43,9 @@ fun TripDetailsScreen(
     val staticListItemCount = 2
     val keySegmentsLabel = "tripSegmentsLabel"
     val keyBtnSelect = "tripSelect"
+    val legs = trip.getLegsWithChangeovers(includeWaitSamePlatform = true)
 
-    fun getCurrentLegIndex() = trip.legs.indexOfFirst { it.isCurrentOrFuture() }
+    fun getCurrentLegIndex() = legs.indexOfFirst { it.isCurrentOrFuture() }
 
     LaunchedEffect(key1 = trip.getId()) {
         val selectedItem = getCurrentLegIndex()
@@ -80,7 +81,6 @@ fun TripDetailsScreen(
             item(key = keySegmentsLabel) {
                 Text(text = "Segments")
             }
-            val legs = trip.getLegsWithChangeovers()
             items(legs.size) { idx ->
                 val leg = legs[idx]
                 if (leg.isChangeover) {

@@ -150,7 +150,10 @@ interface TripViewModelInterface {
         // If navigation is on, use turn by turn navigation mode
         if (isNavigation) {
             val currentLegInfo =
-                journey.getLiveLegInfo(testOverrideNavTime ?: ZonedDateTime.now())
+                journey.getLiveLegInfo(
+                    includeChangeover = true,
+                    time = testOverrideNavTime ?: ZonedDateTime.now()
+                )
             val nextLeg = currentLegInfo.next
             val futureLeg = currentLegInfo.future
 

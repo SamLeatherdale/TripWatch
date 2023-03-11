@@ -233,7 +233,7 @@ class NetworkTFNSWApiRepository(
         val fetchLegs = if (isAllLegs) {
             journey.getLegsWithIds()
         } else {
-            listOf(journey.getLiveLegInfo().next)
+            listOf(journey.getLiveLegInfo(includeChangeover = false).next)
         }
         val transportIds = fetchLegs.map { it.transportation.product?.id }.filterIsInstance<Int>()
         val realtimes = transportIds.map { getRealtimeByTransport(it) }

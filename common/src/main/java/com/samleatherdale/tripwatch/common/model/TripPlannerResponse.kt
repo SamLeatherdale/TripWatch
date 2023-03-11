@@ -1,5 +1,6 @@
 package com.samleatherdale.tripwatch.common.model
 
+import com.samleatherdale.tripwatch.common.util.capitalize
 import com.samleatherdale.tripwatch.common.util.parseApiDateTime
 import com.samleatherdale.tripwatch.common.util.serializeApiDateTime
 import kotlinx.serialization.Serializable
@@ -47,7 +48,7 @@ data class TripPlannerJourney(
         return if (idx >= 0 && idx <= legs.lastIndex) legs[idx] else null
     }
 
-    fun getLegsWithChangeovers(): List<TripPlannerLeg> {
+    fun getLegsWithChangeovers(includeWaitSamePlatform: Boolean): List<TripPlannerLeg> {
         if (legs.size == 1) {
             return legs
         }
@@ -61,9 +62,13 @@ data class TripPlannerJourney(
             if (leg.transportation.isWalk() || next.transportation.isWalk()) {
                 return@forEachIndexed
             }
+            var legMode = TransportMode.CHANGE
             if (leg.destination.name == next.origin.name) {
-                // No changeover required
-                return@forEachIndexed
+                if (!includeWaitSamePlatform) {
+                    return@forEachIndexed
+                } else {
+                    legMode = TransportMode.WAIT
+                }
             }
             newLegs.add(
                 TripPlannerLeg(
@@ -81,8 +86,8 @@ data class TripPlannerJourney(
                         arrivalTimeEstimated = next.origin.departureTimeEstimated
                     ),
                     transportation = TripPlannerTransportation(
-                        name = TransportMode.CHANGE.niceName,
-                        mode = TransportMode.CHANGE
+                        name = legMode.niceName,
+                        mode = legMode
                     ),
                 )
             )
@@ -113,8 +118,12 @@ data class TripPlannerJourney(
     /**
      * Gets the next leg of the journey that has not yet departed
      */
-    fun getLiveLegInfo(time: ZonedDateTime = ZonedDateTime.now()): LiveLegInfo {
-        val legs = getLegsWithChangeovers()
+    fun getLiveLegInfo(
+        includeChangeover: Boolean,
+        time: ZonedDateTime = ZonedDateTime.now(),
+    ): LiveLegInfo {
+        val legs =
+            if (includeChangeover) getLegsWithChangeovers(includeWaitSamePlatform = false) else legs
         val nextIdx = legs.indexOfFirst {
             val departureEst = it.getDepartureEst()
             time.isBefore(departureEst)
@@ -344,7 +353,8 @@ data class TripPlannerTransportation(
         )
     }
 
-    fun getOperatorName() = operator?.name ?: number ?: getLineName()
+    fun getOperatorName() =
+        capitalize(operator?.name ?: number ?: getLineName())
 
     fun isWalk(): Boolean {
         return getLineName() == TransportMode.WALK.niceName

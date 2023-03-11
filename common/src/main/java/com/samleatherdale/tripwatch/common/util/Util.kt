@@ -1,5 +1,7 @@
 package com.samleatherdale.tripwatch.common.util
 
+import java.util.*
+
 val platformNames = mapOf(
     "Platform" to "P$1",
     "Wharf" to "W$1",
@@ -61,4 +63,8 @@ fun getPlatformPart(name: String, search: String, replace: String): String? {
         return found.replace(Regex("^(.+)$"), replace)
     }
     return null
+}
+
+fun capitalize(str: String): String {
+    return str.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
 }

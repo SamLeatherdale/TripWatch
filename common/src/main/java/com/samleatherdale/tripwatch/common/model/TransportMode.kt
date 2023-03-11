@@ -2,6 +2,7 @@ package com.samleatherdale.tripwatch.common.model
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.samleatherdale.tripwatch.common.icons.Schedule
 import com.samleatherdale.tripwatch.common.icons.TransferWithinAStation
 import com.samleatherdale.tripwatch.common.icons.Walk
 import com.samleatherdale.tripwatch.common.theme.*
@@ -21,10 +22,11 @@ enum class TransportMode(
     FERRY(9, "Ferry", ferryColor),
     SCHOOL_BUS(11, "School Bus", schoolBusColor),
     WALK(98, "Walk", Color.DarkGray, Walk),
-    CHANGE(99, "Change", Color.DarkGray, TransferWithinAStation)
+    CHANGE(99, "Change", Color.DarkGray, TransferWithinAStation),
+    WAIT(100, "Wait", Color.DarkGray, Schedule),
 }
 
-val nonStandardTransportModes = listOf(TransportMode.WALK, TransportMode.CHANGE)
+val nonStandardTransportModes = listOf(TransportMode.WALK, TransportMode.CHANGE, TransportMode.WAIT)
 
 fun getStandardTransportModes() = TransportMode.values().filter {
     !nonStandardTransportModes.contains(it)
