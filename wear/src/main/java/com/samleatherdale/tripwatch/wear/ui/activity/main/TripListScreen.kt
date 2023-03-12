@@ -9,7 +9,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -295,20 +294,18 @@ private fun TripIconRow(
                 }"
             )
         }
-        if (LocalConfiguration.current.screenWidthDp >= 200) {
-            Row {
-                Icon(
-                    imageVector = TripTime,
-                    contentDescription = "Trip time",
-                    modifier = iconModifier
+        Row {
+            Icon(
+                imageVector = TripTime,
+                contentDescription = "Trip time",
+                modifier = iconModifier
+            )
+            Text(
+                getRelativeHours(
+                    journey.getDepartureEst(),
+                    journey.getArrivalEst()
                 )
-                Text(
-                    getRelativeHours(
-                        journey.getDepartureEst(),
-                        journey.getArrivalEst()
-                    )
-                )
-            }
+            )
         }
     }
 }

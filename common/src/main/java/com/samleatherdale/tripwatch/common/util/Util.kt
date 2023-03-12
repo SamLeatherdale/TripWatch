@@ -1,5 +1,6 @@
 package com.samleatherdale.tripwatch.common.util
 
+import android.content.Context
 import java.util.*
 
 val platformNames = mapOf(
@@ -68,3 +69,7 @@ fun getPlatformPart(name: String, search: String, replace: String): String? {
 fun capitalize(str: String): String {
     return str.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
 }
+
+/** @see <a href="https://stackoverflow.com/questions/6263250/convert-pixels-to-sp">Pixels to SP</a> */
+fun Float.pixelsToSp(context: Context) =
+    this / context.resources.displayMetrics.scaledDensity

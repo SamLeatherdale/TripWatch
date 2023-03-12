@@ -100,7 +100,9 @@ class Preferences(activity: Activity) : PreferencesInterface {
         val json = sharedPref.getString(PrefKey.SELECTED_TRIP.key, null)
         return if (json != null) {
             try {
-                decoder.decodeFromString(json)
+                val journey: SavedTripPlannerJourney = decoder.decodeFromString(json)
+                journey.init()
+                journey
             } catch (e: SerializationException) {
                 // We've changed the format, so need to clear
                 null

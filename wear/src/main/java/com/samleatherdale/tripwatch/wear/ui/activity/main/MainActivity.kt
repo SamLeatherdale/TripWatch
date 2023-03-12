@@ -332,16 +332,13 @@ fun DetailsScreen(
     val journey = currentJourney.journey
     val journeyDetails: JourneyDetails? = journey?.let { model.getJourneyDetails(it) }
     val tripListIcon = when (currentJourney.source) {
-        JourneySource.TripPlanner -> {
+        JourneySource.NoneSelected -> {
             ListGo
         }
-        JourneySource.TripPlannerSelected -> {
+        JourneySource.Selected -> {
             ListCheck
         }
-        JourneySource.Realtime -> {
-            ListCross
-        }
-        JourneySource.Saved -> {
+        JourneySource.NotFound -> {
             ListCross
         }
     }

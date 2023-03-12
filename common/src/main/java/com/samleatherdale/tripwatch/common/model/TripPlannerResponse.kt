@@ -197,6 +197,8 @@ data class TripPlannerLeg(
     fun getArrivalEst() = parseApiDateTime(destination.arrivalTimeEstimated)
     fun getStops() = stopSequence.filter { it.isIncludedStop() }
     fun getAlerts() = infos.filter { it.isNotEmpty() }
+        .sortedByDescending { it.getPriorityClass()?.ordinal ?: Int.MAX_VALUE }
+
     fun isCurrentOrFuture() = ZonedDateTime.now() < getArrivalEst()
     fun isWheelchairAccessible(): Boolean? {
         return if (properties?.isWheelchairAccessible() == true && origin.properties?.WheelchairAccess == "true" && destination.properties?.WheelchairAccess == "true") {
@@ -230,6 +232,7 @@ data class TripPlannerFare(
 
 @Serializable
 data class TripPlannerTicket(
+    val id: String = "",
     val priceBrutto: Float? = null
 )
 
@@ -442,6 +445,7 @@ data class TripPlannerOperator(
 
 @Serializable
 data class TripPlannerAlert(
+    val priority: String,
     val id: String,
     private val infoLinks: List<TripPlannerAlertLink> = listOf(),
     // Custom fields
@@ -449,6 +453,12 @@ data class TripPlannerAlert(
 ) {
     fun getInfo() = filteredInfos.first()
     fun isNotEmpty() = filteredInfos.isNotEmpty()
+    fun getPriorityClass() = AlertPriority.values().firstOrNull { it.value == priority }
+}
+
+enum class AlertPriority(val value: String) {
+    VeryLow("veryLow"),
+    Normal("normal")
 }
 
 @Serializable

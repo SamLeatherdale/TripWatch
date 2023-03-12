@@ -111,15 +111,17 @@ fun TripDetailsScreen(
                     icon = TripTime
                 )
             )
-            val fare = trip.fare?.tickets?.firstOrNull()?.priceBrutto
-            if (fare != null) {
-                infoItems.add(
-                    InfoItem(
-                        title = "Fare",
-                        body = DecimalFormat.getCurrencyInstance(Locale.US).format(fare),
-                        icon = Payments
+            val ticket = trip.fare?.tickets?.firstOrNull()
+            if (ticket?.id?.isNotEmpty() == true) {
+                ticket.priceBrutto?.let {
+                    infoItems.add(
+                        InfoItem(
+                            title = "Adult fare",
+                            body = DecimalFormat.getCurrencyInstance(Locale.US).format(it),
+                            icon = Payments
+                        )
                     )
-                )
+                }
             }
             items(infoItems.size) {
                 val item = infoItems[it]
@@ -180,7 +182,8 @@ private fun TripSegment(
             appName = {
                 Text(
                     modifier = Modifier.widthIn(max = maximumWidth - 80.dp),
-                    text = transport.getOperatorName()
+                    text = transport.getOperatorName(),
+                    maxLines = 2
                 )
             },
             time = {

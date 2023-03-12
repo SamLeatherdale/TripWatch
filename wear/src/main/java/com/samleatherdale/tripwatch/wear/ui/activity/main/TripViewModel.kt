@@ -44,10 +44,9 @@ sealed interface TripUiState {
 }
 
 sealed interface JourneySource {
-    object TripPlanner : JourneySource
-    object TripPlannerSelected : JourneySource
-    object Realtime : JourneySource
-    object Saved : JourneySource
+    object NoneSelected : JourneySource
+    object Selected : JourneySource
+    object NotFound : JourneySource
 }
 
 data class JourneyWithSource(
@@ -110,23 +109,21 @@ interface TripViewModelInterface {
         val journeys =
             if (tripListState is TripUiState.Success) tripListState.journeys else listOf()
         var journey: TripPlannerJourney? = journeys.firstOrNull()
-        var source: JourneySource = JourneySource.TripPlanner
+        var source: JourneySource = JourneySource.NoneSelected
         val savedTrip = savedTrip
         if (savedTrip != null) {
+            val selectedTrip = findTrackedTrip(savedTrip, journeys)
+            if (selectedTrip != null) {
+                source = JourneySource.Selected
+            }
             if (tripTrackState != null) {
                 journey = tripTrackState
-                source = JourneySource.Realtime
+            } else if (selectedTrip != null) {
+                journey = selectedTrip
             } else {
-                val selectedTrip = findTrackedTrip(savedTrip, journeys)
-                if (selectedTrip != null) {
-                    journey = selectedTrip
-                    source = JourneySource.TripPlannerSelected
-                } else {
-                    journey = savedTrip.journey
-                    source = JourneySource.Saved
-                }
+                journey = savedTrip.journey
+                source = JourneySource.NotFound
             }
-
         }
         return JourneyWithSource(
             source = source,
@@ -246,7 +243,7 @@ class TripViewModel(
         tripsJob = viewModelScope.launch {
             try {
                 val localSavedTrip = savedTrip
-                tripListState = TripUiState.Success(
+                val successTrips = TripUiState.Success(
                     repo.getTrips(
                         tripCount = tripListCount,
                         fromStop = preferences.getOriginId(),
@@ -256,13 +253,13 @@ class TripViewModel(
                         scheduledTrip = preferences.getScheduledTrip()
                     )
                 )
-                // Only fetch realtime data if Trip Planner API fails us
-                if (localSavedTrip != null) {
-                    tripTrackState = repo.getRealtimeTrip(
-                        journey = localSavedTrip.journey,
-                        isAllLegs = route.contains(localSavedTrip.journey.getId())
+                tripListState = successTrips
+                tripTrackState = if (localSavedTrip != null) {
+                    repo.getRealtimeTrip(
+                        journey = findTrackedTrip(localSavedTrip, successTrips.journeys)
+                            ?: localSavedTrip.journey
                     )
-                }
+                } else null
                 error = null
             } catch (e: IOException) {
                 Log.e(TAG, e.toString())

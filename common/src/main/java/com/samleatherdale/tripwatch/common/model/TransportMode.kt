@@ -42,6 +42,14 @@ fun getTransportMode(transport: TripPlannerTransportation): TransportMode? {
     if (transport.getLineName() == TransportMode.WALK.niceName) {
         return TransportMode.WALK
     }
+    transport.product?.`class`?.let {
+        val mode = TransportMode.values().firstOrNull { mode -> mode.value == it }
+        if (mode != null) {
+            return mode
+        }
+    }
+
+    // The below should no longer be needed but is kept for compatibility
     val name = transport.disassembledName
     if (name != null) {
         if (trainLineColors.containsKey(name)) {

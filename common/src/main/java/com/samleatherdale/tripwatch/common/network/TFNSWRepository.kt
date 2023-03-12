@@ -29,7 +29,6 @@ interface TFNSWApiRepository {
 
     suspend fun getRealtimeTrip(
         journey: TripPlannerJourney,
-        isAllLegs: Boolean
     ): TripPlannerJourney
 }
 
@@ -53,7 +52,7 @@ class NetworkTFNSWApiRepository(
         savedTrip: SavedTripPlannerJourney?,
         scheduledTrip: ScheduledTripSettings?
     ): List<TripPlannerJourney> {
-        Log.v("${TAG} getTrips", "$fromStop -> $toStop")
+        Log.v("$TAG getTrips", "$fromStop -> $toStop")
         val options = mutableMapOf(
             "version" to TFNSWApiVersion,
             "outputFormat" to "rapidJSON",
@@ -229,15 +228,8 @@ class NetworkTFNSWApiRepository(
         )
     }
 
-    override suspend fun getRealtimeTrip(
-        journey: TripPlannerJourney,
-        isAllLegs: Boolean
-    ): TripPlannerJourney {
-        val fetchLegs = if (isAllLegs || true) {
-            journey.getLegsWithIds()
-        } else {
-            listOf(journey.getLiveLegInfo(includeChangeover = false).next)
-        }
+    override suspend fun getRealtimeTrip(journey: TripPlannerJourney): TripPlannerJourney {
+        val fetchLegs = journey.getLegsWithIds()
         val transportIds =
             fetchLegs.map { it.transportation.product?.`class` }.filterIsInstance<Int>()
         val messages = transportIds.map { getRealtimeByTransport(it) }
@@ -258,6 +250,9 @@ class NetworkTFNSWApiRepository(
             }
             TransportMode.FERRY.value -> {
                 return realtimeService.getRealtimeFerries()
+            }
+            TransportMode.LIGHT_RAIL.value -> {
+                return realtimeService.getRealtimeLightRail()
             }
         }
         return null
@@ -283,9 +278,9 @@ class NetworkTFNSWApiRepository(
                         carriages =
                             stopUpdate.getExtension(carriageSeqPredictiveOccupancy)
                     }
-                    stop.applyStopTimeUpdate(
-                        departureDelay = stopUpdate?.departure?.delay,
-                        arrivalDelay = stopUpdate?.arrival?.delay
+                    if (stopUpdate == null) stop else stop.applyStopTimeUpdate(
+                        departureDelay = stopUpdate.departure?.delay,
+                        arrivalDelay = stopUpdate.arrival?.delay
                     )
                 }
 
@@ -293,11 +288,11 @@ class NetworkTFNSWApiRepository(
                     hasRealtime = hasRealtime,
                     carriages = carriages.sortedBy { it.positionInConsist }
                         .map { it.occupancyStatus },
-                    origin = leg.origin.applyStopTimeUpdate(
-                        departureDelay = originStop?.departure?.delay
+                    origin = if (originStop == null) leg.origin else leg.origin.applyStopTimeUpdate(
+                        departureDelay = originStop.departure?.delay
                     ),
-                    destination = leg.destination.applyStopTimeUpdate(
-                        arrivalDelay = destStop?.arrival?.delay
+                    destination = if (destStop == null) leg.destination else leg.destination.applyStopTimeUpdate(
+                        arrivalDelay = destStop.arrival?.delay
                     ),
                     stopSequence = stopSequence
                 )

@@ -4,19 +4,24 @@ import android.text.Html
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.*
+import com.samleatherdale.tripwatch.common.model.AlertPriority
 import com.samleatherdale.tripwatch.common.model.TripPlannerAlert
 import com.samleatherdale.tripwatch.common.model.TripPlannerLeg
 import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
+import com.samleatherdale.tripwatch.common.theme.Orange850
+import com.samleatherdale.tripwatch.common.theme.busColor
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 
@@ -82,7 +87,7 @@ fun AlertDetailsScreen(
                 ) {
                     Icon(
                         modifier = Modifier.size(24.dp),
-                        imageVector = Icons.Default.Warning,
+                        imageVector = getAlertIcon(alert),
                         contentDescription = "Alert"
                     )
                     Text(text = "Alert details")
@@ -120,21 +125,21 @@ private fun AlertChip(
     val iconModifier = Modifier
         .padding(top = 1.dp, end = 4.dp)
         .size(14.dp)
+    val bgColor = getAlertColor(alert)
     TitleCard(
         onClick = onViewAlert,
         time = { },
-//        backgroundPainter = CardDefaults.cardBackgroundPainter(
-//            startBackgroundColor = bgColor,
-//            endBackgroundColor = bgColor
-//        ),
-//        contentColor = Color.White,
+        backgroundPainter = CardDefaults.cardBackgroundPainter(
+            startBackgroundColor = bgColor
+        ),
+        contentColor = Color.White,
         title = {
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
                     modifier = iconModifier,
-                    imageVector = Icons.Default.Warning,
+                    imageVector = getAlertIcon(alert),
                     contentDescription = "Alert"
                 )
                 Text(text = "Service alert")
@@ -144,6 +149,30 @@ private fun AlertChip(
             Text(text = infoLink.subtitle)
         }
     )
+}
+
+fun getAlertColor(alert: TripPlannerAlert) = when (alert.getPriorityClass()) {
+    AlertPriority.VeryLow -> {
+        busColor
+    }
+    AlertPriority.Normal -> {
+        Orange850
+    }
+    else -> {
+        Orange850
+    }
+}
+
+fun getAlertIcon(alert: TripPlannerAlert) = when (alert.getPriorityClass()) {
+    AlertPriority.VeryLow -> {
+        Icons.Default.Info
+    }
+    AlertPriority.Normal -> {
+        Icons.Default.Warning
+    }
+    else -> {
+        Icons.Default.Warning
+    }
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)

@@ -1,6 +1,5 @@
 package com.samleatherdale.tripwatch.common.data
 
-import android.util.Log
 import com.google.protobuf.ExtensionRegistry
 import com.google.transit.realtime.GtfsRealtimeTrains
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
@@ -31,16 +30,18 @@ const val BASE_URL = "https://api.transport.nsw.gov.au/"
  * Variables are initialized lazily and the same instance is shared across the whole app.
  */
 class DefaultAppContainer(apiKey: String) : AppContainer {
-    private val httpClient: OkHttpClient.Builder =
+    private val httpClient: OkHttpClient.Builder by lazy {
+        val logger = HttpLoggingInterceptor()
+        logger.setLevel(HttpLoggingInterceptor.Level.BASIC)
         OkHttpClient.Builder()
-            .addInterceptor(HttpLoggingInterceptor { message ->
-                Log.i("InterceptorLogger", message)
-            }).addInterceptor { chain ->
+            .addInterceptor(logger)
+            .addInterceptor { chain ->
                 chain.proceed(
                     chain.request().newBuilder()
                         .header("Authorization", "apikey $apiKey").build()
                 )
             }
+    }
 
     private val jsonDecoder = Json {
         ignoreUnknownKeys = true

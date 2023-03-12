@@ -30,4 +30,8 @@ interface TFNSWRealtimeService {
 
     @GET("v1/gtfs/realtime/ferries/sydneyferries")
     suspend fun getRealtimeFerries(): FeedMessage
+
+    @GET("v1/gtfs/realtime/lightrail/cbdandsoutheast")
+
+    suspend fun getRealtimeLightRail(): FeedMessage
 }

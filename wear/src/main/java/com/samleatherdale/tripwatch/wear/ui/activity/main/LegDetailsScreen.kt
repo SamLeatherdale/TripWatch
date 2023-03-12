@@ -2,12 +2,16 @@ package com.samleatherdale.tripwatch.wear.ui.activity.main
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -47,12 +51,28 @@ fun LegDetailsScreen(
             state = state,
         ) {
             item {
-                CenterRow {
-                    Box(modifier = Modifier.padding(end = 4.dp)) {
-
-                        TransportIcon(transport = transport)
-                    }
-                    Text(text = transport.getOperatorName(), maxLines = 1)
+                Row {
+                    val annotated = AnnotatedString.Builder()
+                    annotated.appendInlineContent("[icon]")
+                    annotated.append(
+                        transport.getOperatorName()
+                    )
+                    Text(
+                        modifier = Modifier,
+                        text = annotated.toAnnotatedString(),
+                        textAlign = TextAlign.Center,
+                        inlineContent = mapOf(
+                            "[icon]" to InlineTextContent(
+                                placeholder = getTransportIconPlaceholder(
+                                    transport = transport,
+                                    padding = 4
+                                )
+                            ) {
+                                TransportIcon(transport = transport)
+                            }
+                        ),
+                        maxLines = 1
+                    )
                 }
             }
             item {
@@ -175,6 +195,29 @@ private fun LegDetailsPreview() {
     LegDetailsScreen(
         isPreview = true,
         leg = leg,
+        onViewStops = { },
+        onViewAlerts = { },
+        state = rememberScalingLazyListState()
+    )
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun LegDetailsLongNamePreview() {
+    val model = MockTripViewModel(
+        TripUiState.Success(getTripPlannerResponseExample())
+    )
+    val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
+    val leg = trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
+    LegDetailsScreen(
+        leg = leg.copy(
+            transportation = leg.transportation.copy(
+                disassembledName = "MMMMM",
+                operator = leg.transportation.operator?.copy(
+                    name = "NSW TrainLink Trains"
+                )
+            )
+        ),
         onViewStops = { },
         onViewAlerts = { },
         state = rememberScalingLazyListState()
