@@ -341,6 +341,8 @@ class TripViewModel(
         isTimerActive = true
         if (force || !isFresh()) {
             getTrips()
+        } else {
+            scheduleTimer()
         }
     }
 

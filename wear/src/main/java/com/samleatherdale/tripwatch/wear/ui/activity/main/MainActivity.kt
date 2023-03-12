@@ -82,8 +82,6 @@ class MainActivity : FragmentActivity(), AmbientModeSupport.AmbientCallbackProvi
                 val ambientState = ambientCallbackState.ambientState
                 if (ambientState is AmbientState.Interactive) {
                     model.enableTimerAndFetch(force = false)
-                } else {
-                    model.disableTimer()
                 }
             }
             WearApp(
