@@ -53,7 +53,7 @@ class Preferences(activity: Activity) : PreferencesInterface {
         getEditor()
             .putString(PrefKey.ORIGIN_ID.key, stop.id)
             .putString(PrefKey.ORIGIN_NAME.key, stop.name)
-            .resetSelectedTrip(getIsNavigation())
+            .resetSelectedTrip()
             .apply()
     }
 
@@ -61,7 +61,7 @@ class Preferences(activity: Activity) : PreferencesInterface {
         getEditor()
             .putString(PrefKey.DESTINATION_ID.key, stop.id)
             .putString(PrefKey.DESTINATION_NAME.key, stop.name)
-            .resetSelectedTrip(getIsNavigation())
+            .resetSelectedTrip()
             .apply()
     }
 
@@ -152,16 +152,14 @@ class Preferences(activity: Activity) : PreferencesInterface {
         .putString(PrefKey.ORIGIN_NAME.key, this.getDestinationName())
         .putString(PrefKey.DESTINATION_ID.key, this.getOriginId())
         .putString(PrefKey.DESTINATION_NAME.key, this.getOriginName())
-        .resetSelectedTrip(getIsNavigation())
+        .resetSelectedTrip()
         .commit()
 
     override fun getEditor(): Editor = sharedPref.edit()
 }
 
-fun Editor.resetSelectedTrip(isNavigation: Boolean): Editor {
-    if (!isNavigation) {
-        this.putString(PrefKey.SELECTED_TRIP.key, null)
-    }
+fun Editor.resetSelectedTrip(): Editor {
+    this.putString(PrefKey.SELECTED_TRIP.key, null)
     return this
 }
 
