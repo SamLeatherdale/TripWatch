@@ -1,17 +1,34 @@
 package com.samleatherdale.tripwatch.wear.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.tooling.preview.Devices
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.google.transit.realtime.GtfsRealtimeTrains.CarriageDescriptor.OccupancyStatus
-import com.samleatherdale.tripwatch.common.theme.Green500
-import com.samleatherdale.tripwatch.common.theme.Red500
-import com.samleatherdale.tripwatch.common.theme.Yellow400
+import com.samleatherdale.tripwatch.common.theme.*
+
+@Composable
+fun OccupancyIndicatorRow(
+    cars: List<OccupancyStatus>
+) {
+    Row(
+        modifier = Modifier.padding(top = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        cars.asReversed().mapIndexed { index, occupancyStatus ->
+            OccupancyIndicator(
+                status = occupancyStatus,
+                clip = index == cars.lastIndex
+            )
+        }
+    }
+}
 
 @Composable
 fun OccupancyIndicator(
@@ -29,7 +46,7 @@ fun OccupancyIndicator(
             Yellow400
         }
         OccupancyStatus.STANDING_ROOM_ONLY -> {
-            Yellow400
+            Orange600
         }
         OccupancyStatus.CRUSHED_STANDING_ROOM_ONLY -> {
             Red500
@@ -40,8 +57,16 @@ fun OccupancyIndicator(
     }
     Box(
         modifier = Modifier
-            .size(8.dp)
-            .clip(if (clip) ForwardTriangleShape else RectangleShape)
+            .size(height = 8.dp, width = 10.dp)
+            .clip(if (clip) RoundedCornerShape(topEnd = 16.dp) else RectangleShape)
             .background(color)
     )
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun OccupancyIndicatorStates() {
+    CenterColumn {
+        OccupancyIndicatorRow(cars = OccupancyStatus.values().toList())
+    }
 }

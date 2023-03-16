@@ -231,7 +231,7 @@ class NetworkTFNSWApiRepository(
     override suspend fun getRealtimeTrip(journey: TripPlannerJourney): TripPlannerJourney {
         val fetchLegs = journey.getLegsWithIds()
         val transportIds =
-            fetchLegs.map { it.transportation.product?.`class` }.filterIsInstance<Int>()
+            fetchLegs.map { it.transportation.product?.`class` }.filterIsInstance<Int>().toSet()
         val messages = transportIds.map { getRealtimeByTransport(it) }
             .filterIsInstance<FeedMessage>()
         return addRealtimeToJourney(journey = journey, fetchLegs = fetchLegs, messages = messages)
@@ -287,7 +287,7 @@ class NetworkTFNSWApiRepository(
                 leg.copy(
                     hasRealtime = hasRealtime,
                     carriages = carriages.sortedBy { it.positionInConsist }
-                        .map { it.occupancyStatus },
+                        .map { it.departureOccupancyStatus },
                     origin = if (originStop == null) leg.origin else leg.origin.applyStopTimeUpdate(
                         departureDelay = originStop.departure?.delay
                     ),

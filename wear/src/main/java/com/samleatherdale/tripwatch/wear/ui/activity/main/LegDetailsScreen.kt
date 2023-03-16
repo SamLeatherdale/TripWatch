@@ -143,18 +143,7 @@ fun LegDetailsScreen(
                         title = "Occupancy",
                         icon = Group,
                     ) {
-                        Row(
-                            modifier = Modifier.padding(top = 2.dp),
-                            horizontalArrangement = Arrangement.spacedBy(2.dp)
-                        ) {
-                            leg.carriages.asReversed().mapIndexed { index, occupancyStatus ->
-                                OccupancyIndicator(
-                                    status = occupancyStatus,
-                                    clip = index == leg.carriages.lastIndex
-                                )
-                            }
-                        }
-
+                        OccupancyIndicatorRow(cars = leg.carriages)
                     }
                 )
             }
