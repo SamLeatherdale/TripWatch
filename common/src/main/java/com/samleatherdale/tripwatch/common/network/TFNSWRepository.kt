@@ -4,6 +4,9 @@ import android.util.Log
 import com.google.transit.realtime.GtfsRealtimeTrains.*
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
 import com.samleatherdale.tripwatch.common.model.*
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -228,14 +231,27 @@ class NetworkTFNSWApiRepository(
         )
     }
 
-    override suspend fun getRealtimeTrip(journey: TripPlannerJourney): TripPlannerJourney {
-        val fetchLegs = journey.getLegsWithIds()
-        val transportIds =
-            fetchLegs.map { it.transportation.product?.`class` }.filterIsInstance<Int>().toSet()
-        val messages = transportIds.map { getRealtimeByTransport(it) }
-            .filterIsInstance<FeedMessage>()
-        return addRealtimeToJourney(journey = journey, fetchLegs = fetchLegs, messages = messages)
-    }
+    override suspend fun getRealtimeTrip(journey: TripPlannerJourney): TripPlannerJourney =
+        coroutineScope {
+            val fetchLegs = journey.getLegsWithIds()
+            val transportIds =
+                fetchLegs.map { it.transportation.product?.`class` }.filterIsInstance<Int>().toSet()
+            val messages =
+                transportIds.map { transportType ->
+                    async {
+                        getRealtimeByTransport(
+                            transportType
+                        )
+                    }
+                }
+                    .awaitAll()
+                    .filterIsInstance<FeedMessage>()
+            addRealtimeToJourney(
+                journey = journey,
+                fetchLegs = fetchLegs,
+                messages = messages
+            )
+        }
 
     private suspend fun getRealtimeByTransport(transportId: Int): FeedMessage? {
         when (transportId) {

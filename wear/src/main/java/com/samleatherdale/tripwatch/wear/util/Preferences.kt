@@ -12,8 +12,10 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.time.LocalDateTime
 
 enum class PrefKey(val key: String) {
+    LAST_EDIT_TIMESTAMP("lastEditTimestamp"),
     ORIGIN_ID("originId"),
     ORIGIN_NAME("originName"),
     DESTINATION_ID("destinationId"),
@@ -35,7 +37,7 @@ const val MAX_RECENT_STOPS = 20
 val decoder = Json
 
 interface PreferencesInterface {
-    fun getEditor(): Editor
+    fun getEditor(invalidate: Boolean = true): Editor
 }
 
 class Preferences(activity: Activity) : PreferencesInterface {
@@ -43,11 +45,13 @@ class Preferences(activity: Activity) : PreferencesInterface {
     private val sharedPref: SharedPreferences =
         activity.getSharedPreferences(prefName, Context.MODE_PRIVATE)
 
+    fun getLastEdited() = sharedPref.getString(PrefKey.LAST_EDIT_TIMESTAMP.key, "") ?: ""
+
     fun getOriginId() =
-        sharedPref.getString(PrefKey.ORIGIN_ID.key, DEFAULT_ORIGIN_ID) as String
+        sharedPref.getString(PrefKey.ORIGIN_ID.key, DEFAULT_ORIGIN_ID) ?: DEFAULT_ORIGIN_ID
 
     fun getOriginName() =
-        sharedPref.getString(PrefKey.ORIGIN_NAME.key, DEFAULT_ORIGIN_NAME) as String
+        sharedPref.getString(PrefKey.ORIGIN_NAME.key, DEFAULT_ORIGIN_NAME) ?: DEFAULT_ORIGIN_NAME
 
     fun setOrigin(stop: GenericStopFinderLocation) {
         getEditor()
@@ -66,10 +70,12 @@ class Preferences(activity: Activity) : PreferencesInterface {
     }
 
     fun getDestinationId() =
-        sharedPref.getString(PrefKey.DESTINATION_ID.key, DEFAULT_DESTINATION_ID) as String
+        sharedPref.getString(PrefKey.DESTINATION_ID.key, DEFAULT_DESTINATION_ID)
+            ?: DEFAULT_DESTINATION_ID
 
     fun getDestinationName() =
-        sharedPref.getString(PrefKey.DESTINATION_NAME.key, DEFAULT_DESTINATION_NAME) as String
+        sharedPref.getString(PrefKey.DESTINATION_NAME.key, DEFAULT_DESTINATION_NAME)
+            ?: DEFAULT_DESTINATION_NAME
 
     fun getExcludedModes(): Set<String> = sharedPref.getStringSet(
         PrefKey.TRIP_MODES.key, setOf()
@@ -114,7 +120,7 @@ class Preferences(activity: Activity) : PreferencesInterface {
 
     fun selectTrip(savedTripPlannerJourney: SavedTripPlannerJourney?) {
         val json = decoder.encodeToString(savedTripPlannerJourney)
-        getEditor().putString(PrefKey.SELECTED_TRIP.key, json).apply()
+        getEditor(invalidate = false).putString(PrefKey.SELECTED_TRIP.key, json).apply()
     }
 
     fun getRecentStops(): MutableList<GenericStopFinderLocation> {
@@ -131,7 +137,7 @@ class Preferences(activity: Activity) : PreferencesInterface {
         stops.add(0, stop)
         val recentStops = if (stops.size > MAX_RECENT_STOPS) stops.subList(0, 5) else stops
         val json = decoder.encodeToString(recentStops)
-        getEditor().putString(PrefKey.RECENT_STOPS.key, json).apply()
+        getEditor(invalidate = false).putString(PrefKey.RECENT_STOPS.key, json).apply()
         return recentStops
     }
 
@@ -147,7 +153,7 @@ class Preferences(activity: Activity) : PreferencesInterface {
     }
 
     // We commit so that we can then fetch with the stations reversed
-    fun reverseTrip() = sharedPref.edit()
+    fun reverseTrip() = getEditor()
         .putString(PrefKey.ORIGIN_ID.key, this.getDestinationId())
         .putString(PrefKey.ORIGIN_NAME.key, this.getDestinationName())
         .putString(PrefKey.DESTINATION_ID.key, this.getOriginId())
@@ -155,13 +161,23 @@ class Preferences(activity: Activity) : PreferencesInterface {
         .resetSelectedTrip()
         .commit()
 
-    override fun getEditor(): Editor = sharedPref.edit()
+    fun setIsNavigation(nav: Boolean): Editor =
+        getEditor(invalidate = false).setIsNavigation(nav)
+
+    override fun getEditor(invalidate: Boolean): Editor {
+        val editor = sharedPref.edit()
+        if (invalidate) {
+            editor.putString(
+                PrefKey.LAST_EDIT_TIMESTAMP.key, LocalDateTime.now().toString()
+            )
+        }
+        return editor
+    }
 }
 
-fun Editor.resetSelectedTrip(): Editor {
+private fun Editor.resetSelectedTrip(): Editor =
     this.putString(PrefKey.SELECTED_TRIP.key, null)
-    return this
-}
+        .setIsNavigation(false)
 
-fun Editor.setIsNavigation(isNavigation: Boolean): Editor =
+private fun Editor.setIsNavigation(isNavigation: Boolean): Editor =
     this.putBoolean(PrefKey.IS_NAVIGATION.key, isNavigation)

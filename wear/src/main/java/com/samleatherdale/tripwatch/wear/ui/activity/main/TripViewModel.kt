@@ -21,12 +21,12 @@ import com.samleatherdale.tripwatch.wear.ui.activity.AmbientState
 import com.samleatherdale.tripwatch.wear.util.DEFAULT_DESTINATION_NAME
 import com.samleatherdale.tripwatch.wear.util.DEFAULT_ORIGIN_NAME
 import com.samleatherdale.tripwatch.wear.util.Preferences
-import com.samleatherdale.tripwatch.wear.util.setIsNavigation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import java.io.IOException
+import java.time.Duration
 import java.time.LocalDateTime
 import java.time.ZonedDateTime
 
@@ -35,9 +35,11 @@ const val REFRESH_INTERVAL_MS = 30000L
 sealed interface TripUiState {
     data class Success(
         val journeys: List<TripPlannerJourney>,
-        val time: ZonedDateTime = ZonedDateTime.now()
+        val fetchTime: ZonedDateTime = ZonedDateTime.now()
     ) : TripUiState {
-        fun isFresh() = time.isAfter(ZonedDateTime.now().minusSeconds(REFRESH_INTERVAL_MS / 1000))
+        fun isFresh() = Duration.between(fetchTime, ZonedDateTime.now()) < Duration.ofMillis(
+            REFRESH_INTERVAL_MS
+        )
     }
 
     object Initial : TripUiState
@@ -60,6 +62,7 @@ interface TripViewModelInterface {
     var isLoading: Boolean
     var error: Exception?
     var lastRefresh: LocalDateTime?
+    var prefsLastEdited: String
     var originName: String
     var destinationName: String
     var scheduledTrip: ScheduledTripSettings?
@@ -73,6 +76,19 @@ interface TripViewModelInterface {
     fun hasError() = error != null
     fun isAmbient(): Boolean
     fun getAmbientState(): AmbientState
+
+    fun isFresh() =
+        tripListState is TripUiState.Success && (tripListState as TripUiState.Success).isFresh()
+
+    fun getElapsedSinceRefresh() = if (lastRefresh != null) {
+        try {
+            Duration.between(lastRefresh, LocalDateTime.now()).toMillis().coerceAtMost(
+                REFRESH_INTERVAL_MS
+            )
+        } catch (_: ArithmeticException) {
+            REFRESH_INTERVAL_MS
+        }
+    } else 0
 
     fun getTripById(id: String): TripPlannerJourney? {
         if (tripTrackState?.getId() == id) {
@@ -199,7 +215,8 @@ interface TripViewModelInterface {
 class TripViewModel(
     private val repo: TFNSWApiRepository,
     private val preferences: Preferences,
-    private val ambientCallbackState: AmbientCallbackState
+    private val ambientCallbackState: AmbientCallbackState,
+    override var prefsLastEdited: String = "",
 ) :
     ViewModel(), TripViewModelInterface {
     companion object {
@@ -231,7 +248,6 @@ class TripViewModel(
     }
     private var isTimerActive = false
     private var tripsJob: Job? = null
-    var route: String = MainActivityRoute.Main.route
 
     override fun getTrips() {
         if (!isTimerActive) {
@@ -307,34 +323,31 @@ class TripViewModel(
             }
         }
         isNavigation = newIsNavigation
-        preferences.getEditor().setIsNavigation(newIsNavigation).apply()
+        preferences.setIsNavigation(newIsNavigation).apply()
         getTrips()
     }
 
-    fun refreshPreferences() {
-        val oldOriginId = originId
-        val oldDestinationId = destinationId
+    fun refreshPreferences(): Boolean {
+        val savedLastEdited = prefsLastEdited
+        prefsLastEdited = preferences.getLastEdited()
+        val invalidated = savedLastEdited != prefsLastEdited
+        if (invalidated) {
+            tripListState = TripUiState.Initial
+            tripTrackState = null
+        }
 
         originName = preferences.getOriginName()
         originId = preferences.getOriginId()
         destinationName = preferences.getDestinationName()
         destinationId = preferences.getDestinationId()
-
-        if (oldOriginId != originId || oldDestinationId != destinationId) {
-            tripListState = TripUiState.Initial
-        }
-
         scheduledTrip = preferences.getScheduledTrip()
         savedTrip = preferences.getSelectedTrip()
         isNavigation = preferences.getIsNavigation()
 
-        if (savedTrip == null) {
-            // Don't show stale trip tracker data
-            tripTrackState = null
-        }
+        return invalidated
     }
 
-    fun enableTimerAndFetch(force: Boolean = true) {
+    fun enableTimerAndFetch(force: Boolean) {
         isTimerActive = true
         if (force || !isFresh()) {
             getTrips()
@@ -348,12 +361,11 @@ class TripViewModel(
         unscheduleTimer()
     }
 
-    fun isFresh() =
-        tripListState is TripUiState.Success && (tripListState as TripUiState.Success).isFresh()
-
     private fun scheduleTimer() {
         unscheduleTimer()
-        handler.postDelayed(runnable, REFRESH_INTERVAL_MS)
+        val scheduleNext = REFRESH_INTERVAL_MS - getElapsedSinceRefresh()
+        handler.postDelayed(runnable, scheduleNext)
+        Log.v(TAG, "Next refresh in $scheduleNext")
     }
 
     private fun unscheduleTimer() {
@@ -365,7 +377,7 @@ class TripViewModel(
         if (trip == null) {
             savedTrip = null
             isNavigation = false
-            preferences.getEditor().setIsNavigation(isNavigation).apply()
+            preferences.setIsNavigation(isNavigation).apply()
         } else {
             val departTime =
                 parseApiDateTime(trip.legs[0].origin.departureTimePlanned).toLocalDateTime()
@@ -405,6 +417,7 @@ class MockTripViewModel(
     override var isLoading: Boolean = tripListState is TripUiState.Initial,
     override var error: Exception? = null,
     override var lastRefresh: LocalDateTime? = LocalDateTime.now(),
+    override var prefsLastEdited: String = "",
     override var originName: String = DEFAULT_ORIGIN_NAME,
     override var destinationName: String = DEFAULT_DESTINATION_NAME,
     override var scheduledTrip: ScheduledTripSettings? = null,

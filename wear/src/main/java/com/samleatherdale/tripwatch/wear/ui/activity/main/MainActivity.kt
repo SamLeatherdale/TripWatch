@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -44,20 +43,25 @@ import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.theme.Green500
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.getHoursMinutesLateSuffix
+import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
 import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.activity.AmbientCallbackState
-import com.samleatherdale.tripwatch.wear.ui.activity.AmbientState
 import com.samleatherdale.tripwatch.wear.ui.activity.settings.SettingsActivity
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.util.getDepartureTimeInfo
 import com.samleatherdale.tripwatch.wear.util.Preferences
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 class MainActivity : FragmentActivity(), AmbientModeSupport.AmbientCallbackProvider {
-    private val ambientCallbackState = AmbientCallbackState()
+    private val ambientCallbackState = AmbientCallbackState(
+        onEnterAmbient = {
+            model.disableTimer()
+        },
+        onExitAmbient = {
+            model.enableTimerAndFetch(force = false)
+        },
+    )
     private lateinit var ambientController: AmbientModeSupport.AmbientController
     private lateinit var container: AppContainer
     private lateinit var navController: NavHostController
@@ -69,21 +73,8 @@ class MainActivity : FragmentActivity(), AmbientModeSupport.AmbientCallbackProvi
         container = DefaultAppContainer(BuildConfig.API_KEY)
         val preferences = Preferences(this)
         model = TripViewModel(container.apiRepository, preferences, ambientCallbackState)
-        model.enableTimerAndFetch()
         setContent {
             navController = rememberSwipeDismissableNavController()
-            LaunchedEffect(Unit) {
-                navController.addOnDestinationChangedListener { _: NavController, dest: NavDestination, _: Bundle? ->
-                    model.route = dest.route!!
-                    model.getTrips()
-                }
-            }
-            LaunchedEffect(ambientCallbackState.ambientState) {
-                val ambientState = ambientCallbackState.ambientState
-                if (ambientState is AmbientState.Interactive) {
-                    model.enableTimerAndFetch(force = false)
-                }
-            }
             WearApp(
                 model = model,
                 navHostController = navController
@@ -94,8 +85,8 @@ class MainActivity : FragmentActivity(), AmbientModeSupport.AmbientCallbackProvi
     override fun onResume() {
         super.onResume()
         Log.v(TAG, "onResume")
-        model.refreshPreferences()
-        model.enableTimerAndFetch()
+        val updated = model.refreshPreferences()
+        model.enableTimerAndFetch(force = updated)
     }
 
     override fun onPause() {
@@ -304,6 +295,8 @@ fun TripViewScreen(model: TripViewModelInterface, navHostController: NavHostCont
         if (!model.isAmbient()) {
             RefreshTimer(
                 lastRefresh = model.lastRefresh,
+                elapsed = model.getElapsedSinceRefresh(),
+                durationMillis = REFRESH_INTERVAL_MS,
                 isLoading = model.isLoading,
                 modifier = Modifier
                     .fillMaxSize()
@@ -364,10 +357,7 @@ fun DetailsScreen(
                 if (model.isAmbient()) {
                     if (uiState is TripUiState.Success) {
                         Text(
-                            text = "Last updated ${
-                                DateTimeFormatter.ofLocalizedTime(FormatStyle.MEDIUM)
-                                    .format(uiState.time)
-                            }",
+                            text = "Last updated ${getRelativeTimeString(uiState.fetchTime)}",
                             fontSize = MaterialTheme.typography.caption2.fontSize
                         )
                     }

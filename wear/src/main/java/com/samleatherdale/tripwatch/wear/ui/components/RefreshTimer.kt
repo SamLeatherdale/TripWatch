@@ -18,23 +18,33 @@ import androidx.wear.compose.material.MaterialTheme
 import com.google.android.horologist.composables.ExperimentalHorologistComposablesApi
 import com.google.android.horologist.composables.ProgressIndicatorSegment
 import com.google.android.horologist.composables.SquareSegmentedProgressIndicator
+import java.time.Duration
 import java.time.LocalDateTime
 
 @OptIn(ExperimentalHorologistComposablesApi::class)
 @Composable
 fun RefreshTimer(
     lastRefresh: LocalDateTime?,
+    elapsed: Long,
+    durationMillis: Long,
     isLoading: Boolean,
     modifier: Modifier? = Modifier,
     content: (@Composable () -> Unit)? = null
 ) {
-    val animatedPercentage = remember(lastRefresh) { Animatable(initialValue = 0f) }
+    // We could already be part way to the next load
+
+    val animatedPercentage = remember(lastRefresh) {
+        Animatable(initialValue = 0f)
+    }
     val isRound = LocalContext.current.resources.configuration.isScreenRound
     LaunchedEffect(lastRefresh) {
-        animatedPercentage.snapTo(targetValue = 0f)
+        val remaining = (durationMillis - elapsed).coerceAtLeast(0).toInt()
+        val target = elapsed / durationMillis.toFloat()
+        animatedPercentage.snapTo(targetValue = target)
         animatedPercentage.animateTo(
-            targetValue = 1f, animationSpec = tween(
-                durationMillis = 30000,
+            targetValue = 1f,
+            animationSpec = tween(
+                durationMillis = remaining,
                 easing = LinearEasing
             )
         )

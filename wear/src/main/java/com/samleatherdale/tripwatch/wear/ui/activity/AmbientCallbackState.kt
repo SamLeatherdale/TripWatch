@@ -40,7 +40,10 @@ internal var clock: Clock = Clock.systemDefaultZone()
 /**
  * @see <a href="https://github.com/android/wear-os-samples/blob/main/AlwaysOnKotlin/compose/src/main/java/com/example/android/wearable/wear/alwayson/AmbientState.kt">AlwaysOnKotlin</a>
  */
-class AmbientCallbackState : AmbientModeSupport.AmbientCallback() {
+class AmbientCallbackState(
+    val onEnterAmbient: (state: AmbientState.Ambient) -> Unit,
+    val onExitAmbient: (state: AmbientState.Interactive) -> Unit
+) : AmbientModeSupport.AmbientCallback() {
 
     /**
      * The current [AmbientState].
@@ -61,10 +64,12 @@ class AmbientCallbackState : AmbientModeSupport.AmbientCallback() {
             false
         )
 
-        ambientState = AmbientState.Ambient(
+        val state = AmbientState.Ambient(
             isLowBitAmbient = isLowBitAmbient,
             doBurnInProtection = doBurnInProtection
         )
+        ambientState = state
+        onEnterAmbient(state)
     }
 
     /**
@@ -85,6 +90,8 @@ class AmbientCallbackState : AmbientModeSupport.AmbientCallback() {
      */
     override fun onExitAmbient() {
         super.onExitAmbient()
-        ambientState = AmbientState.Interactive
+        val state = AmbientState.Interactive
+        ambientState = state
+        onExitAmbient(state)
     }
 }
