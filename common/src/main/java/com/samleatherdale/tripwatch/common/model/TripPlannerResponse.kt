@@ -213,7 +213,7 @@ data class TripPlannerLeg(
     }
 
     fun applyHasRealtime(): TripPlannerLeg {
-        val newHasRealtime = stopSequence.all { it.hasRealtime == true }
+        val newHasRealtime = getStops().all { it.hasRealtime == true }
         if (hasRealtime == false || newHasRealtime) {
             hasRealtime = newHasRealtime
         }
