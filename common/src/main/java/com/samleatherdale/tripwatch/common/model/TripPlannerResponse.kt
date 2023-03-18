@@ -104,10 +104,6 @@ data class TripPlannerJourney(
         return legs.joinToString(";") { it.getId() ?: "null" }
     }
 
-    fun getLegIds(): List<String> {
-        return legs.map { it.getId() }.filterIsInstance<String>()
-    }
-
     fun getLegsWithIds() = legs.filter { !it.getId().isNullOrEmpty() }
 
     fun getFromName() = legs.first().getFromName()
@@ -117,7 +113,7 @@ data class TripPlannerJourney(
     fun getArrivalEst() = legs.last().getArrivalEst()
 
     fun applyHasRealtime(): TripPlannerJourney {
-        val newHasRealtime = legs.all { it.hasRealtime == true }
+        val newHasRealtime = getLegsWithIds().all { it.hasRealtime == true }
         if (hasRealtime == false || newHasRealtime) {
             hasRealtime = newHasRealtime
         }
