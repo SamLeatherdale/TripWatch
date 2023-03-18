@@ -37,9 +37,10 @@ sealed interface TripUiState {
         val journeys: List<TripPlannerJourney>,
         val fetchTime: ZonedDateTime = ZonedDateTime.now()
     ) : TripUiState {
-        fun isFresh() = Duration.between(fetchTime, ZonedDateTime.now()) < Duration.ofMillis(
-            REFRESH_INTERVAL_MS
-        )
+        fun isFresh(buffer: Long = 0) =
+            Duration.between(fetchTime, ZonedDateTime.now()) < Duration.ofMillis(
+                REFRESH_INTERVAL_MS + buffer
+            )
     }
 
     object Initial : TripUiState
@@ -77,8 +78,10 @@ interface TripViewModelInterface {
     fun isAmbient(): Boolean
     fun getAmbientState(): AmbientState
 
-    fun isFresh() =
-        tripListState is TripUiState.Success && (tripListState as TripUiState.Success).isFresh()
+    fun isFresh(buffer: Long = 0) =
+        tripListState is TripUiState.Success && (tripListState as TripUiState.Success).isFresh(
+            buffer
+        )
 
     fun getElapsedSinceRefresh() = if (lastRefresh != null) {
         try {

@@ -34,7 +34,7 @@ fun MainTripDetails(
         isAmbient = model.isAmbient()
     )
     NextEventTime(
-        isError = model.hasError() || journey.hasRealtime == false,
+        isError = model.hasError() || journey.hasRealtime != true || !model.isFresh(5000),
         isAmbient = model.isAmbient(),
         isArrival = journeyDetails.onFinalLeg,
         departureEst = journeyDetails.timeEst,
