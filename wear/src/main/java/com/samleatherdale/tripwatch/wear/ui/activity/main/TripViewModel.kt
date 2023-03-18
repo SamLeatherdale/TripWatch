@@ -272,6 +272,10 @@ class TripViewModel(
                         scheduledTrip = preferences.getScheduledTrip()
                     )
                 )
+                // Save trip planner trips now in case something goes wrong with realtime
+                tripListState = successTrips
+
+                // Now start realtime augmentation
                 var tripsToFetch = successTrips.journeys
                 var missingSavedTrip = false
                 if (localSavedTrip != null

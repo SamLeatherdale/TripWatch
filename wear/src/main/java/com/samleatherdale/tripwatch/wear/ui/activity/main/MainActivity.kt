@@ -452,6 +452,7 @@ fun DetailsScreen(
                         )
                     }
                     CompactButton(
+                        enabled = journey != null,
                         colors = iconButtonColors(
                             color = if (model.isNavigation) Green500 else MaterialTheme.colors.primary
                         ),
