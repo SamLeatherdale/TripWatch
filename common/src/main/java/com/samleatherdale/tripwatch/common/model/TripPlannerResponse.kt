@@ -35,7 +35,7 @@ data class TripPlannerJourney(
     val legs: List<TripPlannerLeg>,
     val fare: TripPlannerFare? = null,
     // Custom fields
-    val hasRealtime: Boolean? = null
+    var hasRealtime: Boolean? = null
 ) {
     fun init() {
         legs.forEachIndexed { index, leg -> leg.init(this, index) }
@@ -116,6 +116,14 @@ data class TripPlannerJourney(
     fun getDeparturePlanned() = legs.first().getDeparturePlanned()
     fun getArrivalEst() = legs.last().getArrivalEst()
 
+    fun applyHasRealtime(): TripPlannerJourney {
+        val newHasRealtime = legs.all { it.hasRealtime == true }
+        if (hasRealtime == false || newHasRealtime) {
+            hasRealtime = newHasRealtime
+        }
+        return this
+    }
+
     /**
      * Gets the next leg of the journey that has not yet departed
      */
@@ -180,7 +188,7 @@ data class TripPlannerLeg(
     var legIndex: Int = -1,
     var isFirst: Boolean = false,
     var isLast: Boolean = false,
-    val hasRealtime: Boolean? = null,
+    var hasRealtime: Boolean? = null,
     val carriages: List<OccupancyStatus> = listOf()
 ) {
     fun init(journey: TripPlannerJourney, idx: Int) {
@@ -206,6 +214,14 @@ data class TripPlannerLeg(
         } else if (properties?.isWheelchairAccessible() == false || origin.properties?.WheelchairAccess == "false" || destination.properties?.WheelchairAccess == "false") {
             false
         } else null
+    }
+
+    fun applyHasRealtime(): TripPlannerLeg {
+        val newHasRealtime = stopSequence.all { it.hasRealtime == true }
+        if (hasRealtime == false || newHasRealtime) {
+            hasRealtime = newHasRealtime
+        }
+        return this
     }
 
 }
@@ -330,17 +346,20 @@ data class TripPlannerStop(
         return if (time != null) ZonedDateTime.now() < time else false
     }
 
-    fun applyStopTimeUpdate(departureDelay: Int?, arrivalDelay: Int?) = this.copy(
-        hasRealtime = departureDelay != null && arrivalDelay != null,
-        departureTimeEstimated = if (departureTimePlanned != null && departureDelay != null && departureDelay != 0) applyDateTimeUpdate(
-            departureTimePlanned,
-            departureDelay
-        ) else departureTimePlanned,
-        arrivalTimeEstimated = if (arrivalTimePlanned != null && arrivalDelay != null && arrivalDelay != 0) applyDateTimeUpdate(
-            arrivalTimePlanned,
-            arrivalDelay
-        ) else arrivalTimePlanned,
-    )
+    fun applyStopTimeUpdate(departureDelay: Int?, arrivalDelay: Int?): TripPlannerStop {
+        val newHasRealtime = departureDelay != null && arrivalDelay != null
+        return this.copy(
+            hasRealtime = if (hasRealtime == false || newHasRealtime) newHasRealtime else hasRealtime,
+            departureTimeEstimated = if (departureTimePlanned != null && departureDelay != null && departureDelay != 0) applyDateTimeUpdate(
+                departureTimePlanned,
+                departureDelay
+            ) else departureTimePlanned,
+            arrivalTimeEstimated = if (arrivalTimePlanned != null && arrivalDelay != null && arrivalDelay != 0) applyDateTimeUpdate(
+                arrivalTimePlanned,
+                arrivalDelay
+            ) else arrivalTimePlanned,
+        )
+    }
 }
 
 private fun applyDateTimeUpdate(dateTime: String, update: Int) = serializeApiDateTime(
@@ -440,6 +459,7 @@ data class TripPlannerOriginProperties(
 
 @Serializable
 data class TripPlannerOperator(
+    val id: String,
     val name: String
 )
 

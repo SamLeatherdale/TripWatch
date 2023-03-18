@@ -11,7 +11,7 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.*
-import com.samleatherdale.tripwatch.common.icons.CloudOff
+import com.samleatherdale.tripwatch.common.icons.NoSignal
 import com.samleatherdale.tripwatch.common.theme.FgBgColor
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 
@@ -21,7 +21,7 @@ fun RefreshButton(
     isError: Boolean,
     isLoading: Boolean,
 ) {
-    val refreshIcon = if (isError) CloudOff else Icons.Default.Refresh
+    val refreshIcon = if (isError) NoSignal else Icons.Default.Refresh
     val refreshBg = if (isError) FgBgColor.VeryLate.bg else MaterialTheme.colors.primary
     CompactButton(
         onClick = retryAction,

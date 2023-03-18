@@ -275,7 +275,8 @@ private fun RealtimeRow(
             color = departTimeInfo.color.bg,
             showRealtime = showRealtime,
             isError = model.hasError(),
-            isRealtime = leg.hasRealtime
+            isRealtime = leg.hasRealtime,
+            showPlaceholder = true
         )
         Text(
             text = "${dateTimeFormatter.format(leg.getDepartureEst())} - ${

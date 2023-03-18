@@ -71,7 +71,7 @@ interface TripViewModelInterface {
     val testOverrideNavTime: ZonedDateTime?
     fun getTrips()
     fun reverseTrip()
-    fun toggleIsNavigation()
+    fun toggleIsNavigation(override: Boolean? = null)
     fun selectTrip(trip: TripPlannerJourney?)
     fun hasError() = error != null
     fun isAmbient(): Boolean
@@ -269,12 +269,28 @@ class TripViewModel(
                         scheduledTrip = preferences.getScheduledTrip()
                     )
                 )
-                tripListState = successTrips
+                var tripsToFetch = successTrips.journeys
+                var missingSavedTrip = false
+                if (localSavedTrip != null
+                    && findTrackedTrip(localSavedTrip, tripsToFetch) == null
+                ) {
+                    missingSavedTrip = true
+                    tripsToFetch = mutableListOf(localSavedTrip.journey)
+                    tripsToFetch.addAll(successTrips.journeys)
+                }
+
+                val realtimeJourneys = repo.getRealtimeForTrips(
+                    journeys = tripsToFetch
+                )
+                tripListState = successTrips.copy(
+                    journeys = if (missingSavedTrip) realtimeJourneys.subList(
+                        1,
+                        realtimeJourneys.size
+                    ) else realtimeJourneys
+                )
                 tripTrackState = if (localSavedTrip != null) {
-                    repo.getRealtimeTrip(
-                        journey = findTrackedTrip(localSavedTrip, successTrips.journeys)
-                            ?: localSavedTrip.journey
-                    )
+                    findTrackedTrip(localSavedTrip, realtimeJourneys)
+                        ?: if (missingSavedTrip) realtimeJourneys.firstOrNull() else null
                 } else null
                 error = null
             } catch (e: IOException) {
@@ -300,9 +316,9 @@ class TripViewModel(
         getTrips()
     }
 
-    override fun toggleIsNavigation() {
+    override fun toggleIsNavigation(override: Boolean?) {
         val tripList = tripListState
-        val newIsNavigation = !isNavigation
+        val newIsNavigation = override ?: !isNavigation
         if (newIsNavigation) {
             var selectedTrip = getSelectedTrip()
             if (savedTrip == null) {
@@ -317,10 +333,7 @@ class TripViewModel(
             }
             tripTrackState = selectedTrip
         } else {
-            // Skip resetting if fresh
-            if (!isFresh()) {
-                tripListState = TripUiState.Initial
-            }
+            tripListState = TripUiState.Initial
         }
         isNavigation = newIsNavigation
         preferences.setIsNavigation(newIsNavigation).apply()
@@ -376,8 +389,7 @@ class TripViewModel(
         tripTrackState = null
         if (trip == null) {
             savedTrip = null
-            isNavigation = false
-            preferences.setIsNavigation(isNavigation).apply()
+            toggleIsNavigation(false)
         } else {
             val departTime =
                 parseApiDateTime(trip.legs[0].origin.departureTimePlanned).toLocalDateTime()
@@ -428,7 +440,7 @@ class MockTripViewModel(
 ) : TripViewModelInterface {
     override fun getTrips() {}
     override fun reverseTrip() {}
-    override fun toggleIsNavigation() {}
+    override fun toggleIsNavigation(override: Boolean?) {}
     override fun selectTrip(trip: TripPlannerJourney?) {}
     override fun isAmbient() = mockIsAmbient
     override fun getAmbientState() =

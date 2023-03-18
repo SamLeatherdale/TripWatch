@@ -11,9 +11,13 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
+import okhttp3.RequestBody
+import okhttp3.ResponseBody
 import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Converter
 import retrofit2.Retrofit
 import retrofit2.converter.protobuf.ProtoConverterFactory
+import java.lang.reflect.Type
 
 /**
  * Dependency Injection container at the application level.
@@ -22,7 +26,8 @@ interface AppContainer {
     val apiRepository: TFNSWApiRepository
 }
 
-const val BASE_URL = "https://api.transport.nsw.gov.au/"
+const val BASE_URL = "https://api.transport.nsw.gov.au"
+const val PROXY_BASE_URL = "https://tripwatch.trainboard.workers.dev"
 
 /**
  * Implementation for the Dependency Injection container at the application level.
@@ -47,26 +52,53 @@ class DefaultAppContainer(apiKey: String) : AppContainer {
         ignoreUnknownKeys = true
     }
 
+    @OptIn(ExperimentalSerializationApi::class)
+    private val jsonFactory = jsonDecoder.asConverterFactory("application/json".toMediaType())
+    private val protobufFactory by lazy {
+        val registry = ExtensionRegistry.newInstance()
+        GtfsRealtimeTrains.registerAllExtensions(registry)
+        ProtoConverterFactory.createWithRegistry(registry)
+    }
+
     /**
      * Use the Retrofit builder to build a retrofit object using a kotlinx.serialization converter
      */
-    @OptIn(ExperimentalSerializationApi::class)
     private val retrofitJson: Retrofit = Retrofit.Builder()
-        .addConverterFactory(jsonDecoder.asConverterFactory("application/json".toMediaType()))
+        .addConverterFactory(jsonFactory)
         .client(httpClient.build())
         .baseUrl(BASE_URL)
         .build()
 
 
     private val retrofitProtobuf: Retrofit by lazy {
-        val registry = ExtensionRegistry.newInstance()
-        GtfsRealtimeTrains.registerAllExtensions(registry)
         Retrofit.Builder()
             .addConverterFactory(
-                ProtoConverterFactory.createWithRegistry(registry)
+                object : Converter.Factory() {
+                    override fun requestBodyConverter(
+                        type: Type,
+                        parameterAnnotations: Array<out Annotation>,
+                        methodAnnotations: Array<out Annotation>,
+                        retrofit: Retrofit
+                    ): Converter<*, RequestBody>? {
+                        return jsonFactory.requestBodyConverter(
+                            type,
+                            parameterAnnotations,
+                            methodAnnotations,
+                            retrofit
+                        )
+                    }
+
+                    override fun responseBodyConverter(
+                        type: Type,
+                        annotations: Array<out Annotation>,
+                        retrofit: Retrofit
+                    ): Converter<ResponseBody, *>? {
+                        return protobufFactory.responseBodyConverter(type, annotations, retrofit)
+                    }
+                }
             )
             .client(httpClient.build())
-            .baseUrl(BASE_URL)
+            .baseUrl(PROXY_BASE_URL)
             .build()
     }
 

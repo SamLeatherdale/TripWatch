@@ -139,6 +139,15 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
         navHostController.navigate(route = "${MainActivityRoute.AlertDetails.route}/${trip.getId()}/${leg.legIndex}/${alert.id}")
     }
 
+    fun goBack() {
+        try {
+            navHostController.popBackStack()
+        } catch (e: java.lang.IllegalArgumentException) {
+            Log.e("No Back Stack", e.toString())
+            navHostController.navigate(MainActivityRoute.Main.route)
+        }
+    }
+
     if (model.isAmbient()) {
         Scaffold(
             timeText = { TimeText() }
@@ -177,7 +186,7 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
             val tripId = context.arguments?.getString("tripId", "")
             val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
             if (trip == null) {
-                navHostController.popBackStack()
+                goBack()
             } else {
                 TripDetailsScreen(
                     state = context.scrollableState,
@@ -202,7 +211,7 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
             val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
             val leg = legIdx?.let { trip?.getLegByIndex(legIdx) }
             if (trip == null || leg == null) {
-                navHostController.popBackStack()
+                goBack()
             } else {
                 LegDetailsScreen(
                     state = context.scrollableState,
@@ -226,7 +235,7 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
             val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
             val leg = legIdx?.let { trip?.getLegByIndex(legIdx) }
             if (leg == null) {
-                navHostController.popBackStack()
+                goBack()
             } else {
                 StopDetailsScreen(
                     state = context.scrollableState,
@@ -249,7 +258,7 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
             val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
             val leg = legIdx?.let { trip?.getLegByIndex(legIdx) }
             if (trip == null || leg == null) {
-                navHostController.popBackStack()
+                goBack()
             } else {
                 AlertListScreen(
                     state = context.scrollableState,
@@ -278,7 +287,7 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
             val leg = legIdx?.let { trip?.getLegByIndex(legIdx) }
             val alert = leg?.getAlerts()?.firstOrNull { it.id == alertId }
             if (alert == null) {
-                navHostController.popBackStack()
+                goBack()
             } else {
                 AlertDetailsScreen(
                     state = context.scrollableState,

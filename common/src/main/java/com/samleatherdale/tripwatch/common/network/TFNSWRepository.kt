@@ -4,8 +4,6 @@ import android.util.Log
 import com.google.transit.realtime.GtfsRealtimeTrains.*
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
 import com.samleatherdale.tripwatch.common.model.*
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -30,9 +28,9 @@ interface TFNSWApiRepository {
         excludedModes: Set<String>
     ): GenericStopFinderResponse
 
-    suspend fun getRealtimeTrip(
-        journey: TripPlannerJourney,
-    ): TripPlannerJourney
+    suspend fun getRealtimeForTrips(
+        journeys: List<TripPlannerJourney>,
+    ): List<TripPlannerJourney>
 }
 
 const val TFNSWApiVersion = "10.5.17.3"
@@ -231,89 +229,72 @@ class NetworkTFNSWApiRepository(
         )
     }
 
-    override suspend fun getRealtimeTrip(journey: TripPlannerJourney): TripPlannerJourney =
+    override suspend fun getRealtimeForTrips(journeys: List<TripPlannerJourney>): List<TripPlannerJourney> =
         coroutineScope {
-            val fetchLegs = journey.getLegsWithIds()
-            val transportIds =
-                fetchLegs.map { it.transportation.product?.`class` }.filterIsInstance<Int>().toSet()
-            val messages =
-                transportIds.map { transportType ->
-                    async {
-                        getRealtimeByTransport(
-                            transportType
+            val requests = journeys.flatMap { journey ->
+                journey.getLegsWithIds().mapNotNull {
+                    val mode = it.transportation.product?.`class`?.toString()
+                    val id = it.getId()
+                    val operator = it.transportation.operator?.id
+                    if (mode == null || id == null || operator == null) {
+                        null
+                    } else {
+                        RealtimeRequest(
+                            mode = mode,
+                            id = id,
+                            operator = operator
                         )
                     }
                 }
-                    .awaitAll()
-                    .filterIsInstance<FeedMessage>()
-            addRealtimeToJourney(
-                journey = journey,
-                fetchLegs = fetchLegs,
-                messages = messages
+            }
+            val messages = realtimeService.getRealtime(RealtimeProxyBody(requests = requests))
+            journeys.map { journey ->
+                val legs = journey.legs.map { leg ->
+                    val response = messages.itemsList.firstOrNull { it.id == leg.getId() }
+                    if (response?.hasMessage() == true) {
+                        addRealtimeToLeg(leg = leg, message = response.message)
+                    } else {
+                        leg
+                    }
+                }
+                journey.copy(
+                    legs = legs
+                ).applyHasRealtime()
+            }
+        }
+
+    private fun addRealtimeToLeg(
+        leg: TripPlannerLeg,
+        message: FeedMessage
+    ): TripPlannerLeg {
+        val legs = message.entityList
+        val originStop = findRealtimeStopInLegs(stopId = leg.origin.id, legs = legs)
+        val destStop = findRealtimeStopInLegs(stopId = leg.destination.id, legs = legs)
+        var carriages: List<CarriageDescriptor> = listOf()
+
+        val stopSequence = leg.stopSequence.map { stop ->
+            val stopUpdate = findRealtimeStopInLegs(stopId = stop.id, legs = legs)
+            if (stopUpdate != null && carriages.isEmpty()) {
+                carriages =
+                    stopUpdate.getExtension(carriageSeqPredictiveOccupancy)
+            }
+            if (stopUpdate == null) stop else stop.applyStopTimeUpdate(
+                departureDelay = stopUpdate.departure?.delay,
+                arrivalDelay = stopUpdate.arrival?.delay
             )
         }
 
-    private suspend fun getRealtimeByTransport(transportId: Int): FeedMessage? {
-        when (transportId) {
-            TransportMode.TRAIN.value -> {
-                return realtimeService.getRealtimeTrains()
-            }
-            TransportMode.METRO.value -> {
-                return realtimeService.getRealtimeMetro()
-            }
-            TransportMode.BUS.value -> {
-                return realtimeService.getRealtimeBuses()
-            }
-            TransportMode.FERRY.value -> {
-                return realtimeService.getRealtimeFerries()
-            }
-            TransportMode.LIGHT_RAIL.value -> {
-                return realtimeService.getRealtimeLightRail()
-            }
-        }
-        return null
-    }
-
-    private fun addRealtimeToJourney(
-        journey: TripPlannerJourney,
-        fetchLegs: List<TripPlannerLeg>,
-        messages: List<FeedMessage>
-    ): TripPlannerJourney {
-        return journey.copy(
-            hasRealtime = fetchLegs.all { findRealtimeLegs(messages, it.getId()).isNotEmpty() },
-            legs = journey.legs.map { leg ->
-                val legs = findRealtimeLegs(messages, leg.getId())
-                val hasRealtime = legs.isNotEmpty()
-                val originStop = findRealtimeStopInLegs(stopId = leg.origin.id, legs = legs)
-                val destStop = findRealtimeStopInLegs(stopId = leg.destination.id, legs = legs)
-                var carriages: List<CarriageDescriptor> = listOf()
-
-                val stopSequence = leg.stopSequence.map { stop ->
-                    val stopUpdate = findRealtimeStopInLegs(stopId = stop.id, legs = legs)
-                    if (stopUpdate != null && carriages.isEmpty()) {
-                        carriages =
-                            stopUpdate.getExtension(carriageSeqPredictiveOccupancy)
-                    }
-                    if (stopUpdate == null) stop else stop.applyStopTimeUpdate(
-                        departureDelay = stopUpdate.departure?.delay,
-                        arrivalDelay = stopUpdate.arrival?.delay
-                    )
-                }
-
-                leg.copy(
-                    hasRealtime = hasRealtime,
-                    carriages = carriages.sortedBy { it.positionInConsist }
-                        .map { it.departureOccupancyStatus },
-                    origin = if (originStop == null) leg.origin else leg.origin.applyStopTimeUpdate(
-                        departureDelay = originStop.departure?.delay
-                    ),
-                    destination = if (destStop == null) leg.destination else leg.destination.applyStopTimeUpdate(
-                        arrivalDelay = destStop.arrival?.delay
-                    ),
-                    stopSequence = stopSequence
-                )
-            }
-        )
+        return leg.copy(
+            carriages = carriages.sortedBy { it.positionInConsist }
+                .map { it.departureOccupancyStatus },
+            origin = if (originStop == null) leg.origin else leg.origin.applyStopTimeUpdate(
+                departureDelay = originStop.departure?.delay
+            ),
+            destination = if (destStop == null) leg.destination else leg.destination.applyStopTimeUpdate(
+                arrivalDelay = destStop.arrival?.delay
+            ),
+            stopSequence = stopSequence
+        ).applyHasRealtime()
     }
 
     private fun findRealtimeLegs(messages: List<FeedMessage>, id: String?): List<FeedEntity> {

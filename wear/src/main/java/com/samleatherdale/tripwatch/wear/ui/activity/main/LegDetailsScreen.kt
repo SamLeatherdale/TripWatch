@@ -65,7 +65,7 @@ fun LegDetailsScreen(
                             "[icon]" to InlineTextContent(
                                 placeholder = getTransportIconPlaceholder(
                                     transport = transport,
-                                    padding = 4
+                                    padding = 8
                                 )
                             ) {
                                 TransportIcon(transport = transport)
