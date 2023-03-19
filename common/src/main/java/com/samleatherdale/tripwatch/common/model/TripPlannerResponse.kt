@@ -1,6 +1,7 @@
 package com.samleatherdale.tripwatch.common.model
 
 import com.google.transit.realtime.GtfsRealtimeTrains.CarriageDescriptor.OccupancyStatus
+import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
 import com.samleatherdale.tripwatch.common.util.capitalize
 import com.samleatherdale.tripwatch.common.util.parseApiDateTime
 import com.samleatherdale.tripwatch.common.util.serializeApiDateTime
@@ -185,7 +186,8 @@ data class TripPlannerLeg(
     var isFirst: Boolean = false,
     var isLast: Boolean = false,
     var hasRealtime: Boolean? = null,
-    val carriages: List<OccupancyStatus> = listOf()
+    val carriages: List<OccupancyStatus> = listOf(),
+    val occupancy: StopTimeUpdate.OccupancyStatus? = null
 ) {
     fun init(journey: TripPlannerJourney, idx: Int) {
         legIndex = idx

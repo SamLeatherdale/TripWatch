@@ -141,7 +141,7 @@ fun LegDetailsScreen(
                 infoItems.add(
                     InfoItem(
                         title = "Occupancy",
-                        icon = Group,
+                        icon = Groups,
                     ) {
                         OccupancyIndicatorRow(cars = leg.carriages)
                     }

@@ -13,6 +13,7 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.*
+import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
 import com.samleatherdale.tripwatch.common.icons.*
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.TripPlannerLeg
@@ -20,7 +21,6 @@ import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.getPlatformName
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
-import com.samleatherdale.tripwatch.common.util.getRunningRelativeText
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
@@ -190,6 +190,10 @@ private fun TripSegment(
             },
             time = {
                 if (hasDetailsView) {
+                    val occupancy = leg.occupancy
+                    if (occupancy != null) {
+                        OccupancyIndicatorSingle(status = occupancy)
+                    }
                     Icon(
                         imageVector = ChevronRight,
                         contentDescription = "Show details",
@@ -245,7 +249,11 @@ fun StationPlatformRow(
                     .size(14.dp)
             )
         }
-        Text(modifier = Modifier.weight(weight = 1f, fill = true), text = station)
+        Text(
+            modifier = Modifier.weight(weight = 1f, fill = true),
+            fontSize = MaterialTheme.typography.body2.fontSize,
+            text = station
+        )
         if (platform.isNotEmpty()) {
             Box(modifier = Modifier.padding(start = 4.dp, top = 2.dp)) {
                 TransportIcon(
@@ -265,14 +273,17 @@ private fun RealtimeRow(
     departTimeInfo: RelativeTimeInfo,
 ) {
     val hasRealtime = leg.hasRealtime
-    val timeEst = leg.getDepartureEst()
-    val timePlan = leg.getDeparturePlanned()
     val dateTimeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        RealtimeStatusIndicator(
+            color = departTimeInfo.color.bg,
+            isError = model.hasError(),
+            isRealtime = hasRealtime,
+        )
         Text(
             text = "${dateTimeFormatter.format(leg.getDepartureEst())} - ${
                 dateTimeFormatter.format(
@@ -281,33 +292,6 @@ private fun RealtimeRow(
             }",
             fontSize = MaterialTheme.typography.caption1.fontSize
         )
-    }
-    if (hasRealtime != null) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            RealtimeStatusIndicator(
-                color = departTimeInfo.color.bg,
-                isError = model.hasError(),
-                isRealtime = hasRealtime,
-            )
-
-            Text(
-                text = if (model.hasError()) {
-                    "Failed to fetch data"
-                } else if (hasRealtime != false) {
-                    getRunningRelativeText(
-                        timeEst,
-                        timePlan
-                    )
-                } else {
-                    "Realtime unavailable"
-                },
-                fontSize = MaterialTheme.typography.caption2.fontSize
-            )
-        }
     }
 }
 
@@ -336,7 +320,8 @@ private fun TripSegmentRealtimePreview() {
     )
     val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
     val leg = (trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")).copy(
-        hasRealtime = true
+        hasRealtime = true,
+        occupancy = StopTimeUpdate.OccupancyStatus.STANDING_ROOM_ONLY
     )
     CenterColumn {
         TripSegment(
@@ -357,7 +342,8 @@ private fun TripSegmentNoRealtimePreview() {
     )
     val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
     val leg = (trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")).copy(
-        hasRealtime = false
+        hasRealtime = false,
+        occupancy = StopTimeUpdate.OccupancyStatus.NOT_ACCEPTING_PASSENGERS
     )
     CenterColumn {
         TripSegment(

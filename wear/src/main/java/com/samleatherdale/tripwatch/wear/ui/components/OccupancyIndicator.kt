@@ -10,7 +10,11 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.wear.compose.material.Icon
 import com.google.transit.realtime.GtfsRealtimeTrains.CarriageDescriptor.OccupancyStatus
+import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
+import com.samleatherdale.tripwatch.common.icons.Group
+import com.samleatherdale.tripwatch.common.icons.GroupOff
 import com.samleatherdale.tripwatch.common.theme.*
 
 @Composable
@@ -63,10 +67,55 @@ fun OccupancyIndicator(
     )
 }
 
+@Composable
+fun OccupancyIndicatorSingle(status: StopTimeUpdate.OccupancyStatus) {
+    val color = when (status) {
+        StopTimeUpdate.OccupancyStatus.EMPTY -> {
+            Green500
+        }
+        StopTimeUpdate.OccupancyStatus.MANY_SEATS_AVAILABLE -> {
+            Green500
+        }
+        StopTimeUpdate.OccupancyStatus.FEW_SEATS_AVAILABLE -> {
+            Yellow400
+        }
+        StopTimeUpdate.OccupancyStatus.STANDING_ROOM_ONLY -> {
+            Orange600
+        }
+        StopTimeUpdate.OccupancyStatus.CRUSHED_STANDING_ROOM_ONLY -> {
+            Red500
+        }
+        StopTimeUpdate.OccupancyStatus.FULL -> {
+            Red500
+        }
+        StopTimeUpdate.OccupancyStatus.NOT_ACCEPTING_PASSENGERS -> {
+            Red500
+        }
+    }
+    Icon(
+        modifier = Modifier.size(18.dp),
+        imageVector = if (status == StopTimeUpdate.OccupancyStatus.NOT_ACCEPTING_PASSENGERS) {
+            GroupOff
+        } else Group,
+        contentDescription = "Occupancy",
+        tint = color
+    )
+}
+
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 private fun OccupancyIndicatorStates() {
     CenterColumn {
         OccupancyIndicatorRow(cars = OccupancyStatus.values().toList())
+    }
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun OccupancyIndicatorSingleStates() {
+    CenterColumn {
+        StopTimeUpdate.OccupancyStatus.values().toList().forEach {
+            OccupancyIndicatorSingle(status = it)
+        }
     }
 }

@@ -270,21 +270,26 @@ class NetworkTFNSWApiRepository(
         val legs = message.entityList
         val originStop = findRealtimeStopInLegs(stopId = leg.origin.id, legs = legs)
         val destStop = findRealtimeStopInLegs(stopId = leg.destination.id, legs = legs)
+        var occupancy: StopTimeUpdate.OccupancyStatus? = null
         var carriages: List<CarriageDescriptor> = listOf()
 
         val stopSequence = leg.stopSequence.map { stop ->
-            val stopUpdate = findRealtimeStopInLegs(stopId = stop.id, legs = legs)
-            if (stopUpdate != null && carriages.isEmpty()) {
-                carriages =
-                    stopUpdate.getExtension(carriageSeqPredictiveOccupancy)
+            val stopUpdate =
+                findRealtimeStopInLegs(stopId = stop.id, legs = legs) ?: return@map stop
+            if (occupancy == null) {
+                occupancy = stopUpdate.departureOccupancyStatus
             }
-            if (stopUpdate == null) stop else stop.applyStopTimeUpdate(
+            if (carriages.isEmpty()) {
+                carriages = stopUpdate.getExtension(carriageSeqPredictiveOccupancy)
+            }
+            stop.applyStopTimeUpdate(
                 departureDelay = stopUpdate.departure?.delay,
                 arrivalDelay = stopUpdate.arrival?.delay
             )
         }
 
         return leg.copy(
+            occupancy = occupancy,
             carriages = carriages.sortedBy { it.positionInConsist }
                 .map { it.departureOccupancyStatus },
             origin = if (originStop == null) leg.origin else leg.origin.applyStopTimeUpdate(

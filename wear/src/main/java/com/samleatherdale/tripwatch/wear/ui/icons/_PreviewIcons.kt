@@ -27,7 +27,7 @@ private val allIcons = listOf(
     Directions,
     DirectionsOff,
     Download,
-    Group,
+    Groups,
     History,
     HourglassEmpty,
     LineEnd,
