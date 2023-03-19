@@ -41,6 +41,7 @@ import com.samleatherdale.tripwatch.wear.ui.theme.getStationColor
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun StopSelectionScreen(
+    isPreview: Boolean = false,
     state: ScalingLazyListState,
     label: String,
     value: String,
@@ -61,6 +62,7 @@ fun StopSelectionScreen(
     staticListItemCount++
 
     ScalingLazyColumnWithRotary(
+        isPreview = isPreview,
         modifier = Modifier
             .fillMaxSize()
             .background(color = MaterialTheme.colors.background),
@@ -173,7 +175,9 @@ fun StopSelectionScreen(
                 }
             is StopFinderState.Error ->
                 item(key = "stop_results_error") {
-                    ErrorStack()
+                    Row {
+                        ErrorStack()
+                    }
                 }
         }
     }
@@ -225,6 +229,7 @@ private fun StopSelectionPreviewEmpty() {
 private fun StopSelectionPreviewResults() {
     AppTheme {
         StopSelectionScreen(
+            isPreview = true,
             state = rememberScalingLazyListState(),
             model = MockSettingsViewModel(
                 StopFinderState.Success(
@@ -247,6 +252,7 @@ private fun StopSelectionPreviewResults() {
 private fun StopSelectionPreviewLoading() {
     AppTheme {
         StopSelectionScreen(
+            isPreview = true,
             state = rememberScalingLazyListState(
                 initialCenterItemIndex = 2
             ),
@@ -267,6 +273,7 @@ private fun StopSelectionPreviewLoading() {
 private fun StopSelectionPreviewError() {
     AppTheme {
         StopSelectionScreen(
+            isPreview = true,
             state = rememberScalingLazyListState(),
             model = MockSettingsViewModel(
                 StopFinderState.Error(Exception("Oh no!"))
