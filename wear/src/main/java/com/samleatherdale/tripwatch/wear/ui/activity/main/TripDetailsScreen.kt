@@ -185,14 +185,18 @@ private fun TripSegment(
                 Text(
                     modifier = Modifier.widthIn(max = maximumWidth - 80.dp),
                     text = transport.getOperatorName(),
-                    maxLines = 2
+                    maxLines = 2,
+                    fontSize = MaterialTheme.typography.caption2.fontSize
                 )
             },
             time = {
                 if (hasDetailsView) {
                     val occupancy = leg.occupancy
                     if (occupancy != null) {
-                        OccupancyIndicatorSingle(status = occupancy)
+                        OccupancyIndicatorSingle(
+                            modifier = Modifier.padding(start = 4.dp),
+                            status = occupancy
+                        )
                     }
                     Icon(
                         imageVector = ChevronRight,

@@ -7,7 +7,7 @@ data class ParsedTripId(
     val tripNameShared: String,
     val tripNameSegment: String,
     val blockId: String,
-    val setType: SetType,
+    val setType: SetType?,
     val countCars: Int
 )
 
@@ -27,7 +27,7 @@ fun parseTripId(tripId: String): ParsedTripId? {
     val timetableVersionId = parts[2]
     val dopRef = parts[3]
     val blockId = listOf(timetableId, timetableVersionId, dopRef).joinToString(".")
-    val setType = SetType.values().firstOrNull { it.letter == parts[4] } ?: return null
+    val setType = SetType.values().firstOrNull { it.letter == parts[4] }
     val numCars = parts[5]
 
     return ParsedTripId(

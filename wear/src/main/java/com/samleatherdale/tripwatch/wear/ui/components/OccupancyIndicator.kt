@@ -68,7 +68,10 @@ fun OccupancyIndicator(
 }
 
 @Composable
-fun OccupancyIndicatorSingle(status: StopTimeUpdate.OccupancyStatus) {
+fun OccupancyIndicatorSingle(
+    modifier: Modifier = Modifier,
+    status: StopTimeUpdate.OccupancyStatus
+) {
     val color = when (status) {
         StopTimeUpdate.OccupancyStatus.EMPTY -> {
             Green500
@@ -93,7 +96,7 @@ fun OccupancyIndicatorSingle(status: StopTimeUpdate.OccupancyStatus) {
         }
     }
     Icon(
-        modifier = Modifier.size(18.dp),
+        modifier = modifier.size(18.dp),
         imageVector = if (status == StopTimeUpdate.OccupancyStatus.NOT_ACCEPTING_PASSENGERS) {
             GroupOff
         } else Group,

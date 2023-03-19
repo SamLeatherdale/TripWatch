@@ -116,7 +116,18 @@ fun LegDetailsScreen(
             item {
                 Text(text = "Info")
             }
-            val infoItems = mutableListOf(
+            val infoItems = mutableListOf<InfoItem>()
+            if (leg.carriages.isNotEmpty()) {
+                infoItems.add(
+                    InfoItem(
+                        title = "Occupancy",
+                        icon = Group,
+                    ) {
+                        OccupancyIndicatorRow(cars = leg.carriages)
+                    }
+                )
+            }
+            infoItems.add(
                 InfoItem(
                     title = "Duration",
                     body = getRelativeTimeString(
@@ -128,23 +139,14 @@ fun LegDetailsScreen(
                 )
             )
             val parsedTripId = leg.transportation.parseTripId()
-            if (parsedTripId != null) {
+            val setType = parsedTripId?.setType
+            if (setType != null) {
                 infoItems.add(
                     InfoItem(
                         title = "Train type",
-                        body = "${parsedTripId.countCars} cars - ${parsedTripId.setType.fullName}",
+                        body = "${parsedTripId.countCars} cars - ${setType.fullName}",
                         icon = Train
                     )
-                )
-            }
-            if (leg.carriages.isNotEmpty()) {
-                infoItems.add(
-                    InfoItem(
-                        title = "Occupancy",
-                        icon = Groups,
-                    ) {
-                        OccupancyIndicatorRow(cars = leg.carriages)
-                    }
                 )
             }
             leg.origin.properties?.getTravelInCarsBody()?.let {
