@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.*
 import com.google.android.horologist.compose.focus.rememberActiveFocusRequester
 import com.google.android.horologist.compose.navscaffold.ExperimentalHorologistComposeLayoutApi
+import com.google.android.horologist.compose.rotaryinput.rotaryWithScroll
 import com.google.android.horologist.compose.rotaryinput.rotaryWithSnap
 import com.google.android.horologist.compose.rotaryinput.toRotaryScrollAdapter
 import kotlinx.coroutines.*
@@ -37,9 +38,12 @@ fun ScalingLazyColumnWithRotary(
         state = state
     ) else ScrollableDefaults.flingBehavior()
     ScalingLazyColumn(
-        modifier = modifier.rotaryWithSnap(
+        modifier = if (snap) modifier.rotaryWithSnap(
             focusRequester = focusRequester,
             rotaryScrollAdapter = state.toRotaryScrollAdapter()
+        ) else modifier.rotaryWithScroll(
+            focusRequester = focusRequester,
+            scrollableState = state
         ),
         state = state,
         reverseLayout = reverseLayout,

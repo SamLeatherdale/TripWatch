@@ -64,6 +64,7 @@ fun AlertDetailsScreen(
     alert: TripPlannerAlert,
     isPreview: Boolean = false,
 ) {
+    val color = getAlertColor(alert)
     val infoLink = alert.getInfo()
     val parsed = Html.fromHtml(infoLink.content, Html.FROM_HTML_SEPARATOR_LINE_BREAK_PARAGRAPH)
     val paragraphs = parsed.toString().split(Regex("\n[\n\\s]*"))
@@ -88,9 +89,10 @@ fun AlertDetailsScreen(
                     Icon(
                         modifier = Modifier.size(24.dp),
                         imageVector = getAlertIcon(alert),
-                        contentDescription = "Alert"
+                        contentDescription = "Alert",
+                        tint = color
                     )
-                    Text(text = "Alert details")
+                    Text(text = "Alert details", color = color)
                 }
             }
             item {
