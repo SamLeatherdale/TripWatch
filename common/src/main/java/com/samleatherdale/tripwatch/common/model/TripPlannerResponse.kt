@@ -113,7 +113,7 @@ data class TripPlannerJourney(
     fun getArrivalEst() = legs.last().getArrivalEst()
 
     fun applyHasRealtime(): TripPlannerJourney {
-        val newHasRealtime = getLegsWithIds().all { it.hasRealtime == true }
+        val newHasRealtime = getLiveLegInfo(includeChangeover = false).next.hasRealtime == true
         if (hasRealtime == false || newHasRealtime) {
             hasRealtime = newHasRealtime
         }
@@ -213,7 +213,8 @@ data class TripPlannerLeg(
     }
 
     fun applyHasRealtime(): TripPlannerLeg {
-        val newHasRealtime = getStops().all { it.hasRealtime == true }
+        val newHasRealtime =
+            getStops().all { it.hasRealtime == true } && getTransportMode(transportation) != TransportMode.WALK
         if (hasRealtime == false || newHasRealtime) {
             hasRealtime = newHasRealtime
         }

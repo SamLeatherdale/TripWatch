@@ -19,8 +19,6 @@ fun RealtimeStatusIndicator(
     color: Color,
     isError: Boolean,
     isRealtime: Boolean?,
-    showRealtime: Boolean = true,
-    showPlaceholder: Boolean = false,
 ) {
     val modifier = Modifier
         .padding(end = 4.dp)
@@ -33,7 +31,7 @@ fun RealtimeStatusIndicator(
             imageVector = if (isError) NoSignal else NoRealtime,
             contentDescription = "No realtime data"
         )
-    } else if (isRealtime == true && showRealtime) {
+    } else if (isRealtime == true) {
         Box(
             modifier = modifier
                 .background(color)
@@ -42,11 +40,6 @@ fun RealtimeStatusIndicator(
                     shape = RectangleShape,
                     width = 0.5.dp
                 )
-        )
-    } else if (showPlaceholder) {
-        // Show a placeholder to take up the same space
-        Box(
-            modifier = modifier
         )
     }
 }

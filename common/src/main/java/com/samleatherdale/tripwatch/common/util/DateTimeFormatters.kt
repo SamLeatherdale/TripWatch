@@ -64,6 +64,16 @@ fun getHoursMinutesLateSuffix(
     return result.toString()
 }
 
+fun getRunningRelativeText(
+    timeEst: ZonedDateTime,
+    timePlan: ZonedDateTime
+) = "Running ${
+    if (Duration.between(timePlan, timeEst).toMinutes() != 0L) getHoursMinutesLateSuffix(
+        timeEst,
+        timePlan
+    ) else "on time"
+}"
+
 fun getRelativeHours(
     compare: Temporal,
     now: Temporal = ZonedDateTime.now(),

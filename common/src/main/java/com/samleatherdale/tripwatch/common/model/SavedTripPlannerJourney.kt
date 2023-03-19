@@ -11,19 +11,22 @@ open class SavedTripPlannerJourney(
     val scheduleSettings: ScheduledTripSettings
 ) {
     fun init() {
-        journey = journey.copy(
-            hasRealtime = false,
-            legs = journey.legs.map { leg ->
-                leg.copy(
-                    hasRealtime = false,
-                    stopSequence = leg.stopSequence.map {
-                        it.copy(hasRealtime = false)
-                    }
-                )
-            }
-        )
+        journey = setHasRealtimeFalse(journey)
     }
+}
 
+fun setHasRealtimeFalse(journey: TripPlannerJourney): TripPlannerJourney {
+    return journey.copy(
+        hasRealtime = false,
+        legs = journey.legs.map { leg ->
+            leg.copy(
+                hasRealtime = false,
+                stopSequence = leg.stopSequence.map {
+                    it.copy(hasRealtime = false)
+                }
+            )
+        }
+    )
 }
 
 class MockSavedTripPlannerJourney(

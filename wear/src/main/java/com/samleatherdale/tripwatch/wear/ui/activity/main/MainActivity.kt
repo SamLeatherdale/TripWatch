@@ -42,15 +42,14 @@ import com.samleatherdale.tripwatch.common.icons.*
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.theme.Green500
 import com.samleatherdale.tripwatch.common.util.formatStationName
-import com.samleatherdale.tripwatch.common.util.getHoursMinutesLateSuffix
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
+import com.samleatherdale.tripwatch.common.util.getRunningRelativeText
 import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.activity.AmbientCallbackState
 import com.samleatherdale.tripwatch.wear.ui.activity.settings.SettingsActivity
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
-import com.samleatherdale.tripwatch.wear.ui.util.getDepartureTimeInfo
 import com.samleatherdale.tripwatch.wear.util.Preferences
 
 class MainActivity : FragmentActivity(), AmbientModeSupport.AmbientCallbackProvider {
@@ -427,15 +426,11 @@ fun DetailsScreen(
             ) {
                 if (model.isAmbient()) {
                     if (journey != null && journeyDetails != null) {
-                        val info =
-                            getDepartureTimeInfo(journeyDetails.timeEst, journeyDetails.timePlan)
                         Text(
-                            text = "Running ${
-                                if (info.minutesLate > 1) getHoursMinutesLateSuffix(
-                                    journeyDetails.timeEst,
-                                    journeyDetails.timePlan
-                                ) else "on time"
-                            }",
+                            text = getRunningRelativeText(
+                                journeyDetails.timeEst,
+                                journeyDetails.timePlan
+                            ),
                             fontSize = MaterialTheme.typography.caption2.fontSize
                         )
                     }

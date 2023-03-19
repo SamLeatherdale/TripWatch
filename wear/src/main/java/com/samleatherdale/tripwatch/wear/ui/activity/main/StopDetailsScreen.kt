@@ -9,7 +9,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material.*
 import com.samleatherdale.tripwatch.common.icons.ArrowDown
 import com.samleatherdale.tripwatch.common.icons.Change
@@ -18,7 +17,11 @@ import com.samleatherdale.tripwatch.common.icons.LineStart
 import com.samleatherdale.tripwatch.common.model.TripPlannerLeg
 import com.samleatherdale.tripwatch.common.model.TripPlannerStop
 import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
+import com.samleatherdale.tripwatch.common.model.setHasRealtimeFalse
 import com.samleatherdale.tripwatch.common.util.getNameParts
+import com.samleatherdale.tripwatch.common.util.getRunningRelativeText
+import com.samleatherdale.tripwatch.wear.ui.components.BorderLine
+import com.samleatherdale.tripwatch.wear.ui.components.CenterColumn
 import com.samleatherdale.tripwatch.wear.ui.components.RealtimeStatusIndicator
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
@@ -168,22 +171,46 @@ private fun StopChip(
                         departureEst = timeEst ?: timePlanned,
                         departurePlanned = timePlanned
                     )
-                    val fontSize = 14.sp
+
+                    BorderLine()
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(2.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        RealtimeStatusIndicator(
-                            color = departTimeInfo.color.bg,
-                            isError = model.hasError(),
-                            isRealtime = stop.hasRealtime ?: if (timeEst != null) true else null,
-                        )
-
                         Text(
                             text = "${departTimeInfo.relTime} / ${departTimeInfo.absTime}",
-                            fontSize = fontSize
+                            fontSize = MaterialTheme.typography.caption1.fontSize
                         )
+                    }
+
+                    val hasRealtime = stop.hasRealtime ?: if (timeEst != null) true else null
+                    if (hasRealtime != null) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RealtimeStatusIndicator(
+                                color = departTimeInfo.color.bg,
+                                isError = model.hasError(),
+                                isRealtime = hasRealtime,
+                            )
+
+                            Text(
+                                text = if (model.hasError()) {
+                                    "Failed to fetch data"
+                                } else if (timeEst != null && hasRealtime != false) {
+                                    getRunningRelativeText(
+                                        timeEst,
+                                        timePlanned
+                                    )
+                                } else {
+                                    "Realtime unavailable"
+                                },
+                                fontSize = MaterialTheme.typography.caption2.fontSize
+                            )
+                        }
                     }
                 }
             }
@@ -209,17 +236,57 @@ private fun LegDetailsPreview() {
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
-private fun LegDetailsErrorPreview() {
+private fun StopChipRealtimePreview() {
+    val model = MockTripViewModel(
+        TripUiState.Success(getTripPlannerResponseExample())
+    )
+    val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
+    val leg = trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
+    CenterColumn {
+        StopChip(
+            model = model,
+            leg = leg,
+            stop = leg.stopSequence.first(),
+            stopType = StopType.ORIGIN
+        )
+    }
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun StopChipNoRealtimePreview() {
+    val model = MockTripViewModel(
+        TripUiState.Success(getTripPlannerResponseExample())
+    )
+    val trip = setHasRealtimeFalse(
+        model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
+    )
+    val leg = trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
+    CenterColumn {
+        StopChip(
+            model = model,
+            leg = leg,
+            stop = leg.stopSequence.first(),
+            stopType = StopType.CHANGE
+        )
+    }
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun StopChipErrorPreview() {
     val model = MockTripViewModel(
         TripUiState.Success(getTripPlannerResponseExample()),
         error = Exception("No data!")
     )
     val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
     val leg = trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
-    StopDetailsScreen(
-        isPreview = true,
-        model = model,
-        leg = leg,
-        state = rememberScalingLazyListState()
-    )
+    CenterColumn {
+        StopChip(
+            model = model,
+            leg = leg,
+            stop = leg.stopSequence.first(),
+            stopType = StopType.DESTINATION
+        )
+    }
 }

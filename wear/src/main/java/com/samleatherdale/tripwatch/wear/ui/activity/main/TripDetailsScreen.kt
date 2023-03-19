@@ -12,13 +12,15 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material.*
 import com.samleatherdale.tripwatch.common.icons.*
-import com.samleatherdale.tripwatch.common.model.*
+import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
+import com.samleatherdale.tripwatch.common.model.TripPlannerLeg
+import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.getPlatformName
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
+import com.samleatherdale.tripwatch.common.util.getRunningRelativeText
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
@@ -217,8 +219,7 @@ private fun TripSegment(
             RealtimeRow(
                 model = model,
                 leg = leg,
-                departTimeInfo = departTimeInfo,
-                showRealtime = getTransportMode(transport) != TransportMode.WALK
+                departTimeInfo = departTimeInfo
             )
         }
     }
@@ -262,36 +263,57 @@ private fun RealtimeRow(
     model: TripViewModelInterface,
     leg: TripPlannerLeg,
     departTimeInfo: RelativeTimeInfo,
-    showRealtime: Boolean
 ) {
-    val fontSize = 14.sp
+    val hasRealtime = leg.hasRealtime
+    val timeEst = leg.getDepartureEst()
+    val timePlan = leg.getDeparturePlanned()
     val dateTimeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        RealtimeStatusIndicator(
-            color = departTimeInfo.color.bg,
-            showRealtime = showRealtime,
-            isError = model.hasError(),
-            isRealtime = leg.hasRealtime,
-            showPlaceholder = true
-        )
         Text(
             text = "${dateTimeFormatter.format(leg.getDepartureEst())} - ${
                 dateTimeFormatter.format(
                     leg.getArrivalEst()
                 )
             }",
-            fontSize = fontSize
+            fontSize = MaterialTheme.typography.caption1.fontSize
         )
+    }
+    if (hasRealtime != null) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            RealtimeStatusIndicator(
+                color = departTimeInfo.color.bg,
+                isError = model.hasError(),
+                isRealtime = hasRealtime,
+            )
+
+            Text(
+                text = if (model.hasError()) {
+                    "Failed to fetch data"
+                } else if (hasRealtime != false) {
+                    getRunningRelativeText(
+                        timeEst,
+                        timePlan
+                    )
+                } else {
+                    "Realtime unavailable"
+                },
+                fontSize = MaterialTheme.typography.caption2.fontSize
+            )
+        }
     }
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
-private fun TripDetailsPreview() {
+private fun TripDetailsScreenPreview() {
     val model = MockTripViewModel(
         TripUiState.Success(getTripPlannerResponseExample())
     )
@@ -304,4 +326,46 @@ private fun TripDetailsPreview() {
         onViewLeg = {},
         state = rememberScalingLazyListState()
     )
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun TripSegmentRealtimePreview() {
+    val model = MockTripViewModel(
+        TripUiState.Success(getTripPlannerResponseExample())
+    )
+    val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
+    val leg = (trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")).copy(
+        hasRealtime = true
+    )
+    CenterColumn {
+        TripSegment(
+            model = model,
+            leg = leg,
+            onViewLeg = {},
+            isFirst = true,
+            isLast = false
+        )
+    }
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun TripSegmentNoRealtimePreview() {
+    val model = MockTripViewModel(
+        TripUiState.Success(getTripPlannerResponseExample())
+    )
+    val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
+    val leg = (trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")).copy(
+        hasRealtime = false
+    )
+    CenterColumn {
+        TripSegment(
+            model = model,
+            leg = leg,
+            onViewLeg = {},
+            isFirst = true,
+            isLast = false
+        )
+    }
 }
