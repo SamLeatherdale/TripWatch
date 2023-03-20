@@ -19,9 +19,7 @@ import com.samleatherdale.tripwatch.common.network.TFNSWApiRepository
 import com.samleatherdale.tripwatch.common.util.parseApiDateTime
 import com.samleatherdale.tripwatch.wear.ui.activity.AmbientCallbackState
 import com.samleatherdale.tripwatch.wear.ui.activity.AmbientState
-import com.samleatherdale.tripwatch.wear.util.DEFAULT_DESTINATION_NAME
-import com.samleatherdale.tripwatch.wear.util.DEFAULT_ORIGIN_NAME
-import com.samleatherdale.tripwatch.wear.util.Preferences
+import com.samleatherdale.tripwatch.wear.util.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -65,7 +63,9 @@ interface TripViewModelInterface {
     var error: Exception?
     var lastRefresh: LocalDateTime?
     var prefsLastEdited: String
+    var originId: String
     var originName: String
+    var destinationId: String
     var destinationName: String
     var scheduledTrip: ScheduledTripSettings?
     var savedTrip: SavedTripPlannerJourney?
@@ -239,9 +239,9 @@ class TripViewModel(
     override var lastRefresh: LocalDateTime? by mutableStateOf(null)
 
     override var originName: String by mutableStateOf(preferences.getOriginName())
-    private var originId: String by mutableStateOf(preferences.getOriginId())
+    override var originId: String by mutableStateOf(preferences.getOriginId())
     override var destinationName: String by mutableStateOf(preferences.getDestinationName())
-    private var destinationId: String by mutableStateOf(preferences.getDestinationId())
+    override var destinationId: String by mutableStateOf(preferences.getDestinationId())
 
     override var scheduledTrip: ScheduledTripSettings? by mutableStateOf(preferences.getScheduledTrip())
     override var savedTrip: SavedTripPlannerJourney? by mutableStateOf(preferences.getSelectedTrip())
@@ -454,7 +454,9 @@ class MockTripViewModel(
     override var error: Exception? = null,
     override var lastRefresh: LocalDateTime? = LocalDateTime.now(),
     override var prefsLastEdited: String = "",
+    override var originId: String = DEFAULT_ORIGIN_ID,
     override var originName: String = DEFAULT_ORIGIN_NAME,
+    override var destinationId: String = DEFAULT_DESTINATION_ID,
     override var destinationName: String = DEFAULT_DESTINATION_NAME,
     override var scheduledTrip: ScheduledTripSettings? = null,
     override var savedTrip: SavedTripPlannerJourney? = null,
