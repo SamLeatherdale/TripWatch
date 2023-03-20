@@ -30,7 +30,7 @@ import com.samleatherdale.tripwatch.wear.ui.util.getDepartureTimeInfo
 import kotlinx.coroutines.delay
 
 @Composable
-fun StopDetailsScreen(
+fun StopListScreen(
     modifier: Modifier = Modifier,
     model: TripViewModelInterface,
     leg: TripPlannerLeg,
@@ -220,13 +220,13 @@ private fun StopChip(
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
-private fun LegDetailsPreview() {
+private fun StopListPreview() {
     val model = MockTripViewModel(
         TripUiState.Success(getTripPlannerResponseExample())
     )
     val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
     val leg = trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
-    StopDetailsScreen(
+    StopListScreen(
         isPreview = true,
         model = model,
         leg = leg,
