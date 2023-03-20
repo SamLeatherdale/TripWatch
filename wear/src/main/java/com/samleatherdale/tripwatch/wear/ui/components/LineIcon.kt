@@ -52,6 +52,11 @@ fun TransportIcon(
 }
 
 @Composable
+fun TransportIcon(mode: TransportMode) {
+    TransportIcon(color = mode.color, text = mode.letter, mode = mode)
+}
+
+@Composable
 fun TransportIcon(
     color: Color,
     text: String,

@@ -15,9 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.*
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
 import com.samleatherdale.tripwatch.common.icons.*
-import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
-import com.samleatherdale.tripwatch.common.model.TripPlannerLeg
-import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
+import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.getPlatformName
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
@@ -305,7 +303,7 @@ private fun TripDetailsScreenPreview() {
     val model = MockTripViewModel(
         TripUiState.Success(getTripPlannerResponseExample())
     )
-    val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
+    val trip = getParraTrip()
     TripDetailsScreen(
         isPreview = true,
         model = model,
@@ -322,8 +320,7 @@ private fun TripSegmentRealtimePreview() {
     val model = MockTripViewModel(
         TripUiState.Success(getTripPlannerResponseExample())
     )
-    val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
-    val leg = (trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")).copy(
+    val leg = getT1Leg().copy(
         hasRealtime = true,
         occupancy = StopTimeUpdate.OccupancyStatus.STANDING_ROOM_ONLY
     )
@@ -344,8 +341,7 @@ private fun TripSegmentNoRealtimePreview() {
     val model = MockTripViewModel(
         TripUiState.Success(getTripPlannerResponseExample())
     )
-    val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
-    val leg = (trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")).copy(
+    val leg = getT1Leg().copy(
         hasRealtime = false,
         occupancy = StopTimeUpdate.OccupancyStatus.NOT_ACCEPTING_PASSENGERS
     )

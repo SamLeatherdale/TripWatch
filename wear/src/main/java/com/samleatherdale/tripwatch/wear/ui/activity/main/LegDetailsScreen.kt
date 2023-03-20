@@ -19,7 +19,7 @@ import androidx.wear.compose.material.*
 import com.samleatherdale.tripwatch.common.icons.*
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.TripPlannerLeg
-import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
+import com.samleatherdale.tripwatch.common.model.getT1Leg
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
@@ -178,11 +178,7 @@ fun LegDetailsScreen(
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 private fun LegDetailsPreview() {
-    val model = MockTripViewModel(
-        TripUiState.Success(getTripPlannerResponseExample())
-    )
-    val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
-    val leg = trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
+    val leg = getT1Leg()
     LegDetailsScreen(
         isPreview = true,
         leg = leg,
@@ -195,11 +191,7 @@ private fun LegDetailsPreview() {
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 private fun LegDetailsLongNamePreview() {
-    val model = MockTripViewModel(
-        TripUiState.Success(getTripPlannerResponseExample())
-    )
-    val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
-    val leg = trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
+    val leg = getT1Leg()
     LegDetailsScreen(
         leg = leg.copy(
             transportation = leg.transportation.copy(

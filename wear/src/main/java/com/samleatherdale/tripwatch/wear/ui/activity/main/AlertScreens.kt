@@ -19,7 +19,7 @@ import androidx.wear.compose.material.*
 import com.samleatherdale.tripwatch.common.model.AlertPriority
 import com.samleatherdale.tripwatch.common.model.TripPlannerAlert
 import com.samleatherdale.tripwatch.common.model.TripPlannerLeg
-import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
+import com.samleatherdale.tripwatch.common.model.getT1Leg
 import com.samleatherdale.tripwatch.common.theme.Orange850
 import com.samleatherdale.tripwatch.common.theme.busColor
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
@@ -180,11 +180,7 @@ fun getAlertIcon(alert: TripPlannerAlert) = when (alert.getPriorityClass()) {
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 private fun AlertListPreview() {
-    val model = MockTripViewModel(
-        TripUiState.Success(getTripPlannerResponseExample())
-    )
-    val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
-    val leg = trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
+    val leg = getT1Leg()
     AlertListScreen(
         isPreview = true,
         leg = leg,
@@ -196,11 +192,7 @@ private fun AlertListPreview() {
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 private fun AlertDetailsPreview() {
-    val model = MockTripViewModel(
-        TripUiState.Success(getTripPlannerResponseExample())
-    )
-    val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
-    val leg = trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
+    val leg = getT1Leg()
     AlertDetailsScreen(
         isPreview = true,
         state = rememberScalingLazyListState(),

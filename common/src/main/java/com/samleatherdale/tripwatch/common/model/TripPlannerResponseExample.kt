@@ -57,8 +57,12 @@ fun mockJourneys(
     }
 }
 
+var defaultResponse: List<TripPlannerJourney> = listOf()
 fun getTripPlannerResponseExample(): List<TripPlannerJourney> {
-    return mockJourneys(decoder.decodeFromString(testJson), departPlanned = 5)
+    if (defaultResponse.isEmpty()) {
+        defaultResponse = mockJourneys(decoder.decodeFromString(testJson), departPlanned = 5)
+    }
+    return defaultResponse
 }
 
 fun getTripPlannerResponseEarlyExample(): List<TripPlannerJourney> {
@@ -68,6 +72,27 @@ fun getTripPlannerResponseEarlyExample(): List<TripPlannerJourney> {
 fun getTripPlannerResponseLateExample(): List<TripPlannerJourney> {
     return mockJourneys(decoder.decodeFromString(testJson), departPlanned = 5, departEst = 7)
 }
+
+fun getTrip(trips: List<TripPlannerJourney>, id: String) = trips.first { it.getId() == id }
+
+fun getParraTrip(trips: List<TripPlannerJourney> = getTripPlannerResponseExample()) =
+    getTrip(trips, "122V.959.133.12.A.8.74118085")
+
+fun getLeg(trips: List<TripPlannerJourney>, id: String): TripPlannerLeg {
+    trips.forEach { trip ->
+        trip.legs.forEach { leg ->
+            if (leg.getId() == id) {
+                return leg
+            }
+        }
+    }
+    throw Exception("Not found $id")
+}
+
+fun getT1Leg(trips: List<TripPlannerJourney> = getTripPlannerResponseExample()): TripPlannerLeg =
+    getLeg(trips, "122V.959.133.12.A.8.74118085")
+
+fun getCentral() = getT1Leg().stopSequence.last()
 
 private val lines = listOf("T1", "T2", "T3")
 private val estModifier = listOf(0, -2, 2)

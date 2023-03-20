@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import com.samleatherdale.tripwatch.common.icons.Change
 import com.samleatherdale.tripwatch.common.icons.LineEnd
 import com.samleatherdale.tripwatch.common.icons.LineStart
+import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.SavedTripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
@@ -71,6 +72,8 @@ interface TripViewModelInterface {
     var isNavigation: Boolean
     val testOverrideNavTime: ZonedDateTime?
     fun getTrips()
+    fun setOrigin(stop: GenericStopFinderLocation)
+    fun setDestination(stop: GenericStopFinderLocation)
     fun reverseTrip()
     fun toggleIsNavigation(override: Boolean? = null)
     fun selectTrip(trip: TripPlannerJourney?)
@@ -316,6 +319,20 @@ class TripViewModel(
         }
     }
 
+    override fun setOrigin(stop: GenericStopFinderLocation) {
+        tripsJob?.cancel()
+        preferences.setOrigin(stop)
+        refreshPreferences()
+        getTrips()
+    }
+
+    override fun setDestination(stop: GenericStopFinderLocation) {
+        tripsJob?.cancel()
+        preferences.setDestination(stop)
+        refreshPreferences()
+        getTrips()
+    }
+
     override fun reverseTrip() {
         tripsJob?.cancel()
         preferences.reverseTrip()
@@ -445,10 +462,30 @@ class MockTripViewModel(
     override val testOverrideNavTime: ZonedDateTime? = null,
     val mockIsAmbient: Boolean = false
 ) : TripViewModelInterface {
-    override fun getTrips() {}
-    override fun reverseTrip() {}
-    override fun toggleIsNavigation(override: Boolean?) {}
-    override fun selectTrip(trip: TripPlannerJourney?) {}
+    override fun getTrips() {
+        TODO("Not yet implemented")
+    }
+
+    override fun setOrigin(stop: GenericStopFinderLocation) {
+        TODO("Not yet implemented")
+    }
+
+    override fun setDestination(stop: GenericStopFinderLocation) {
+        TODO("Not yet implemented")
+    }
+
+    override fun reverseTrip() {
+        TODO("Not yet implemented")
+    }
+
+    override fun toggleIsNavigation(override: Boolean?) {
+        TODO("Not yet implemented")
+    }
+
+    override fun selectTrip(trip: TripPlannerJourney?) {
+        TODO("Not yet implemented")
+    }
+
     override fun isAmbient() = mockIsAmbient
     override fun getAmbientState() =
         if (mockIsAmbient) AmbientState.Ambient(

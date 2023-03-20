@@ -127,7 +127,11 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
     }
 
     fun onViewStops(trip: TripPlannerJourney, leg: TripPlannerLeg) {
-        navHostController.navigate(route = "${MainActivityRoute.StopDetails.route}/${trip.getId()}/${leg.legIndex}")
+        navHostController.navigate(route = "${MainActivityRoute.StopList.route}/${trip.getId()}/${leg.legIndex}")
+    }
+
+    fun onViewStop(trip: TripPlannerJourney, leg: TripPlannerLeg, stop: TripPlannerStop) {
+        navHostController.navigate(route = "${MainActivityRoute.StopDetails.route}/${trip.getId()}/${leg.legIndex}/${stop.id}")
     }
 
     fun onViewAlerts(trip: TripPlannerJourney, leg: TripPlannerLeg) {
@@ -222,7 +226,7 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
         }
 
         scrollable(
-            route = "${MainActivityRoute.StopDetails.route}/{tripId}/{legIdx}",
+            route = "${MainActivityRoute.StopList.route}/{tripId}/{legIdx}",
             columnStateFactory = columnStartCentered,
             arguments = listOf(
                 navArgument("tripId") { type = NavType.StringType },
@@ -233,13 +237,51 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
             val legIdx = context.arguments?.getInt("legIdx", -1)
             val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
             val leg = legIdx?.let { trip?.getLegByIndex(legIdx) }
-            if (leg == null) {
+            if (trip == null || leg == null) {
+                goBack()
+            } else {
+                StopListScreen(
+                    state = context.scrollableState,
+                    model = model,
+                    leg = leg,
+                    onViewStop = { onViewStop(trip, leg, it) }
+                )
+            }
+        }
+
+        scrollable(
+            route = "${MainActivityRoute.StopDetails.route}/{tripId}/{legIdx}/{stopId}",
+            columnStateFactory = columnStartCentered,
+            arguments = listOf(
+                navArgument("tripId") { type = NavType.StringType },
+                navArgument("legIdx") { type = NavType.IntType },
+                navArgument("stopId") { type = NavType.StringType },
+            ),
+        ) { context ->
+            val tripId = context.arguments?.getString("tripId", "")
+            val legIdx = context.arguments?.getInt("legIdx", -1)
+            val stopId = context.arguments?.getString("stopId", "")
+            val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
+            val leg = legIdx?.let { trip?.getLegByIndex(it) }
+            val stop = leg?.let { it.stopSequence.firstOrNull { stop -> stop.id == stopId } }
+            if (stop == null) {
                 goBack()
             } else {
                 StopDetailsScreen(
                     state = context.scrollableState,
                     model = model,
-                    leg = leg,
+                    stop = stop,
+                    onSelect = { origin, location ->
+                        if (origin) {
+                            model.setOrigin(location)
+                        } else {
+                            model.setDestination(location)
+                        }
+                        navHostController.popBackStack(
+                            route = MainActivityRoute.Main.route,
+                            inclusive = false
+                        )
+                    }
                 )
             }
         }
@@ -255,7 +297,7 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
             val tripId = context.arguments?.getString("tripId", "")
             val legIdx = context.arguments?.getInt("legIdx", -1)
             val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
-            val leg = legIdx?.let { trip?.getLegByIndex(legIdx) }
+            val leg = legIdx?.let { trip?.getLegByIndex(it) }
             if (trip == null || leg == null) {
                 goBack()
             } else {

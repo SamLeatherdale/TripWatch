@@ -255,20 +255,29 @@ interface TripPlannerLocation {
     val id: String
     val name: String
     val disassembledName: String?
+    val productClasses: List<Int>
+    val parent: TripPlannerLocationParent?
 
     // Custom fields
     val hasRealtime: Boolean?
     fun resolveName(): String {
         return disassembledName ?: name
     }
-
 }
+
+@Serializable
+data class TripPlannerLocationParent(
+    val id: String,
+    val name: String
+)
 
 @Serializable
 data class TripPlannerOrigin(
     override val id: String,
     override val name: String,
     override val disassembledName: String? = null,
+    override val parent: TripPlannerLocationParent? = null,
+    override val productClasses: List<Int> = listOf(),
     val departureTimePlanned: String,
     val departureTimeEstimated: String,
     val properties: TripPlannerOriginProperties? = null,
@@ -295,6 +304,8 @@ data class TripPlannerDestination(
     override val id: String,
     override val name: String,
     override val disassembledName: String? = null,
+    override val parent: TripPlannerLocationParent? = null,
+    override val productClasses: List<Int> = listOf(),
     val arrivalTimePlanned: String,
     val arrivalTimeEstimated: String,
     val properties: TripPlannerStopProperties? = null,
@@ -315,6 +326,8 @@ data class TripPlannerStop(
     override val id: String,
     override val name: String,
     override val disassembledName: String? = null,
+    override val parent: TripPlannerLocationParent? = null,
+    override val productClasses: List<Int> = listOf(),
     // Can have departure, arrival, both, or neither if the train does not stop
     val departureTimePlanned: String? = null,
     val departureTimeEstimated: String? = null,

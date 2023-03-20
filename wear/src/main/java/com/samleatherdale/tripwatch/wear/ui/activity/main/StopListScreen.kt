@@ -16,8 +16,8 @@ import com.samleatherdale.tripwatch.common.icons.LineEnd
 import com.samleatherdale.tripwatch.common.icons.LineStart
 import com.samleatherdale.tripwatch.common.model.TripPlannerLeg
 import com.samleatherdale.tripwatch.common.model.TripPlannerStop
+import com.samleatherdale.tripwatch.common.model.getT1Leg
 import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
-import com.samleatherdale.tripwatch.common.model.setHasRealtimeFalse
 import com.samleatherdale.tripwatch.common.util.getNameParts
 import com.samleatherdale.tripwatch.common.util.getRunningRelativeText
 import com.samleatherdale.tripwatch.wear.ui.components.BorderLine
@@ -36,6 +36,7 @@ fun StopListScreen(
     leg: TripPlannerLeg,
     state: ScalingLazyListState,
     isPreview: Boolean = false,
+    onViewStop: (stop: TripPlannerStop) -> Unit,
 ) {
     val staticListItemCount = 2
     val keyLabel = "stopLabel"
@@ -102,7 +103,12 @@ fun StopListScreen(
                     else if (isLast && leg.isLast) StopType.DESTINATION
                     else if (isFirst || isLast) StopType.CHANGE
                     else StopType.NONE
-                StopChip(model = model, leg = leg, stop = stop, stopType = stopType)
+                StopChip(
+                    model = model,
+                    leg = leg,
+                    stop = stop,
+                    stopType = stopType,
+                    onClick = { onViewStop(stop) })
             }
         }
     }
@@ -120,7 +126,8 @@ private fun StopChip(
     model: TripViewModelInterface,
     leg: TripPlannerLeg,
     stop: TripPlannerStop,
-    stopType: StopType
+    stopType: StopType,
+    onClick: () -> Unit,
 ) {
     val bgColor =
         if (stop.isTimeInFuture()) getLineColor(transport = leg.transportation)
@@ -131,7 +138,7 @@ private fun StopChip(
         .padding(top = 4.dp, end = 2.dp)
         .size(14.dp)
     TitleCard(
-        onClick = { },
+        onClick = onClick,
         time = { },
         backgroundPainter = CardDefaults.cardBackgroundPainter(
             startBackgroundColor = bgColor,
@@ -224,13 +231,13 @@ private fun StopListPreview() {
     val model = MockTripViewModel(
         TripUiState.Success(getTripPlannerResponseExample())
     )
-    val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
-    val leg = trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
+    val leg = getT1Leg()
     StopListScreen(
         isPreview = true,
         model = model,
         leg = leg,
-        state = rememberScalingLazyListState()
+        state = rememberScalingLazyListState(),
+        onViewStop = {}
     )
 }
 
@@ -240,14 +247,14 @@ private fun StopChipRealtimePreview() {
     val model = MockTripViewModel(
         TripUiState.Success(getTripPlannerResponseExample())
     )
-    val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
-    val leg = trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
+    val leg = getT1Leg()
     CenterColumn {
         StopChip(
             model = model,
             leg = leg,
             stop = leg.stopSequence.first(),
-            stopType = StopType.ORIGIN
+            stopType = StopType.ORIGIN,
+            onClick = {}
         )
     }
 }
@@ -258,16 +265,14 @@ private fun StopChipNoRealtimePreview() {
     val model = MockTripViewModel(
         TripUiState.Success(getTripPlannerResponseExample())
     )
-    val trip = setHasRealtimeFalse(
-        model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
-    )
-    val leg = trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
+    val leg = getT1Leg()
     CenterColumn {
         StopChip(
             model = model,
             leg = leg,
             stop = leg.stopSequence.first(),
-            stopType = StopType.CHANGE
+            stopType = StopType.CHANGE,
+            onClick = {}
         )
     }
 }
@@ -279,14 +284,14 @@ private fun StopChipErrorPreview() {
         TripUiState.Success(getTripPlannerResponseExample()),
         error = Exception("No data!")
     )
-    val trip = model.getTripById("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
-    val leg = trip.getLeg("122V.959.133.12.A.8.74118085") ?: throw Exception("Impossible")
+    val leg = getT1Leg()
     CenterColumn {
         StopChip(
             model = model,
             leg = leg,
             stop = leg.stopSequence.first(),
-            stopType = StopType.DESTINATION
+            stopType = StopType.DESTINATION,
+            onClick = {}
         )
     }
 }

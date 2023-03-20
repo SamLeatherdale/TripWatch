@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 @Composable
 fun CenterColumn(
     modifier: Modifier = Modifier,
-    verticalArrangement: Arrangement.HorizontalOrVertical = Arrangement.Center,
+    verticalArrangement: Arrangement.Vertical = Arrangement.Center,
     horizontalAlignment: Alignment.Horizontal = Alignment.CenterHorizontally,
     content: @Composable () -> Unit
 ) {
@@ -25,7 +25,7 @@ fun CenterColumn(
 fun CenterRow(
     modifier: Modifier = Modifier,
     verticalAlignment: Alignment.Vertical = Alignment.CenterVertically,
-    horizontalArrangement: Arrangement.HorizontalOrVertical = Arrangement.Center,
+    horizontalArrangement: Arrangement.Horizontal = Arrangement.Center,
     content: @Composable () -> Unit
 ) {
     Row(

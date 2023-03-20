@@ -26,8 +26,6 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
-import androidx.navigation.NavController
-import androidx.navigation.NavDestination
 import androidx.navigation.NavHostController
 import androidx.wear.compose.material.*
 import androidx.wear.compose.material.ChipDefaults.chipColors
@@ -48,6 +46,7 @@ import com.samleatherdale.tripwatch.common.model.MessagePayload
 import com.samleatherdale.tripwatch.common.util.getPermissionStatus
 import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.R
+import com.samleatherdale.tripwatch.wear.ui.components.AutoscrollText
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.components.columnStartCentered
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
@@ -133,7 +132,7 @@ class SettingsActivity : ComponentActivity() {
         setContent {
             navController = rememberSwipeDismissableNavController()
             LaunchedEffect(Unit) {
-                navController.addOnDestinationChangedListener { _: NavController, _: NavDestination, _: Bundle? ->
+                navController.addOnDestinationChangedListener { _, _, _ ->
                     model.clearSearchedStops()
                 }
             }
@@ -330,6 +329,7 @@ fun SettingsScreen(
 
 @Composable
 private fun LandingScreen(
+    isPreview: Boolean = false,
     navController: NavHostController,
     state: ScalingLazyListState,
     model: SettingsViewModelInterface,
@@ -358,6 +358,7 @@ private fun LandingScreen(
     val surfaceBg = chipColors(backgroundColor = MaterialTheme.colors.surface)
 
     ScalingLazyColumnWithRotary(
+        isPreview = isPreview,
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colors.background),
@@ -385,12 +386,12 @@ private fun LandingScreen(
             Chip(
                 modifier = modifier,
                 label = { Text(text = itemOrigin.name) },
-                secondaryLabel = { Text(text = model.originStopName) },
+                secondaryLabel = { AutoscrollText(text = model.originStopName) },
                 onClick = itemOrigin.clickHandler,
                 colors = surfaceBg,
                 icon = {
                     Icon(
-                        imageVector = PinLocation,
+                        imageVector = LineStart,
                         contentDescription = itemOrigin.name,
                         modifier = iconModifier
                     )
@@ -401,12 +402,12 @@ private fun LandingScreen(
             Chip(
                 modifier = modifier,
                 label = { Text(text = itemDestination.name) },
-                secondaryLabel = { Text(text = model.destinationStopName) },
+                secondaryLabel = { AutoscrollText(text = model.destinationStopName) },
                 onClick = itemDestination.clickHandler,
                 colors = surfaceBg,
                 icon = {
                     Icon(
-                        imageVector = PinLocation,
+                        imageVector = LineEnd,
                         contentDescription = itemDestination.name,
                         modifier = iconModifier
                     )
@@ -480,6 +481,7 @@ private fun LandingScreenPreview() {
     val navController = rememberSwipeDismissableNavController()
     AppTheme {
         LandingScreen(
+            isPreview = true,
             state = rememberScalingLazyListState(),
             model = MockSettingsViewModel(),
             navController = navController,

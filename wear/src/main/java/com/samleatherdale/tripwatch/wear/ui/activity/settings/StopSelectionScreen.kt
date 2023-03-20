@@ -201,7 +201,12 @@ fun StopItem(
         modifier = Modifier.fillMaxWidth(),
         colors = ChipDefaults.chipColors(backgroundColor = getStationColor(stop.transportModes)),
         onClick = { onSelect(stop) },
-        label = { Text(text = stop.name) }
+        label = {
+            Text(
+                text = stop.name,
+                fontSize = MaterialTheme.typography.caption2.fontSize
+            )
+        }
     )
 }
 
