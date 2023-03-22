@@ -268,7 +268,7 @@ interface TripPlannerLocation {
 @Serializable
 data class TripPlannerLocationParent(
     val id: String,
-    val name: String
+    val name: String? = null
 )
 
 @Serializable
