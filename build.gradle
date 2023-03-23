@@ -6,17 +6,17 @@ buildscript {
 
         commonLibraries = [
                 "androidx.core:core-ktx:1.9.0",
-                "org.jetbrains.kotlinx:kotlinx-serialization-json:1.5.0-RC",
+                "androidx.compose.ui:ui:$compose_version",
+                "com.google.android.gms:play-services-wearable:18.0.0",
+                "com.google.protobuf:protobuf-kotlin:3.19.4",
+                "com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter:0.8.0",
+                "com.squareup.okhttp3:logging-interceptor:4.10.0",
+                "com.squareup.retrofit2:retrofit:$retrofit_version",
+                "com.squareup.retrofit2:converter-protobuf:$retrofit_version",
                 "org.jetbrains.kotlinx:kotlinx-coroutines-android:$kotlinx_version",
                 "org.jetbrains.kotlinx:kotlinx-coroutines-core:$kotlinx_version",
                 "org.jetbrains.kotlinx:kotlinx-coroutines-play-services:$kotlinx_version",
-                "com.google.android.gms:play-services-wearable:18.0.0",
-                "androidx.compose.ui:ui:$compose_version",
-                "com.squareup.retrofit2:retrofit:$retrofit_version",
-                "com.squareup.retrofit2:converter-protobuf:$retrofit_version",
-                "com.squareup.okhttp3:logging-interceptor:4.10.0",
-                "com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter:0.8.0",
-                "com.google.protobuf:protobuf-kotlin:3.19.4"
+                "org.jetbrains.kotlinx:kotlinx-serialization-json:1.5.0",
         ]
     }
 }// Top-level build file where you can add configuration options common to all sub-projects/modules
