@@ -45,6 +45,7 @@ import com.google.android.horologist.compose.navscaffold.scrollable
 import com.samleatherdale.tripwatch.common.data.AppContainer
 import com.samleatherdale.tripwatch.common.data.DefaultAppContainer
 import com.samleatherdale.tripwatch.common.icons.*
+import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.MessagePayload
 import com.samleatherdale.tripwatch.common.util.getPermissionStatus
 import com.samleatherdale.tripwatch.wear.BuildConfig
@@ -389,7 +390,12 @@ private fun LandingScreen(
             Chip(
                 modifier = modifier,
                 label = { Text(text = itemOrigin.name) },
-                secondaryLabel = { AutoscrollText(text = model.originStopName) },
+                secondaryLabel = {
+                    AutoscrollText(
+                        text = GenericStopFinderLocation.shortName(model.originStopName),
+                        route = navController.currentDestination?.route ?: ""
+                    )
+                },
                 onClick = itemOrigin.clickHandler,
                 colors = surfaceBg,
                 icon = {
@@ -405,7 +411,12 @@ private fun LandingScreen(
             Chip(
                 modifier = modifier,
                 label = { Text(text = itemDestination.name) },
-                secondaryLabel = { AutoscrollText(text = model.destinationStopName) },
+                secondaryLabel = {
+                    AutoscrollText(
+                        text = GenericStopFinderLocation.shortName(model.destinationStopName),
+                        route = navController.currentDestination?.route ?: ""
+                    )
+                },
                 onClick = itemDestination.clickHandler,
                 colors = surfaceBg,
                 icon = {

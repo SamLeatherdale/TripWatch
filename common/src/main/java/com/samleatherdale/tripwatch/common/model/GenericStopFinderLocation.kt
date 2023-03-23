@@ -9,12 +9,23 @@ open class GenericStopFinderLocation(
     val name: String,
     open val transportModes: List<Int>
 ) {
-    fun shortName(): String {
-        val parts = name.split(Pattern.compile(", ?"))
-        return parts.toSet().toList().joinToString(", ")
-    }
+    fun shortName() = shortName(name)
 
     companion object {
+        fun shortName(name: String): String {
+            var parts = name.split(Pattern.compile(", ?"))
+            parts = parts.toSet().toList()
+            parts = parts.filterIndexed { index, s ->
+                for (i in 0 until index) {
+                    if (parts[i].contains(s)) {
+                        return@filterIndexed false
+                    }
+                }
+                return@filterIndexed true
+            }
+            return parts.joinToString(", ")
+        }
+
         fun fromStopSequence(stop: TripPlannerStop) =
             GenericStopFinderLocation(stop.id, stop.name, stop.productClasses)
     }

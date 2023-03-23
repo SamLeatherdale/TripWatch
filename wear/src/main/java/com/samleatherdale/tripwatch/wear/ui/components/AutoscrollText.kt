@@ -17,10 +17,11 @@ import kotlinx.coroutines.delay
 @Composable
 fun AutoscrollText(
     modifier: Modifier = Modifier,
+    route: String,
     text: String,
     maxLines: Int = 1
 ) {
-    val autoscroll = AutoscrollProps.autoScrollState()
+    val autoscroll = AutoscrollProps.autoScrollState(route)
     Text(
         modifier = modifier
             .horizontalScroll(
@@ -38,7 +39,7 @@ data class AutoscrollProps(
 ) {
     companion object {
         @Composable
-        fun autoScrollState(): AutoscrollProps {
+        fun autoScrollState(route: String): AutoscrollProps {
             val state = rememberScrollState()
             val flingKey = remember { mutableStateOf(1) }
             val flingDirection = remember { mutableStateOf(0f) }
@@ -49,9 +50,12 @@ data class AutoscrollProps(
                     return initialVelocity
                 }
             }
-            LaunchedEffect(flingKey.value) {
+            LaunchedEffect(route) {
+                state.scrollTo(0)
+            }
+            LaunchedEffect(route, flingKey.value) {
                 val speed = 15
-                val delayMs = 500
+                val delayMs = 1000
                 val duration = (state.maxValue * speed) + delayMs * 2
                 val target = state.maxValue * 1f
                 if (flingDirection.value != 0f) {
@@ -72,7 +76,7 @@ data class AutoscrollProps(
                         animation = keyframes {
                             durationMillis = duration
                             0f at delayMs
-                            target at duration - delayMs with LinearEasing
+                            target at (duration - delayMs) with LinearEasing
                         },
                     )
                 )

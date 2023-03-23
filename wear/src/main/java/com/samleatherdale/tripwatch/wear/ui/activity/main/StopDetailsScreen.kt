@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -51,11 +52,11 @@ fun StopDetailsScreen(
             val station = nameParts.station
             val platform = nameParts.platform
             item {
-                Text(text = station)
+                Text(text = station, textAlign = TextAlign.Center)
             }
             if (platform != null) {
                 item {
-                    Text(text = platform)
+                    Text(text = platform, textAlign = TextAlign.Center)
                 }
             }
             if (stop.productClasses.isNotEmpty()) {
@@ -84,7 +85,12 @@ fun StopDetailsScreen(
                     enabled = model.originId != location.id,
                     modifier = chipModifier,
                     label = { Text(text = "Set origin") },
-                    secondaryLabel = { AutoscrollText(text = model.originName) },
+                    secondaryLabel = {
+                        AutoscrollText(
+                            text = GenericStopFinderLocation.shortName(model.originName),
+                            route = model.route
+                        )
+                    },
                     colors = surfaceBg,
                     icon = {
                         Icon(
@@ -101,7 +107,12 @@ fun StopDetailsScreen(
                     enabled = model.destinationId != location.id,
                     modifier = chipModifier,
                     label = { Text(text = "Set destination") },
-                    secondaryLabel = { AutoscrollText(text = model.destinationName) },
+                    secondaryLabel = {
+                        AutoscrollText(
+                            text = GenericStopFinderLocation.shortName(model.destinationName),
+                            route = model.route
+                        )
+                    },
                     colors = surfaceBg,
                     icon = {
                         Icon(

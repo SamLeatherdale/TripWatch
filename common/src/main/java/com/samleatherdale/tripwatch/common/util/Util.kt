@@ -1,6 +1,7 @@
 package com.samleatherdale.tripwatch.common.util
 
 import android.content.Context
+import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import java.util.*
 
 val platformNames = mapOf(
@@ -11,7 +12,7 @@ val platformNames = mapOf(
 )
 
 fun formatStationName(name: String, clean: Boolean = false): String {
-    var replaced = name.replace(Regex(" Station"), "")
+    var replaced = GenericStopFinderLocation.shortName(name).replace(Regex(" Station"), "")
     platformNames.forEach {
         replaced = replaced.replace(Regex("${it.key}\\s+(\\w+)"), if (clean) "" else it.value)
     }

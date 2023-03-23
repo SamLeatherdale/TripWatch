@@ -57,6 +57,7 @@ data class JourneyWithSource(
 )
 
 interface TripViewModelInterface {
+    var route: String
     var tripListState: TripUiState
     var tripTrackState: TripPlannerJourney?
     var isLoading: Boolean
@@ -232,6 +233,7 @@ class TripViewModel(
     private val tripListCount = 10
 
     /** The mutable State that stores the status of the most recent request */
+    override var route: String by mutableStateOf(MainActivityRoute.Main.route)
     override var tripListState: TripUiState by mutableStateOf(TripUiState.Initial)
     override var tripTrackState: TripPlannerJourney? by mutableStateOf(null)
     override var isLoading: Boolean by mutableStateOf(true)
@@ -462,6 +464,7 @@ class MockTripViewModel(
     override var savedTrip: SavedTripPlannerJourney? = null,
     override var isNavigation: Boolean = false,
     override val testOverrideNavTime: ZonedDateTime? = null,
+    override var route: String = MainActivityRoute.Main.route,
     val mockIsAmbient: Boolean = false
 ) : TripViewModelInterface {
     override fun getTrips() {

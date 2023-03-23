@@ -206,7 +206,7 @@ fun StopItem(
         onClick = { onSelect(stop) },
         label = {
             Text(
-                text = stop.name,
+                text = stop.shortName(),
                 fontSize = MaterialTheme.typography.caption2.fontSize
             )
         }
