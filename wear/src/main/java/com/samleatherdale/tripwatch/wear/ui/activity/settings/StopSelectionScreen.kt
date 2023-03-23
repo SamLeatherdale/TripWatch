@@ -25,8 +25,11 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.wear.compose.foundation.ExperimentalWearFoundationApi
+import androidx.wear.compose.foundation.lazy.ScalingLazyListState
+import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
+import androidx.wear.compose.foundation.rememberActiveFocusRequester
 import androidx.wear.compose.material.*
-import com.google.android.horologist.compose.focus.rememberActiveFocusRequester
 import com.samleatherdale.tripwatch.common.icons.History
 import com.samleatherdale.tripwatch.common.icons.LocationOff
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
@@ -38,7 +41,7 @@ import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRota
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getStationColor
 
-@OptIn(ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalComposeUiApi::class, ExperimentalWearFoundationApi::class)
 @Composable
 fun StopSelectionScreen(
     isPreview: Boolean = false,
