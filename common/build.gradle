@@ -2,7 +2,7 @@ plugins {
     id 'com.android.library'
     id 'org.jetbrains.kotlin.android'
     id 'org.jetbrains.kotlin.plugin.serialization' version '1.8.0'
-    id "com.google.protobuf" version "0.8.17"
+    id "com.google.protobuf" version "0.9.1"
 }
 
 android {
@@ -43,14 +43,15 @@ android {
 protobuf {
     protoc {
         // Download from repositories
-        artifact = 'com.google.protobuf:protoc:3.19.4'
+        artifact = 'com.google.protobuf:protoc:3.22.2'
     }
 
     generateProtoTasks {
-        all().forEach { task ->
-            task.plugins {
-                create("kotlin")
-                create("java")
+        all().configureEach { task ->
+            task.builtins {
+                java {
+                    option "lite"
+                }
             }
         }
     }

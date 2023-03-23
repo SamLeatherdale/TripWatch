@@ -1,6 +1,6 @@
 package com.samleatherdale.tripwatch.common.data
 
-import com.google.protobuf.ExtensionRegistry
+import com.google.protobuf.ExtensionRegistryLite
 import com.google.transit.realtime.GtfsRealtimeTrains
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import com.samleatherdale.tripwatch.common.network.NetworkTFNSWApiRepository
@@ -55,7 +55,7 @@ class DefaultAppContainer(apiKey: String) : AppContainer {
     @OptIn(ExperimentalSerializationApi::class)
     private val jsonFactory = jsonDecoder.asConverterFactory("application/json".toMediaType())
     private val protobufFactory by lazy {
-        val registry = ExtensionRegistry.newInstance()
+        val registry = ExtensionRegistryLite.newInstance()
         GtfsRealtimeTrains.registerAllExtensions(registry)
         ProtoConverterFactory.createWithRegistry(registry)
     }
