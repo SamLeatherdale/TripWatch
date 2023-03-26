@@ -7,9 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
-import com.samleatherdale.tripwatch.wear.ui.activity.main.JourneyDetails
 import com.samleatherdale.tripwatch.wear.ui.activity.main.TripUiState
-import com.samleatherdale.tripwatch.wear.ui.activity.main.getJourneyDetails
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.encodeToString
@@ -39,24 +37,3 @@ suspend fun DataStore<Preferences>.setCachedTrips(trips: TripUiState.Success?) =
     this.edit {
         it[PREF_KEY_CACHED_TRIPS] = encoder.encodeToString(trips)
     }
-
-suspend fun DataStore<Preferences>.getCurrentTrip(): TripPlannerJourney? {
-    val selectedTrip = getSelectedTrip()
-    if (selectedTrip != null) {
-        if (Preferences().getIsNavigation() || selectedTrip.isDepartureInFuture()) {
-            return selectedTrip
-        }
-    }
-    val cachedTrips = getCachedTrips()?.journeys ?: listOf()
-    return cachedTrips.firstOrNull { it.isDepartureInFuture() }
-}
-
-suspend fun DataStore<Preferences>.getCurrentTripDetails(): JourneyDetails? {
-    val trip = getCurrentTrip()
-    return trip?.let {
-        getJourneyDetails(
-            trip,
-            Preferences().getIsNavigation()
-        )
-    }
-}

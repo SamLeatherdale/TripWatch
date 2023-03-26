@@ -13,10 +13,7 @@ import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.Priority
 import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.MessageEvent
-import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
-import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
-import com.samleatherdale.tripwatch.common.model.MessagePayload
-import com.samleatherdale.tripwatch.common.model.WearHelloPayload
+import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.network.TFNSWApiRepository
 import kotlinx.coroutines.launch
 import kotlinx.serialization.decodeFromString
@@ -252,7 +249,12 @@ const val DEFAULT_DESTINATION_ID = "200060"
 const val DEFAULT_DESTINATION_NAME = "Central"
 
 class MockPhoneSettingsModel(
-    override var fromStopFinderState: StopFinderState = StopFinderState.Initial,
+    override var fromStopFinderState: StopFinderState = StopFinderState.Success(
+        GenericStopFinderResponse(
+            getStopFinderResponseExample(),
+            10
+        )
+    ),
     override var toStopFinderState: StopFinderState = StopFinderState.Initial,
     override var fromExpanded: Boolean = false,
     override var toExpanded: Boolean = false,

@@ -518,70 +518,11 @@ fun StopSelection(
                         onDismissRequest = { onToggleExpanded(false) },
                         modifier = Modifier.exposedDropdownSize(matchTextFieldWidth = true)
                     ) {
-                        when (state) {
-                            is StopFinderState.Success -> {
-                                if (state.response.locations.isEmpty()) {
-                                    DropdownMenuItem(
-                                        text = { Text("No results found.") },
-                                        onClick = { },
-                                        leadingIcon = {
-                                            Icon(
-                                                imageVector = Icons.Default.Info,
-                                                contentDescription = "Info"
-                                            )
-                                        }
-                                    )
-                                }
-                                state.response.locations.forEach {
-                                    DropdownMenuItem(
-                                        text = { Text(it.name) },
-                                        onClick = {
-                                            onChange(it)
-                                            onToggleExpanded(false)
-                                        },
-                                        contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
-                                        leadingIcon = {
-                                            val mode = getTransportMode(it.transportModes)
-                                            if (mode != null) {
-                                                TransportIcon(mode = mode)
-                                            } else {
-                                                Icon(
-                                                    modifier = Modifier.size(18.dp),
-                                                    imageVector = PinLocation,
-                                                    contentDescription = "Stop"
-                                                )
-                                            }
-                                        }
-                                    )
-                                }
-                            }
-                            is StopFinderState.Loading -> {
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(text = "Loading...")
-                                    },
-                                    onClick = { },
-                                    leadingIcon = {
-                                        CircularProgressIndicator()
-                                    }
-                                )
-                            }
-                            else -> {
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(text = "Loading failed.")
-                                    },
-                                    onClick = { },
-                                    leadingIcon = {
-                                        Icon(
-                                            imageVector = Icons.Default.Warning,
-                                            contentDescription = "Loading failed"
-                                        )
-                                    }
-                                )
-                            }
-                        }
-
+                        DropdownMenuContents(
+                            state = state,
+                            onChange = onChange,
+                            onToggleExpanded = onToggleExpanded
+                        )
                     }
                 }
             }
@@ -601,6 +542,78 @@ fun StopSelection(
             }
         }
 
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DropdownMenuContents(
+    state: StopFinderState,
+    onChange: (stop: GenericStopFinderLocation) -> Unit,
+    onToggleExpanded: (expanded: Boolean) -> Unit
+) {
+    when (state) {
+        is StopFinderState.Success -> {
+            if (state.response.locations.isEmpty()) {
+                DropdownMenuItem(
+                    text = { Text("No results found.") },
+                    onClick = { },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = "Info"
+                        )
+                    }
+                )
+            }
+            state.response.locations.forEach {
+                DropdownMenuItem(
+                    text = { Text(it.name) },
+                    onClick = {
+                        onChange(it)
+                        onToggleExpanded(false)
+                    },
+                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+                    leadingIcon = {
+                        val mode = getTransportMode(it.transportModes)
+                        if (mode != null) {
+                            TransportIcon(mode = mode)
+                        } else {
+                            Icon(
+                                modifier = Modifier.size(18.dp),
+                                imageVector = PinLocation,
+                                contentDescription = "Stop"
+                            )
+                        }
+                    }
+                )
+            }
+        }
+        is StopFinderState.Loading -> {
+            DropdownMenuItem(
+                text = {
+                    Text(text = "Loading...")
+                },
+                onClick = { },
+                leadingIcon = {
+                    CircularProgressIndicator()
+                }
+            )
+        }
+        else -> {
+            DropdownMenuItem(
+                text = {
+                    Text(text = "Loading failed.")
+                },
+                onClick = { },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Warning,
+                        contentDescription = "Loading failed"
+                    )
+                }
+            )
+        }
     }
 }
 

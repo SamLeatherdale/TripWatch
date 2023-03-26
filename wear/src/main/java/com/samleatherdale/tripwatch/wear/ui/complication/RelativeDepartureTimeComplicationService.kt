@@ -3,13 +3,8 @@ package com.samleatherdale.tripwatch.wear.ui.complication
 import android.util.Log
 import androidx.wear.watchface.complications.data.*
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
-import androidx.wear.watchface.complications.datasource.SuspendingComplicationDataSourceService
-import com.samleatherdale.tripwatch.wear.App
-import com.samleatherdale.tripwatch.wear.util.dataStore
-import com.samleatherdale.tripwatch.wear.util.getCurrentTripDetails
-import java.time.ZonedDateTime
 
-class RelativeDepartureTimeComplicationService : SuspendingComplicationDataSourceService() {
+class RelativeDepartureTimeComplicationService : TripWatchComplicationService() {
     override fun getPreviewData(type: ComplicationType): ComplicationData {
         return when (type) {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(
@@ -19,7 +14,7 @@ class RelativeDepartureTimeComplicationService : SuspendingComplicationDataSourc
                     .build()
             ).build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
-                text = PlainComplicationText.Builder("departing in 5m")
+                text = PlainComplicationText.Builder("departing: 5m")
                     .build(),
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION)
                     .build()
@@ -34,11 +29,11 @@ class RelativeDepartureTimeComplicationService : SuspendingComplicationDataSourc
     }
 
     override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData? {
+        val result = super.onComplicationRequest(request)
+        if (result != null) {
+            return result
+        }
         Log.v(TAG, "Received complication request")
-        val details = App.getInstance().dataStore.getCurrentTripDetails()
-            ?: return NoDataComplicationData()
-        val time = details.timeEst
-        val isUpcoming = time.isAfter(ZonedDateTime.now())
         val builder = if (isUpcoming) {
             TimeDifferenceComplicationText.Builder(
                 style,
@@ -51,7 +46,7 @@ class RelativeDepartureTimeComplicationService : SuspendingComplicationDataSourc
             )
         }
 
-        val intent = ComplicationTapBroadcastReceiver.getToggleIntent(
+        val intent = ComplicationTapBroadcastReceiver.getLauncherIntent(
             this,
             javaClass.name,
             request.complicationInstanceId
@@ -64,14 +59,18 @@ class RelativeDepartureTimeComplicationService : SuspendingComplicationDataSourc
                     .build()
             )
                 .setTapAction(intent)
+                .setTitle(PlainComplicationText.Builder(getShortTripTitle()).build())
+                .setSmallImage(getIcon())
                 .build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
                 text = builder
-                    .setText("${details.verb} ${if (isUpcoming) "in ^1" else "^1 ago"}")
+                    .setText("${details.verb}${if (isUpcoming) ": ^1" else " ^1 ago"}")
                     .build(),
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION).build()
             )
                 .setTapAction(intent)
+                .setTitle(PlainComplicationText.Builder(tripTitle).build())
+                .setSmallImage(getIcon())
                 .build()
             else -> {
                 if (Log.isLoggable(TAG, Log.WARN)) {

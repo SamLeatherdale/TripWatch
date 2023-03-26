@@ -15,7 +15,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
-import androidx.wear.compose.material.*
+import androidx.wear.compose.material.Icon
+import androidx.wear.compose.material.MaterialTheme
+import androidx.wear.compose.material.Text
+import androidx.wear.compose.material.ToggleChipDefaults
 import com.samleatherdale.tripwatch.common.icons.ChevronRight
 import com.samleatherdale.tripwatch.common.icons.Schedule
 import com.samleatherdale.tripwatch.common.icons.TripTime
@@ -255,9 +258,10 @@ private fun TripIconStack(legs: List<TripPlannerLeg>) {
     val shouldShowMore = icons.size < legs.size
     icons.forEachIndexed { index, leg ->
         val offsetMultiplier = icons.size - index - 1
+        val offsetSize = -10
         val offsetExtra = if (shouldShowMore && index < icons.lastIndex) -2 else 0
         Row(
-            modifier = Modifier.absoluteOffset(x = (offsetMultiplier * -12 + offsetExtra).dp)
+            modifier = Modifier.absoluteOffset(x = (offsetMultiplier * offsetSize + offsetExtra).dp)
         ) {
             if (index == icons.lastIndex && shouldShowMore) {
                 TransportIcon(
@@ -315,10 +319,21 @@ private fun TripIconRow(
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 private fun TripListPreview() {
+    val trips = getTripPlannerResponseExample().map {
+        it.copy(
+            legs = (it.legs + it.legs).mapIndexed { idx, leg ->
+                leg.copy(
+                    transportation = leg.transportation.copy(
+                        mode = TransportMode.values()[idx]
+                    )
+                )
+            }
+        )
+    }
     TripListScreen(
         isPreview = true,
         model = MockTripViewModel(
-            tripListState = TripUiState.Success(getTripPlannerResponseExample()),
+            tripListState = TripUiState.Success(trips),
             scheduledTrip = ScheduledTripSettings(
                 date = LocalDate.now(),
                 time = LocalTime.now()

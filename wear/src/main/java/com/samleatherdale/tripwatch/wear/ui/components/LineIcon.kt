@@ -1,5 +1,6 @@
 package com.samleatherdale.tripwatch.wear.ui.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -13,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.createFontFamilyResolver
@@ -44,16 +46,25 @@ fun TransportIcon(
 ) {
     val mode = getTransportMode(transport)
     val text = getTransportText(transport = transport, mode = mode, letterOnly = letterOnly)
-    TransportIcon(
-        color = if (isAmbient) MaterialTheme.colors.background else getLineColor(transport),
-        text = if (letterOnly) text.substring(0, 1) else text,
-        mode = mode
-    )
+    if (mode != null && letterOnly) {
+        TransportIcon(mode = mode)
+    } else {
+        TransportIcon(
+            color = if (isAmbient) MaterialTheme.colors.background else getLineColor(transport),
+            text = if (letterOnly) text.substring(0, 1) else text,
+            mode = mode
+        )
+    }
+
 }
 
 @Composable
 fun TransportIcon(mode: TransportMode) {
-    TransportIcon(color = mode.color, text = mode.letter, mode = mode)
+    Image(
+        painter = painterResource(id = mode.drawable),
+        contentDescription = mode.niceName,
+        modifier = Modifier.size(18.dp)//.padding(1.dp)
+    )
 }
 
 @Composable
@@ -155,11 +166,7 @@ private fun TransportIconPreview() {
                 val items = TransportMode.values()
                 items.shuffle()
                 items.forEach {
-                    TransportIcon(
-                        color = it.color,
-                        mode = it,
-                        text = it.letter
-                    )
+                    TransportIcon(mode = it)
                 }
             }
         }

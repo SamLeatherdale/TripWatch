@@ -3,16 +3,12 @@ package com.samleatherdale.tripwatch.wear.ui.complication
 import android.util.Log
 import androidx.wear.watchface.complications.data.*
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
-import androidx.wear.watchface.complications.datasource.SuspendingComplicationDataSourceService
-import com.samleatherdale.tripwatch.wear.App
-import com.samleatherdale.tripwatch.wear.util.dataStore
-import com.samleatherdale.tripwatch.wear.util.getCurrentTripDetails
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.temporal.Temporal
 
-class AbsoluteDepartureTimeComplicationService : SuspendingComplicationDataSourceService() {
+class AbsoluteDepartureTimeComplicationService : TripWatchComplicationService() {
     override fun getPreviewData(type: ComplicationType): ComplicationData {
         val time = formatComplicationTime(LocalTime.of(10, 6))
         return when (type) {
@@ -36,12 +32,13 @@ class AbsoluteDepartureTimeComplicationService : SuspendingComplicationDataSourc
     }
 
     override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData? {
+        val result = super.onComplicationRequest(request)
+        if (result != null) {
+            return result
+        }
         Log.v(TAG, "Received complication request")
-        val details = App.getInstance().dataStore.getCurrentTripDetails()
-            ?: return NoDataComplicationData()
-        val time = details.timeEst
 
-        val intent = ComplicationTapBroadcastReceiver.getToggleIntent(
+        val intent = ComplicationTapBroadcastReceiver.getLauncherIntent(
             this,
             javaClass.name,
             request.complicationInstanceId
@@ -56,6 +53,8 @@ class AbsoluteDepartureTimeComplicationService : SuspendingComplicationDataSourc
                     .build()
             )
                 .setTapAction(intent)
+                .setTitle(PlainComplicationText.Builder(getShortTripTitle()).build())
+                .setSmallImage(getIcon())
                 .build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
                 text = PlainComplicationText.Builder(
@@ -64,6 +63,8 @@ class AbsoluteDepartureTimeComplicationService : SuspendingComplicationDataSourc
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION).build()
             )
                 .setTapAction(intent)
+                .setTitle(PlainComplicationText.Builder(tripTitle).build())
+                .setSmallImage(getIcon())
                 .build()
             else -> {
                 if (Log.isLoggable(TAG, Log.WARN)) {

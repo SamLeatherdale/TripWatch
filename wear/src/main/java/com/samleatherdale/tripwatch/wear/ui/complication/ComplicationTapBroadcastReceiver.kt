@@ -5,9 +5,11 @@ import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.util.Log
 import androidx.wear.watchface.complications.datasource.ComplicationDataSourceUpdateRequester
 import com.samleatherdale.tripwatch.wear.App
+import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -29,6 +31,14 @@ class ComplicationTapBroadcastReceiver : BroadcastReceiver() {
         // Launches coroutine to update the DataStore counter value.
         scope.launch {
             try {
+                // Open the app
+                context.startActivity(
+                    Intent(
+                        context,
+                        MainActivity::class.java
+                    ).addFlags(FLAG_ACTIVITY_NEW_TASK)
+                )
+
                 // TODO Get the new data
 
                 // Request an update for the complication that has just been tapped, that is,
@@ -58,15 +68,29 @@ class ComplicationTapBroadcastReceiver : BroadcastReceiver() {
         private const val EXTRA_COMPLICATION_ID =
             "com.samleatherdale.tripwatch.complication.action.COMPLICATION_ID"
 
-        /**
-         * Returns a pending intent, suitable for use as a tap intent, that causes a complication to be
-         * toggled and updated.
-         */
-        fun getToggleIntent(
+        fun getLauncherIntent(
             context: Context,
             dataSource: String,
             complicationId: Int
         ): PendingIntent {
+            val intent = Intent(context, MainActivity::class.java)
+
+            return PendingIntent.getActivity(
+                context, 0, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+
+        /**
+         * Returns a pending intent, suitable for use as a tap intent, that causes a complication to be
+         * toggled and updated.
+         */
+        fun getTapIntent(
+            context: Context,
+            dataSource: String,
+            complicationId: Int
+        ): PendingIntent {
+
             val intent = Intent(context, ComplicationTapBroadcastReceiver::class.java)
             intent.putExtra(EXTRA_DATA_SOURCE_COMPONENT, dataSource)
             intent.putExtra(EXTRA_COMPLICATION_ID, complicationId)

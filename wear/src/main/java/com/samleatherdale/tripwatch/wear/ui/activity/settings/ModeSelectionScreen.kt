@@ -85,10 +85,7 @@ fun ModeSelectionChip(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TransportIcon(
-                    color = color,
-                    text = mode.letter
-                )
+                TransportIcon(mode = mode)
                 Text(mode.niceName)
             }
 

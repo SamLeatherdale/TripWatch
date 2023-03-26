@@ -2,6 +2,7 @@ package com.samleatherdale.tripwatch.common.model
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.samleatherdale.tripwatch.common.R
 import com.samleatherdale.tripwatch.common.icons.Schedule
 import com.samleatherdale.tripwatch.common.icons.TransferWithinAStation
 import com.samleatherdale.tripwatch.common.icons.Walk
@@ -11,19 +12,20 @@ enum class TransportMode(
     val value: Int,
     val niceName: String,
     val color: Color,
+    val drawable: Int,
     val icon: ImageVector? = null,
     val letter: String = niceName.substring(0, 1),
 ) {
-    TRAIN(1, "Train", trainColor),
-    METRO(2, "Metro", metroColor),
-    LIGHT_RAIL(4, "Light Rail", lightRailColor),
-    BUS(5, "Bus", busColor),
-    COACH(7, "Coach", coachColor),
-    FERRY(9, "Ferry", ferryColor),
-    SCHOOL_BUS(11, "School Bus", schoolBusColor),
-    WALK(98, "Walk", Color.DarkGray, Walk),
-    CHANGE(99, "Change", Color.DarkGray, TransferWithinAStation),
-    WAIT(100, "Wait", Color.DarkGray, Schedule);
+    TRAIN(1, "Train", trainColor, R.drawable.train),
+    METRO(2, "Metro", metroColor, R.drawable.metro),
+    LIGHT_RAIL(4, "Light Rail", lightRailColor, R.drawable.lightrail),
+    BUS(5, "Bus", busColor, R.drawable.bus),
+    COACH(7, "Coach", coachColor, R.drawable.coach),
+    FERRY(9, "Ferry", ferryColor, R.drawable.ferry),
+    SCHOOL_BUS(11, "School Bus", schoolBusColor, R.drawable.schoolbus),
+    WALK(98, "Walk", Color.DarkGray, R.drawable.walk, Walk),
+    CHANGE(99, "Change", Color.DarkGray, R.drawable.transfer, TransferWithinAStation),
+    WAIT(100, "Wait", Color.DarkGray, R.drawable.wait, Schedule);
 
     fun isChangeover(): Boolean {
         return this == CHANGE || this == WAIT
