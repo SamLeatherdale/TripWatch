@@ -60,29 +60,16 @@ fun TransportIcon(
 
 @Composable
 fun TransportIcon(mode: TransportMode) {
-    Image(
-        painter = painterResource(id = mode.drawable),
-        contentDescription = mode.niceName,
-        modifier = Modifier.size(18.dp)//.padding(1.dp)
-    )
-}
-
-@Composable
-fun TransportIconRow(
-    modes: List<TransportMode>,
-    alignment: Alignment.Horizontal = Alignment.CenterHorizontally
-) {
-    CenterRow(
-        modifier = Modifier.padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(
-            space = 4.dp,
-            alignment = alignment
+    if (mode.icon != null) {
+        TransportIcon(color = mode.color, text = "", mode = mode)
+    } else {
+        Image(
+            painter = painterResource(id = mode.drawable),
+            contentDescription = mode.niceName,
+            modifier = Modifier.size(18.dp)//.padding(1.dp)
         )
-    ) {
-        modes.forEach {
-            TransportIcon(mode = it)
-        }
     }
+
 }
 
 @Composable
@@ -122,6 +109,24 @@ fun TransportIcon(
                 fontWeight = fontWeight,
                 color = Color.White
             )
+        }
+    }
+}
+
+@Composable
+fun TransportIconRow(
+    modes: List<TransportMode>,
+    alignment: Alignment.Horizontal = Alignment.CenterHorizontally
+) {
+    CenterRow(
+        modifier = Modifier.padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(
+            space = 4.dp,
+            alignment = alignment
+        )
+    ) {
+        modes.forEach {
+            TransportIcon(mode = it)
         }
     }
 }

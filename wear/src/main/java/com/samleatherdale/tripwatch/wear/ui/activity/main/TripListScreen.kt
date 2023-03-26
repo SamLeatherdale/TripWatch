@@ -258,7 +258,7 @@ private fun TripIconStack(legs: List<TripPlannerLeg>) {
     val shouldShowMore = icons.size < legs.size
     icons.forEachIndexed { index, leg ->
         val offsetMultiplier = icons.size - index - 1
-        val offsetSize = -10
+        val offsetSize = -12
         val offsetExtra = if (shouldShowMore && index < icons.lastIndex) -2 else 0
         Row(
             modifier = Modifier.absoluteOffset(x = (offsetMultiplier * offsetSize + offsetExtra).dp)
