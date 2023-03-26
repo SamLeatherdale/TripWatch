@@ -20,10 +20,7 @@ import com.samleatherdale.tripwatch.common.icons.LineStart
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.util.getNameParts
 import com.samleatherdale.tripwatch.wear.ui.activity.settings.iconModifier
-import com.samleatherdale.tripwatch.wear.ui.components.AutoscrollText
-import com.samleatherdale.tripwatch.wear.ui.components.CenterRow
-import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
-import com.samleatherdale.tripwatch.wear.ui.components.TransportIcon
+import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 
 @Composable
@@ -61,18 +58,7 @@ fun StopDetailsScreen(
             }
             if (stop.productClasses.isNotEmpty()) {
                 item {
-                    CenterRow(
-                        modifier = Modifier.padding(vertical = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(
-                            space = 4.dp,
-                            alignment = Alignment.CenterHorizontally
-                        )
-                    ) {
-                        getTransportModes(stop.productClasses).filter { it != TransportMode.SCHOOL_BUS }
-                            .forEach {
-                                TransportIcon(mode = it)
-                            }
-                    }
+                    TransportIconRow(getTransportModes(stop.productClasses).filter { it != TransportMode.SCHOOL_BUS })
                 }
             }
             val location = GenericStopFinderLocation(

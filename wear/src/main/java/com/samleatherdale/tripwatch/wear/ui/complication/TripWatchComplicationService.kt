@@ -1,10 +1,8 @@
 package com.samleatherdale.tripwatch.wear.ui.complication
 
 import android.graphics.drawable.Icon
-import androidx.wear.watchface.complications.data.ComplicationData
-import androidx.wear.watchface.complications.data.NoDataComplicationData
-import androidx.wear.watchface.complications.data.SmallImage
-import androidx.wear.watchface.complications.data.SmallImageType
+import android.util.Log
+import androidx.wear.watchface.complications.data.*
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import androidx.wear.watchface.complications.datasource.SuspendingComplicationDataSourceService
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
@@ -20,6 +18,7 @@ import java.time.Duration
 import java.time.ZonedDateTime
 
 abstract class TripWatchComplicationService : SuspendingComplicationDataSourceService() {
+    protected lateinit var trip: TripPlannerJourney
     protected lateinit var details: JourneyDetails
     protected lateinit var time: ZonedDateTime
     protected var isUpcoming: Boolean = false
@@ -27,7 +26,13 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
     protected var tripTitle: String = "Next trip"
     protected var tripTitleShort: String = "Next"
 
+
     fun getShortTripTitle() = tripTitleShort
+
+    fun getIntent() = ComplicationTapBroadcastReceiver.getLauncherIntent(
+        this,
+        javaClass.name,
+    )
 
     private suspend fun getCurrentTrip(): TripPlannerJourney? {
         val dataStore = App.getInstance().dataStore
@@ -45,10 +50,11 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
     }
 
     private suspend fun getCurrentTripDetails(): JourneyDetails? {
-        val trip = getCurrentTrip()
-        return trip?.let {
+        val tempTrip = getCurrentTrip()
+        return tempTrip?.let {
+            trip = tempTrip
             getJourneyDetails(
-                trip,
+                tempTrip,
                 Preferences().getIsNavigation()
             )
         }
@@ -66,12 +72,80 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
         ).build()
     }
 
+    fun getMissingDataComplication(request: ComplicationRequest): ComplicationData {
+        val placeholderDescription = PlainComplicationText.Builder("No trip data available").build()
+        return when (request.complicationType) {
+            ComplicationType.SMALL_IMAGE -> SmallImageComplicationData.Builder(
+                smallImage = getMissingDataIcon(),
+                contentDescription = placeholderDescription
+            )
+                .setTapAction(getIntent())
+                .build()
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(
+                text = PlainComplicationText.Builder("No trip").build(),
+                contentDescription = placeholderDescription
+            )
+                .setTapAction(getIntent())
+                .setSmallImage(getMissingDataIcon())
+                .build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
+                text = PlainComplicationText.Builder("No trip data loaded").build(),
+                contentDescription = placeholderDescription
+            )
+                .setTapAction(getIntent())
+                .setSmallImage(getMissingDataIcon())
+                .build()
+            ComplicationType.RANGED_VALUE -> RangedValueComplicationData.Builder(
+                min = 0f,
+                value = 0f,
+                max = 100f,
+                contentDescription = placeholderDescription
+            )
+                .setText(PlainComplicationText.Builder("No trip").build())
+                .setTapAction(getIntent())
+                .setSmallImage(getMissingDataIcon())
+                .build()
+            ComplicationType.WEIGHTED_ELEMENTS -> WeightedElementsComplicationData.Builder(
+                elements = listOf(),
+                contentDescription = placeholderDescription
+            )
+                .setText(PlainComplicationText.Builder("No trip").build())
+                .setTapAction(getIntent())
+                .setSmallImage(getMissingDataIcon())
+                .build()
+            else -> NoDataComplicationData()
+        }
+    }
+
+    private fun getMissingDataIcon() = SmallImage.Builder(
+        Icon.createWithResource(
+            App.getInstance(),
+            com.samleatherdale.tripwatch.common.R.drawable.none
+        ),
+        type = SmallImageType.ICON
+    ).build()
+
+    fun getPreviewIcon(): SmallImage = SmallImage.Builder(
+        Icon.createWithResource(
+            App.getInstance(),
+            com.samleatherdale.tripwatch.common.R.drawable.train
+        ),
+        type = SmallImageType.ICON
+    ).build()
+
     override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData? {
-        details = getCurrentTripDetails()
-            ?: return NoDataComplicationData()
+        Log.v(
+            javaClass.simpleName.replace("ComplicationService", ""),
+            "Received complication request"
+        )
+        details = getCurrentTripDetails() ?: return getMissingDataComplication(request)
         time = details.timeEst
         isUpcoming = time.isAfter(ZonedDateTime.now())
         isNow = Duration.between(time, ZonedDateTime.now()).toMinutes() == 0L
         return null
+    }
+
+    companion object {
+        const val ICON_DESCRIPTION = "Icon of next trip segment transportation"
     }
 }

@@ -16,12 +16,12 @@ enum class TransportMode(
     val icon: ImageVector? = null,
     val letter: String = niceName.substring(0, 1),
 ) {
-    TRAIN(1, "Train", trainColor, R.drawable.train),
     METRO(2, "Metro", metroColor, R.drawable.metro),
-    LIGHT_RAIL(4, "Light Rail", lightRailColor, R.drawable.lightrail),
+    TRAIN(1, "Train", trainColor, R.drawable.train),
     BUS(5, "Bus", busColor, R.drawable.bus),
-    COACH(7, "Coach", coachColor, R.drawable.coach),
+    LIGHT_RAIL(4, "Light Rail", lightRailColor, R.drawable.lightrail),
     FERRY(9, "Ferry", ferryColor, R.drawable.ferry),
+    COACH(7, "Coach", coachColor, R.drawable.coach),
     SCHOOL_BUS(11, "School Bus", schoolBusColor, R.drawable.schoolbus),
     WALK(98, "Walk", Color.DarkGray, R.drawable.walk, Walk),
     CHANGE(99, "Change", Color.DarkGray, R.drawable.transfer, TransferWithinAStation),
@@ -80,22 +80,21 @@ fun getTransportMode(transport: TripPlannerTransportation): TransportMode? {
     return null
 }
 
-val sortedModes = listOf(
-    TransportMode.METRO,
-    TransportMode.TRAIN,
-    TransportMode.LIGHT_RAIL,
-    TransportMode.FERRY,
-    TransportMode.BUS,
-    TransportMode.SCHOOL_BUS,
-    TransportMode.COACH,
-)
 
 fun getTransportModes(modes: List<Int>): List<TransportMode> {
-    return sortedModes.filter { modes.contains(it.value) }
+    return TransportMode.values().filter { modes.contains(it.value) }
 }
 
 fun getTransportMode(modes: List<Int>): TransportMode? {
-    return sortedModes.firstOrNull {
+    return listOf(
+        TransportMode.METRO,
+        TransportMode.TRAIN,
+        TransportMode.LIGHT_RAIL,
+        TransportMode.FERRY,
+        TransportMode.BUS,
+        TransportMode.SCHOOL_BUS,
+        TransportMode.COACH,
+    ).firstOrNull {
         modes.contains(it.value)
     }
 }

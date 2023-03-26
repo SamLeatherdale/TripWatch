@@ -47,12 +47,12 @@ import com.samleatherdale.tripwatch.common.data.DefaultAppContainer
 import com.samleatherdale.tripwatch.common.icons.*
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.MessagePayload
+import com.samleatherdale.tripwatch.common.model.TransportMode
+import com.samleatherdale.tripwatch.common.model.getIncludedModes
 import com.samleatherdale.tripwatch.common.util.getPermissionStatus
 import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.R
-import com.samleatherdale.tripwatch.wear.ui.components.AutoscrollText
-import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
-import com.samleatherdale.tripwatch.wear.ui.components.columnStartCentered
+import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.util.Preferences
 import kotlinx.coroutines.async
@@ -371,6 +371,7 @@ private fun LandingScreen(
         autoCentering = AutoCenteringParams(0)
     ) {
         val modifier = Modifier.fillMaxWidth()
+        val route = navController.currentDestination?.route ?: ""
         item(key = "settingsClose") {
             Chip(
                 modifier = modifier,
@@ -393,7 +394,7 @@ private fun LandingScreen(
                 secondaryLabel = {
                     AutoscrollText(
                         text = GenericStopFinderLocation.shortName(model.originStopName),
-                        route = navController.currentDestination?.route ?: ""
+                        route = route
                     )
                 },
                 onClick = itemOrigin.clickHandler,
@@ -414,7 +415,7 @@ private fun LandingScreen(
                 secondaryLabel = {
                     AutoscrollText(
                         text = GenericStopFinderLocation.shortName(model.destinationStopName),
-                        route = navController.currentDestination?.route ?: ""
+                        route = route
                     )
                 },
                 onClick = itemDestination.clickHandler,
@@ -451,6 +452,14 @@ private fun LandingScreen(
                 label = {
                     Text(text = itemModes.name)
                 },
+                secondaryLabel = {
+                    getIncludedModes(model.excludedModes).filterNot { it == TransportMode.SCHOOL_BUS }
+                        .forEach {
+                            TransportIcon(
+                                mode = it
+                            )
+                        }
+                },
                 icon = {
                     Icon(
                         imageVector = Commute,
@@ -467,6 +476,9 @@ private fun LandingScreen(
                 label = {
                     Text(text = itemScheduleTrip.name)
                 },
+                secondaryLabel = if (model.scheduledTrip?.isActive == true) {
+                    { AutoscrollText(route = route, text = model.scheduledTrip!!.print()) }
+                } else null,
                 icon = {
                     Icon(
                         imageVector = Schedule,

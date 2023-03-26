@@ -7,6 +7,11 @@ import androidx.wear.watchface.complications.datasource.ComplicationRequest
 class RelativeDepartureTimeComplicationService : TripWatchComplicationService() {
     override fun getPreviewData(type: ComplicationType): ComplicationData {
         return when (type) {
+            ComplicationType.SMALL_IMAGE -> SmallImageComplicationData.Builder(
+                getPreviewIcon(),
+                contentDescription = PlainComplicationText.Builder(ICON_DESCRIPTION).build()
+            )
+                .build()
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(
                 text = PlainComplicationText.Builder("5m")
                     .build(),
@@ -33,7 +38,6 @@ class RelativeDepartureTimeComplicationService : TripWatchComplicationService() 
         if (result != null) {
             return result
         }
-        Log.v(TAG, "Received complication request")
         val builder = if (isUpcoming) {
             TimeDifferenceComplicationText.Builder(
                 style,
@@ -46,20 +50,19 @@ class RelativeDepartureTimeComplicationService : TripWatchComplicationService() 
             )
         }
 
-        val intent = ComplicationTapBroadcastReceiver.getLauncherIntent(
-            this,
-            javaClass.name,
-            request.complicationInstanceId
-        )
-
         return when (request.complicationType) {
+            ComplicationType.SMALL_IMAGE -> SmallImageComplicationData.Builder(
+                getIcon(),
+                contentDescription = PlainComplicationText.Builder(ICON_DESCRIPTION).build()
+            )
+                .setTapAction(getIntent())
+                .build()
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(
                 text = builder.build(),
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION)
                     .build()
             )
-                .setTapAction(intent)
-                .setTitle(PlainComplicationText.Builder(getShortTripTitle()).build())
+                .setTapAction(getIntent())
                 .setSmallImage(getIcon())
                 .build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
@@ -68,8 +71,7 @@ class RelativeDepartureTimeComplicationService : TripWatchComplicationService() 
                     .build(),
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION).build()
             )
-                .setTapAction(intent)
-                .setTitle(PlainComplicationText.Builder(tripTitle).build())
+                .setTapAction(getIntent())
                 .setSmallImage(getIcon())
                 .build()
             else -> {

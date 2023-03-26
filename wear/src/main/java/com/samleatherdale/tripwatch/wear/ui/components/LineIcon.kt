@@ -68,6 +68,24 @@ fun TransportIcon(mode: TransportMode) {
 }
 
 @Composable
+fun TransportIconRow(
+    modes: List<TransportMode>,
+    alignment: Alignment.Horizontal = Alignment.CenterHorizontally
+) {
+    CenterRow(
+        modifier = Modifier.padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(
+            space = 4.dp,
+            alignment = alignment
+        )
+    ) {
+        modes.forEach {
+            TransportIcon(mode = it)
+        }
+    }
+}
+
+@Composable
 fun TransportIcon(
     color: Color,
     text: String,

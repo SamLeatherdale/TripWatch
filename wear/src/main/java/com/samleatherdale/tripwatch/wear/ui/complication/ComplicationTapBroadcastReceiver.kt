@@ -71,7 +71,6 @@ class ComplicationTapBroadcastReceiver : BroadcastReceiver() {
         fun getLauncherIntent(
             context: Context,
             dataSource: String,
-            complicationId: Int
         ): PendingIntent {
             val intent = Intent(context, MainActivity::class.java)
 
@@ -111,7 +110,8 @@ class ComplicationTapBroadcastReceiver : BroadcastReceiver() {
         fun updateAll() {
             val complications = listOf(
                 AbsoluteDepartureTimeComplicationService::class.java,
-                RelativeDepartureTimeComplicationService::class.java
+                RelativeDepartureTimeComplicationService::class.java,
+                TripProgressComplicationService::class.java
             )
             complications.forEach {
                 val updateRequester =

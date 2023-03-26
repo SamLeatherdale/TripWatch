@@ -1,0 +1,152 @@
+package com.samleatherdale.tripwatch.wear.ui.complication
+
+import android.util.Log
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.wear.watchface.complications.data.*
+import androidx.wear.watchface.complications.datasource.ComplicationRequest
+import com.samleatherdale.tripwatch.common.model.TransportMode
+import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
+import com.samleatherdale.tripwatch.wear.util.Preferences
+import java.time.Duration
+import java.time.ZonedDateTime
+
+class TripProgressComplicationService : TripWatchComplicationService() {
+    override fun getPreviewData(type: ComplicationType): ComplicationData {
+        return when (type) {
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(
+                text = PlainComplicationText.Builder("25m")
+                    .build(),
+                contentDescription = PlainComplicationText.Builder(DESCRIPTION)
+                    .build()
+            ).build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
+                text = PlainComplicationText.Builder("25m / 45m elapsed")
+                    .build(),
+                contentDescription = PlainComplicationText.Builder(DESCRIPTION)
+                    .build()
+            ).build()
+            ComplicationType.RANGED_VALUE -> RangedValueComplicationData.Builder(
+                min = 0f,
+                value = 25f,
+                max = 45f,
+                contentDescription = PlainComplicationText.Builder(DESCRIPTION)
+                    .build()
+            )
+                .setText(PlainComplicationText.Builder("25m").build())
+                .build()
+            ComplicationType.WEIGHTED_ELEMENTS -> WeightedElementsComplicationData.Builder(
+                elements = listOf(
+                    TransportMode.TRAIN,
+                    TransportMode.BUS,
+                    TransportMode.LIGHT_RAIL
+                ).map {
+                    WeightedElementsComplicationData.Element(
+                        weight = 1 / 3f,
+                        color = it.color.toArgb()
+                    )
+                },
+                contentDescription = PlainComplicationText.Builder(DESCRIPTION)
+                    .build()
+            )
+                .setText(PlainComplicationText.Builder("25m").build())
+                .build()
+            else -> {
+                if (Log.isLoggable(TAG, Log.WARN)) {
+                    Log.w(TAG, "Unexpected preview complication type $type")
+                }
+                NoDataComplicationData()
+            }
+        }
+    }
+
+    override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData? {
+        val result = super.onComplicationRequest(request)
+        if (result != null) {
+            return result
+        }
+        if (!Preferences().getIsNavigation()) {
+            return getMissingDataComplication(request)
+        }
+
+        val start = trip.getDepartureEst()
+        val end = trip.getArrivalEst()
+        val minsTotal = Duration.between(start, end).toMinutes().toFloat()
+        val minsElapsed =
+            Duration.between(start, ZonedDateTime.now()).toMinutes().toFloat()
+                .coerceAtLeast(0f)
+                .coerceAtMost(minsTotal)
+        val totalLength = getRelativeTimeString(start, end)
+
+        val tripElapsedText = TimeDifferenceComplicationText.Builder(
+            style,
+            countUpTimeReference = CountUpTimeReference(start.toInstant())
+        ).setDisplayAsNow(false)
+        val tripRemainText = TimeDifferenceComplicationText.Builder(
+            style,
+            countDownTimeReference = CountDownTimeReference(end.toInstant())
+        ).setDisplayAsNow(false)
+
+        return when (request.complicationType) {
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(
+                text = tripRemainText.build(),
+                contentDescription = PlainComplicationText.Builder(DESCRIPTION)
+                    .build()
+            )
+                .setTapAction(getIntent())
+                .setSmallImage(getIcon())
+                .build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
+                text = tripElapsedText
+                    .setText("^1 / $totalLength")
+                    .build(),
+                contentDescription = PlainComplicationText.Builder(DESCRIPTION).build()
+            )
+                .setTapAction(getIntent())
+                .setSmallImage(getIcon())
+                .build()
+            ComplicationType.RANGED_VALUE -> RangedValueComplicationData.Builder(
+                min = 0f,
+                value = minsElapsed,
+                max = minsTotal,
+                contentDescription = PlainComplicationText.Builder(DESCRIPTION)
+                    .build()
+            )
+                .setText(tripRemainText.build())
+                .setTapAction(getIntent())
+                .setSmallImage(getIcon())
+                .build()
+            ComplicationType.WEIGHTED_ELEMENTS -> WeightedElementsComplicationData.Builder(
+                elements = trip.legs.map { leg ->
+                    val legLength =
+                        Duration.between(leg.getDepartureEst(), leg.getArrivalEst()).toMinutes()
+                            .toFloat()
+                    val fraction = legLength / minsTotal
+                    val color = leg.transportation.getTransportMode()?.color ?: Color.Unspecified
+                    WeightedElementsComplicationData.Element(
+                        fraction,
+                        color.toArgb()
+                    )
+                },
+                contentDescription = PlainComplicationText.Builder(DESCRIPTION).build()
+            )
+                .setText(tripRemainText.build())
+                .setTapAction(getIntent())
+                .setSmallImage(getIcon())
+                .build()
+            else -> {
+                if (Log.isLoggable(TAG, Log.WARN)) {
+                    Log.w(TAG, "Unexpected complication type ${request.complicationType}")
+                }
+                null
+            }
+        }
+    }
+
+    companion object {
+        private val style: TimeDifferenceStyle = TimeDifferenceStyle.SHORT_DUAL_UNIT
+        private const val TAG = "ProgressComplication"
+        private const val DESCRIPTION =
+            "Progress of journey from start to finish."
+    }
+}

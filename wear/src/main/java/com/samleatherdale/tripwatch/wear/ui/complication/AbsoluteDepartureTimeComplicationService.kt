@@ -12,16 +12,25 @@ class AbsoluteDepartureTimeComplicationService : TripWatchComplicationService() 
     override fun getPreviewData(type: ComplicationType): ComplicationData {
         val time = formatComplicationTime(LocalTime.of(10, 6))
         return when (type) {
+            ComplicationType.SMALL_IMAGE -> SmallImageComplicationData.Builder(
+                getPreviewIcon(),
+                contentDescription = PlainComplicationText.Builder(ICON_DESCRIPTION).build()
+            )
+                .build()
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(
                 text = PlainComplicationText.Builder(time).build(),
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION)
                     .build()
-            ).build()
+            )
+                .setSmallImage(getPreviewIcon())
+                .build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
                 text = PlainComplicationText.Builder("departing at $time").build(),
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION)
                     .build()
-            ).build()
+            )
+                .setSmallImage(getPreviewIcon())
+                .build()
             else -> {
                 if (Log.isLoggable(TAG, Log.WARN)) {
                     Log.w(TAG, "Unexpected preview complication type $type")
@@ -36,15 +45,14 @@ class AbsoluteDepartureTimeComplicationService : TripWatchComplicationService() 
         if (result != null) {
             return result
         }
-        Log.v(TAG, "Received complication request")
-
-        val intent = ComplicationTapBroadcastReceiver.getLauncherIntent(
-            this,
-            javaClass.name,
-            request.complicationInstanceId
-        )
 
         return when (request.complicationType) {
+            ComplicationType.SMALL_IMAGE -> SmallImageComplicationData.Builder(
+                getIcon(),
+                contentDescription = PlainComplicationText.Builder(ICON_DESCRIPTION).build()
+            )
+                .setTapAction(getIntent())
+                .build()
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(
                 text = PlainComplicationText.Builder(
                     formatComplicationTime(time)
@@ -52,8 +60,7 @@ class AbsoluteDepartureTimeComplicationService : TripWatchComplicationService() 
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION)
                     .build()
             )
-                .setTapAction(intent)
-                .setTitle(PlainComplicationText.Builder(getShortTripTitle()).build())
+                .setTapAction(getIntent())
                 .setSmallImage(getIcon())
                 .build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
@@ -62,8 +69,7 @@ class AbsoluteDepartureTimeComplicationService : TripWatchComplicationService() 
                 ).build(),
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION).build()
             )
-                .setTapAction(intent)
-                .setTitle(PlainComplicationText.Builder(tripTitle).build())
+                .setTapAction(getIntent())
                 .setSmallImage(getIcon())
                 .build()
             else -> {
