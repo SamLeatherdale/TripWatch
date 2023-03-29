@@ -3,25 +3,21 @@ package com.samleatherdale.tripwatch.wear.ui.complication
 import android.util.Log
 import androidx.wear.watchface.complications.data.*
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
+import com.samleatherdale.tripwatch.common.util.formatUserTime
+import com.samleatherdale.tripwatch.wear.App
 import java.time.LocalTime
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.time.temporal.Temporal
 
 class AbsoluteDepartureTimeComplicationService : TripWatchComplicationService() {
     override fun getPreviewData(type: ComplicationType): ComplicationData {
         val time = formatComplicationTime(LocalTime.of(10, 6))
         return when (type) {
-            ComplicationType.SMALL_IMAGE -> SmallImageComplicationData.Builder(
-                getPreviewIcon(),
-                contentDescription = PlainComplicationText.Builder(ICON_DESCRIPTION).build()
-            )
-                .build()
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(
                 text = PlainComplicationText.Builder(time).build(),
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION)
                     .build()
             )
+                .setTitle(PlainComplicationText.Builder("Depart").build())
                 .setSmallImage(getPreviewIcon())
                 .build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
@@ -29,6 +25,7 @@ class AbsoluteDepartureTimeComplicationService : TripWatchComplicationService() 
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION)
                     .build()
             )
+                .setTitle(PlainComplicationText.Builder("Next").build())
                 .setSmallImage(getPreviewIcon())
                 .build()
             else -> {
@@ -47,12 +44,6 @@ class AbsoluteDepartureTimeComplicationService : TripWatchComplicationService() 
         }
 
         return when (request.complicationType) {
-            ComplicationType.SMALL_IMAGE -> SmallImageComplicationData.Builder(
-                getIcon(),
-                contentDescription = PlainComplicationText.Builder(ICON_DESCRIPTION).build()
-            )
-                .setTapAction(getIntent())
-                .build()
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(
                 text = PlainComplicationText.Builder(
                     formatComplicationTime(time)
@@ -61,15 +52,17 @@ class AbsoluteDepartureTimeComplicationService : TripWatchComplicationService() 
                     .build()
             )
                 .setTapAction(getIntent())
+                .setTitle(PlainComplicationText.Builder(details.verb).build())
                 .setSmallImage(getIcon())
                 .build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
                 text = PlainComplicationText.Builder(
-                    "${details.verb} at ${formatComplicationTime(details.timeEst)}"
+                    "${details.verb}: ${formatComplicationTime(details.timeEst)}"
                 ).build(),
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION).build()
             )
                 .setTapAction(getIntent())
+                .setTitle(PlainComplicationText.Builder(tripTitleShort).build())
                 .setSmallImage(getIcon())
                 .build()
             else -> {
@@ -87,7 +80,7 @@ class AbsoluteDepartureTimeComplicationService : TripWatchComplicationService() 
             "Absolute departure time of upcoming or selected service."
 
         fun formatComplicationTime(time: Temporal): String {
-            return DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).format(time)
+            return formatUserTime(App.getInstance(), time)
         }
     }
 }

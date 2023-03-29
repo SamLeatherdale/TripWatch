@@ -23,7 +23,6 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
     protected lateinit var time: ZonedDateTime
     protected var isUpcoming: Boolean = false
     protected var isNow: Boolean = false
-    protected var tripTitle: String = "Next trip"
     protected var tripTitleShort: String = "Next"
 
 
@@ -40,7 +39,6 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
         if (selectedTrip != null) {
             val isNavigation = Preferences().getIsNavigation()
             if (isNavigation || selectedTrip.isDepartureInFuture()) {
-                tripTitle = if (isNavigation) "Navigating trip" else "Watching trip"
                 tripTitleShort = if (isNavigation) "Nav" else "Watched"
                 return selectedTrip
             }
@@ -72,8 +70,11 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
         ).build()
     }
 
-    fun getMissingDataComplication(request: ComplicationRequest): ComplicationData {
-        val placeholderDescription = PlainComplicationText.Builder("No trip data available").build()
+    fun getMissingDataComplication(
+        request: ComplicationRequest,
+        message: String = "No data"
+    ): ComplicationData {
+        val placeholderDescription = PlainComplicationText.Builder(message).build()
         return when (request.complicationType) {
             ComplicationType.SMALL_IMAGE -> SmallImageComplicationData.Builder(
                 smallImage = getMissingDataIcon(),
@@ -82,14 +83,14 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
                 .setTapAction(getIntent())
                 .build()
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(
-                text = PlainComplicationText.Builder("No trip").build(),
+                text = PlainComplicationText.Builder(message).build(),
                 contentDescription = placeholderDescription
             )
                 .setTapAction(getIntent())
                 .setSmallImage(getMissingDataIcon())
                 .build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
-                text = PlainComplicationText.Builder("No trip data loaded").build(),
+                text = PlainComplicationText.Builder(message).build(),
                 contentDescription = placeholderDescription
             )
                 .setTapAction(getIntent())
@@ -101,7 +102,7 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
                 max = 100f,
                 contentDescription = placeholderDescription
             )
-                .setText(PlainComplicationText.Builder("No trip").build())
+                .setText(PlainComplicationText.Builder(message).build())
                 .setTapAction(getIntent())
                 .setSmallImage(getMissingDataIcon())
                 .build()
@@ -109,7 +110,7 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
                 elements = listOf(),
                 contentDescription = placeholderDescription
             )
-                .setText(PlainComplicationText.Builder("No trip").build())
+                .setText(PlainComplicationText.Builder(message).build())
                 .setTapAction(getIntent())
                 .setSmallImage(getMissingDataIcon())
                 .build()

@@ -185,7 +185,7 @@ fun getJourneyDetails(journey: TripPlannerJourney, isNavigation: Boolean): Journ
     var timePlan = journey.getDeparturePlanned()
 
     var tripDurationStart = journey.getDepartureEst()
-    var verb = "departing"
+    var verb = "depart"
 
     // If navigation is on, use turn by turn navigation mode
     if (isNavigation) {
@@ -222,7 +222,7 @@ fun getJourneyDetails(journey: TripPlannerJourney, isNavigation: Boolean): Journ
             onFinalLeg = true
             timeEst = parseApiDateTime(nextLeg.destination.arrivalTimeEstimated)
             timePlan = parseApiDateTime(nextLeg.destination.arrivalTimePlanned)
-            verb = if (timeEst.isAfter(ZonedDateTime.now())) "arriving" else "arrived"
+            verb = if (timeEst.isAfter(ZonedDateTime.now())) "arrive" else "arrived"
         }
     }
 

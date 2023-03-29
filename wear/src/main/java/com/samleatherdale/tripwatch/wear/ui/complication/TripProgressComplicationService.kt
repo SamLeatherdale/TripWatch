@@ -66,7 +66,7 @@ class TripProgressComplicationService : TripWatchComplicationService() {
             return result
         }
         if (!Preferences().getIsNavigation()) {
-            return getMissingDataComplication(request)
+            return getMissingDataComplication(request, "No trip")
         }
 
         val start = trip.getDepartureEst()
@@ -76,7 +76,7 @@ class TripProgressComplicationService : TripWatchComplicationService() {
             Duration.between(start, ZonedDateTime.now()).toMinutes().toFloat()
                 .coerceAtLeast(0f)
                 .coerceAtMost(minsTotal)
-        val totalLength = getRelativeTimeString(start, end)
+        val totalLength = getRelativeTimeString(compare = start, now = end, affix = false)
 
         val tripElapsedText = TimeDifferenceComplicationText.Builder(
             style,

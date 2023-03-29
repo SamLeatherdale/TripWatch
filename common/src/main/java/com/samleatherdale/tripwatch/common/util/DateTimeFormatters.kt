@@ -92,8 +92,11 @@ val dateTimeFormatter12HoursOnly: DateTimeFormatter = DateTimeFormatter.ofPatter
     TimeFormat12HoursOnly
 )
 
-fun formatTimeShort(context: Context) =
+fun getUserTimeFormat(context: Context) =
     if (is24HourFormat(context)) TimeFormat24Hours else TimeFormat12Hours
+
+fun formatUserTime(context: Context, time: Temporal) =
+    DateTimeFormatter.ofPattern(getUserTimeFormat(context)).format(time)
 
 fun parseApiDateTime(time: String): ZonedDateTime =
     ZonedDateTime.parse(time)

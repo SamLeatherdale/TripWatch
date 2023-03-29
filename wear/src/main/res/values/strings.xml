@@ -10,5 +10,7 @@
     <string name="label_schedule_trip">Schedule trip</string>
     <string name="complication_departure_time_absolute">Trip depart (absolute)</string>
     <string name="complication_departure_time_relative">Trip depart (relative)</string>
+    <string name="complication_transport_type">Transport type</string>
+    <string name="complication_platform">Trip platform</string>
     <string name="complication_trip_progress">Trip progress</string>
 </resources>

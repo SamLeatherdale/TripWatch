@@ -7,23 +7,24 @@ import androidx.wear.watchface.complications.datasource.ComplicationRequest
 class RelativeDepartureTimeComplicationService : TripWatchComplicationService() {
     override fun getPreviewData(type: ComplicationType): ComplicationData {
         return when (type) {
-            ComplicationType.SMALL_IMAGE -> SmallImageComplicationData.Builder(
-                getPreviewIcon(),
-                contentDescription = PlainComplicationText.Builder(ICON_DESCRIPTION).build()
-            )
-                .build()
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(
                 text = PlainComplicationText.Builder("5m")
                     .build(),
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION)
                     .build()
-            ).build()
+            )
+                .setTitle(PlainComplicationText.Builder("Depart").build())
+                .setSmallImage(getPreviewIcon())
+                .build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
                 text = PlainComplicationText.Builder("departing: 5m")
                     .build(),
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION)
                     .build()
-            ).build()
+            )
+                .setTitle(PlainComplicationText.Builder("Next").build())
+                .setSmallImage(getPreviewIcon())
+                .build()
             else -> {
                 if (Log.isLoggable(TAG, Log.WARN)) {
                     Log.w(TAG, "Unexpected preview complication type $type")
@@ -51,18 +52,13 @@ class RelativeDepartureTimeComplicationService : TripWatchComplicationService() 
         }
 
         return when (request.complicationType) {
-            ComplicationType.SMALL_IMAGE -> SmallImageComplicationData.Builder(
-                getIcon(),
-                contentDescription = PlainComplicationText.Builder(ICON_DESCRIPTION).build()
-            )
-                .setTapAction(getIntent())
-                .build()
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(
                 text = builder.build(),
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION)
                     .build()
             )
                 .setTapAction(getIntent())
+                .setTitle(PlainComplicationText.Builder(details.verb).build())
                 .setSmallImage(getIcon())
                 .build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
@@ -72,6 +68,7 @@ class RelativeDepartureTimeComplicationService : TripWatchComplicationService() 
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION).build()
             )
                 .setTapAction(getIntent())
+                .setTitle(PlainComplicationText.Builder(tripTitleShort).build())
                 .setSmallImage(getIcon())
                 .build()
             else -> {
