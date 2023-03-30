@@ -44,7 +44,7 @@ private val allIcons = listOf(
     Timelapse,
     Timer,
     Train,
-    TransferWithinAStation,
+    Transfer,
     TripTime,
     Walk,
     Watch,

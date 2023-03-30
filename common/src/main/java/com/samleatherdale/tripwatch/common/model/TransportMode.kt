@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.samleatherdale.tripwatch.common.R
 import com.samleatherdale.tripwatch.common.icons.Schedule
-import com.samleatherdale.tripwatch.common.icons.TransferWithinAStation
+import com.samleatherdale.tripwatch.common.icons.Transfer
 import com.samleatherdale.tripwatch.common.icons.Walk
 import com.samleatherdale.tripwatch.common.theme.*
 
@@ -13,19 +13,27 @@ enum class TransportMode(
     val niceName: String,
     val color: Color,
     val drawable: Int,
+    val drawableAmbient: Int,
     val icon: ImageVector? = null,
     val letter: String = niceName.substring(0, 1),
 ) {
-    METRO(2, "Metro", metroColor, R.drawable.metro),
-    TRAIN(1, "Train", trainColor, R.drawable.train),
-    BUS(5, "Bus", busColor, R.drawable.bus),
-    LIGHT_RAIL(4, "Light Rail", lightRailColor, R.drawable.lightrail),
-    FERRY(9, "Ferry", ferryColor, R.drawable.ferry),
-    COACH(7, "Coach", coachColor, R.drawable.coach),
-    SCHOOL_BUS(11, "School Bus", schoolBusColor, R.drawable.schoolbus),
-    WALK(98, "Walk", Color.DarkGray, R.drawable.walk, Walk),
-    CHANGE(99, "Change", Color.DarkGray, R.drawable.transfer, TransferWithinAStation),
-    WAIT(100, "Wait", Color.DarkGray, R.drawable.wait, Schedule);
+    METRO(2, "Metro", metroColor, R.drawable.metro, R.drawable.ambient_metro),
+    TRAIN(1, "Train", trainColor, R.drawable.train, R.drawable.ambient_train),
+    BUS(5, "Bus", busColor, R.drawable.bus, R.drawable.ambient_bus),
+    LIGHT_RAIL(4, "Light Rail", lightRailColor, R.drawable.lightrail, R.drawable.ambient_lightrail),
+    FERRY(9, "Ferry", ferryColor, R.drawable.ferry, R.drawable.ambient_ferry),
+    COACH(7, "Coach", coachColor, R.drawable.coach, R.drawable.ambient_coach),
+    SCHOOL_BUS(11, "School Bus", schoolBusColor, R.drawable.schoolbus, R.drawable.ambient_bus),
+    WALK(98, "Walk", Color.DarkGray, R.drawable.walk, R.drawable.ambient_walk, Walk),
+    CHANGE(
+        99,
+        "Change",
+        Color.DarkGray,
+        R.drawable.transfer,
+        R.drawable.ambient_transfer,
+        Transfer
+    ),
+    WAIT(100, "Wait", Color.DarkGray, R.drawable.wait, R.drawable.wait, Schedule);
 
     fun isChangeover(): Boolean {
         return this == CHANGE || this == WAIT

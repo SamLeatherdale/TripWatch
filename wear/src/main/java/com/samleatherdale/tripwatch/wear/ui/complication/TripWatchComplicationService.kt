@@ -5,11 +5,12 @@ import android.util.Log
 import androidx.wear.watchface.complications.data.*
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import androidx.wear.watchface.complications.datasource.SuspendingComplicationDataSourceService
+import com.samleatherdale.tripwatch.common.R
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
-import com.samleatherdale.tripwatch.common.model.getTransportMode
 import com.samleatherdale.tripwatch.wear.App
 import com.samleatherdale.tripwatch.wear.ui.activity.main.JourneyDetails
 import com.samleatherdale.tripwatch.wear.ui.activity.main.getJourneyDetails
+import com.samleatherdale.tripwatch.wear.ui.complication.helper.ComplicationTapBroadcastReceiver
 import com.samleatherdale.tripwatch.wear.util.Preferences
 import com.samleatherdale.tripwatch.wear.util.dataStore
 import com.samleatherdale.tripwatch.wear.util.getCachedTrips
@@ -23,15 +24,15 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
     protected lateinit var time: ZonedDateTime
     protected var isUpcoming: Boolean = false
     protected var isNow: Boolean = false
+    protected var tripTitle: String = "Next trip"
     protected var tripTitleShort: String = "Next"
 
 
-    fun getShortTripTitle() = tripTitleShort
+    fun getTripTransportType() = details.fromInfo.transport?.getTransportMode()?.niceName
+    fun getLongTripTitle() = getTripTransportType() ?: tripTitle
+    fun getShortTripTitle() = getTripTransportType() ?: tripTitleShort
 
-    fun getIntent() = ComplicationTapBroadcastReceiver.getLauncherIntent(
-        this,
-        javaClass.name,
-    )
+    fun getIntent() = ComplicationTapBroadcastReceiver.getLauncherIntent(this)
 
     private suspend fun getCurrentTrip(): TripPlannerJourney? {
         val dataStore = App.getInstance().dataStore
@@ -39,7 +40,8 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
         if (selectedTrip != null) {
             val isNavigation = Preferences().getIsNavigation()
             if (isNavigation || selectedTrip.isDepartureInFuture()) {
-                tripTitleShort = if (isNavigation) "Nav" else "Watched"
+                tripTitle = if (isNavigation) "Navigating trip" else "Watched trip"
+                tripTitleShort = if (isNavigation) "Nav" else "Watch"
                 return selectedTrip
             }
         }
@@ -59,16 +61,51 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
     }
 
     fun getIcon(): SmallImage {
-        val mode = details.fromInfo.transport
-        val drawable = mode?.let { getTransportMode(it)?.drawable }
-        return if (drawable == null) SmallImage.PLACEHOLDER else SmallImage.Builder(
+        val mode = details.fromInfo.transport?.getTransportMode()
+        return if (mode == null) SmallImage.PLACEHOLDER else SmallImage.Builder(
             Icon.createWithResource(
                 App.getInstance(),
-                drawable
+                mode.drawable
             ),
             type = SmallImageType.ICON
-        ).build()
+        )
+            .setAmbientImage(Icon.createWithResource(App.getInstance(), mode.drawableAmbient))
+            .build()
     }
+
+    fun getMonoIcon(): MonochromaticImage {
+        val mode = details.fromInfo.transport?.getTransportMode()
+        return if (mode == null) MonochromaticImage.PLACEHOLDER else MonochromaticImage.Builder(
+            Icon.createWithResource(
+                App.getInstance(),
+                mode.drawableAmbient
+            ),
+        )
+            .build()
+    }
+
+    fun getPreviewIcon(): SmallImage = SmallImage.Builder(
+        Icon.createWithResource(App.getInstance(), R.drawable.train),
+        type = SmallImageType.ICON
+    )
+        .setAmbientImage(Icon.createWithResource(App.getInstance(), R.drawable.ambient_train))
+        .build()
+
+    fun getMonoPreviewIcon(): MonochromaticImage = MonochromaticImage.Builder(
+        Icon.createWithResource(
+            App.getInstance(),
+            R.drawable.ambient_train
+        )
+    )
+        .build()
+
+    private fun getMissingDataIcon() = SmallImage.Builder(
+        Icon.createWithResource(
+            App.getInstance(),
+            R.drawable.none
+        ),
+        type = SmallImageType.ICON
+    ).build()
 
     fun getMissingDataComplication(
         request: ComplicationRequest,
@@ -118,21 +155,7 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
         }
     }
 
-    private fun getMissingDataIcon() = SmallImage.Builder(
-        Icon.createWithResource(
-            App.getInstance(),
-            com.samleatherdale.tripwatch.common.R.drawable.none
-        ),
-        type = SmallImageType.ICON
-    ).build()
-
-    fun getPreviewIcon(): SmallImage = SmallImage.Builder(
-        Icon.createWithResource(
-            App.getInstance(),
-            com.samleatherdale.tripwatch.common.R.drawable.train
-        ),
-        type = SmallImageType.ICON
-    ).build()
+    abstract suspend fun getComplicationData(request: ComplicationRequest): ComplicationData?
 
     override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData? {
         Log.v(
@@ -143,7 +166,7 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
         time = details.timeEst
         isUpcoming = time.isAfter(ZonedDateTime.now())
         isNow = Duration.between(time, ZonedDateTime.now()).toMinutes() == 0L
-        return null
+        return getComplicationData(request)
     }
 
     companion object {

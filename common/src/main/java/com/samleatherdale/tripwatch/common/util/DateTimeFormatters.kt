@@ -85,11 +85,10 @@ fun getRelativeHours(
 }
 
 const val TimeFormat24Hours = "HH:mm"
-const val TimeFormat12Hours = "hh:mma"
-const val TimeFormat12HoursOnly = "hh:mm"
+const val TimeFormat12Hours = "hh:mm"
 
 val dateTimeFormatter12HoursOnly: DateTimeFormatter = DateTimeFormatter.ofPattern(
-    TimeFormat12HoursOnly
+    TimeFormat12Hours
 )
 
 fun getUserTimeFormat(context: Context) =

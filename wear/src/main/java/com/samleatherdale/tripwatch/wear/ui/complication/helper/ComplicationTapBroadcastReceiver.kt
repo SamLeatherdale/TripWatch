@@ -1,4 +1,4 @@
-package com.samleatherdale.tripwatch.wear.ui.complication
+package com.samleatherdale.tripwatch.wear.ui.complication.helper
 
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -10,6 +10,7 @@ import android.util.Log
 import androidx.wear.watchface.complications.datasource.ComplicationDataSourceUpdateRequester
 import com.samleatherdale.tripwatch.wear.App
 import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivity
+import com.samleatherdale.tripwatch.wear.ui.complication.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -23,7 +24,6 @@ class ComplicationTapBroadcastReceiver : BroadcastReceiver() {
         // Retrieve complication values from Intent's extras.
         val extras = intent.extras ?: return
         val dataSource = extras.getString(EXTRA_DATA_SOURCE_COMPONENT) ?: return
-        val complicationId = extras.getInt(EXTRA_COMPLICATION_ID)
 
         // Required when using async code in onReceive().
         val result = goAsync()
@@ -70,7 +70,6 @@ class ComplicationTapBroadcastReceiver : BroadcastReceiver() {
 
         fun getLauncherIntent(
             context: Context,
-            dataSource: String,
         ): PendingIntent {
             val intent = Intent(context, MainActivity::class.java)
 
@@ -110,7 +109,9 @@ class ComplicationTapBroadcastReceiver : BroadcastReceiver() {
         fun updateAll() {
             val complications = listOf(
                 AbsoluteDepartureTimeComplicationService::class.java,
+                PlatformComplicationService::class.java,
                 RelativeDepartureTimeComplicationService::class.java,
+                TransportTypeComplicationService::class.java,
                 TripProgressComplicationService::class.java
             )
             complications.forEach {

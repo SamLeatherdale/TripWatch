@@ -15,6 +15,7 @@ class RelativeDepartureTimeComplicationService : TripWatchComplicationService() 
             )
                 .setTitle(PlainComplicationText.Builder("Depart").build())
                 .setSmallImage(getPreviewIcon())
+                .setMonochromaticImage(getMonoPreviewIcon())
                 .build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
                 text = PlainComplicationText.Builder("departing: 5m")
@@ -24,6 +25,7 @@ class RelativeDepartureTimeComplicationService : TripWatchComplicationService() 
             )
                 .setTitle(PlainComplicationText.Builder("Next").build())
                 .setSmallImage(getPreviewIcon())
+                .setMonochromaticImage(getMonoPreviewIcon())
                 .build()
             else -> {
                 if (Log.isLoggable(TAG, Log.WARN)) {
@@ -34,11 +36,7 @@ class RelativeDepartureTimeComplicationService : TripWatchComplicationService() 
         }
     }
 
-    override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData? {
-        val result = super.onComplicationRequest(request)
-        if (result != null) {
-            return result
-        }
+    override suspend fun getComplicationData(request: ComplicationRequest): ComplicationData? {
         val builder = if (isUpcoming) {
             TimeDifferenceComplicationText.Builder(
                 style,
@@ -60,6 +58,7 @@ class RelativeDepartureTimeComplicationService : TripWatchComplicationService() 
                 .setTapAction(getIntent())
                 .setTitle(PlainComplicationText.Builder(details.verb).build())
                 .setSmallImage(getIcon())
+                .setMonochromaticImage(getMonoIcon())
                 .build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
                 text = builder
@@ -68,8 +67,9 @@ class RelativeDepartureTimeComplicationService : TripWatchComplicationService() 
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION).build()
             )
                 .setTapAction(getIntent())
-                .setTitle(PlainComplicationText.Builder(tripTitleShort).build())
+                .setTitle(PlainComplicationText.Builder(getLongTripTitle()).build())
                 .setSmallImage(getIcon())
+                .setMonochromaticImage(getMonoIcon())
                 .build()
             else -> {
                 if (Log.isLoggable(TAG, Log.WARN)) {

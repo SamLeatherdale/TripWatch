@@ -23,11 +23,6 @@
         <uses-library
             android:name="com.google.android.wearable"
             android:required="true" />
-
-        <!--
-               Set to true if your app is Standalone, that is, it does not require the handheld
-               app to run.
-        -->
         <meta-data
             android:name="com.google.android.wearable.standalone"
             android:value="true" />
@@ -36,7 +31,7 @@
             android:name=".ui.activity.settings.SettingsActivity"
             android:exported="false"
             android:label="@string/title_activity_settings"
-            android:theme="@android:style/Theme.DeviceDefault"></activity>
+            android:theme="@android:style/Theme.DeviceDefault" />
         <activity
             android:name=".ui.activity.main.MainActivity"
             android:exported="true"
@@ -66,7 +61,7 @@
         <service
             android:name=".ui.complication.AbsoluteDepartureTimeComplicationService"
             android:exported="true"
-            android:icon="@drawable/ic_launcher_foreground"
+            android:icon="@drawable/tripwatch"
             android:label="@string/complication_departure_time_absolute"
             android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
@@ -83,7 +78,7 @@
         <service
             android:name=".ui.complication.PlatformComplicationService"
             android:exported="true"
-            android:icon="@drawable/ic_launcher_foreground"
+            android:icon="@drawable/tripwatch"
             android:label="@string/complication_platform"
             android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
@@ -100,7 +95,7 @@
         <service
             android:name=".ui.complication.RelativeDepartureTimeComplicationService"
             android:exported="true"
-            android:icon="@drawable/ic_launcher_foreground"
+            android:icon="@drawable/tripwatch"
             android:label="@string/complication_departure_time_relative"
             android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
@@ -117,7 +112,7 @@
         <service
             android:name=".ui.complication.TransportTypeComplicationService"
             android:exported="true"
-            android:icon="@drawable/ic_launcher_foreground"
+            android:icon="@drawable/tripwatch"
             android:label="@string/complication_transport_type"
             android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
@@ -126,7 +121,7 @@
 
             <meta-data
                 android:name="android.support.wearable.complications.SUPPORTED_TYPES"
-                android:value="SMALL_IMAGE,SHORT_TEXT,LONG_TEXT" />
+                android:value="ICON,MONOCHROMATIC_IMAGE,SMALL_IMAGE,SHORT_TEXT,LONG_TEXT" />
             <meta-data
                 android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
                 android:value="60" />
@@ -134,7 +129,7 @@
         <service
             android:name=".ui.complication.TripProgressComplicationService"
             android:exported="true"
-            android:icon="@drawable/ic_launcher_foreground"
+            android:icon="@drawable/tripwatch"
             android:label="@string/complication_trip_progress"
             android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
@@ -149,7 +144,7 @@
                 android:value="60" />
         </service>
 
-        <receiver android:name=".ui.complication.ComplicationTapBroadcastReceiver" />
+        <receiver android:name=".ui.complication.helper.ComplicationTapBroadcastReceiver" />
     </application>
 
 </manifest>

@@ -37,12 +37,7 @@ class AbsoluteDepartureTimeComplicationService : TripWatchComplicationService() 
         }
     }
 
-    override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData? {
-        val result = super.onComplicationRequest(request)
-        if (result != null) {
-            return result
-        }
-
+    override suspend fun getComplicationData(request: ComplicationRequest): ComplicationData? {
         return when (request.complicationType) {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(
                 text = PlainComplicationText.Builder(
@@ -54,6 +49,7 @@ class AbsoluteDepartureTimeComplicationService : TripWatchComplicationService() 
                 .setTapAction(getIntent())
                 .setTitle(PlainComplicationText.Builder(details.verb).build())
                 .setSmallImage(getIcon())
+                .setMonochromaticImage(getMonoIcon())
                 .build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
                 text = PlainComplicationText.Builder(
@@ -62,8 +58,11 @@ class AbsoluteDepartureTimeComplicationService : TripWatchComplicationService() 
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION).build()
             )
                 .setTapAction(getIntent())
-                .setTitle(PlainComplicationText.Builder(tripTitleShort).build())
+                .setTitle(
+                    PlainComplicationText.Builder(getLongTripTitle()).build()
+                )
                 .setSmallImage(getIcon())
+                .setMonochromaticImage(getMonoIcon())
                 .build()
             else -> {
                 if (Log.isLoggable(TAG, Log.WARN)) {

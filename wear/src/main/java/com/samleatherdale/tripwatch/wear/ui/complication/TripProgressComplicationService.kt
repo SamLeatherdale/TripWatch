@@ -19,13 +19,21 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                     .build(),
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION)
                     .build()
-            ).build()
+            )
+                .setTitle(PlainComplicationText.Builder("Remain").build())
+                .setSmallImage(getPreviewIcon())
+                .setMonochromaticImage(getMonoPreviewIcon())
+                .build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
                 text = PlainComplicationText.Builder("25m / 45m elapsed")
                     .build(),
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION)
                     .build()
-            ).build()
+            )
+                .setTitle(PlainComplicationText.Builder("Remain").build())
+                .setSmallImage(getPreviewIcon())
+                .setMonochromaticImage(getMonoPreviewIcon())
+                .build()
             ComplicationType.RANGED_VALUE -> RangedValueComplicationData.Builder(
                 min = 0f,
                 value = 25f,
@@ -34,6 +42,9 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                     .build()
             )
                 .setText(PlainComplicationText.Builder("25m").build())
+                .setTitle(PlainComplicationText.Builder("Remain").build())
+                .setSmallImage(getPreviewIcon())
+                .setMonochromaticImage(getMonoPreviewIcon())
                 .build()
             ComplicationType.WEIGHTED_ELEMENTS -> WeightedElementsComplicationData.Builder(
                 elements = listOf(
@@ -50,6 +61,9 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                     .build()
             )
                 .setText(PlainComplicationText.Builder("25m").build())
+                .setTitle(PlainComplicationText.Builder("Remain").build())
+                .setSmallImage(getPreviewIcon())
+                .setMonochromaticImage(getMonoPreviewIcon())
                 .build()
             else -> {
                 if (Log.isLoggable(TAG, Log.WARN)) {
@@ -60,11 +74,7 @@ class TripProgressComplicationService : TripWatchComplicationService() {
         }
     }
 
-    override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData? {
-        val result = super.onComplicationRequest(request)
-        if (result != null) {
-            return result
-        }
+    override suspend fun getComplicationData(request: ComplicationRequest): ComplicationData? {
         if (!Preferences().getIsNavigation()) {
             return getMissingDataComplication(request, "No trip")
         }
@@ -94,7 +104,9 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                     .build()
             )
                 .setTapAction(getIntent())
+                .setTitle(PlainComplicationText.Builder("Remain").build())
                 .setSmallImage(getIcon())
+                .setMonochromaticImage(getMonoIcon())
                 .build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
                 text = tripElapsedText
@@ -104,18 +116,29 @@ class TripProgressComplicationService : TripWatchComplicationService() {
             )
                 .setTapAction(getIntent())
                 .setSmallImage(getIcon())
+                .setMonochromaticImage(getMonoIcon())
                 .build()
-            ComplicationType.RANGED_VALUE -> RangedValueComplicationData.Builder(
-                min = 0f,
-                value = minsElapsed,
-                max = minsTotal,
-                contentDescription = PlainComplicationText.Builder(DESCRIPTION)
-                    .build()
-            )
-                .setText(tripRemainText.build())
-                .setTapAction(getIntent())
-                .setSmallImage(getIcon())
-                .build()
+            ComplicationType.RANGED_VALUE -> {
+                val colors =
+                    trip.legs.mapNotNull { it.transportation.getTransportMode()?.color?.toArgb() }
+                        .toIntArray()
+                val builder = RangedValueComplicationData.Builder(
+                    min = 0f,
+                    value = minsElapsed,
+                    max = minsTotal,
+                    contentDescription = PlainComplicationText.Builder(DESCRIPTION)
+                        .build()
+                )
+                    .setText(tripRemainText.build())
+                    .setTitle(PlainComplicationText.Builder("Remain").build())
+                    .setTapAction(getIntent())
+                    .setSmallImage(getIcon())
+                    .setMonochromaticImage(getMonoIcon())
+                if (colors.isNotEmpty()) {
+                    builder.setColorRamp(ColorRamp(colors, false))
+                }
+                builder.build()
+            }
             ComplicationType.WEIGHTED_ELEMENTS -> WeightedElementsComplicationData.Builder(
                 elements = trip.legs.map { leg ->
                     val legLength =
@@ -131,8 +154,10 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION).build()
             )
                 .setText(tripRemainText.build())
+                .setTitle(PlainComplicationText.Builder("Remain").build())
                 .setTapAction(getIntent())
                 .setSmallImage(getIcon())
+                .setMonochromaticImage(getMonoIcon())
                 .build()
             else -> {
                 if (Log.isLoggable(TAG, Log.WARN)) {

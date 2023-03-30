@@ -141,7 +141,7 @@ private fun ChangeoverSegment(leg: TripPlannerLeg) {
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Icon(
-            imageVector = leg.transportation.mode?.icon ?: TransferWithinAStation,
+            imageVector = leg.transportation.mode?.icon ?: Transfer,
             contentDescription = "Transfer",
             modifier = Modifier.size(22.dp)
         )

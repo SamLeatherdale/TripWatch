@@ -16,14 +16,16 @@ class PlatformComplicationService : TripWatchComplicationService() {
             )
                 .setTitle(PlainComplicationText.Builder("Depart").build())
                 .setSmallImage(getPreviewIcon())
+                .setMonochromaticImage(getMonoPreviewIcon())
                 .build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
-                text = PlainComplicationText.Builder("Central P1").build(),
+                text = PlainComplicationText.Builder("P1 - Central").build(),
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION)
                     .build()
             )
                 .setTitle(PlainComplicationText.Builder("Depart").build())
                 .setSmallImage(getPreviewIcon())
+                .setMonochromaticImage(getMonoPreviewIcon())
                 .build()
             else -> {
                 if (Log.isLoggable(TAG, Log.WARN)) {
@@ -34,11 +36,7 @@ class PlatformComplicationService : TripWatchComplicationService() {
         }
     }
 
-    override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData? {
-        val result = super.onComplicationRequest(request)
-        if (result != null) {
-            return result
-        }
+    override suspend fun getComplicationData(request: ComplicationRequest): ComplicationData? {
         val platformInfo = if (details.onFinalLeg) details.toInfo else details.fromInfo
 
         return when (request.complicationType) {
@@ -50,10 +48,11 @@ class PlatformComplicationService : TripWatchComplicationService() {
                 .setTapAction(getIntent())
                 .setTitle(PlainComplicationText.Builder(details.verb).build())
                 .setSmallImage(getIcon())
+                .setMonochromaticImage(getMonoIcon())
                 .build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
                 text = PlainComplicationText.Builder(
-                    "${getPlatformName(platformInfo.name)} ${
+                    "${getPlatformName(platformInfo.name)} - ${
                         getStationName(
                             platformInfo.name
                         )
@@ -64,6 +63,7 @@ class PlatformComplicationService : TripWatchComplicationService() {
                 .setTapAction(getIntent())
                 .setTitle(PlainComplicationText.Builder(details.verb).build())
                 .setSmallImage(getIcon())
+                .setMonochromaticImage(getMonoIcon())
                 .build()
             else -> {
                 if (Log.isLoggable(TAG, Log.WARN)) {

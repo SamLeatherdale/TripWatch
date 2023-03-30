@@ -21,7 +21,7 @@ import com.samleatherdale.tripwatch.common.util.parseApiDateTime
 import com.samleatherdale.tripwatch.wear.App
 import com.samleatherdale.tripwatch.wear.ui.activity.AmbientCallbackState
 import com.samleatherdale.tripwatch.wear.ui.activity.AmbientState
-import com.samleatherdale.tripwatch.wear.ui.complication.ComplicationTapBroadcastReceiver
+import com.samleatherdale.tripwatch.wear.ui.complication.helper.ComplicationTapBroadcastReceiver
 import com.samleatherdale.tripwatch.wear.util.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -185,7 +185,7 @@ fun getJourneyDetails(journey: TripPlannerJourney, isNavigation: Boolean): Journ
     var timePlan = journey.getDeparturePlanned()
 
     var tripDurationStart = journey.getDepartureEst()
-    var verb = "depart"
+    var verb = "Depart"
 
     // If navigation is on, use turn by turn navigation mode
     if (isNavigation) {
@@ -209,7 +209,7 @@ fun getJourneyDetails(journey: TripPlannerJourney, isNavigation: Boolean): Journ
         timePlan = parseApiDateTime(nextLeg.origin.departureTimePlanned)
 
         if (nextLeg.transportation.getTransportMode()?.isChangeover() == true) {
-            verb = "change"
+            verb = "Change"
         }
 
         if (!currentLegInfo.isFirst) {
@@ -222,7 +222,7 @@ fun getJourneyDetails(journey: TripPlannerJourney, isNavigation: Boolean): Journ
             onFinalLeg = true
             timeEst = parseApiDateTime(nextLeg.destination.arrivalTimeEstimated)
             timePlan = parseApiDateTime(nextLeg.destination.arrivalTimePlanned)
-            verb = if (timeEst.isAfter(ZonedDateTime.now())) "arrive" else "arrived"
+            verb = if (timeEst.isAfter(ZonedDateTime.now())) "Arrive" else "Arrived"
         }
     }
 
