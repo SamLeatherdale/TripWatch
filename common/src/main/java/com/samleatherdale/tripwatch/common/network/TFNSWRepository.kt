@@ -190,11 +190,8 @@ class NetworkTFNSWApiRepository(
         )
         val locations = mutableMapOf<String, MutableStopFinderLocation>()
         for (stop in response.locations) {
-            if (stop.properties == null) {
-                continue
-            }
-            val stopId = stop.properties.STOP_GLOBAL_ID
-            val name = stop.properties.STOP_NAME_WITH_PLACE
+            val stopId = stop.properties?.STOP_GLOBAL_ID ?: continue
+            val name = stop.properties.STOP_NAME_WITH_PLACE ?: continue
             val loc =
                 locations[stopId] ?: MutableStopFinderLocation(
                     stopId,
@@ -209,10 +206,10 @@ class NetworkTFNSWApiRepository(
             } else if (name.contains("Station", true)) {
                 loc.transportModes.add(TransportMode.TRAIN.value)
             }
-            if (stop.properties.STOP_AREA_NAME.startsWith("F")) {
+            if (stop.properties.STOP_AREA_NAME?.startsWith("F") == true) {
                 loc.transportModes.add(TransportMode.FERRY.value)
             }
-            if (stop.properties.STOP_AREA_NAME.startsWith("LR")) {
+            if (stop.properties.STOP_AREA_NAME?.startsWith("LR") == true) {
                 loc.transportModes.add(TransportMode.LIGHT_RAIL.value)
             }
         }

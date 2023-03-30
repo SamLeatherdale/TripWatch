@@ -25,7 +25,7 @@ data class CoordLocationParent(
 
 @Serializable
 data class CoordLocationProperties(
-    val STOP_GLOBAL_ID: String,
-    val STOP_AREA_NAME: String,
-    val STOP_NAME_WITH_PLACE: String
+    val STOP_GLOBAL_ID: String? = null,
+    val STOP_AREA_NAME: String? = null,
+    val STOP_NAME_WITH_PLACE: String? = null
 )
