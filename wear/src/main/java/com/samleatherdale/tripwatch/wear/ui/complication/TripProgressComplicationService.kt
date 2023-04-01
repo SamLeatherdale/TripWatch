@@ -81,6 +81,7 @@ class TripProgressComplicationService : TripWatchComplicationService() {
 
         val start = trip.getDepartureEst()
         val end = trip.getArrivalEst()
+        val remainArrived = if (trip.getHasArrived()) "Arrived" else "Remain"
         val minsTotal = Duration.between(start, end).toMinutes().toFloat()
         val minsElapsed =
             Duration.between(start, ZonedDateTime.now()).toMinutes().toFloat()
@@ -104,13 +105,17 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                     .build()
             )
                 .setTapAction(getIntent())
-                .setTitle(PlainComplicationText.Builder("Remain").build())
+                .setTitle(PlainComplicationText.Builder(remainArrived).build())
                 .setSmallImage(getIcon())
                 .setMonochromaticImage(getMonoIcon())
                 .build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
                 text = tripElapsedText
-                    .setText("^1 / $totalLength")
+                    .setText(
+                        if (trip.getHasArrived()) {
+                            "Arrived"
+                        } else "^1 / $totalLength"
+                    )
                     .build(),
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION).build()
             )
@@ -130,7 +135,7 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                         .build()
                 )
                     .setText(tripRemainText.build())
-                    .setTitle(PlainComplicationText.Builder("Remain").build())
+                    .setTitle(PlainComplicationText.Builder(remainArrived).build())
                     .setTapAction(getIntent())
                     .setSmallImage(getIcon())
                     .setMonochromaticImage(getMonoIcon())
@@ -154,7 +159,7 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION).build()
             )
                 .setText(tripRemainText.build())
-                .setTitle(PlainComplicationText.Builder("Remain").build())
+                .setTitle(PlainComplicationText.Builder(remainArrived).build())
                 .setTapAction(getIntent())
                 .setSmallImage(getIcon())
                 .setMonochromaticImage(getMonoIcon())

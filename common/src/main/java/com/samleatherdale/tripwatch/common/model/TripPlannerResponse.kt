@@ -112,6 +112,7 @@ data class TripPlannerJourney(
     fun getDepartureEst() = legs.first().getDepartureEst()
     fun getDeparturePlanned() = legs.first().getDeparturePlanned()
     fun getArrivalEst() = legs.last().getArrivalEst()
+    fun getHasArrived() = ZonedDateTime.now().isAfter(getArrivalEst())
 
     fun applyHasRealtime(): TripPlannerJourney {
         val newHasRealtime = getLiveLegInfo(includeChangeover = false).next.hasRealtime == true
