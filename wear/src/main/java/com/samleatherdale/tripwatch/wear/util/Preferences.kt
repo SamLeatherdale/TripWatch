@@ -7,7 +7,6 @@ import android.util.Log
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.wear.App
 import com.samleatherdale.tripwatch.wear.ui.complication.helper.ComplicationTapBroadcastReceiver
-import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.SerializationException
@@ -134,20 +133,16 @@ class Preferences : PreferencesInterface {
 
     private fun resetSelectedTrips() {
         runBlocking {
-            async {
-                dataStore.setSelectedTrip(null)
-                dataStore.setCachedTrips(null)
-                ComplicationTapBroadcastReceiver.updateAll()
-            }
+            dataStore.setSelectedTrip(null)
+            dataStore.setCachedTrips(null)
+            ComplicationTapBroadcastReceiver.updateAll()
         }
     }
 
     private suspend fun setDataStoreSelectedTripAsync(journey: TripPlannerJourney?) =
         coroutineScope {
-            async {
-                dataStore.setSelectedTrip(journey)
-                ComplicationTapBroadcastReceiver.updateAll()
-            }
+            dataStore.setSelectedTrip(journey)
+            ComplicationTapBroadcastReceiver.updateAll()
         }
 
     fun getRecentStops(): MutableList<GenericStopFinderLocation> {

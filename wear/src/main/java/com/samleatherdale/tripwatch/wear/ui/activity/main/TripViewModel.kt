@@ -165,7 +165,11 @@ interface TripViewModelInterface {
     }
 }
 
-fun getJourneyDetails(journey: TripPlannerJourney, isNavigation: Boolean): JourneyDetails {
+fun getJourneyDetails(
+    journey: TripPlannerJourney,
+    isNavigation: Boolean,
+    includeChangeover: Boolean = true
+): JourneyDetails {
     // Default to trip overview mode
     val currentLeg = journey.legs.first()
     val lastLeg = journey.legs.last()
@@ -191,7 +195,7 @@ fun getJourneyDetails(journey: TripPlannerJourney, isNavigation: Boolean): Journ
     if (isNavigation) {
         val currentLegInfo =
             journey.getLiveLegInfo(
-                includeChangeover = true,
+                includeChangeover = includeChangeover,
                 time = ZonedDateTime.now()
             )
         val nextLeg = currentLegInfo.next
@@ -467,6 +471,7 @@ class TripViewModel(
             )
         }
         preferences.selectTrip(savedTrip)
+        ComplicationTapBroadcastReceiver.updateAll()
     }
 
     override fun isAmbient() = ambientCallbackState.ambientState is AmbientState.Ambient

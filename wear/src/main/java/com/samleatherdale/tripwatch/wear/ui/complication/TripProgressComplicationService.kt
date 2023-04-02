@@ -7,7 +7,7 @@ import androidx.wear.watchface.complications.data.*
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
-import com.samleatherdale.tripwatch.wear.util.Preferences
+import com.samleatherdale.tripwatch.wear.ui.activity.main.JourneySource
 import java.time.Duration
 import java.time.ZonedDateTime
 
@@ -75,7 +75,7 @@ class TripProgressComplicationService : TripWatchComplicationService() {
     }
 
     override suspend fun getComplicationData(request: ComplicationRequest): ComplicationData? {
-        if (!Preferences().getIsNavigation()) {
+        if (tripSource !is JourneySource.Selected) {
             return getMissingDataComplication(request, "No trip")
         }
 

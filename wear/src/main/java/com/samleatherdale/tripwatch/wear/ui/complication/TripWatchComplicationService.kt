@@ -9,6 +9,7 @@ import com.samleatherdale.tripwatch.common.R
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
 import com.samleatherdale.tripwatch.wear.App
 import com.samleatherdale.tripwatch.wear.ui.activity.main.JourneyDetails
+import com.samleatherdale.tripwatch.wear.ui.activity.main.JourneySource
 import com.samleatherdale.tripwatch.wear.ui.activity.main.getJourneyDetails
 import com.samleatherdale.tripwatch.wear.ui.complication.helper.ComplicationTapBroadcastReceiver
 import com.samleatherdale.tripwatch.wear.util.Preferences
@@ -26,6 +27,7 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
     protected var isNow: Boolean = false
     protected var tripTitle: String = "Next trip"
     protected var tripTitleShort: String = "Next"
+    protected var tripSource: JourneySource = JourneySource.NotFound
 
 
     fun getTripTransportType() = details.fromInfo.transport?.getTransportMode()?.niceName
@@ -38,6 +40,7 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
         val dataStore = App.getInstance().dataStore
         val selectedTrip = dataStore.getSelectedTrip()
         if (selectedTrip != null) {
+            tripSource = JourneySource.Selected
             val isNavigation = Preferences().getIsNavigation()
             if (isNavigation || selectedTrip.isDepartureInFuture()) {
                 tripTitle = if (isNavigation) "Navigating trip" else "Watched trip"
@@ -46,16 +49,19 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
             }
         }
         val cachedTrips = dataStore.getCachedTrips()?.journeys ?: listOf()
-        return cachedTrips.firstOrNull { it.isDepartureInFuture() }
+        val trip = cachedTrips.firstOrNull { it.isDepartureInFuture() }
+        tripSource = if (trip != null) JourneySource.NoneSelected else JourneySource.NotFound
+        return trip
     }
 
-    private suspend fun getCurrentTripDetails(): JourneyDetails? {
+    protected suspend fun getCurrentTripDetails(includeChangeover: Boolean): JourneyDetails? {
         val tempTrip = getCurrentTrip()
         return tempTrip?.let {
             trip = tempTrip
             getJourneyDetails(
-                tempTrip,
-                Preferences().getIsNavigation()
+                journey = tempTrip,
+                isNavigation = Preferences().getIsNavigation(),
+                includeChangeover = includeChangeover
             )
         }
     }
@@ -162,7 +168,7 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
             javaClass.simpleName.replace("ComplicationService", ""),
             "Received complication request"
         )
-        details = getCurrentTripDetails() ?: return getMissingDataComplication(request)
+        details = getCurrentTripDetails(true) ?: return getMissingDataComplication(request)
         time = details.timeEst
         isUpcoming = time.isAfter(ZonedDateTime.now())
         isNow = Duration.between(time, ZonedDateTime.now()).toMinutes() == 0L
