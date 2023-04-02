@@ -426,6 +426,7 @@ class TripViewModel(
         tripTrackState = null
         if (trip == null) {
             savedTrip = null
+            getTrips()
         } else {
             val departTime =
                 parseApiDateTime(trip.legs[0].origin.departureTimePlanned).toLocalDateTime()
@@ -444,7 +445,6 @@ class TripViewModel(
             )
         }
         preferences.selectTrip(savedTrip)
-        ComplicationTapBroadcastReceiver.updateAll()
     }
 
     override fun isAmbient() = ambientCallbackState.ambientState is AmbientState.Ambient

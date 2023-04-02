@@ -126,6 +126,7 @@ class Preferences : PreferencesInterface {
         runBlocking {
             setDataStoreSelectedTripAsync(savedTripPlannerJourney?.journey)
         }
+        ComplicationTapBroadcastReceiver.updateAll()
     }
 
     private fun resetSelectedTrips() {
