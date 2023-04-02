@@ -12,7 +12,6 @@ import com.samleatherdale.tripwatch.wear.ui.activity.main.JourneyDetails
 import com.samleatherdale.tripwatch.wear.ui.activity.main.JourneySource
 import com.samleatherdale.tripwatch.wear.ui.activity.main.getJourneyDetails
 import com.samleatherdale.tripwatch.wear.ui.complication.helper.ComplicationTapBroadcastReceiver
-import com.samleatherdale.tripwatch.wear.util.Preferences
 import com.samleatherdale.tripwatch.wear.util.dataStore
 import com.samleatherdale.tripwatch.wear.util.getCachedTrips
 import com.samleatherdale.tripwatch.wear.util.getSelectedTrip
@@ -41,12 +40,9 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
         val selectedTrip = dataStore.getSelectedTrip()
         if (selectedTrip != null) {
             tripSource = JourneySource.Selected
-            val isNavigation = Preferences().getIsNavigation()
-            if (isNavigation || selectedTrip.isDepartureInFuture()) {
-                tripTitle = if (isNavigation) "Navigating trip" else "Watched trip"
-                tripTitleShort = if (isNavigation) "Nav" else "Watch"
-                return selectedTrip
-            }
+            tripTitle = "Tracked trip"
+            tripTitleShort = "Track"
+            return selectedTrip
         }
         val cachedTrips = dataStore.getCachedTrips()?.journeys ?: listOf()
         val trip = cachedTrips.firstOrNull { it.isDepartureInFuture() }
@@ -60,7 +56,7 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
             trip = tempTrip
             getJourneyDetails(
                 journey = tempTrip,
-                isNavigation = Preferences().getIsNavigation(),
+                isNavigation = tripSource is JourneySource.Selected,
                 includeChangeover = includeChangeover
             )
         }

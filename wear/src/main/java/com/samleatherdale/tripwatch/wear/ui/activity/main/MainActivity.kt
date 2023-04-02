@@ -491,18 +491,16 @@ fun DetailsScreen(
                     CompactButton(
                         enabled = journey != null,
                         colors = iconButtonColors(
-                            color = if (model.isNavigation) Green500 else MaterialTheme.colors.primary
+                            color = if (model.hasSelectedTrip()) Green500 else MaterialTheme.colors.primary
                         ),
                         onClick = {
-                            if (model.isNavigation && journey != null) {
+                            if (journey != null) {
                                 navHostController.navigate(route = "${MainActivityRoute.TripDetails.route}/${journey.getId()}")
-                            } else {
-                                model.toggleIsNavigation()
                             }
                         },
                     ) {
                         Icon(
-                            imageVector = Directions,
+                            imageVector = Route,
                             contentDescription = "Navigation",
                             modifier = iconModifier
                         )
@@ -587,7 +585,6 @@ private fun NoSelectedTrip() {
         model = MockTripViewModel(
             tripListState = TripUiState.Success(getTripPlannerResponseLateExample()),
             savedTrip = null,
-            isNavigation = true,
         ),
         navHostController = rememberSwipeDismissableNavController()
     )

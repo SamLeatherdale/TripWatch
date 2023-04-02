@@ -30,7 +30,7 @@ fun MainTripDetails(
 ) {
     StopInfo(
         info = journeyDetails.fromInfo,
-        isNavigation = model.isNavigation,
+        isNavigation = model.hasSelectedTrip(),
         isAmbient = model.isAmbient()
     )
     NextEventTime(
@@ -42,7 +42,7 @@ fun MainTripDetails(
     )
     StopInfo(
         info = journeyDetails.toInfo,
-        isNavigation = model.isNavigation,
+        isNavigation = model.hasSelectedTrip(),
         isAmbient = model.isAmbient()
     )
 }

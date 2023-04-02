@@ -23,7 +23,7 @@ fun SelectTripChip(
             Icon(imageVector = Icons.Default.Check, contentDescription = "Select")
         },
         label = {
-            Text(text = "Select trip")
+            Text(text = "Track trip")
         }
     )
 }
@@ -37,7 +37,7 @@ fun ClearTripChip(
         modifier = modifier,
         onClick = onClearTrip,
         colors = ChipDefaults.chipColors(backgroundColor = FgBgColor.VeryLate.bg),
-        label = { Text(text = "Clear selected trip") },
+        label = { Text(text = "Clear tracked trip") },
         icon = {
             Icon(
                 imageVector = Icons.Default.Delete,

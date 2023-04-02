@@ -105,7 +105,7 @@ fun TripList(
     ) {
         if (savedTrip == null) {
             item(key = "trip_list_label") {
-                Text(text = "Choose a trip to watch")
+                Text(text = "Choose a trip to track")
             }
         }
         if (scheduledTrip?.isActive == true) {

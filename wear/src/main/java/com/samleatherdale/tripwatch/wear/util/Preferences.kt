@@ -25,7 +25,6 @@ enum class PrefKey(val key: String) {
     TRIP_MODES("tripModes"),
     SCHEDULED_TRIP("scheduledTrip"),
     SELECTED_TRIP("selectedTrip"),
-    IS_NAVIGATION("isNavigation"),
 }
 
 const val DEFAULT_ORIGIN_ID = "215020"
@@ -103,8 +102,6 @@ class Preferences : PreferencesInterface {
         val scheduleJson = decoder.encodeToString(settings)
         getEditor().putString(PrefKey.SCHEDULED_TRIP.key, scheduleJson).apply()
     }
-
-    fun getIsNavigation() = sharedPref.getBoolean(PrefKey.IS_NAVIGATION.key, DEFAULT_IS_NAVIGATION)
 
     fun getSelectedTrip(): SavedTripPlannerJourney? {
         val json = sharedPref.getString(PrefKey.SELECTED_TRIP.key, null)
@@ -186,12 +183,6 @@ class Preferences : PreferencesInterface {
         resetSelectedTrips()
     }
 
-    fun setIsNavigation(nav: Boolean) {
-        getEditor(invalidate = false).setIsNavigation(nav).commit()
-        // Need to also notify complications
-        ComplicationTapBroadcastReceiver.updateAll()
-    }
-
 
     override fun getEditor(invalidate: Boolean): Editor {
         val editor = sharedPref.edit()
@@ -215,7 +206,3 @@ inline fun <reified T> tryParse(json: String?): T? {
 
 private fun Editor.resetSelectedTrip(): Editor =
     this.putString(PrefKey.SELECTED_TRIP.key, null)
-        .setIsNavigation(false)
-
-private fun Editor.setIsNavigation(isNavigation: Boolean): Editor =
-    this.putBoolean(PrefKey.IS_NAVIGATION.key, isNavigation)
