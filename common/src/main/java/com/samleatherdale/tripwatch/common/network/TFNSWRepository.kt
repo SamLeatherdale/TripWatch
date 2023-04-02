@@ -19,10 +19,10 @@ interface TFNSWApiRepository {
         toStop: String,
         excludedModes: Set<String>,
         savedTrip: SavedTripPlannerJourney? = null,
-        scheduledTrip: ScheduledTripSettings? = null
+        scheduledTrip: ScheduledTripSettings? = null,
+        getMore: Int?
     ): List<TripPlannerJourney>
 
-    suspend fun getTripsBySaved(savedTrip: SavedTripPlannerJourney): List<TripPlannerJourney>
     suspend fun getStops(search: String, excludedModes: Set<String>): GenericStopFinderResponse
     suspend fun getStopsByLocation(
         latitude: String,
@@ -53,7 +53,8 @@ class NetworkTFNSWApiRepository(
         toStop: String,
         excludedModes: Set<String>,
         savedTrip: SavedTripPlannerJourney?,
-        scheduledTrip: ScheduledTripSettings?
+        scheduledTrip: ScheduledTripSettings?,
+        getMore: Int?
     ): List<TripPlannerJourney> {
         Log.v("$TAG getTrips", "$fromStop -> $toStop")
         val options = mutableMapOf(
@@ -70,21 +71,19 @@ class NetworkTFNSWApiRepository(
         options += getExcludedModesOptions(excludedModes)
 
         if (scheduledTrip?.isActive == true) {
-            options += getDateTimeOptions(settings = scheduledTrip)
+            options += getDateTimeOptions(settings = scheduledTrip, getMore = getMore)
         } else if (savedTrip?.scheduleSettings?.isActive == true) {
-            options += getDateTimeOptions(settings = savedTrip.scheduleSettings)
+            options += getDateTimeOptions(settings = savedTrip.scheduleSettings, getMore = getMore)
+        } else if (getMore != null) {
+            options += getDateTimeOptions(
+                ScheduledTripSettings(time = LocalTime.now()),
+                getMore = getMore
+            )
         }
 
         val response = apiService.getTrips(options)
         response.init()
-        val journeys = if (!options.containsKey("itdDate")) {
-            response.journeys.filter {
-                it.isDepartureInFuture()
-            }
-        } else {
-            response.journeys
-        }
-        return journeys
+        return response.journeys
     }
 
     private fun getExcludedModesOptions(excludedModes: Set<String>): Map<String, String> {
@@ -98,36 +97,34 @@ class NetworkTFNSWApiRepository(
         return options
     }
 
-    private fun getDateTimeOptions(dateTime: LocalDateTime): Map<String, String> {
+    private fun getDateTimeOptions(
+        dateTime: LocalDateTime,
+        isDeparture: Boolean = true
+    ): Map<String, String> {
         val dateStr = DateTimeFormatter.ofPattern("yyyyMMdd").format(dateTime)
         val timeStr = DateTimeFormatter.ofPattern("HHmm").format(dateTime)
         return mapOf(
-            "depArrMacro" to "dep",
+            "depArrMacro" to if (isDeparture) "dep" else "arr",
             "itdDate" to dateStr,
             "itdTime" to timeStr,
         )
     }
 
-    private fun getDateTimeOptions(settings: ScheduledTripSettings): Map<String, String> {
-        val options = mutableMapOf(
-            "depArrMacro" to if (settings.isDeparture) "dep" else "arr"
-        )
+    private fun getDateTimeOptions(
+        settings: ScheduledTripSettings,
+        getMore: Int?
+    ): Map<String, String> {
         if (settings.date != null || settings.time != null) {
-            options["itdDate"] =
-                DateTimeFormatter.ofPattern("yyyyMMdd").format(settings.date ?: LocalDate.now())
-            options["itdTime"] =
-                DateTimeFormatter.ofPattern("HHmm").format(settings.time ?: LocalTime.now())
+            return getDateTimeOptions(
+                LocalDateTime.of(
+                    settings.date ?: LocalDate.now(),
+                    settings.time ?: LocalTime.now()
+                ).plusMinutes((getMore ?: 0).toLong()),
+                settings.isDeparture
+            )
         }
-        return options
-    }
-
-    override suspend fun getTripsBySaved(savedTrip: SavedTripPlannerJourney): List<TripPlannerJourney> {
-        return getTrips(
-            tripCount = SavedTripBufferCount,
-            fromStop = savedTrip.originId,
-            toStop = savedTrip.destinationId,
-            excludedModes = savedTrip.excludedModes,
-            savedTrip = savedTrip
+        return mapOf(
+            "depArrMacro" to if (settings.isDeparture) "dep" else "arr"
         )
     }
 

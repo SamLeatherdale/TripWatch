@@ -14,7 +14,6 @@ import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
-import com.samleatherdale.tripwatch.common.model.SavedTripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.getPlatformName
@@ -45,13 +44,6 @@ fun MainTripDetails(
         isNavigation = model.hasSelectedTrip(),
         isAmbient = model.isAmbient()
     )
-}
-
-fun findTrackedTrip(
-    savedTrip: SavedTripPlannerJourney,
-    journeys: List<TripPlannerJourney>
-) = journeys.find {
-    it.getId() == savedTrip.journey.getId()
 }
 
 @Composable

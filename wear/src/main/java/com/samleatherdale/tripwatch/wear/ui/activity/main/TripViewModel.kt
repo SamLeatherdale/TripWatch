@@ -11,10 +11,7 @@ import androidx.lifecycle.viewModelScope
 import com.samleatherdale.tripwatch.common.icons.Change
 import com.samleatherdale.tripwatch.common.icons.LineEnd
 import com.samleatherdale.tripwatch.common.icons.LineStart
-import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
-import com.samleatherdale.tripwatch.common.model.SavedTripPlannerJourney
-import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
-import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
+import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.network.TFNSWApiRepository
 import com.samleatherdale.tripwatch.common.util.ZonedDateTimeSerializer
 import com.samleatherdale.tripwatch.common.util.parseApiDateTime
@@ -77,7 +74,8 @@ interface TripViewModelInterface {
     var scheduledTrip: ScheduledTripSettings?
     var savedTrip: SavedTripPlannerJourney?
     val testOverrideNavTime: ZonedDateTime?
-    fun getTrips()
+    fun getMoreTrips(isPrev: Boolean)
+    fun getTrips(getMore: Int? = null)
     fun setOrigin(stop: GenericStopFinderLocation)
     fun setDestination(stop: GenericStopFinderLocation)
     fun reverseTrip()
@@ -116,6 +114,11 @@ interface TripViewModelInterface {
         return null
     }
 
+    fun getTripList(): List<TripPlannerJourney> {
+        val state = tripListState
+        return if (state is TripUiState.Success) state.journeys else listOf()
+    }
+
     fun getTripFromListById(id: String): TripPlannerJourney? {
         val tripList = tripListState
         if (tripList is TripUiState.Success) {
@@ -137,11 +140,11 @@ interface TripViewModelInterface {
         val tripListState = tripListState
         val journeys =
             if (tripListState is TripUiState.Success) tripListState.journeys else listOf()
-        var journey: TripPlannerJourney? = journeys.firstOrNull()
+        var journey: TripPlannerJourney? = journeys.getFirst(scheduledTrip?.isActive != true)
         var source: JourneySource = JourneySource.NoneSelected
         val savedTrip = savedTrip
         if (savedTrip != null) {
-            val selectedTrip = findTrackedTrip(savedTrip, journeys)
+            val selectedTrip = journeys.findTrackedTrip(savedTrip)
             if (selectedTrip != null) {
                 source = JourneySource.Selected
             }
@@ -253,6 +256,8 @@ class TripViewModel(
     }
 
     private val tripListCount = 10
+    private var getPreviousCount = 0
+    private var getNextCount = 0
 
     /** The mutable State that stores the status of the most recent request */
     override var route: String by mutableStateOf(MainActivityRoute.Main.route)
@@ -278,7 +283,17 @@ class TripViewModel(
     private var isTimerActive = false
     private var tripsJob: Job? = null
 
-    override fun getTrips() {
+    override fun getMoreTrips(isPrev: Boolean) {
+        if (isPrev) {
+            getPreviousCount--
+            getTrips(getPreviousCount * 20)
+        } else {
+            getNextCount++
+            getTrips(getNextCount * 20)
+        }
+    }
+
+    override fun getTrips(getMore: Int?) {
         if (!isTimerActive) {
             return
         }
@@ -289,26 +304,26 @@ class TripViewModel(
             var saveSuccessTrips: TripUiState.Success? = null
             try {
                 val localSavedTrip = savedTrip
+                val journeys = repo.getTrips(
+                    tripCount = tripListCount,
+                    fromStop = preferences.getOriginId(),
+                    toStop = preferences.getDestinationId(),
+                    excludedModes = preferences.getExcludedModes(),
+                    savedTrip = localSavedTrip,
+                    scheduledTrip = preferences.getScheduledTrip(),
+                    getMore = getMore
+                ).sortedBy { it.getDepartureEst() }
                 var successTrips = TripUiState.Success(
-                    repo.getTrips(
-                        tripCount = tripListCount,
-                        fromStop = preferences.getOriginId(),
-                        toStop = preferences.getDestinationId(),
-                        excludedModes = preferences.getExcludedModes(),
-                        savedTrip = localSavedTrip,
-                        scheduledTrip = preferences.getScheduledTrip()
-                    )
+                    journeys = if (getMore != null) (journeys.concat(getTripList())) else journeys
                 )
                 // Save trip planner trips now in case something goes wrong with realtime
                 saveSuccessTrips = successTrips
 
                 // Now start realtime augmentation
                 var tripsToFetch = successTrips.journeys
-                var missingSavedTrip = false
                 if (localSavedTrip != null
-                    && findTrackedTrip(localSavedTrip, tripsToFetch) == null
+                    && tripsToFetch.findTrackedTrip(localSavedTrip) == null
                 ) {
-                    missingSavedTrip = true
                     tripsToFetch = mutableListOf(localSavedTrip.journey)
                     tripsToFetch.addAll(successTrips.journeys)
                 }
@@ -317,29 +332,18 @@ class TripViewModel(
                     journeys = tripsToFetch
                 )
                 successTrips = successTrips.copy(
-                    journeys = if (missingSavedTrip) realtimeJourneys.subList(
-                        1,
-                        realtimeJourneys.size
-                    ) else realtimeJourneys
+                    journeys = realtimeJourneys
                 )
                 tripListState = successTrips
                 tripTrackState = if (localSavedTrip != null) {
-                    findTrackedTrip(localSavedTrip, realtimeJourneys)
-                        ?: if (missingSavedTrip) realtimeJourneys.firstOrNull() else null
+                    realtimeJourneys.findTrackedTrip(localSavedTrip)
                 } else null
 
                 // Save results to datastore
-                App.getInstance().dataStore.setCachedTrips(successTrips)
                 App.getInstance().dataStore.setSelectedTrip(tripTrackState)
-                ComplicationTapBroadcastReceiver.updateAll()
                 error = null
             } catch (e: Exception) {
                 // Save progress we've made
-                if (saveSuccessTrips != null) {
-                    tripListState = saveSuccessTrips
-                    App.getInstance().dataStore.setCachedTrips(saveSuccessTrips)
-                    ComplicationTapBroadcastReceiver.updateAll()
-                }
 
                 if (e is IOException || e is HttpException) {
                     Log.e(TAG, e.toString())
@@ -349,6 +353,16 @@ class TripViewModel(
                         Log.v(TAG, "getTrips cancelled")
                     }
                     throw e
+                }
+            } finally {
+                if (getMore == null) {
+                    getPreviousCount = 0
+                    getNextCount = 0
+                }
+                if (saveSuccessTrips != null) {
+                    tripListState = saveSuccessTrips
+                    App.getInstance().dataStore.setCachedTrips(saveSuccessTrips)
+                    ComplicationTapBroadcastReceiver.updateAll()
                 }
             }
             isLoading = false
@@ -426,6 +440,7 @@ class TripViewModel(
         tripTrackState = null
         if (trip == null) {
             savedTrip = null
+            tripListState = TripUiState.Initial
             getTrips()
         } else {
             val departTime =
@@ -478,7 +493,11 @@ class MockTripViewModel(
     override var route: String = MainActivityRoute.Main.route,
     val mockIsAmbient: Boolean = false
 ) : TripViewModelInterface {
-    override fun getTrips() {
+    override fun getMoreTrips(isPrev: Boolean) {
+        TODO("Not yet implemented")
+    }
+
+    override fun getTrips(getMore: Int?) {
         TODO("Not yet implemented")
     }
 

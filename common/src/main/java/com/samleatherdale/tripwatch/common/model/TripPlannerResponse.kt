@@ -102,7 +102,7 @@ data class TripPlannerJourney(
     }
 
     fun getId(): String {
-        return legs.joinToString(";") { it.getId() ?: "null" }
+        return legs.joinToString(";") { it.getId() ?: "walk" }
     }
 
     fun getLegsWithIds() = legs.filter { !it.getId().isNullOrEmpty() }
@@ -499,3 +499,14 @@ data class TripPlannerAlertLink(
     val subtitle: String = "",
     val content: String = "",
 )
+
+fun List<TripPlannerJourney>.getFirst(futureOnly: Boolean) =
+    if (futureOnly) this.firstOrNull { it.isDepartureInFuture() } else this.firstOrNull()
+
+fun List<TripPlannerJourney>.findTrackedTrip(savedTrip: SavedTripPlannerJourney) = this.find {
+    it.getId() == savedTrip.journey.getId()
+}
+
+fun List<TripPlannerJourney>.concat(trips: List<TripPlannerJourney>) =
+    (this + trips).groupBy { it.getId() }.values.map { it.first() }
+        .sortedBy { it.getDepartureEst() }

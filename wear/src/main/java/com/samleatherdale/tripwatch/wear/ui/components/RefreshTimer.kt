@@ -3,7 +3,6 @@ package com.samleatherdale.tripwatch.wear.ui.components
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -18,7 +17,6 @@ import androidx.wear.compose.material.MaterialTheme
 import com.google.android.horologist.composables.ExperimentalHorologistComposablesApi
 import com.google.android.horologist.composables.ProgressIndicatorSegment
 import com.google.android.horologist.composables.SquareSegmentedProgressIndicator
-import java.time.Duration
 import java.time.LocalDateTime
 
 @OptIn(ExperimentalHorologistComposablesApi::class)
@@ -52,7 +50,6 @@ fun RefreshTimer(
 
     BoxWithConstraints(
         modifier = (modifier ?: Modifier.fillMaxSize())
-            .background(MaterialTheme.colors.background)
     ) {
         if (content != null) {
             content()

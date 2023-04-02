@@ -10,6 +10,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
@@ -110,6 +111,23 @@ data class LegInfo(
 @OptIn(ExperimentalHorologistComposeLayoutApi::class)
 @Composable
 fun WearApp(navHostController: NavHostController, model: TripViewModel) {
+    @Composable
+    fun RefreshSpinner() {
+        if (!model.isAmbient()) {
+            AppTheme {
+                RefreshTimer(
+                    lastRefresh = model.lastRefresh,
+                    elapsed = model.getElapsedSinceRefresh(),
+                    durationMillis = REFRESH_INTERVAL_MS,
+                    isLoading = model.isLoading,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .zIndex(1f)
+                )
+            }
+        }
+    }
+
     fun onSelectTrip(trip: TripPlannerJourney?) {
         model.selectTrip(trip)
         navHostController.popBackStack(
@@ -165,12 +183,14 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
         startDestination = MainActivityRoute.Main.route
     ) {
         composable(route = MainActivityRoute.Main.route) {
+            RefreshSpinner()
             TripViewScreen(model = model, navHostController = navHostController)
         }
         scrollable(
             route = MainActivityRoute.TripList.route,
             columnStateFactory = columnStartCentered
         ) { context ->
+            RefreshSpinner()
             TripListScreen(
                 model = model,
                 state = context.scrollableState,
@@ -342,17 +362,6 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
 @Composable
 fun TripViewScreen(model: TripViewModelInterface, navHostController: NavHostController) {
     AppTheme {
-        if (!model.isAmbient()) {
-            RefreshTimer(
-                lastRefresh = model.lastRefresh,
-                elapsed = model.getElapsedSinceRefresh(),
-                durationMillis = REFRESH_INTERVAL_MS,
-                isLoading = model.isLoading,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .zIndex(-1f)
-            )
-        }
         DetailsScreen(model = model, navHostController = navHostController)
     }
 }
@@ -389,6 +398,7 @@ fun DetailsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .background(color = MaterialTheme.colors.background)
             .padding(top = 8.dp, bottom = 12.dp)
             .burnInTranslation(ambientState = model.getAmbientState()),
         verticalArrangement = Arrangement.Center

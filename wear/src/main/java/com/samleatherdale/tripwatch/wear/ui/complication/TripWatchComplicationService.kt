@@ -7,6 +7,7 @@ import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import androidx.wear.watchface.complications.datasource.SuspendingComplicationDataSourceService
 import com.samleatherdale.tripwatch.common.R
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
+import com.samleatherdale.tripwatch.common.model.getFirst
 import com.samleatherdale.tripwatch.wear.App
 import com.samleatherdale.tripwatch.wear.ui.activity.main.JourneyDetails
 import com.samleatherdale.tripwatch.wear.ui.activity.main.JourneySource
@@ -45,7 +46,7 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
             return selectedTrip
         }
         val cachedTrips = dataStore.getCachedTrips()?.journeys ?: listOf()
-        val trip = cachedTrips.firstOrNull { it.isDepartureInFuture() }
+        val trip = cachedTrips.getFirst(true)
         tripSource = if (trip != null) JourneySource.NoneSelected else JourneySource.NotFound
         return trip
     }

@@ -3,12 +3,11 @@ package com.samleatherdale.tripwatch.wear.ui.components
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.wear.compose.material.ChipDefaults
-import androidx.wear.compose.material.CompactChip
-import androidx.wear.compose.material.Icon
-import androidx.wear.compose.material.Text
+import androidx.wear.compose.material.*
 import com.samleatherdale.tripwatch.common.theme.FgBgColor
 import com.samleatherdale.tripwatch.common.theme.Green500
 
@@ -41,6 +40,26 @@ fun ClearTripChip(
         icon = {
             Icon(
                 imageVector = Icons.Default.Delete,
+                contentDescription = "Clear"
+            )
+        }
+    )
+}
+
+@Composable
+fun GetMoreChip(
+    modifier: Modifier = Modifier,
+    isPrev: Boolean,
+    onClick: () -> Unit
+) {
+    CompactChip(
+        modifier = modifier,
+        onClick = onClick,
+        colors = ChipDefaults.chipColors(MaterialTheme.colors.surface),
+        label = { Text(text = "Load ${if (isPrev) "Previous" else "Next"}") },
+        icon = {
+            Icon(
+                imageVector = if (isPrev) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
                 contentDescription = "Clear"
             )
         }
