@@ -27,7 +27,7 @@ interface AppContainer {
 }
 
 const val BASE_URL = "https://api.transport.nsw.gov.au"
-const val PROXY_BASE_URL = "https://tripwatch.trainboard.workers.dev"
+const val PROXY_BASE_URL = "https://tripwatch-proxy.vercel.app"
 
 /**
  * Implementation for the Dependency Injection container at the application level.

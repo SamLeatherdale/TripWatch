@@ -22,7 +22,7 @@ interface TFNSWApiService {
 }
 
 interface TFNSWRealtimeService {
-    @POST("/")
+    @POST("/api")
     suspend fun getRealtime(
         @QueryMap options: Map<String, String>,
         @Body body: RealtimeProxyBody

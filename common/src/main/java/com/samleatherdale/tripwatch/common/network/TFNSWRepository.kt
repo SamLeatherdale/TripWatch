@@ -246,9 +246,11 @@ class NetworkTFNSWApiRepository(
                     }
                 }
             }
-            // Bucket requests by transport type
-            val requestsByMode = requests.groupBy { it.mode }
-            val itemsList =
+
+            val bucketByType = false
+            val itemsList: List<ResponseItem> = if (bucketByType) {
+                // Bucket requests by transport type
+                val requestsByMode = requests.groupBy { it.mode }
                 requestsByMode.map {
                     async {
                         realtimeService.getRealtime(
@@ -257,6 +259,12 @@ class NetworkTFNSWApiRepository(
                         )
                     }
                 }.awaitAll().flatMap { it.itemsList }
+            } else {
+                realtimeService.getRealtime(
+                    mapOf("mode" to requests.map { it.mode }.toSet().joinToString("-")),
+                    RealtimeProxyBody(requests = requests)
+                ).itemsList
+            }
 
             journeys.map { journey ->
                 val legs = journey.legs.map { leg ->
