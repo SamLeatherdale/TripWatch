@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -205,10 +206,11 @@ fun StopItem(
         colors = ChipDefaults.chipColors(backgroundColor = getStationColor(stop.transportModes)),
         onClick = { onSelect(stop) },
         label = {
-            Text(
-                text = stop.shortName(),
-                fontSize = MaterialTheme.typography.caption2.fontSize
-            )
+            CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.caption1) {
+                Text(
+                    text = stop.shortName()
+                )
+            }
         }
     )
 }

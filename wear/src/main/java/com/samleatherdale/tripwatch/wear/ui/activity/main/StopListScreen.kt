@@ -22,8 +22,8 @@ import com.samleatherdale.tripwatch.common.model.getT1Leg
 import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
 import com.samleatherdale.tripwatch.common.util.getNameParts
 import com.samleatherdale.tripwatch.common.util.getRunningRelativeText
-import com.samleatherdale.tripwatch.wear.ui.components.BorderLine
 import com.samleatherdale.tripwatch.wear.ui.components.CenterColumn
+import com.samleatherdale.tripwatch.wear.ui.components.HorizontalDivider
 import com.samleatherdale.tripwatch.wear.ui.components.RealtimeStatusIndicator
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
@@ -181,7 +181,7 @@ private fun StopChip(
                         departurePlanned = timePlanned
                     )
 
-                    BorderLine()
+                    HorizontalDivider()
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(2.dp),

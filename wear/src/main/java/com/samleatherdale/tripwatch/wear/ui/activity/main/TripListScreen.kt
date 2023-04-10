@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,10 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
-import androidx.wear.compose.material.Icon
-import androidx.wear.compose.material.MaterialTheme
-import androidx.wear.compose.material.Text
-import androidx.wear.compose.material.ToggleChipDefaults
+import androidx.wear.compose.material.*
 import com.samleatherdale.tripwatch.common.icons.ChevronRight
 import com.samleatherdale.tripwatch.common.icons.Schedule
 import com.samleatherdale.tripwatch.common.icons.TripTime
@@ -105,7 +103,7 @@ fun TripList(
     ) {
         if (savedTrip == null) {
             item(key = "trip_list_label") {
-                Text(text = "Choose a trip to track")
+                Text(text = "Choose a trip to watch")
             }
         }
         if (scheduledTrip?.isActive == true) {
@@ -218,6 +216,7 @@ fun TripListChip(
         colors = ToggleChipDefaults.splitToggleChipColors(
             backgroundColor = getLineColor(journey.legs.first().transportation)
         ),
+        secondaryWidth = DefaultSecondaryWidth,
         secondaryControl = {
             Icon(imageVector = ChevronRight, contentDescription = "Details")
         },
@@ -235,12 +234,14 @@ fun TripListChip(
                         isError = model.hasError(),
                         isRealtime = journey.hasRealtime
                     )
-                    Text(
-                        text = getRelativeTimeString(
-                            journey.getDepartureEst(),
-                            prefix = false
+                    CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.button) {
+                        Text(
+                            text = getRelativeTimeString(
+                                journey.getDepartureEst(),
+                                prefix = false
+                            ),
                         )
-                    )
+                    }
                 }
 
                 Box(

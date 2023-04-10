@@ -136,6 +136,14 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
         )
     }
 
+    fun onStartTrip(trip: TripPlannerJourney?) {
+        model.toggleIsNavigation(trip != null, trip)
+        navHostController.popBackStack(
+            route = MainActivityRoute.Main.route,
+            inclusive = false
+        )
+    }
+
     fun onViewTrip(trip: TripPlannerJourney) {
         navHostController.navigate(route = "${MainActivityRoute.TripDetails.route}/${trip.getId()}")
     }
@@ -216,6 +224,7 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
                     model = model,
                     trip = trip,
                     onSelectTrip = { onSelectTrip(it) },
+                    onStartTrip = { onStartTrip(it) },
                     onViewLeg = { onViewLeg(trip, it) }
                 )
             }
@@ -437,6 +446,19 @@ fun DetailsScreen(
                             modifier = iconModifier
                         )
                     }
+                    CompactButton(
+                        onClick = {
+                            context.startActivity(Intent(context, SettingsActivity::class.java))
+                        },
+                        colors = iconButtonColors()
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = "Settings",
+                            modifier = iconModifier
+                        )
+                    }
+
                 }
             }
             if (journey != null && journeyDetails != null) {
@@ -511,19 +533,22 @@ fun DetailsScreen(
                     ) {
                         Icon(
                             imageVector = Route,
-                            contentDescription = "Navigation",
+                            contentDescription = "Route",
                             modifier = iconModifier
                         )
                     }
                     CompactButton(
+                        enabled = journey != null,
                         onClick = {
-                            context.startActivity(Intent(context, SettingsActivity::class.java))
+                            model.toggleIsNavigation()
                         },
-                        colors = iconButtonColors()
+                        colors = iconButtonColors(
+                            color = if (model.isNavigation) Green500 else MaterialTheme.colors.primary
+                        ),
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Settings,
-                            contentDescription = "Settings",
+                            imageVector = Directions,
+                            contentDescription = "Navigation",
                             modifier = iconModifier
                         )
                     }
@@ -595,6 +620,7 @@ private fun NoSelectedTrip() {
         model = MockTripViewModel(
             tripListState = TripUiState.Success(getTripPlannerResponseLateExample()),
             savedTrip = null,
+            isNavigation = true,
         ),
         navHostController = rememberSwipeDismissableNavController()
     )

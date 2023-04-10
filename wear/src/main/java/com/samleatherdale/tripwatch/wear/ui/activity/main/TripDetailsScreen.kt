@@ -21,6 +21,7 @@ import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.getPlatformName
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
+import com.samleatherdale.tripwatch.common.util.then
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
@@ -38,6 +39,7 @@ fun TripDetailsScreen(
     model: TripViewModelInterface,
     trip: TripPlannerJourney,
     onSelectTrip: (trip: TripPlannerJourney?) -> Unit,
+    onStartTrip: (trip: TripPlannerJourney?) -> Unit,
     onViewLeg: (leg: TripPlannerLeg) -> Unit,
     state: ScalingLazyListState,
     isPreview: Boolean = false,
@@ -57,6 +59,9 @@ fun TripDetailsScreen(
         }
     }
 
+    val isSelected = model.savedTrip?.journey?.getId() == trip.getId()
+    val isNavigation = model.isNavigation && isSelected
+
     AppTheme {
         ScalingLazyColumnWithRotary(
             isPreview = isPreview,
@@ -70,15 +75,16 @@ fun TripDetailsScreen(
             state = state,
         ) {
             item(key = keyBtnSelect) {
-                if (model.savedTrip != null && model.savedTrip?.journey?.getId() == trip.getId()) {
-                    ClearTripChip {
-                        onSelectTrip(null)
-                    }
-                } else {
-                    SelectTripChip {
-                        onSelectTrip(trip)
-                    }
-                }
+                WatchStartNavigationChip(
+                    modifier = Modifier.fillMaxWidth(),
+                    isSelected = isSelected,
+                    isNavigation = isNavigation,
+                    onSelect = {
+                        onSelectTrip(!isSelected then trip)
+                    },
+                    onStart = {
+                        onStartTrip(!isNavigation then trip)
+                    })
             }
             item(key = keySegmentsLabel) {
                 Text(text = "Segments")
@@ -215,12 +221,12 @@ private fun TripSegment(
                         name = leg.getFromName(),
                         icon = if (isFirst) LineStart else Change
                     )
-                    BorderLine()
+                    HorizontalDivider()
                     StationPlatformRow(
                         name = leg.getToName(),
                         icon = if (isLast) LineEnd else Change
                     )
-                    BorderLine()
+                    HorizontalDivider()
                 }
             }
         ) {
@@ -311,6 +317,7 @@ private fun TripDetailsScreenPreview() {
         model = model,
         trip = trip,
         onSelectTrip = {},
+        onStartTrip = {},
         onViewLeg = {},
         state = rememberScalingLazyListState()
     )

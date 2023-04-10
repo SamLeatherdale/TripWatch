@@ -1,6 +1,7 @@
 package com.samleatherdale.tripwatch.wear.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
@@ -28,19 +29,22 @@ fun SplitChip(
     secondaryControl: @Composable BoxScope.() -> Unit,
     modifier: Modifier = Modifier,
     secondaryLabel: @Composable (RowScope.() -> Unit)? = null,
-    secondaryWidth: Dp = DefaultSecondaryWidth,
+    secondaryWidth: Dp = Dp.Unspecified,
     colors: SplitToggleChipColors = ToggleChipDefaults.splitToggleChipColors(),
     enabled: Boolean = true,
     contentPadding: PaddingValues = ToggleChipDefaults.ContentPadding,
     shape: Shape = MaterialTheme.shapes.small,
+    border: ChipBorder = ChipDefaults.chipBorder(),
 ) {
     val checkedAppearance = false
+    val borderStroke = border.borderStroke(enabled = enabled).value
+    val primaryModifier = modifier
+        .height(DefaultHeight)
+        .width(IntrinsicSize.Max)
+        .clip(shape = shape)
+        .background(colors.backgroundColor(enabled = enabled).value)
     Box(
-        modifier = modifier
-            .height(DefaultHeight)
-            .width(IntrinsicSize.Max)
-            .clip(shape = shape)
-            .background(colors.backgroundColor(enabled = enabled).value)
+        modifier = primaryModifier
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -83,23 +87,34 @@ fun SplitChip(
             ).value
             secondaryModifier = secondaryModifier
                 .fillMaxHeight()
+                .background(splitBackgroundOverlayColor)
                 .drawWithContent {
                     drawContent()
-                    drawRect(color = splitBackgroundOverlayColor)
+//                    drawRect(color = splitBackgroundOverlayColor)
                 }
                 .align(Alignment.CenterVertically)
-                .width(secondaryWidth)
                 .wrapContentHeight(align = Alignment.CenterVertically)
                 .wrapContentWidth(align = Alignment.End)
-                .padding(
-                    start = 0.dp,
-                    end = contentPadding
-                        .calculateEndPadding(
-                            layoutDirection = LocalLayoutDirection.current
-                        ),
-                    top = contentPadding.calculateTopPadding(),
-                    bottom = contentPadding.calculateBottomPadding()
+            if (borderStroke != null) {
+                secondaryModifier = secondaryModifier.leftBorder(
+                    strokeWidth = borderStroke.width,
+                    brush = borderStroke.brush,
                 )
+            }
+
+            secondaryModifier = (if (secondaryWidth != Dp.Unspecified) {
+                secondaryModifier.width(secondaryWidth)
+            } else {
+                secondaryModifier.weight(1.0f)
+            }).padding(
+                start = 0.dp,
+                end = contentPadding
+                    .calculateEndPadding(
+                        layoutDirection = LocalLayoutDirection.current
+                    ),
+                top = contentPadding.calculateTopPadding(),
+                bottom = contentPadding.calculateBottomPadding()
+            )
             Box(
                 modifier = secondaryModifier,
             ) {
@@ -133,7 +148,7 @@ private fun RowScope.Labels(
             CompositionLocalProvider(
                 LocalContentColor provides
                         contentColor,
-                LocalTextStyle provides MaterialTheme.typography.button,
+//                LocalTextStyle provides MaterialTheme.typography.button,
                 LocalContentAlpha provides
                         contentColor.alpha,
             ) {
