@@ -21,18 +21,19 @@ import androidx.wear.compose.material.*
 import com.samleatherdale.tripwatch.common.icons.ChevronRight
 import com.samleatherdale.tripwatch.common.icons.Schedule
 import com.samleatherdale.tripwatch.common.model.*
-import com.samleatherdale.tripwatch.common.util.dateTimeFormatter12HoursOnly
 import com.samleatherdale.tripwatch.common.util.formatUserTime
 import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
+import com.samleatherdale.tripwatch.wear.ui.theme.AppThemeBg
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
 import com.samleatherdale.tripwatch.wear.ui.util.getDepartureTimeInfo
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.time.temporal.Temporal
 
 @Composable
 fun TripListScreen(
@@ -233,13 +234,16 @@ fun TripListChip(
                     RealtimeStatusIndicator(
                         color = departTimeInfo.color.bg,
                         isError = model.hasError(),
-                        isRealtime = journey.hasRealtime
+                        isRealtime = journey.hasRealtime,
+                        isCancelled = journey.isCancelled,
                     )
                     CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.button) {
                         Text(
-                            text = getRelativeTimeString(
-                                compare = journey.getDepartureEst()
-                            ),
+                            text = if (journey.isCancelled) "Cancelled" else {
+                                getRelativeTimeString(
+                                    compare = journey.getDepartureEst()
+                                )
+                            },
                         )
                     }
                 }
@@ -294,20 +298,16 @@ private fun TripTimeRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val formatter = dateTimeFormatter12HoursOnly
-            Text(
-                text = "${
-                    formatter
-                        .format(journey.getDepartureEst())
-                } - ${
-                    formatter
-                        .format(journey.getArrivalEst())
-                }"
-            )
+        val timeFormat = @Composable { time: Temporal ->
+            formatUserTime(LocalContext.current, time, false)
         }
+        Text(
+            text = "${
+                timeFormat(journey.getDepartureEst())
+            } - ${
+                timeFormat(journey.getArrivalEst())
+            }"
+        )
         Row {
             Text(
                 getHoursMinutesDiff(
@@ -368,32 +368,56 @@ private fun TripListNoLivePreview() {
     )
 }
 
+@Preview
+@Composable
+private fun TripListChipCancelPreview() {
+    // generate a preview for the cancel chip
+    val journey = getParraTrip().copy(
+        isCancelled = true
+    )
+    Row(modifier = Modifier.width(200.dp)) {
+        TripListChip(
+            model = MockTripViewModel(
+                tripListState = TripUiState.Success(getTripPlannerResponseExample()),
+            ),
+            journey = journey,
+            onSelectTrip = { },
+            onViewTrip = { },
+        )
+    }
+
+}
+
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 private fun LoadingPreview() {
-    TripListScreen(
-        isPreview = true,
-        model = MockTripViewModel(
-            tripListState = TripUiState.Initial,
-        ),
-        onSelectTrip = { },
-        onViewTrip = { },
-        state = rememberScalingLazyListState()
-    )
+    AppThemeBg {
+        TripListScreen(
+            isPreview = true,
+            model = MockTripViewModel(
+                tripListState = TripUiState.Initial,
+            ),
+            onSelectTrip = { },
+            onViewTrip = { },
+            state = rememberScalingLazyListState()
+        )
+    }
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 private fun ErrorPreview() {
-    TripListScreen(
-        isPreview = true,
-        model = MockTripViewModel(
-            tripListState = TripUiState.Initial,
-            isLoading = false,
-            error = Exception("Test")
-        ),
-        onSelectTrip = { },
-        onViewTrip = { },
-        state = rememberScalingLazyListState()
-    )
+    AppThemeBg {
+        TripListScreen(
+            isPreview = true,
+            model = MockTripViewModel(
+                tripListState = TripUiState.Initial,
+                isLoading = false,
+                error = Exception("Test")
+            ),
+            onSelectTrip = { },
+            onViewTrip = { },
+            state = rememberScalingLazyListState()
+        )
+    }
 }

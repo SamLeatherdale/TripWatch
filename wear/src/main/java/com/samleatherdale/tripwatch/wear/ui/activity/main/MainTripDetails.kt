@@ -9,15 +9,21 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Devices
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
+import com.samleatherdale.tripwatch.common.model.getParraTrip
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.getPlatformName
+import com.samleatherdale.tripwatch.wear.ui.components.CenterColumn
+import com.samleatherdale.tripwatch.wear.ui.components.CenterRow
 import com.samleatherdale.tripwatch.wear.ui.components.TransportIcon
+import com.samleatherdale.tripwatch.wear.ui.theme.AppThemeBg
 import com.samleatherdale.tripwatch.wear.ui.util.getDepartureTimeInfo
 import java.time.ZonedDateTime
 
@@ -36,6 +42,7 @@ fun MainTripDetails(
         isError = model.hasError() || journey.hasRealtime != true || !model.isFresh(5000),
         isAmbient = model.isAmbient(),
         isArrival = journeyDetails.onFinalLeg,
+        isCancelled = journey.isCancelled,
         departureEst = journeyDetails.timeEst,
         departurePlanned = journeyDetails.timePlan
     )
@@ -53,20 +60,39 @@ private fun NextEventTime(
     isError: Boolean,
     isAmbient: Boolean,
     isArrival: Boolean,
+    isCancelled: Boolean,
 ) {
     val info = getDepartureTimeInfo(departureEst, departurePlanned)
-    val text = if (isArrival) {
-        val arrivalText = if (info.isUpcoming) "arriving" else "arrived"
-        "$arrivalText ${info.relTime}"
-    } else {
-        "${info.relTime} / ${info.absTime}"
+    val fontSize = if (LocalConfiguration.current.screenHeightDp >= 200) 18.sp else 16.sp
+    if (isCancelled) {
+        CenterRow {
+            Icon(
+                modifier = Modifier
+                    .size(24.dp)
+                    .padding(end = 4.dp),
+                imageVector = com.samleatherdale.tripwatch.common.icons.Block,
+                contentDescription = "Cancelled",
+                tint = MaterialTheme.colors.error
+            )
+            Text(text = "Cancelled", color = MaterialTheme.colors.error, fontSize = fontSize)
+        }
+        return
+    }
+    val text = when {
+        isArrival -> {
+            val arrivalText = if (info.isUpcoming) "arriving" else "arrived"
+            "$arrivalText ${info.relTime}"
+        }
+        else -> {
+            "${info.relTime} / ${info.absTime}"
+        }
     }
     Text(
         modifier = Modifier.fillMaxWidth(),
         textAlign = TextAlign.Center,
         color = if (isError || isAmbient || (isArrival && !info.isUpcoming)) Color.Unspecified else info.color.fg,
         text = text,
-        fontSize = if (LocalConfiguration.current.screenHeightDp >= 200) 18.sp else 16.sp
+        fontSize = fontSize
     )
 }
 
@@ -125,3 +151,24 @@ fun StopName(name: String, modifier: Modifier = Modifier) {
         overflow = TextOverflow.Ellipsis,
     )
 }
+
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun CancelledPreview() {
+    val journey = getParraTrip().copy(isCancelled = true)
+    val model = MockTripViewModel(
+        tripListState = TripUiState.Success(listOf(journey)),
+    )
+    val journeyDetails = model.getJourneyDetails(journey)
+    AppThemeBg {
+        CenterColumn {
+            MainTripDetails(
+                model = model,
+                journey = journey,
+                journeyDetails = journeyDetails
+            )
+        }
+    }
+}
+

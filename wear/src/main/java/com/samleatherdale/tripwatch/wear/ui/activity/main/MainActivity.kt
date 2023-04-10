@@ -499,7 +499,7 @@ fun DetailsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (model.isAmbient()) {
-                    if (journey != null && journeyDetails != null) {
+                    if (journeyDetails != null) {
                         Text(
                             text = getRunningRelativeText(
                                 journeyDetails.timeEst,
@@ -661,5 +661,4 @@ private fun ErrorPreview() {
         navHostController = rememberSwipeDismissableNavController()
     )
 }
-
 

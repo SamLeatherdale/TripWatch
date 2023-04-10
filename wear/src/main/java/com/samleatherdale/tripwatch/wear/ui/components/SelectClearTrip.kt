@@ -16,9 +16,10 @@ import com.samleatherdale.tripwatch.common.icons.Directions
 import com.samleatherdale.tripwatch.common.icons.DirectionsOff
 import com.samleatherdale.tripwatch.common.icons.Visibility
 import com.samleatherdale.tripwatch.common.icons.VisibilityOff
-import com.samleatherdale.tripwatch.common.theme.FgBgColor
 import com.samleatherdale.tripwatch.common.theme.Green500
 import com.samleatherdale.tripwatch.common.util.then
+import com.samleatherdale.tripwatch.wear.ui.theme.colors
+import com.samleatherdale.tripwatch.wear.ui.theme.success
 
 @Composable
 fun SelectTripChip(
@@ -42,7 +43,7 @@ fun ClearTripChip(
 ) {
     CompactChip(
         onClick = onClearTrip,
-        colors = ChipDefaults.chipColors(backgroundColor = FgBgColor.VeryLate.bg),
+        colors = ChipDefaults.chipColors(backgroundColor = MaterialTheme.colors.error),
         label = { Text(text = "Clear trip") },
         icon = {
             Icon(
@@ -76,7 +77,7 @@ fun StopNavigationChip(
 ) {
     CompactChip(
         onClick = onClearTrip,
-        colors = ChipDefaults.chipColors(backgroundColor = FgBgColor.VeryLate.bg),
+        colors = ChipDefaults.chipColors(backgroundColor = MaterialTheme.colors.error),
         label = { Text(text = "Stop trip") },
         icon = {
             Icon(
@@ -126,8 +127,8 @@ fun WatchStartNavigationChip(
             }
         },
         colors = ToggleChipDefaults.splitToggleChipColors(
-            backgroundColor = if (isSelected) FgBgColor.VeryLate.bg else Green500,
-            splitBackgroundOverlayColor = (if (isNavigation) FgBgColor.VeryLate.bg else Green500).copy(
+            backgroundColor = if (isSelected) colors.error else colors.success,
+            splitBackgroundOverlayColor = (if (isNavigation) colors.error else colors.success).copy(
                 alpha = 0.9f
             )
         ),

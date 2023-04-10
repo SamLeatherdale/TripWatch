@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.Icon
+import com.samleatherdale.tripwatch.common.icons.Block
 import com.samleatherdale.tripwatch.common.icons.NoRealtime
 import com.samleatherdale.tripwatch.common.icons.NoSignal
 
@@ -19,17 +20,18 @@ fun RealtimeStatusIndicator(
     color: Color,
     isError: Boolean,
     isRealtime: Boolean?,
+    isCancelled: Boolean = false
 ) {
     val modifier = Modifier
         .padding(end = 4.dp)
         .size(8.dp)
-    if (isError || isRealtime == false) {
+    if (isError || isRealtime == false || isCancelled) {
         Icon(
             modifier = Modifier
                 .padding(top = 2.dp, end = 2.dp)
                 .size(14.dp),
-            imageVector = if (isError) NoSignal else NoRealtime,
-            contentDescription = "No realtime data"
+            imageVector = if (isError) NoSignal else if (isCancelled) Block else NoRealtime,
+            contentDescription = "Realtime status indicator"
         )
     } else if (isRealtime == true) {
         Box(

@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
+import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate.ScheduleRelationship
 import com.samleatherdale.tripwatch.common.icons.ArrowDown
 import com.samleatherdale.tripwatch.common.icons.Change
 import com.samleatherdale.tripwatch.common.icons.LineEnd
@@ -182,15 +183,17 @@ private fun StopChip(
                     )
 
                     HorizontalDivider()
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "${departTimeInfo.relTime} / ${departTimeInfo.absTime}",
-                            fontSize = MaterialTheme.typography.caption1.fontSize
-                        )
+                    if (!stop.isSkipped) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "${departTimeInfo.relTime} / ${departTimeInfo.absTime}",
+                                fontSize = MaterialTheme.typography.caption1.fontSize
+                            )
+                        }
                     }
 
                     val hasRealtime = stop.hasRealtime ?: if (timeEst != null) true else null
@@ -204,18 +207,26 @@ private fun StopChip(
                                 color = departTimeInfo.color.bg,
                                 isError = model.hasError(),
                                 isRealtime = hasRealtime,
+                                isCancelled = stop.isSkipped
                             )
 
                             Text(
-                                text = if (model.hasError()) {
-                                    "Failed to fetch data"
-                                } else if (timeEst != null && hasRealtime != false) {
-                                    getRunningRelativeText(
-                                        timeEst,
-                                        timePlanned
-                                    )
-                                } else {
-                                    "Realtime unavailable"
+                                text = when {
+                                    model.hasError() -> {
+                                        "Failed to fetch data"
+                                    }
+                                    stop.isSkipped -> {
+                                        "Stop skipped"
+                                    }
+                                    timeEst != null && hasRealtime != false -> {
+                                        getRunningRelativeText(
+                                            timeEst,
+                                            timePlanned
+                                        )
+                                    }
+                                    else -> {
+                                        "Realtime unavailable"
+                                    }
                                 },
                                 fontSize = MaterialTheme.typography.caption2.fontSize
                             )
@@ -272,7 +283,9 @@ private fun StopChipNoRealtimePreview() {
         StopChip(
             model = model,
             leg = leg,
-            stop = leg.stopSequence.first(),
+            stop = leg.stopSequence.first().applyScheduleRelationship(
+                ScheduleRelationship.NO_DATA
+            ),
             stopType = StopType.CHANGE,
             onClick = {}
         )
@@ -292,6 +305,25 @@ private fun StopChipErrorPreview() {
             model = model,
             leg = leg,
             stop = leg.stopSequence.first(),
+            stopType = StopType.DESTINATION,
+            onClick = {}
+        )
+    }
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun StopChipSkippedPreview() {
+    val model = MockTripViewModel(
+        TripUiState.Success(getTripPlannerResponseExample()),
+    )
+    val leg = getT1Leg()
+    CenterColumn {
+        StopChip(
+            model = model,
+            leg = leg,
+            stop = leg.stopSequence.first()
+                .applyScheduleRelationship(ScheduleRelationship.SKIPPED),
             stopType = StopType.DESTINATION,
             onClick = {}
         )

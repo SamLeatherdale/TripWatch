@@ -292,9 +292,10 @@ private fun RealtimeRow(
             color = departTimeInfo.color.bg,
             isError = model.hasError(),
             isRealtime = hasRealtime,
+            isCancelled = leg.isCancelled
         )
         Text(
-            text = "${formatTime(leg.getDepartureEst())} - ${
+            text = if (leg.isCancelled) "Cancelled" else "${formatTime(leg.getDepartureEst())} - ${
                 formatTime(
                     leg.getArrivalEst()
                 )
@@ -352,6 +353,28 @@ private fun TripSegmentNoRealtimePreview() {
     val leg = getT1Leg().copy(
         hasRealtime = false,
         occupancy = StopTimeUpdate.OccupancyStatus.NOT_ACCEPTING_PASSENGERS
+    )
+    CenterColumn {
+        TripSegment(
+            model = model,
+            leg = leg,
+            onViewLeg = {},
+            isFirst = true,
+            isLast = false
+        )
+    }
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun TripSegmentCancelledPreview() {
+    val model = MockTripViewModel(
+        TripUiState.Success(getTripPlannerResponseExample())
+    )
+    val leg = getT1Leg().copy(
+        hasRealtime = false,
+        occupancy = StopTimeUpdate.OccupancyStatus.NOT_ACCEPTING_PASSENGERS,
+        isCancelled = true
     )
     CenterColumn {
         TripSegment(

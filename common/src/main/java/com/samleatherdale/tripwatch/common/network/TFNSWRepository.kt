@@ -274,7 +274,9 @@ class NetworkTFNSWApiRepository(
                 }
                 journey.copy(
                     legs = legs
-                ).applyHasRealtime()
+                )
+                    .applyHasRealtime()
+                    .applyIsCancelled()
             }
         }
 
@@ -285,6 +287,8 @@ class NetworkTFNSWApiRepository(
         val legs = message.entityList
         val originStop = findRealtimeStopInLegs(stopId = leg.origin.id, legs = legs)
         val destStop = findRealtimeStopInLegs(stopId = leg.destination.id, legs = legs)
+        val legStatus = message.entityList.map { it.tripUpdate.trip.scheduleRelationship }
+        val isCancelled = legStatus.contains(TripDescriptor.ScheduleRelationship.CANCELED)
         var occupancy: StopTimeUpdate.OccupancyStatus? = null
         var carriages: List<CarriageDescriptor> = listOf()
 
@@ -300,21 +304,27 @@ class NetworkTFNSWApiRepository(
             stop.applyStopTimeUpdate(
                 departureDelay = stopUpdate.departure?.delay,
                 arrivalDelay = stopUpdate.arrival?.delay
-            )
+            ).applyScheduleRelationship(stopUpdate.scheduleRelationship)
         }
 
         return leg.copy(
             occupancy = occupancy,
             carriages = carriages.sortedBy { it.positionInConsist }
                 .map { it.departureOccupancyStatus },
-            origin = if (originStop == null) leg.origin else leg.origin.applyStopTimeUpdate(
-                departureDelay = originStop.departure?.delay
-            ),
-            destination = if (destStop == null) leg.destination else leg.destination.applyStopTimeUpdate(
-                arrivalDelay = destStop.arrival?.delay
-            ),
+            origin = if (originStop == null) {
+                leg.origin
+            } else leg.origin
+                .applyStopTimeUpdate(departureDelay = originStop.departure?.delay)
+                .applyScheduleRelationship(originStop.scheduleRelationship),
+            destination = if (destStop == null) {
+                leg.destination
+            } else leg.destination
+                .applyStopTimeUpdate(arrivalDelay = destStop.arrival?.delay)
+                .applyScheduleRelationship(destStop.scheduleRelationship),
             stopSequence = stopSequence
-        ).applyHasRealtime()
+        )
+            .applyHasRealtime()
+            .applyIsCancelled(isCancelled)
     }
 
     private fun findRealtimeLegs(messages: List<FeedMessage>, id: String?): List<FeedEntity> {

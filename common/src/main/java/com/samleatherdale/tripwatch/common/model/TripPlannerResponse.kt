@@ -36,7 +36,8 @@ data class TripPlannerJourney(
     val legs: List<TripPlannerLeg>,
     val fare: TripPlannerFare? = null,
     // Custom fields
-    var hasRealtime: Boolean? = null
+    var hasRealtime: Boolean? = null,
+    var isCancelled: Boolean = false,
 ) {
     fun init() {
         legs.forEachIndexed { index, leg -> leg.init(this, index) }
@@ -122,6 +123,11 @@ data class TripPlannerJourney(
         return this
     }
 
+    fun applyIsCancelled(): TripPlannerJourney {
+        isCancelled = legs.any { it.isCancelled }
+        return this
+    }
+
     /**
      * Gets the next leg of the journey that has not yet departed
      */
@@ -187,8 +193,9 @@ data class TripPlannerLeg(
     var isFirst: Boolean = false,
     var isLast: Boolean = false,
     var hasRealtime: Boolean? = null,
+    var isCancelled: Boolean = false,
     val carriages: List<OccupancyStatus> = listOf(),
-    val occupancy: StopTimeUpdate.OccupancyStatus? = null
+    val occupancy: StopTimeUpdate.OccupancyStatus? = null,
 ) {
     fun init(journey: TripPlannerJourney, idx: Int) {
         legIndex = idx
@@ -221,6 +228,11 @@ data class TripPlannerLeg(
         if (hasRealtime == false || newHasRealtime) {
             hasRealtime = newHasRealtime
         }
+        return this
+    }
+
+    fun applyIsCancelled(cancelled: Boolean): TripPlannerLeg {
+        isCancelled = cancelled || origin.isSkipped || destination.isSkipped
         return this
     }
 
@@ -261,6 +273,7 @@ interface TripPlannerLocation {
 
     // Custom fields
     val hasRealtime: Boolean?
+    val isSkipped: Boolean
     fun resolveName(): String {
         return disassembledName ?: name
     }
@@ -284,6 +297,7 @@ data class TripPlannerOrigin(
     val properties: TripPlannerOriginProperties? = null,
     // Custom fields
     override val hasRealtime: Boolean? = null,
+    override val isSkipped: Boolean = false
 ) : TripPlannerLocation {
 
     fun isDepartureInFuture(): Boolean {
@@ -292,12 +306,17 @@ data class TripPlannerOrigin(
 
 
     fun applyStopTimeUpdate(departureDelay: Int?) = this.copy(
-        hasRealtime = departureDelay != null,
         departureTimeEstimated = if (departureDelay != null && departureDelay != 0) applyDateTimeUpdate(
             departureTimePlanned,
             departureDelay
         ) else departureTimePlanned,
     )
+
+    fun applyScheduleRelationship(scheduleRelationship: StopTimeUpdate.ScheduleRelationship?) =
+        this.copy(
+            hasRealtime = scheduleRelationship != StopTimeUpdate.ScheduleRelationship.NO_DATA,
+            isSkipped = scheduleRelationship == StopTimeUpdate.ScheduleRelationship.SKIPPED
+        )
 }
 
 @Serializable
@@ -312,14 +331,20 @@ data class TripPlannerDestination(
     val properties: TripPlannerStopProperties? = null,
     // Custom fields
     override val hasRealtime: Boolean? = null,
+    override val isSkipped: Boolean = false,
 ) : TripPlannerLocation {
     fun applyStopTimeUpdate(arrivalDelay: Int?) = this.copy(
-        hasRealtime = arrivalDelay != null,
         arrivalTimeEstimated = if (arrivalDelay != null && arrivalDelay != 0) applyDateTimeUpdate(
             arrivalTimePlanned,
             arrivalDelay
         ) else arrivalTimePlanned,
     )
+
+    fun applyScheduleRelationship(scheduleRelationship: StopTimeUpdate.ScheduleRelationship?) =
+        this.copy(
+            hasRealtime = scheduleRelationship != StopTimeUpdate.ScheduleRelationship.NO_DATA,
+            isSkipped = scheduleRelationship == StopTimeUpdate.ScheduleRelationship.SKIPPED
+        )
 }
 
 @Serializable
@@ -337,6 +362,7 @@ data class TripPlannerStop(
     val properties: TripPlannerStopProperties? = null,
     // Custom fields
     override val hasRealtime: Boolean? = null,
+    override val isSkipped: Boolean = false,
 ) : TripPlannerLocation {
     fun isIncludedStop(): Boolean =
         departureTimePlanned != null
@@ -373,6 +399,12 @@ data class TripPlannerStop(
             ) else arrivalTimePlanned,
         )
     }
+
+    fun applyScheduleRelationship(scheduleRelationship: StopTimeUpdate.ScheduleRelationship?) =
+        this.copy(
+            hasRealtime = scheduleRelationship != StopTimeUpdate.ScheduleRelationship.NO_DATA,
+            isSkipped = scheduleRelationship == StopTimeUpdate.ScheduleRelationship.SKIPPED
+        )
 }
 
 private fun applyDateTimeUpdate(dateTime: String, update: Int) = serializeApiDateTime(

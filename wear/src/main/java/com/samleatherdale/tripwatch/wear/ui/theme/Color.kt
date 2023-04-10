@@ -7,16 +7,20 @@ import androidx.wear.compose.material.MaterialTheme
 import com.samleatherdale.tripwatch.common.model.TripPlannerTransportation
 import com.samleatherdale.tripwatch.common.theme.*
 
-internal val wearColorPalette: Colors = Colors(
+
+val colors: Colors = Colors(
     primary = trainColor,
     primaryVariant = trainColor,
     secondary = Orange850,
     secondaryVariant = Orange850,
-    error = Red400,
+    error = Red500,
     onPrimary = Color.Black,
     onSecondary = Color.Black,
-    onError = Color.Black
+    onError = Color.White
 )
+
+val Colors.success: Color
+    get() = Green500
 
 @Composable
 fun getLineColor(transport: TripPlannerTransportation) =

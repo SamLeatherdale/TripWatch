@@ -25,7 +25,6 @@ fun LoadingSpinner() {
 @Composable
 fun LoadingScreen() {
     CenterColumn {
-        LoadingSpinner()
         Text(text = stringResource(R.string.loading))
     }
 }

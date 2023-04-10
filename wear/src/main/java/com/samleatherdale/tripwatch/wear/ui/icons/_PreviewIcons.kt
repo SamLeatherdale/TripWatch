@@ -3,6 +3,8 @@ package com.samleatherdale.tripwatch.wear.ui.icons
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Devices
@@ -17,8 +19,10 @@ private val allIcons = listOf(
     Accessible,
     Alarm,
     AlarmOff,
+    AppIcon,
     ArriveLocation,
     ArrowDown,
+    Icons.Default.Clear,
     Change,
     ChevronRight,
     CloudOff,
@@ -27,6 +31,8 @@ private val allIcons = listOf(
     Directions,
     DirectionsOff,
     Download,
+    Group,
+    GroupOff,
     Groups,
     History,
     HourglassEmpty,
@@ -36,9 +42,13 @@ private val allIcons = listOf(
     ListCross,
     ListGo,
     LocationOff,
+    NoSignal,
     NotAccessible,
     Payments,
+    Person,
+    PinLocation,
     PlatformSign,
+    Route,
     Schedule,
     Shop,
     Timelapse,
@@ -46,6 +56,8 @@ private val allIcons = listOf(
     Train,
     Transfer,
     TripTime,
+    Visibility,
+    VisibilityOff,
     Walk,
     Watch,
     WatchOff

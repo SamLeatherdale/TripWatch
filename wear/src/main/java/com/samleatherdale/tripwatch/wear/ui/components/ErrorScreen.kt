@@ -7,8 +7,9 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.wear.compose.material.CompactChip
 import androidx.wear.compose.material.Icon
+import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
-import com.samleatherdale.tripwatch.common.theme.Red400
+import com.samleatherdale.tripwatch.wear.ui.theme.AppThemeBg
 
 /**
  * The home screen displaying the loading message.
@@ -26,8 +27,12 @@ fun ErrorScreen(
 fun ErrorStack(
     retryAction: (() -> Unit)? = null
 ) {
-    Icon(imageVector = Icons.Default.Warning, contentDescription = "Error", tint = Red400)
-    Text(text = "Failed to load", color = Red400)
+    Icon(
+        imageVector = Icons.Default.Warning,
+        contentDescription = "Error",
+        tint = MaterialTheme.colors.error
+    )
+    Text(text = "Failed to load", color = MaterialTheme.colors.error)
     if (retryAction != null) {
         CompactChip(onClick = retryAction, label = { Text(text = "Retry") })
     }
@@ -36,5 +41,7 @@ fun ErrorStack(
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 private fun ErrorPreview() {
-    ErrorScreen(retryAction = {})
+    AppThemeBg {
+        ErrorScreen()
+    }
 }
