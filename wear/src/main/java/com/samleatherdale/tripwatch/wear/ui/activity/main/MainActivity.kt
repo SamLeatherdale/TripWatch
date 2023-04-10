@@ -26,6 +26,7 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
 import androidx.navigation.*
 import androidx.wear.ambient.AmbientModeSupport
@@ -68,6 +69,7 @@ class MainActivity : FragmentActivity(), AmbientModeSupport.AmbientCallbackProvi
     private lateinit var model: TripViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        this.installSplashScreen()
         super.onCreate(savedInstanceState)
         ambientController = AmbientModeSupport.attach(this)
         container = DefaultAppContainer(BuildConfig.API_KEY)
