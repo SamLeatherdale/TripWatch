@@ -258,7 +258,7 @@ class NetworkTFNSWApiRepository(
                 }.awaitAll().flatMap { it.itemsList }
             } else {
                 realtimeService.getRealtime(
-                    mapOf("mode" to requests.map { it.mode }.toSet().joinToString("-")),
+                    mapOf("mode" to requests.map { it.mode }.toSet().sorted().joinToString("-")),
                     RealtimeProxyBody(requests = requests)
                 ).itemsList
             }

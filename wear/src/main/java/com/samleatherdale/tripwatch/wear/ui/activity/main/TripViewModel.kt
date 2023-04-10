@@ -304,7 +304,7 @@ class TripViewModel(
         isLoading = true
         tripsJob?.cancel()
         tripsJob = viewModelScope.launch {
-            var saveSuccessTrips: TripUiState.Success? = null
+            var didUpdate: Boolean = false
             try {
                 val localSavedTrip = savedTrip
                 val journeys = repo.getTrips(
@@ -320,7 +320,8 @@ class TripViewModel(
                     journeys = if (getMore != null) (journeys.concat(getTripList())) else journeys
                 )
                 // Save trip planner trips now in case something goes wrong with realtime
-                saveSuccessTrips = successTrips
+                tripListState = successTrips
+                didUpdate = true
 
                 // Now start realtime augmentation
                 var tripsToFetch = successTrips.journeys
@@ -362,9 +363,8 @@ class TripViewModel(
                     getPreviousCount = 0
                     getNextCount = 0
                 }
-                if (saveSuccessTrips != null) {
-                    tripListState = saveSuccessTrips
-                    App.getInstance().dataStore.setCachedTrips(saveSuccessTrips)
+                if (didUpdate && tripListState is TripUiState.Success) {
+                    App.getInstance().dataStore.setCachedTrips((tripListState as TripUiState.Success))
                     ComplicationTapBroadcastReceiver.updateAll()
                 }
             }
