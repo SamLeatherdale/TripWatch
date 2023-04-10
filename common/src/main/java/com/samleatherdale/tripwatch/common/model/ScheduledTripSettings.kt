@@ -1,8 +1,10 @@
 package com.samleatherdale.tripwatch.common.model
 
+import android.content.Context
 import com.samleatherdale.tripwatch.common.util.LocalDateSerializer
 import com.samleatherdale.tripwatch.common.util.LocalDateTimeSerializer
 import com.samleatherdale.tripwatch.common.util.LocalTimeSerializer
+import com.samleatherdale.tripwatch.common.util.formatUserTime
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -21,13 +23,12 @@ data class ScheduledTripSettings(
     @Serializable(with = LocalTimeSerializer::class)
     val time: LocalTime? = null,
 ) {
-    fun print(): String {
+    fun print(context: Context): String {
         return listOfNotNull(
             if (isDeparture) "Depart" else "Arrive",
             if (time == null && date == null) "now" else null,
-            time?.let { DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).format(time) },
+            time?.let { formatUserTime(context, time, true) },
             date?.let { DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).format(date) },
         ).joinToString(" ")
     }
-
 }

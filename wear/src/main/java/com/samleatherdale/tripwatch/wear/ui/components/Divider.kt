@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -19,11 +20,15 @@ fun HorizontalDivider() {
 }
 
 @Composable
-fun VerticalDivider() {
+fun VerticalDivider(height: Dp = Dp.Unspecified) {
+    val heightModifier = if (height != Dp.Unspecified) {
+        Modifier.height(height)
+    } else {
+        Modifier.fillMaxHeight()
+    }
     Divider(
-        modifier = Modifier
+        modifier = heightModifier
             .width(1.dp)
-            .fillMaxHeight()
     )
 }
 

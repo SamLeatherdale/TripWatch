@@ -1,11 +1,12 @@
 package com.samleatherdale.tripwatch.wear.ui.util
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import com.samleatherdale.tripwatch.common.theme.FgBgColor
+import com.samleatherdale.tripwatch.common.util.formatUserTime
 import com.samleatherdale.tripwatch.common.util.getMinsLate
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
 import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 
 data class RelativeTimeInfo(
@@ -16,13 +17,13 @@ data class RelativeTimeInfo(
     val isUpcoming: Boolean,
 )
 
+@Composable
 fun getDepartureTimeInfo(
     departureEst: ZonedDateTime,
     departurePlanned: ZonedDateTime
 ): RelativeTimeInfo {
     val now = ZonedDateTime.now()
-    val formatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-    val absTime = formatter.format(departureEst)
+    val absTime = formatUserTime(LocalContext.current, departureEst, true)
     val minutesLate = getMinsLate(planned = departurePlanned, estimated = departureEst)
     val minsLateColor = when {
         minutesLate > 5 -> FgBgColor.VeryLate

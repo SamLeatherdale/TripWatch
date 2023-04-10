@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -19,10 +20,10 @@ import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
 import com.samleatherdale.tripwatch.common.icons.ChevronRight
 import com.samleatherdale.tripwatch.common.icons.Schedule
-import com.samleatherdale.tripwatch.common.icons.TripTime
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.util.dateTimeFormatter12HoursOnly
-import com.samleatherdale.tripwatch.common.util.getRelativeHours
+import com.samleatherdale.tripwatch.common.util.formatUserTime
+import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
@@ -169,6 +170,7 @@ fun TripList(
     }
 }
 
+@Composable
 fun getScheduledText(scheduledTripSettings: ScheduledTripSettings): String {
     val date =
         scheduledTripSettings.date?.let {
@@ -177,8 +179,7 @@ fun getScheduledText(scheduledTripSettings: ScheduledTripSettings): String {
         }
     val time =
         scheduledTripSettings.time?.let {
-            DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-                .format(it)
+            formatUserTime(LocalContext.current, it, true)
         }
     return listOf(date, time).filter { !it.isNullOrEmpty() }.joinToString(" ")
 }
@@ -237,8 +238,7 @@ fun TripListChip(
                     CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.button) {
                         Text(
                             text = getRelativeTimeString(
-                                journey.getDepartureEst(),
-                                prefix = false
+                                compare = journey.getDepartureEst()
                             ),
                         )
                     }
@@ -256,7 +256,7 @@ fun TripListChip(
             }
         },
         secondaryLabel = {
-            TripIconRow(journey = journey)
+            TripTimeRow(journey = journey)
         },
     )
 }
@@ -286,10 +286,9 @@ private fun TripIconStack(legs: List<TripPlannerLeg>) {
 }
 
 @Composable
-private fun TripIconRow(
+private fun TripTimeRow(
     journey: TripPlannerJourney
 ) {
-    val iconModifier = Modifier.size(14.dp)
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -310,13 +309,8 @@ private fun TripIconRow(
             )
         }
         Row {
-            Icon(
-                imageVector = TripTime,
-                contentDescription = "Trip time",
-                modifier = iconModifier
-            )
             Text(
-                getRelativeHours(
+                getHoursMinutesDiff(
                     journey.getDepartureEst(),
                     journey.getArrivalEst()
                 )

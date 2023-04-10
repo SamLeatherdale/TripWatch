@@ -18,7 +18,7 @@ class RelativeDepartureTimeComplicationService : TripWatchComplicationService() 
                 .setMonochromaticImage(getMonoPreviewIcon())
                 .build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
-                text = PlainComplicationText.Builder("departing: 5m")
+                text = PlainComplicationText.Builder("Depart: 5m")
                     .build(),
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION)
                     .build()

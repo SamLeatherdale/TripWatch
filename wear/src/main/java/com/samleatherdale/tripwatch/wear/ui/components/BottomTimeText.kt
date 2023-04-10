@@ -14,15 +14,14 @@ import androidx.wear.compose.material.Text
 import androidx.wear.compose.material.curvedText
 import com.samleatherdale.tripwatch.common.icons.ArriveLocation
 import com.samleatherdale.tripwatch.common.icons.TripTime
+import com.samleatherdale.tripwatch.common.util.formatUserTime
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
 import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 @Composable
 fun BottomTimeText(depart: ZonedDateTime, arrive: ZonedDateTime) {
     val departString = getRelativeTimeString(arrive, depart, false)
-    val arriveString = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).format(arrive)
+    val arriveString = formatUserTime(LocalContext.current, arrive, true)
     if (LocalContext.current.resources.configuration.isScreenRound) {
         BottomTimeTextCurved(
             duration = if (LocalConfiguration.current.screenHeightDp >= 200) departString else null,
@@ -43,14 +42,7 @@ fun BottomTimeTextCurved(duration: String?, arrive: String) {
     ) {
         curvedRow {
             if (duration != null) {
-                curvedComposable(
-                    modifier = CurvedModifier.padding(
-                        outer = 0.dp,
-                        inner = 0.dp,
-                        before = 0.dp,
-                        after = 4.dp
-                    )
-                ) {
+                curvedComposable {
                     Icon(
                         imageVector = TripTime,
                         contentDescription = "Trip time",
@@ -62,7 +54,14 @@ fun BottomTimeTextCurved(duration: String?, arrive: String) {
                     fontSize = 12.sp,
                 )
             }
-            curvedComposable {
+            curvedComposable(
+                modifier = CurvedModifier.padding(
+                    outer = 0.dp,
+                    inner = 0.dp,
+                    before = 0.dp,
+                    after = 4.dp
+                )
+            ) {
                 Icon(
                     imageVector = ArriveLocation,
                     contentDescription = "Arrive",

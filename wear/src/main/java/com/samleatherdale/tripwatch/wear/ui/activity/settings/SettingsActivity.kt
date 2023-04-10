@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
@@ -477,7 +478,12 @@ private fun LandingScreen(
                     Text(text = itemScheduleTrip.name)
                 },
                 secondaryLabel = if (model.scheduledTrip?.isActive == true) {
-                    { AutoscrollText(route = route, text = model.scheduledTrip!!.print()) }
+                    {
+                        AutoscrollText(
+                            route = route,
+                            text = model.scheduledTrip!!.print(LocalContext.current)
+                        )
+                    }
                 } else null,
                 icon = {
                     Icon(

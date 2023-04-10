@@ -19,14 +19,16 @@ class AbsoluteDepartureTimeComplicationService : TripWatchComplicationService() 
             )
                 .setTitle(PlainComplicationText.Builder("Depart").build())
                 .setSmallImage(getPreviewIcon())
+                .setMonochromaticImage(getMonoPreviewIcon())
                 .build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
-                text = PlainComplicationText.Builder("departing at $time").build(),
+                text = PlainComplicationText.Builder("Depart: $time").build(),
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION)
                     .build()
             )
                 .setTitle(PlainComplicationText.Builder("Next").build())
                 .setSmallImage(getPreviewIcon())
+                .setMonochromaticImage(getMonoPreviewIcon())
                 .build()
             else -> {
                 if (Log.isLoggable(TAG, Log.WARN)) {
@@ -79,7 +81,7 @@ class AbsoluteDepartureTimeComplicationService : TripWatchComplicationService() 
             "Absolute departure time of upcoming or selected service."
 
         fun formatComplicationTime(time: Temporal): String {
-            return formatUserTime(App.getInstance(), time)
+            return formatUserTime(context = App.getInstance(), time = time, suffix = false)
         }
     }
 }

@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -24,6 +25,7 @@ import com.google.android.horologist.composables.TimePickerWith12HourClock
 import com.samleatherdale.tripwatch.common.icons.Schedule
 import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
 import com.samleatherdale.tripwatch.common.theme.Red500
+import com.samleatherdale.tripwatch.common.util.formatUserTime
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import java.time.LocalDate
@@ -95,8 +97,7 @@ fun DateTimeScreen(
                 secondaryLabel = if (scheduledTrip?.time != null) {
                     {
                         Text(
-                            text = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-                                .format(scheduledTrip.time)
+                            text = formatUserTime(LocalContext.current, scheduledTrip.time!!, true)
                         )
 
                     }

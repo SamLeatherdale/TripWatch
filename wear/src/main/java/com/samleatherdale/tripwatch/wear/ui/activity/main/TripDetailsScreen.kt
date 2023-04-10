@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -18,10 +19,7 @@ import androidx.wear.compose.material.*
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
 import com.samleatherdale.tripwatch.common.icons.*
 import com.samleatherdale.tripwatch.common.model.*
-import com.samleatherdale.tripwatch.common.util.formatStationName
-import com.samleatherdale.tripwatch.common.util.getPlatformName
-import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
-import com.samleatherdale.tripwatch.common.util.then
+import com.samleatherdale.tripwatch.common.util.*
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
@@ -29,8 +27,7 @@ import com.samleatherdale.tripwatch.wear.ui.util.RelativeTimeInfo
 import com.samleatherdale.tripwatch.wear.ui.util.getDepartureTimeInfo
 import kotlinx.coroutines.delay
 import java.text.DecimalFormat
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
+import java.time.temporal.Temporal
 import java.util.*
 
 @Composable
@@ -283,7 +280,9 @@ private fun RealtimeRow(
     departTimeInfo: RelativeTimeInfo,
 ) {
     val hasRealtime = leg.hasRealtime
-    val dateTimeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+    val formatTime = @Composable { time: Temporal ->
+        formatUserTime(LocalContext.current, time, true)
+    }
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -295,8 +294,8 @@ private fun RealtimeRow(
             isRealtime = hasRealtime,
         )
         Text(
-            text = "${dateTimeFormatter.format(leg.getDepartureEst())} - ${
-                dateTimeFormatter.format(
+            text = "${formatTime(leg.getDepartureEst())} - ${
+                formatTime(
                     leg.getArrivalEst()
                 )
             }",

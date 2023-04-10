@@ -15,7 +15,7 @@ fun getRelativeTimeString(
     affix: Boolean = true,
     prefix: Boolean = affix,
     suffix: Boolean = affix,
-    showNow: Boolean = affix
+    showNow: Boolean = affix,
 ): String {
     val upcoming = now.isBefore(compare)
     val result = StringBuilder()
@@ -26,25 +26,25 @@ fun getRelativeTimeString(
     if (upcoming && prefix) {
         result.append("in ")
     }
-    getHoursMinutesLate(compare, now, builder = result)
+    getHoursMinutesDiff(compare, now, builder = result)
     if (!upcoming && suffix) {
         result.append(" ago")
     }
     return result.toString()
 }
 
-fun getHoursMinutesLate(
+fun getHoursMinutesDiff(
     compare: ZonedDateTime,
     now: ZonedDateTime = ZonedDateTime.now(),
-    builder: StringBuilder = StringBuilder()
+    builder: StringBuilder = StringBuilder(),
 ): String {
     val diff = Duration.between(now, compare)
     val hours = abs(diff.toHours())
     val minutes = abs(diff.toMinutes() % 60)
     if (hours > 0) {
-        builder.append("$hours:${minutes.toString().padStart(2, '0')} hrs")
+        builder.append("${hours}h ${minutes}m")
     } else {
-        builder.append("$minutes min${if (minutes == 1L) "" else "s"}")
+        builder.append("${minutes}m")
     }
     return builder.toString()
 }
@@ -55,7 +55,7 @@ fun getHoursMinutesLateSuffix(
 ): String {
     val late = planned.isBefore(est)
     val result = StringBuilder()
-    getHoursMinutesLate(est, planned, builder = result)
+    getHoursMinutesDiff(est, planned, builder = result)
     if (late) {
         result.append(" late")
     } else {
@@ -74,28 +74,23 @@ fun getRunningRelativeText(
     ) else "on time"
 }"
 
-fun getRelativeHours(
-    compare: Temporal,
-    now: Temporal = ZonedDateTime.now(),
-): String {
-    val diff = Duration.between(now, compare)
-    val hours = abs(diff.toHours())
-    val minutes = abs(diff.toMinutes() % 60)
-    return "$hours:${minutes.toString().padStart(2, '0')}"
-}
-
 const val TimeFormat24Hours = "HH:mm"
-const val TimeFormat12Hours = "hh:mm"
+const val TimeFormat12Hours = "hh:mma"
+const val TimeFormat12HoursOnly = "hh:mm"
 
 val dateTimeFormatter12HoursOnly: DateTimeFormatter = DateTimeFormatter.ofPattern(
-    TimeFormat12Hours
+    TimeFormat12HoursOnly
 )
 
-fun getUserTimeFormat(context: Context) =
-    if (is24HourFormat(context)) TimeFormat24Hours else TimeFormat12Hours
+private fun getUserTimeFormat(context: Context, suffix: Boolean) =
+    if (is24HourFormat(context)) TimeFormat24Hours else if (suffix) TimeFormat12Hours else TimeFormat12HoursOnly
 
-fun formatUserTime(context: Context, time: Temporal) =
-    DateTimeFormatter.ofPattern(getUserTimeFormat(context)).format(time)
+fun formatUserTime(context: Context, time: Temporal, suffix: Boolean): String =
+    DateTimeFormatter
+        .ofPattern(getUserTimeFormat(context, suffix))
+        .format(time)
+        .replace("AM", "am")
+        .replace("PM", "pm")
 
 fun parseApiDateTime(time: String): ZonedDateTime =
     ZonedDateTime.parse(time)

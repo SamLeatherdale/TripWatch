@@ -25,7 +25,7 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                 .setMonochromaticImage(getMonoPreviewIcon())
                 .build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
-                text = PlainComplicationText.Builder("25m / 45m elapsed")
+                text = PlainComplicationText.Builder("25m / 45m")
                     .build(),
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION)
                     .build()
@@ -87,7 +87,8 @@ class TripProgressComplicationService : TripWatchComplicationService() {
             Duration.between(start, ZonedDateTime.now()).toMinutes().toFloat()
                 .coerceAtLeast(0f)
                 .coerceAtMost(minsTotal)
-        val totalLength = getRelativeTimeString(compare = start, now = end, affix = false)
+        val totalLength =
+            getRelativeTimeString(compare = start, now = end, affix = false)
 
         val tripElapsedText = TimeDifferenceComplicationText.Builder(
             style,
