@@ -17,7 +17,6 @@ import com.samleatherdale.tripwatch.common.icons.DirectionsOff
 import com.samleatherdale.tripwatch.common.icons.Visibility
 import com.samleatherdale.tripwatch.common.icons.VisibilityOff
 import com.samleatherdale.tripwatch.common.theme.Green500
-import com.samleatherdale.tripwatch.common.util.then
 import com.samleatherdale.tripwatch.wear.ui.theme.colors
 import com.samleatherdale.tripwatch.wear.ui.theme.success
 
@@ -104,12 +103,12 @@ fun WatchStartNavigationChip(
             CenterColumn {
                 Icon(
                     modifier = iconModifier,
-                    imageVector = (isSelected then VisibilityOff) ?: Visibility,
+                    imageVector = Visibility.takeUnless { isSelected } ?: VisibilityOff,
                     contentDescription = "Select"
                 )
                 Text(
                     fontStyle = textStyle,
-                    text = (isSelected then "Unwatch") ?: "Watch"
+                    text = "Watch".takeUnless { isSelected } ?: "Unwatch"
                 )
             }
         },
@@ -117,12 +116,12 @@ fun WatchStartNavigationChip(
             CenterColumn {
                 Icon(
                     modifier = iconModifier,
-                    imageVector = (isNavigation then DirectionsOff) ?: Directions,
+                    imageVector = Directions.takeUnless { isNavigation } ?: DirectionsOff,
                     contentDescription = "Start"
                 )
                 Text(
                     fontStyle = textStyle,
-                    text = (isNavigation then "Stop") ?: "Start"
+                    text = "Start".takeUnless { isNavigation } ?: "Stop"
                 )
             }
         },

@@ -19,7 +19,10 @@ import androidx.wear.compose.material.*
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
 import com.samleatherdale.tripwatch.common.icons.*
 import com.samleatherdale.tripwatch.common.model.*
-import com.samleatherdale.tripwatch.common.util.*
+import com.samleatherdale.tripwatch.common.util.formatStationName
+import com.samleatherdale.tripwatch.common.util.formatUserTime
+import com.samleatherdale.tripwatch.common.util.getPlatformName
+import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
@@ -77,10 +80,10 @@ fun TripDetailsScreen(
                     isSelected = isSelected,
                     isNavigation = isNavigation,
                     onSelect = {
-                        onSelectTrip(!isSelected then trip)
+                        onSelectTrip(trip.takeUnless { isSelected })
                     },
                     onStart = {
-                        onStartTrip(!isNavigation then trip)
+                        onStartTrip(trip.takeUnless { isNavigation })
                     })
             }
             item(key = keySegmentsLabel) {
