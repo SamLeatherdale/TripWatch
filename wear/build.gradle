@@ -31,8 +31,8 @@ android {
         applicationId "com.samleatherdale.tripwatch"
         minSdk 26
         targetSdk 33
-        versionCode 42
-        versionName '1.14.2'
+        versionCode 43
+        versionName '1.14.3'
         vectorDrawables {
             useSupportLibrary true
         }
