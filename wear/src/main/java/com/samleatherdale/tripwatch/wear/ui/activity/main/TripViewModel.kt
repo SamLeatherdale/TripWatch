@@ -102,12 +102,12 @@ interface TripViewModelInterface {
     } else 0
 
     fun getTripById(id: String): TripPlannerJourney? {
-        if (tripTrackState?.getId() == id) {
-            return tripTrackState
-        }
         val getTripFromList = getTripFromListById(id)
         if (getTripFromList != null) {
             return getTripFromList
+        }
+        if (tripTrackState?.getId() == id) {
+            return tripTrackState
         }
         val savedTripJourney = savedTrip?.journey
         if (savedTripJourney?.getId() == id) {
@@ -149,11 +149,10 @@ interface TripViewModelInterface {
             val selectedTrip = journeys.findTrackedTrip(savedTrip)
             if (selectedTrip != null) {
                 source = JourneySource.Selected
-            }
-            if (tripTrackState != null) {
-                journey = tripTrackState
-            } else if (selectedTrip != null) {
                 journey = selectedTrip
+            } else if (tripTrackState != null) {
+                source = JourneySource.Selected
+                journey = tripTrackState
             } else {
                 journey = savedTrip.journey
                 source = JourneySource.NotFound
@@ -304,7 +303,7 @@ class TripViewModel(
         isLoading = true
         tripsJob?.cancel()
         tripsJob = viewModelScope.launch {
-            var didUpdate: Boolean = false
+            var didUpdate = false
             try {
                 val localSavedTrip = savedTrip
                 val journeys = repo.getTrips(
@@ -339,12 +338,15 @@ class TripViewModel(
                     journeys = realtimeJourneys
                 )
                 tripListState = successTrips
-                tripTrackState = if (localSavedTrip != null) {
-                    realtimeJourneys.findTrackedTrip(localSavedTrip)
-                } else null
+                tripTrackState = localSavedTrip?.let {
+                    realtimeJourneys.findTrackedTrip(it)
+                }
 
                 // Save results to datastore
-                App.getInstance().dataStore.setSelectedTrip(tripTrackState)
+                val currentTrip = getCurrentTrip()
+                App.getInstance().dataStore.setSelectedTrip(currentTrip.journey.takeIf {
+                    currentTrip.source == JourneySource.Selected
+                })
                 error = null
             } catch (e: Exception) {
                 // Save progress we've made
