@@ -1,25 +1,9 @@
 package com.samleatherdale.tripwatch.common.network
 
 import android.util.Log
-import com.google.transit.realtime.GtfsRealtimeTrains.CarriageDescriptor
-import com.google.transit.realtime.GtfsRealtimeTrains.FeedEntity
-import com.google.transit.realtime.GtfsRealtimeTrains.FeedMessage
-import com.google.transit.realtime.GtfsRealtimeTrains.ResponseItem
-import com.google.transit.realtime.GtfsRealtimeTrains.TripDescriptor
+import com.google.transit.realtime.GtfsRealtimeTrains.*
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
-import com.google.transit.realtime.GtfsRealtimeTrains.carriageSeqPredictiveOccupancy
-import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
-import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
-import com.samleatherdale.tripwatch.common.model.MutableStopFinderLocation
-import com.samleatherdale.tripwatch.common.model.RealtimeProxyBody
-import com.samleatherdale.tripwatch.common.model.RealtimeRequest
-import com.samleatherdale.tripwatch.common.model.SavedTripPlannerJourney
-import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
-import com.samleatherdale.tripwatch.common.model.TransportMode
-import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
-import com.samleatherdale.tripwatch.common.model.TripPlannerLeg
-import com.samleatherdale.tripwatch.common.model.getIncludedModes
-import com.samleatherdale.tripwatch.common.model.parseTripId
+import com.samleatherdale.tripwatch.common.model.*
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -52,8 +36,6 @@ interface TFNSWApiRepository {
 }
 
 const val TFNSWApiVersion = "10.5.17.3"
-const val SavedTripBufferMins = 10L
-const val SavedTripBufferCount = 4
 
 class NetworkTFNSWApiRepository(
     private val apiService: TFNSWApiService,

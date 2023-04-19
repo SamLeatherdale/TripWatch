@@ -12,7 +12,21 @@ data class ParsedTripId(
 )
 
 /**
- * @see <a href="https://opendata.transport.nsw.gov.au/sites/default/files/TfNSW_Realtime_Train_Technical_Doc.pdf">TfNSW docs</a>
+ * @see https://opendata.transport.nsw.gov.au/sites/default/files/Realtime_Trains_technical_documentation_v2.8.pdf
+ * The trip_id used to uniquely identify trips has a semantic content that could be used to
+ * provide additional information about the timetabled train. The format is as follows:
+ * <trip_name>.<timetable_id>.<timetable_version_id>.<dop_ref>.<set_type>.<number_of_cars>.<trip_instance>
+ * e.g. ‘123J.1171.00000102.124.T.8.0’
+ * The bundle contains trips scheduled for operational and scheduling purposes. Trip_names
+ * reserved for Charter services should not be displayed to customers (e.g NH01). Hardcoding
+ * this rule is not recommended.
+ * Trips with route RTTA_REV and RTTA_DEF should also not be displayed to customers.
+ * They are non-revenue services and trips that are not matched to a valid route.
+ * <timetable_id>.<timetable_version_id>.<dop_ref> represent the calendar, so could provide
+ * indications the bundle is out of date if values in real time feeds do not match bundle calendar
+ * values.
+ * The fields <timetable_id>.<timetable_version_id>.<dop_ref> within the trip_id is not
+ * recommended for use. This is reserved to keep the trip id unique.
  */
 fun parseTripId(tripId: String): ParsedTripId? {
     val parts = tripId.split('.')
@@ -45,15 +59,18 @@ enum class SetType(val letter: String, val fullName: String = "$letter set") {
     WARATAH_A("A", "Waratah A"),
     WARATAH_B("B", "Waratah B"),
     C_SET("C"),
+    D_SET("D", "Mariyung (intercity)"),
     OSCAR("H", "OSCAR"),
     HUNTER("J", "Hunter"),
     K_SET("K"),
     MILLENNIUM("M", "Millennium"),
     ENDEAVOUR("N", "Endeavour"),
     XPLORER("P", "Xplorer"),
+    INDIAN_PACIFIC("R", "Indian Pacific"),
     S_SET("S"),
     TANGARA("T", "Tangara"),
-    V_SET("V"),
+    BUS("U", "Bus"),
+    V_SET("V", "V set (intercity)"),
     XPT("X", "XPT"),
-    INDIAN_PACIFIC("Z", "Indian Pacific")
+    PRIVATE("Z", "Private Passenger")
 }
