@@ -1,9 +1,25 @@
 package com.samleatherdale.tripwatch.common.network
 
 import android.util.Log
-import com.google.transit.realtime.GtfsRealtimeTrains.*
+import com.google.transit.realtime.GtfsRealtimeTrains.CarriageDescriptor
+import com.google.transit.realtime.GtfsRealtimeTrains.FeedEntity
+import com.google.transit.realtime.GtfsRealtimeTrains.FeedMessage
+import com.google.transit.realtime.GtfsRealtimeTrains.ResponseItem
+import com.google.transit.realtime.GtfsRealtimeTrains.TripDescriptor
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
-import com.samleatherdale.tripwatch.common.model.*
+import com.google.transit.realtime.GtfsRealtimeTrains.carriageSeqPredictiveOccupancy
+import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
+import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
+import com.samleatherdale.tripwatch.common.model.MutableStopFinderLocation
+import com.samleatherdale.tripwatch.common.model.RealtimeProxyBody
+import com.samleatherdale.tripwatch.common.model.RealtimeRequest
+import com.samleatherdale.tripwatch.common.model.SavedTripPlannerJourney
+import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
+import com.samleatherdale.tripwatch.common.model.TransportMode
+import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
+import com.samleatherdale.tripwatch.common.model.TripPlannerLeg
+import com.samleatherdale.tripwatch.common.model.getIncludedModes
+import com.samleatherdale.tripwatch.common.model.parseTripId
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -287,8 +303,9 @@ class NetworkTFNSWApiRepository(
         val legs = message.entityList
         val originStop = findRealtimeStopInLegs(stopId = leg.origin.id, legs = legs)
         val destStop = findRealtimeStopInLegs(stopId = leg.destination.id, legs = legs)
-        val legStatus = message.entityList.map { it.tripUpdate.trip.scheduleRelationship }
-        val isCancelled = legStatus.contains(TripDescriptor.ScheduleRelationship.CANCELED)
+        val exactLeg = message.entityList.firstOrNull { isExactMatch(it, leg.getId()) }
+        val isCancelled =
+            exactLeg?.tripUpdate?.trip?.scheduleRelationship == TripDescriptor.ScheduleRelationship.CANCELED
         var occupancy: StopTimeUpdate.OccupancyStatus? = null
         var carriages: List<CarriageDescriptor> = listOf()
 
@@ -325,6 +342,22 @@ class NetworkTFNSWApiRepository(
         )
             .applyHasRealtime()
             .applyIsCancelled(isCancelled)
+    }
+
+    private fun isExactMatch(entity: FeedEntity, realtimeId: String?): Boolean {
+        if (realtimeId == null) {
+            return false
+        }
+        val entityTripId = entity.tripUpdate.trip.tripId
+        if (entityTripId == realtimeId) {
+            // For non-rail exact matches
+            return true
+        }
+        val parsedTripId = parseTripId(realtimeId)
+        val parsedEntityId = parseTripId(entityTripId)
+        return if (parsedEntityId == null || parsedTripId == null) {
+            false
+        } else parsedEntityId.tripName == parsedTripId.tripName
     }
 
     private fun findRealtimeLegs(messages: List<FeedMessage>, id: String?): List<FeedEntity> {

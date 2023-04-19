@@ -1,6 +1,13 @@
 package com.samleatherdale.tripwatch.wear.ui.activity.main
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,6 +24,7 @@ import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
+import com.samleatherdale.tripwatch.common.model.TripStatus
 import com.samleatherdale.tripwatch.common.model.getParraTrip
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.getPlatformName
@@ -60,11 +68,11 @@ private fun NextEventTime(
     isError: Boolean,
     isAmbient: Boolean,
     isArrival: Boolean,
-    isCancelled: Boolean,
+    isCancelled: TripStatus,
 ) {
     val info = getDepartureTimeInfo(departureEst, departurePlanned)
     val fontSize = if (LocalConfiguration.current.screenHeightDp >= 200) 18.sp else 16.sp
-    if (isCancelled) {
+    if (isCancelled != TripStatus.None) {
         CenterRow {
             Icon(
                 modifier = Modifier
@@ -83,6 +91,7 @@ private fun NextEventTime(
             val arrivalText = if (info.isUpcoming) "arriving" else "arrived"
             "$arrivalText ${info.relTime}"
         }
+
         else -> {
             "${info.relTime} / ${info.absTime}"
         }
@@ -156,7 +165,7 @@ fun StopName(name: String, modifier: Modifier = Modifier) {
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 private fun CancelledPreview() {
-    val journey = getParraTrip().copy(isCancelled = true)
+    val journey = getParraTrip().copy(isCancelled = TripStatus.Cancelled)
     val model = MockTripViewModel(
         tripListState = TripUiState.Success(listOf(journey)),
     )

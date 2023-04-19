@@ -2,7 +2,17 @@ package com.samleatherdale.tripwatch.wear.ui.activity.main
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -17,14 +27,35 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
-import androidx.wear.compose.material.*
+import androidx.wear.compose.material.Icon
+import androidx.wear.compose.material.LocalTextStyle
+import androidx.wear.compose.material.MaterialTheme
+import androidx.wear.compose.material.Text
+import androidx.wear.compose.material.ToggleChipDefaults
 import com.samleatherdale.tripwatch.common.icons.ChevronRight
 import com.samleatherdale.tripwatch.common.icons.Schedule
-import com.samleatherdale.tripwatch.common.model.*
+import com.samleatherdale.tripwatch.common.model.MockSavedTripPlannerJourney
+import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
+import com.samleatherdale.tripwatch.common.model.TransportMode
+import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
+import com.samleatherdale.tripwatch.common.model.TripPlannerLeg
+import com.samleatherdale.tripwatch.common.model.TripStatus
+import com.samleatherdale.tripwatch.common.model.findTrackedTrip
+import com.samleatherdale.tripwatch.common.model.getParraTrip
+import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
 import com.samleatherdale.tripwatch.common.util.formatUserTime
 import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
-import com.samleatherdale.tripwatch.wear.ui.components.*
+import com.samleatherdale.tripwatch.wear.ui.components.CenterColumn
+import com.samleatherdale.tripwatch.wear.ui.components.ClearTripChip
+import com.samleatherdale.tripwatch.wear.ui.components.DefaultSecondaryWidth
+import com.samleatherdale.tripwatch.wear.ui.components.ErrorScreen
+import com.samleatherdale.tripwatch.wear.ui.components.GetMoreChip
+import com.samleatherdale.tripwatch.wear.ui.components.LoadingScreen
+import com.samleatherdale.tripwatch.wear.ui.components.RealtimeStatusIndicator
+import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
+import com.samleatherdale.tripwatch.wear.ui.components.SplitChip
+import com.samleatherdale.tripwatch.wear.ui.components.TransportIcon
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.AppThemeBg
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
@@ -239,7 +270,7 @@ fun TripListChip(
                     )
                     CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.button) {
                         Text(
-                            text = if (journey.isCancelled) "Cancelled" else {
+                            text = if (journey.isCancelled != TripStatus.None) journey.isCancelled.name else {
                                 getRelativeTimeString(
                                     compare = journey.getDepartureEst()
                                 )
@@ -373,7 +404,7 @@ private fun TripListNoLivePreview() {
 private fun TripListChipCancelPreview() {
     // generate a preview for the cancel chip
     val journey = getParraTrip().copy(
-        isCancelled = true
+        isCancelled = TripStatus.Cancelled
     )
     Row(modifier = Modifier.width(200.dp)) {
         TripListChip(

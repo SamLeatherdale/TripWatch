@@ -1,8 +1,19 @@
 package com.samleatherdale.tripwatch.wear.ui.activity.main
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -11,7 +22,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
-import androidx.wear.compose.material.*
+import androidx.wear.compose.material.CardDefaults
+import androidx.wear.compose.material.ChipDefaults
+import androidx.wear.compose.material.CompactChip
+import androidx.wear.compose.material.Icon
+import androidx.wear.compose.material.MaterialTheme
+import androidx.wear.compose.material.Text
+import androidx.wear.compose.material.TitleCard
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate.ScheduleRelationship
 import com.samleatherdale.tripwatch.common.icons.ArrowDown
 import com.samleatherdale.tripwatch.common.icons.Change
@@ -19,6 +36,7 @@ import com.samleatherdale.tripwatch.common.icons.LineEnd
 import com.samleatherdale.tripwatch.common.icons.LineStart
 import com.samleatherdale.tripwatch.common.model.TripPlannerLeg
 import com.samleatherdale.tripwatch.common.model.TripPlannerStop
+import com.samleatherdale.tripwatch.common.model.TripStatus
 import com.samleatherdale.tripwatch.common.model.getT1Leg
 import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
 import com.samleatherdale.tripwatch.common.util.getNameParts
@@ -183,7 +201,7 @@ private fun StopChip(
                     )
 
                     HorizontalDivider()
-                    if (!stop.isSkipped) {
+                    if (stop.isSkipped == TripStatus.None) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -215,15 +233,18 @@ private fun StopChip(
                                     model.hasError() -> {
                                         "Failed to fetch data"
                                     }
-                                    stop.isSkipped -> {
+
+                                    stop.isSkipped === TripStatus.Skipped -> {
                                         "Stop skipped"
                                     }
+
                                     timeEst != null && hasRealtime != false -> {
                                         getRunningRelativeText(
                                             timeEst,
                                             timePlanned
                                         )
                                     }
+
                                     else -> {
                                         "Realtime unavailable"
                                     }

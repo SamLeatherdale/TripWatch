@@ -14,23 +14,24 @@ import androidx.wear.compose.material.Icon
 import com.samleatherdale.tripwatch.common.icons.Block
 import com.samleatherdale.tripwatch.common.icons.NoRealtime
 import com.samleatherdale.tripwatch.common.icons.NoSignal
+import com.samleatherdale.tripwatch.common.model.TripStatus
 
 @Composable
 fun RealtimeStatusIndicator(
     color: Color,
     isError: Boolean,
     isRealtime: Boolean?,
-    isCancelled: Boolean = false
+    isCancelled: TripStatus = TripStatus.None
 ) {
     val modifier = Modifier
         .padding(end = 4.dp)
         .size(8.dp)
-    if (isError || isRealtime == false || isCancelled) {
+    if (isError || isRealtime == false || isCancelled != TripStatus.None) {
         Icon(
             modifier = Modifier
                 .padding(top = 2.dp, end = 2.dp)
                 .size(14.dp),
-            imageVector = if (isError) NoSignal else if (isCancelled) Block else NoRealtime,
+            imageVector = if (isError) NoSignal else if (isCancelled != TripStatus.None) Block else NoRealtime,
             contentDescription = "Realtime status indicator"
         )
     } else if (isRealtime == true) {
