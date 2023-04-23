@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -64,6 +65,33 @@ fun TransportIcon(mode: TransportMode) {
         painter = painterResource(id = mode.drawable),
         contentDescription = mode.niceName,
         modifier = Modifier.size(18.dp)//.padding(1.dp)
+    )
+}
+
+@Composable
+fun PlatformIconWithDetail(
+    platform: String,
+    detail: String
+) {
+    CenterRow {
+        if (detail.isNotEmpty()) {
+            Text(detail)
+        }
+        if (platform.isNotEmpty()) {
+            PlatformIcon(platform)
+        }
+    }
+}
+
+@Composable
+fun PlatformIcon(
+    text: String,
+    color: Color = Color.Transparent,
+) {
+    TransportIcon(
+        color = color,
+        text = text,
+        shape = RectangleShape
     )
 }
 

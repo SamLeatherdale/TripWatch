@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,7 +19,10 @@ import com.samleatherdale.tripwatch.common.icons.LineStart
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.util.getNameParts
 import com.samleatherdale.tripwatch.wear.ui.activity.settings.iconModifier
-import com.samleatherdale.tripwatch.wear.ui.components.*
+import com.samleatherdale.tripwatch.wear.ui.components.AutoscrollText
+import com.samleatherdale.tripwatch.wear.ui.components.PlatformIconWithDetail
+import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
+import com.samleatherdale.tripwatch.wear.ui.components.TransportIconRow
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 
 @Composable
@@ -45,15 +47,13 @@ fun StopDetailsScreen(
             ),
             state = state,
         ) {
-            val nameParts = getNameParts(stop.disassembledName, stop.name)
-            val station = nameParts.station
-            val platform = nameParts.platform
+            val nameParts = getNameParts(stop.name, stop.disassembledName)
             item {
-                Text(text = station, textAlign = TextAlign.Center)
+                Text(text = nameParts.station, textAlign = TextAlign.Center)
             }
-            if (platform != null) {
+            if (nameParts.hasDetail()) {
                 item {
-                    Text(text = platform, textAlign = TextAlign.Center)
+                    PlatformIconWithDetail(platform = nameParts.platform, detail = nameParts.stationDetail)
                 }
             }
             if (stop.productClasses.isNotEmpty()) {

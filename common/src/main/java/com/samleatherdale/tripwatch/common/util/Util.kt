@@ -2,7 +2,7 @@ package com.samleatherdale.tripwatch.common.util
 
 import android.content.Context
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
-import java.util.*
+import java.util.Locale
 
 val platformNames = mapOf(
     "Platform" to "P$1",
@@ -22,24 +22,30 @@ fun formatStationName(name: String, clean: Boolean = false): String {
 
 data class NameParts(
     val station: String,
-    val platform: String?
-)
+    val stationDetail: String,
+    val platform: String,
+    val platformFull: String
+) {
+    fun getStationAndDetail() =
+        listOf(station, stationDetail).filter { it.isNotEmpty() }.joinToString(", ")
 
-fun getNameParts(disassembledName: String?, name: String): NameParts {
-    val disNameParts =
-        (if (!disassembledName.isNullOrEmpty()) disassembledName else name).split(", ")
-    val station = disNameParts[0]
-    var platform = if (disNameParts.size > 1) disNameParts[1] else null
-    if (platform.isNullOrEmpty()) {
-        val parts = name.split(", ")
-        platform = parts[parts.lastIndex]
-        if (platform == station) {
-            platform = null
-        }
-    }
+    fun getDetailAndPlatform() =
+        listOf(stationDetail, platformFull).filter { it.isNotEmpty() }.joinToString(", ")
+
+    fun hasDetail() = stationDetail.isNotEmpty() || platform.isNotEmpty()
+}
+
+fun getNameParts(name: String, disassembledName: String? = null): NameParts {
+    val useName = disassembledName ?: name
+    val nameParts = useName.split(", ")
+    val stationParts = nameParts.filter { getPlatformName(it).isEmpty() }
+    val station = stationParts.first()
+    val stationDetail = stationParts.drop(1).joinToString(separator = ", ")
     return NameParts(
         station = station,
-        platform = platform
+        stationDetail = stationDetail,
+        platform = getPlatformName(useName),
+        platformFull = nameParts.filter { getPlatformName(it).isNotEmpty() }.joinToString(", ")
     )
 
 }

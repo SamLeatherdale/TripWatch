@@ -116,7 +116,7 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
 
     fun getMissingDataComplication(
         request: ComplicationRequest,
-        message: String = "No data"
+        message: String = "None"
     ): ComplicationData {
         val placeholderDescription = PlainComplicationText.Builder(message).build()
         return when (request.complicationType) {
@@ -126,6 +126,7 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
             )
                 .setTapAction(getIntent())
                 .build()
+
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(
                 text = PlainComplicationText.Builder(message).build(),
                 contentDescription = placeholderDescription
@@ -133,6 +134,7 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
                 .setTapAction(getIntent())
                 .setSmallImage(getMissingDataIcon())
                 .build()
+
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
                 text = PlainComplicationText.Builder(message).build(),
                 contentDescription = placeholderDescription
@@ -140,6 +142,7 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
                 .setTapAction(getIntent())
                 .setSmallImage(getMissingDataIcon())
                 .build()
+
             ComplicationType.RANGED_VALUE -> RangedValueComplicationData.Builder(
                 min = 0f,
                 value = 0f,
@@ -150,6 +153,7 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
                 .setTapAction(getIntent())
                 .setSmallImage(getMissingDataIcon())
                 .build()
+
             ComplicationType.WEIGHTED_ELEMENTS -> WeightedElementsComplicationData.Builder(
                 elements = listOf(),
                 contentDescription = placeholderDescription
@@ -158,6 +162,7 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
                 .setTapAction(getIntent())
                 .setSmallImage(getMissingDataIcon())
                 .build()
+
             else -> NoDataComplicationData()
         }
     }
