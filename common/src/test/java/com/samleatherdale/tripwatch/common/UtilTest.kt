@@ -19,6 +19,7 @@ class UtilTest {
         @Parameters
         @JvmStatic
         fun data() = listOf(
+            arrayOf("Doonside Station, Platform 1", "Doonside Station", "", "Platform 1"),
             arrayOf("Wynyard Station, Platform 1", "Wynyard Station", "", "Platform 1"),
             arrayOf("M2 Motorway, Oakes Rd", "M2 Motorway", "Oakes Rd", ""),
             arrayOf("Wynyard Station, York St, Stand J", "Wynyard Station", "York St", "Stand J"),

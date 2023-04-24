@@ -14,7 +14,8 @@ val platformNames = mapOf(
 fun formatStationName(name: String, clean: Boolean = false): String {
     var replaced = GenericStopFinderLocation.shortName(name).replace(Regex(" Station"), "")
     platformNames.forEach {
-        replaced = replaced.replace(Regex("${it.key}\\s+(\\w+)"), if (clean) "" else it.value)
+        replaced =
+            replaced.replace(Regex("(?<!\\w)${it.key}\\s+(\\w+)"), if (clean) "" else it.value)
     }
     replaced = replaced.trim(',', ' ')
     return replaced
@@ -39,7 +40,7 @@ fun getNameParts(name: String, disassembledName: String? = null): NameParts {
     val useName = disassembledName ?: name
     val nameParts = useName.split(", ")
     val stationParts = nameParts.filter { getPlatformName(it).isEmpty() }
-    val station = stationParts.first()
+    val station = stationParts.firstOrNull() ?: useName
     val stationDetail = stationParts.drop(1).joinToString(separator = ", ")
     return NameParts(
         station = station,
@@ -50,7 +51,7 @@ fun getNameParts(name: String, disassembledName: String? = null): NameParts {
 
 }
 
-fun getStationName(name: String) = Regex("(.*)\\s+Station", RegexOption.IGNORE_CASE)
+fun getStationName(name: String) = Regex("(.*)\\s+Station")
     .find(name)
     ?.groups?.get(1)?.value
 
@@ -64,7 +65,7 @@ fun getPlatformName(name: String): String {
 
 
 fun getPlatformPart(name: String, search: String, replace: String): String? {
-    val found = Regex("$search\\s+(\\w+)", RegexOption.IGNORE_CASE)
+    val found = Regex("(?<!\\w)$search\\s+(\\w+)")
         .find(name)
         ?.groups?.get(1)?.value
     if (!found.isNullOrEmpty()) {
