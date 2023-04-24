@@ -7,6 +7,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.ExperimentalWearFoundationApi
 import androidx.wear.compose.foundation.lazy.*
@@ -22,7 +23,7 @@ import com.google.android.horologist.compose.rotaryinput.toRotaryScrollAdapter
 fun ScalingLazyColumnWithRotary(
     state: ScalingLazyListState,
     modifier: Modifier = Modifier,
-    isPreview: Boolean = false,
+    isPreview: Boolean = LocalInspectionMode.current,
     focusRequester: FocusRequester = rememberActiveFocusRequester(),
     scalingParams: ScalingParams = ScalingLazyColumnDefaults.scalingParams(),
     reverseLayout: Boolean = false,

@@ -41,7 +41,6 @@ fun StopListScreen(
     model: TripViewModelInterface,
     leg: TripPlannerLeg,
     state: ScalingLazyListState,
-    isPreview: Boolean = false,
     onViewStop: (stop: TripPlannerStop) -> Unit,
 ) {
     TrackedScreen(name = "StopListScreen")
@@ -74,7 +73,6 @@ fun StopListScreen(
 
     AppTheme {
         ScalingLazyColumnWithRotary(
-            isPreview = isPreview,
             modifier = modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colors.background),
@@ -252,7 +250,6 @@ private fun StopListPreview() {
     )
     val leg = getT1Leg()
     StopListScreen(
-        isPreview = true,
         model = model,
         leg = leg,
         state = rememberScalingLazyListState(),

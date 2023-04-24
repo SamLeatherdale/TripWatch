@@ -27,12 +27,10 @@ fun ModeSelectionScreen(
     state: ScalingLazyListState,
     excludedModes: Set<String>,
     onChange: (value: TransportMode, on: Boolean) -> Unit,
-    isPreview: Boolean = false,
 ) {
     TrackedScreen(name = "ModeSelectionScreen")
     val modes = getStandardTransportModes()
     ScalingLazyColumnWithRotary(
-        isPreview = isPreview,
         modifier = Modifier
             .fillMaxSize()
             .background(color = MaterialTheme.colors.background),
@@ -100,7 +98,6 @@ fun ModeSelectionChip(
 private fun ModeSelectionPreview() {
     AppTheme {
         ModeSelectionScreen(
-            isPreview = true,
             state = rememberScalingLazyListState(),
             excludedModes = setOf(),
             onChange = { _, _ -> }

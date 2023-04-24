@@ -34,14 +34,12 @@ fun AlertListScreen(
     leg: TripPlannerLeg,
     onViewAlert: (alert: TripPlannerAlert) -> Unit,
     state: ScalingLazyListState,
-    isPreview: Boolean = false,
 ) {
     TrackedScreen(name = "AlertListScreen")
     val alerts = leg.getAlerts()
 
     AppTheme {
         ScalingLazyColumnWithRotary(
-            isPreview = isPreview,
             modifier = modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colors.background),
@@ -66,7 +64,6 @@ fun AlertListScreen(
 fun AlertDetailsScreen(
     state: ScalingLazyListState,
     alert: TripPlannerAlert,
-    isPreview: Boolean = false,
 ) {
     TrackedScreen(name = "AlertDetailsScreen")
     val color = getAlertColor(alert)
@@ -76,7 +73,6 @@ fun AlertDetailsScreen(
 
     AppTheme {
         ScalingLazyColumnWithRotary(
-            isPreview = isPreview,
             snap = false,
             modifier = Modifier
                 .fillMaxSize()
@@ -162,9 +158,11 @@ fun getAlertColor(alert: TripPlannerAlert) = when (alert.getPriorityClass()) {
     AlertPriority.VeryLow -> {
         busColor
     }
+
     AlertPriority.Normal -> {
         Orange850
     }
+
     else -> {
         Orange850
     }
@@ -174,9 +172,11 @@ fun getAlertIcon(alert: TripPlannerAlert) = when (alert.getPriorityClass()) {
     AlertPriority.VeryLow -> {
         Icons.Default.Info
     }
+
     AlertPriority.Normal -> {
         Icons.Default.Warning
     }
+
     else -> {
         Icons.Default.Warning
     }
@@ -187,7 +187,6 @@ fun getAlertIcon(alert: TripPlannerAlert) = when (alert.getPriorityClass()) {
 private fun AlertListPreview() {
     val leg = getT1Leg()
     AlertListScreen(
-        isPreview = true,
         leg = leg,
         onViewAlert = {},
         state = rememberScalingLazyListState()
@@ -199,7 +198,6 @@ private fun AlertListPreview() {
 private fun AlertDetailsPreview() {
     val leg = getT1Leg()
     AlertDetailsScreen(
-        isPreview = true,
         state = rememberScalingLazyListState(),
         alert = leg.getAlerts().first(),
     )

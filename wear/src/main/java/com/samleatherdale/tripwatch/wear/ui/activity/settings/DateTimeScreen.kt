@@ -40,7 +40,6 @@ fun DateTimeScreen(
     navController: NavController,
     state: ScalingLazyListState,
     scheduledTrip: ScheduledTripSettings?,
-    isPreview: Boolean = false,
     onChange: (settings: ScheduledTripSettings?) -> Unit
 ) {
     TrackedScreen(name = "ScheduleTripScreen")
@@ -52,7 +51,6 @@ fun DateTimeScreen(
     val isActive = scheduledTrip?.isActive == true
 
     ScalingLazyColumnWithRotary(
-        isPreview = isPreview,
         modifier = Modifier
             .fillMaxSize()
             .background(color = MaterialTheme.colors.background),
@@ -249,7 +247,6 @@ private fun DateTimeScreenActivePreview() {
                 date = LocalDate.now(),
                 time = LocalTime.now()
             ),
-            isPreview = true,
         )
     }
 }
@@ -263,7 +260,6 @@ private fun DateTimeScreenInactivePreview() {
             navController = rememberSwipeDismissableNavController(),
             state = rememberScalingLazyListState(),
             scheduledTrip = null,
-            isPreview = true
         )
     }
 }

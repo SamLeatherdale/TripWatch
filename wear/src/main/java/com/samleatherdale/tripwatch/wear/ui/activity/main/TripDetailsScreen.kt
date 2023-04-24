@@ -57,7 +57,6 @@ fun TripDetailsScreen(
     onStartTrip: (trip: TripPlannerJourney?) -> Unit,
     onViewLeg: (leg: TripPlannerLeg) -> Unit,
     state: ScalingLazyListState,
-    isPreview: Boolean = false,
 ) {
     TrackedScreen(name = "TripDetailsScreen")
     val staticListItemCount = 2
@@ -80,7 +79,6 @@ fun TripDetailsScreen(
 
     AppTheme {
         ScalingLazyColumnWithRotary(
-            isPreview = isPreview,
             modifier = modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colors.background),
@@ -336,7 +334,6 @@ private fun TripDetailsScreenPreview() {
     )
     val trip = getParraTrip()
     TripDetailsScreen(
-        isPreview = true,
         model = model,
         trip = trip,
         onSelectTrip = {},

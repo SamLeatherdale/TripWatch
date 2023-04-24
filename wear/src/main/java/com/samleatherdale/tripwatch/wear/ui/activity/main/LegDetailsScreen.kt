@@ -37,7 +37,6 @@ fun LegDetailsScreen(
     onViewStops: () -> Unit,
     onViewAlerts: () -> Unit,
     state: ScalingLazyListState,
-    isPreview: Boolean = false,
 ) {
     TrackedScreen(name = "LegDetailsScreen")
     val iconModifier = Modifier.size(24.dp)
@@ -47,7 +46,6 @@ fun LegDetailsScreen(
 
     AppTheme {
         ScalingLazyColumnWithRotary(
-            isPreview = isPreview,
             modifier = modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colors.background),
@@ -187,7 +185,6 @@ fun LegDetailsScreen(
 private fun LegDetailsPreview() {
     val leg = getT1Leg()
     LegDetailsScreen(
-        isPreview = true,
         leg = leg,
         onViewStops = { },
         onViewAlerts = { },

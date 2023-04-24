@@ -96,9 +96,11 @@ class SettingsActivity : ComponentActivity() {
                 permissions.getOrDefault(Manifest.permission.ACCESS_FINE_LOCATION, false) -> {
                     model.permissionResult(true)
                 }
+
                 permissions.getOrDefault(Manifest.permission.ACCESS_COARSE_LOCATION, false) -> {
                     model.permissionResult(true)
                 }
+
                 else -> {
                     Toast.makeText(this, "Location permission denied!", Toast.LENGTH_SHORT).show()
                     model.permissionResult(false)
@@ -334,7 +336,6 @@ fun SettingsScreen(
 
 @Composable
 private fun LandingScreen(
-    isPreview: Boolean = false,
     navController: NavHostController,
     state: ScalingLazyListState,
     model: SettingsViewModelInterface,
@@ -363,7 +364,6 @@ private fun LandingScreen(
     val surfaceBg = chipColors(backgroundColor = MaterialTheme.colors.surface)
 
     ScalingLazyColumnWithRotary(
-        isPreview = isPreview,
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colors.background),
@@ -513,7 +513,6 @@ private fun LandingScreenPreview() {
     val navController = rememberSwipeDismissableNavController()
     AppTheme {
         LandingScreen(
-            isPreview = true,
             state = rememberScalingLazyListState(),
             model = MockSettingsViewModel(),
             navController = navController,

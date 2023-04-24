@@ -31,7 +31,6 @@ fun StopDetailsScreen(
     state: ScalingLazyListState,
     model: TripViewModelInterface,
     stop: TripPlannerStop,
-    isPreview: Boolean = false,
     onSelect: (origin: Boolean, stop: GenericStopFinderLocation) -> Unit
 ) {
     TrackedScreen(name = "StopDetailsScreen")
@@ -39,7 +38,6 @@ fun StopDetailsScreen(
     val surfaceBg = ChipDefaults.chipColors(backgroundColor = MaterialTheme.colors.surface)
     AppTheme {
         ScalingLazyColumnWithRotary(
-            isPreview = isPreview,
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colors.background),
@@ -55,7 +53,10 @@ fun StopDetailsScreen(
             }
             if (nameParts.hasDetail()) {
                 item {
-                    PlatformIconWithDetail(platform = nameParts.platform, detail = nameParts.stationDetail)
+                    PlatformIconWithDetail(
+                        platform = nameParts.platform,
+                        detail = nameParts.stationDetail
+                    )
                 }
             }
             if (stop.productClasses.isNotEmpty()) {
@@ -124,7 +125,6 @@ private fun StopDetailsPreview() {
     )
     val stop = getCentral()
     StopDetailsScreen(
-        isPreview = true,
         stop = stop,
         state = rememberScalingLazyListState(),
         model = model,
