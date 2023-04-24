@@ -40,7 +40,7 @@ import com.google.android.gms.location.LocationServices
 import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.Wearable
-import com.google.android.horologist.compose.navscaffold.ExperimentalHorologistComposeLayoutApi
+import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.compose.navscaffold.WearNavScaffold
 import com.google.android.horologist.compose.navscaffold.scrollable
 import com.samleatherdale.tripwatch.common.data.AppContainer
@@ -195,7 +195,7 @@ class SettingsActivity : ComponentActivity() {
 
 val iconModifier = Modifier.size(24.dp)
 
-@OptIn(ExperimentalHorologistComposeLayoutApi::class)
+@OptIn(ExperimentalHorologistApi::class)
 @Composable
 fun SettingsScreen(
     navController: NavHostController,

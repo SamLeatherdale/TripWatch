@@ -14,12 +14,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.CircularProgressIndicator
 import androidx.wear.compose.material.MaterialTheme
-import com.google.android.horologist.composables.ExperimentalHorologistComposablesApi
+import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.composables.ProgressIndicatorSegment
 import com.google.android.horologist.composables.SquareSegmentedProgressIndicator
 import java.time.LocalDateTime
 
-@OptIn(ExperimentalHorologistComposablesApi::class)
+@OptIn(ExperimentalHorologistApi::class)
 @Composable
 fun RefreshTimer(
     lastRefresh: LocalDateTime?,
