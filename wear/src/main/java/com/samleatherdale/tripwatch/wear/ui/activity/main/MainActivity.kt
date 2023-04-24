@@ -398,9 +398,11 @@ fun DetailsScreen(
         JourneySource.NoneSelected -> {
             ListGo
         }
+
         JourneySource.Selected -> {
             ListCheck
         }
+
         JourneySource.NotFound -> {
             ListCross
         }

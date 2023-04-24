@@ -8,6 +8,8 @@ plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
     id 'org.jetbrains.kotlin.plugin.serialization' version '1.8.0'
+    id 'com.google.gms.google-services'
+    id 'com.google.firebase.crashlytics'
 }
 
 def envFile = rootProject.file("env.properties")
@@ -92,7 +94,11 @@ dependencies {
     implementation 'com.google.android.gms:play-services-location:21.0.1'
     implementation "com.google.android.horologist:horologist-composables:$horologist_version"
     implementation "com.google.android.horologist:horologist-compose-layout:$horologist_version"
+    implementation platform('com.google.firebase:firebase-bom:31.5.0')
+    implementation 'com.google.firebase:firebase-analytics-ktx'
+    implementation 'com.google.firebase:firebase-crashlytics-ktx'
     // Test stuff
+    testImplementation 'junit:junit:4.13.2'
     androidTestImplementation "androidx.compose.ui:ui-test-junit4:$compose_version"
     debugImplementation "androidx.compose.ui:ui-tooling:$compose_version"
     debugImplementation "androidx.compose.ui:ui-test-manifest:$compose_version"

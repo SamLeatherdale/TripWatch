@@ -41,6 +41,7 @@ import com.samleatherdale.tripwatch.wear.ui.components.LoadingSpinner
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getStationColor
+import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalWearFoundationApi::class)
 @Composable
@@ -54,6 +55,7 @@ fun StopSelectionScreen(
     onSelect: (stop: GenericStopFinderLocation) -> Unit,
     model: SettingsViewModelInterface
 ) {
+    TrackedScreen(name = "StopSelectionScreen")
     val stopFinderState = model.stopFinderState
     val focusManager = LocalFocusManager.current
     val focusRequester = rememberActiveFocusRequester()
@@ -154,6 +156,7 @@ fun StopSelectionScreen(
                         StopItem(stop = stopFinderState.response.locations[it], onSelect = onSelect)
                     }
                 }
+
             is StopFinderState.Initial -> {
                 if (model.recentStops.isNotEmpty()) {
                     item(key = "stop_recents") {
@@ -173,10 +176,12 @@ fun StopSelectionScreen(
                     StopItem(stop = model.recentStops[it], onSelect = onSelect)
                 }
             }
+
             is StopFinderState.Loading ->
                 item(key = "stop_results_loading") {
                     LoadingSpinner()
                 }
+
             is StopFinderState.Error ->
                 item(key = "stop_results_error") {
                     Row {

@@ -26,6 +26,7 @@ import com.samleatherdale.tripwatch.common.theme.Orange850
 import com.samleatherdale.tripwatch.common.theme.busColor
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
+import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 
 @Composable
 fun AlertListScreen(
@@ -35,6 +36,7 @@ fun AlertListScreen(
     state: ScalingLazyListState,
     isPreview: Boolean = false,
 ) {
+    TrackedScreen(name = "AlertListScreen")
     val alerts = leg.getAlerts()
 
     AppTheme {
@@ -66,6 +68,7 @@ fun AlertDetailsScreen(
     alert: TripPlannerAlert,
     isPreview: Boolean = false,
 ) {
+    TrackedScreen(name = "AlertDetailsScreen")
     val color = getAlertColor(alert)
     val infoLink = alert.getInfo()
     val parsed = Html.fromHtml(infoLink.content, Html.FROM_HTML_SEPARATOR_LINE_BREAK_PARAGRAPH)

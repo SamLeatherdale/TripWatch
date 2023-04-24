@@ -28,6 +28,7 @@ import com.samleatherdale.tripwatch.common.theme.Red500
 import com.samleatherdale.tripwatch.common.util.formatUserTime
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
+import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -42,6 +43,7 @@ fun DateTimeScreen(
     isPreview: Boolean = false,
     onChange: (settings: ScheduledTripSettings?) -> Unit
 ) {
+    TrackedScreen(name = "ScheduleTripScreen")
     fun getSettings(): ScheduledTripSettings {
         return scheduledTrip ?: ScheduledTripSettings()
     }
@@ -214,6 +216,7 @@ fun ScheduleDateScreen(
     onChange: (dateTime: LocalDate) -> Unit,
     date: LocalDate?
 ) {
+    TrackedScreen(name = "ScheduleDateScreen")
     DatePicker(
         modifier = Modifier.padding(top = 4.dp),
         onDateConfirm = onChange,
@@ -226,6 +229,7 @@ fun ScheduleTimeScreen(
     onChange: (dateTime: LocalTime) -> Unit,
     time: LocalTime?
 ) {
+    TrackedScreen(name = "ScheduleTimeScreen")
     TimePickerWith12HourClock(
         modifier = Modifier.padding(top = 4.dp),
         onTimeConfirm = onChange,

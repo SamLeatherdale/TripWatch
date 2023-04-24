@@ -24,6 +24,7 @@ import com.samleatherdale.tripwatch.wear.ui.components.PlatformIconWithDetail
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.components.TransportIconRow
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
+import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 
 @Composable
 fun StopDetailsScreen(
@@ -33,6 +34,7 @@ fun StopDetailsScreen(
     isPreview: Boolean = false,
     onSelect: (origin: Boolean, stop: GenericStopFinderLocation) -> Unit
 ) {
+    TrackedScreen(name = "StopDetailsScreen")
     val chipModifier = Modifier.fillMaxWidth()
     val surfaceBg = ChipDefaults.chipColors(backgroundColor = MaterialTheme.colors.surface)
     AppTheme {

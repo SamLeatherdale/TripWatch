@@ -20,6 +20,7 @@ import com.samleatherdale.tripwatch.common.model.getStandardTransportModes
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.components.TransportIcon
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
+import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 
 @Composable
 fun ModeSelectionScreen(
@@ -28,6 +29,7 @@ fun ModeSelectionScreen(
     onChange: (value: TransportMode, on: Boolean) -> Unit,
     isPreview: Boolean = false,
 ) {
+    TrackedScreen(name = "ModeSelectionScreen")
     val modes = getStandardTransportModes()
     ScalingLazyColumnWithRotary(
         isPreview = isPreview,

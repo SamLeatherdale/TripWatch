@@ -1,16 +1,7 @@
 package com.samleatherdale.tripwatch.wear.ui.activity.main
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -24,11 +15,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
-import androidx.wear.compose.material.AppCard
-import androidx.wear.compose.material.CardDefaults
-import androidx.wear.compose.material.Icon
-import androidx.wear.compose.material.MaterialTheme
-import androidx.wear.compose.material.Text
+import androidx.wear.compose.material.*
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
 import com.samleatherdale.tripwatch.common.icons.Change
 import com.samleatherdale.tripwatch.common.icons.ChevronRight
@@ -37,12 +24,7 @@ import com.samleatherdale.tripwatch.common.icons.LineStart
 import com.samleatherdale.tripwatch.common.icons.Payments
 import com.samleatherdale.tripwatch.common.icons.Transfer
 import com.samleatherdale.tripwatch.common.icons.TripTime
-import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
-import com.samleatherdale.tripwatch.common.model.TripPlannerLeg
-import com.samleatherdale.tripwatch.common.model.TripStatus
-import com.samleatherdale.tripwatch.common.model.getParraTrip
-import com.samleatherdale.tripwatch.common.model.getT1Leg
-import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
+import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.formatUserTime
 import com.samleatherdale.tripwatch.common.util.getPlatformName
@@ -59,6 +41,7 @@ import com.samleatherdale.tripwatch.wear.ui.components.WatchStartNavigationChip
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
 import com.samleatherdale.tripwatch.wear.ui.util.RelativeTimeInfo
+import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 import com.samleatherdale.tripwatch.wear.ui.util.getDepartureTimeInfo
 import kotlinx.coroutines.delay
 import java.text.DecimalFormat
@@ -76,6 +59,7 @@ fun TripDetailsScreen(
     state: ScalingLazyListState,
     isPreview: Boolean = false,
 ) {
+    TrackedScreen(name = "TripDetailsScreen")
     val staticListItemCount = 2
     val keySegmentsLabel = "tripSegmentsLabel"
     val keyBtnSelect = "tripSelect"

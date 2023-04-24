@@ -28,6 +28,7 @@ import com.samleatherdale.tripwatch.common.model.getT1Leg
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
+import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 
 @Composable
 fun LegDetailsScreen(
@@ -38,6 +39,7 @@ fun LegDetailsScreen(
     state: ScalingLazyListState,
     isPreview: Boolean = false,
 ) {
+    TrackedScreen(name = "LegDetailsScreen")
     val iconModifier = Modifier.size(24.dp)
     val alerts = leg.getAlerts()
     val transport = leg.transportation

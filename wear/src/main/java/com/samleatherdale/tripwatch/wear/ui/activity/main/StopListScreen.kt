@@ -31,6 +31,7 @@ import com.samleatherdale.tripwatch.wear.ui.components.RealtimeStatusIndicator
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
+import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 import com.samleatherdale.tripwatch.wear.ui.util.getDepartureTimeInfo
 import kotlinx.coroutines.delay
 
@@ -43,6 +44,7 @@ fun StopListScreen(
     isPreview: Boolean = false,
     onViewStop: (stop: TripPlannerStop) -> Unit,
 ) {
+    TrackedScreen(name = "StopListScreen")
     val staticListItemCount = 2
     val keyLabel = "stopLabel"
     val keyBtnJump = "stopBtnJumpCurrent"

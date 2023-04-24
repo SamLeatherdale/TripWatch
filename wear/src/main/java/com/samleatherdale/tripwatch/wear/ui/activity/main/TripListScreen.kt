@@ -59,6 +59,7 @@ import com.samleatherdale.tripwatch.wear.ui.components.TransportIcon
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.AppThemeBg
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
+import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 import com.samleatherdale.tripwatch.wear.ui.util.getDepartureTimeInfo
 import java.time.LocalDate
 import java.time.LocalTime
@@ -74,6 +75,7 @@ fun TripListScreen(
     state: ScalingLazyListState,
     isPreview: Boolean = false,
 ) {
+    TrackedScreen(name = "TripListScreen")
     @Composable
     fun ErrorDisplay() {
         ErrorScreen(
