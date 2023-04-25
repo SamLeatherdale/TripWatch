@@ -144,7 +144,7 @@ private fun AlertChip(
                     imageVector = getAlertIcon(alert),
                     contentDescription = "Alert"
                 )
-                Text(text = "Service alert")
+                Text(text = "${"Realtime".takeIf { alert.isRealtime } ?: "Service"} alert")
             }
         },
         content = {

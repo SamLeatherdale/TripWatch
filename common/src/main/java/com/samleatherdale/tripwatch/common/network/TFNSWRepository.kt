@@ -3,6 +3,7 @@ package com.samleatherdale.tripwatch.common.network
 import android.util.Log
 import com.google.transit.realtime.GtfsRealtimeTrains.*
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
+import com.google.transit.realtime.alertOrNull
 import com.samleatherdale.tripwatch.common.model.*
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -11,6 +12,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+import java.util.UUID
 
 interface TFNSWApiRepository {
     suspend fun getTrips(
@@ -290,6 +292,28 @@ class NetworkTFNSWApiRepository(
             exactLeg?.tripUpdate?.trip?.scheduleRelationship == TripDescriptor.ScheduleRelationship.CANCELED
         var occupancy: StopTimeUpdate.OccupancyStatus? = null
         var carriages: List<CarriageDescriptor> = listOf()
+        val alerts = legs.map { it.alertOrNull }.filterIsInstance<Alert>().map {
+            TripPlannerAlert(
+                isRealtime = true,
+                priority = AlertPriority.fromSeverityLevel(it.severityLevel).value,
+                id = UUID.randomUUID().toString(),
+                infoLinks = listOf(
+                    TripPlannerAlertLink(
+                        subtitle = it.headerText.translationList.firstOrNull { it.language == "en" }?.text
+                            ?: "",
+                        content = it.descriptionText.translationList.firstOrNull { it.language == "en/html" }?.text
+                            ?: ""
+                    )
+                )
+            )
+        }
+        Log.v(TAG, "Alerts: ${alerts.size}")
+        if (alerts.isNotEmpty()) {
+            Log.v(
+                TAG,
+                "Has alerts: ${leg.getFromName()} -> ${leg.getToName()} ${leg.getDeparturePlanned()}"
+            )
+        }
 
         val stopSequence = leg.stopSequence.map { stop ->
             val stopUpdate =
@@ -320,7 +344,8 @@ class NetworkTFNSWApiRepository(
             } else leg.destination
                 .applyStopTimeUpdate(arrivalDelay = destStop.arrival?.delay)
                 .applyScheduleRelationship(destStop.scheduleRelationship),
-            stopSequence = stopSequence
+            stopSequence = stopSequence,
+            infos = leg.infos + alerts
         )
             .applyHasRealtime()
             .applyIsCancelled(isCancelled)

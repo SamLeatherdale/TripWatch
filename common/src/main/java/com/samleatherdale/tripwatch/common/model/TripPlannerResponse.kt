@@ -1,5 +1,6 @@
 package com.samleatherdale.tripwatch.common.model
 
+import com.google.transit.realtime.GtfsRealtimeTrains.Alert.SeverityLevel
 import com.google.transit.realtime.GtfsRealtimeTrains.CarriageDescriptor.OccupancyStatus
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
 import com.samleatherdale.tripwatch.common.util.capitalize
@@ -526,6 +527,7 @@ data class TripPlannerAlert(
     val id: String,
     private val infoLinks: List<TripPlannerAlertLink> = listOf(),
     // Custom fields
+    val isRealtime: Boolean = false,
     private val filteredInfos: List<TripPlannerAlertLink> = infoLinks.filter { it.subtitle.isNotEmpty() && it.content.isNotEmpty() }
 ) {
     fun getInfo() = filteredInfos.first()
@@ -539,6 +541,28 @@ enum class AlertPriority(val value: String) {
     Normal("normal"),
     High("high"),
     VeryHigh("veryHigh");
+
+    companion object {
+        fun fromSeverityLevel(level: SeverityLevel): AlertPriority {
+            return when (level) {
+                SeverityLevel.INFO -> {
+                    Low
+                }
+
+                SeverityLevel.WARNING -> {
+                    Normal
+                }
+
+                SeverityLevel.SEVERE -> {
+                    High
+                }
+
+                SeverityLevel.UNKNOWN_SEVERITY -> {
+                    Normal
+                }
+            }
+        }
+    }
 }
 
 @Serializable
