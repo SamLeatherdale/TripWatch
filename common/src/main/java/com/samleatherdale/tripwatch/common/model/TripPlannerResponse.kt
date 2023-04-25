@@ -535,7 +535,10 @@ data class TripPlannerAlert(
 
 enum class AlertPriority(val value: String) {
     VeryLow("veryLow"),
-    Normal("normal")
+    Low("low"),
+    Normal("normal"),
+    High("high"),
+    VeryHigh("veryHigh");
 }
 
 @Serializable

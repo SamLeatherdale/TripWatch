@@ -18,11 +18,10 @@ import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
-import com.samleatherdale.tripwatch.common.model.AlertPriority
-import com.samleatherdale.tripwatch.common.model.TripPlannerAlert
-import com.samleatherdale.tripwatch.common.model.TripPlannerLeg
-import com.samleatherdale.tripwatch.common.model.getT1Leg
+import com.samleatherdale.tripwatch.common.icons.Error
+import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.theme.Orange850
+import com.samleatherdale.tripwatch.common.theme.Red500
 import com.samleatherdale.tripwatch.common.theme.busColor
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
@@ -159,8 +158,20 @@ fun getAlertColor(alert: TripPlannerAlert) = when (alert.getPriorityClass()) {
         busColor
     }
 
+    AlertPriority.Low -> {
+        busColor
+    }
+
     AlertPriority.Normal -> {
         Orange850
+    }
+
+    AlertPriority.High -> {
+        Red500
+    }
+
+    AlertPriority.VeryHigh -> {
+        Red500
     }
 
     else -> {
@@ -173,8 +184,20 @@ fun getAlertIcon(alert: TripPlannerAlert) = when (alert.getPriorityClass()) {
         Icons.Default.Info
     }
 
+    AlertPriority.Low -> {
+        Icons.Default.Info
+    }
+
     AlertPriority.Normal -> {
         Icons.Default.Warning
+    }
+
+    AlertPriority.High -> {
+        Error
+    }
+
+    AlertPriority.VeryHigh -> {
+        Error
     }
 
     else -> {
@@ -186,6 +209,43 @@ fun getAlertIcon(alert: TripPlannerAlert) = when (alert.getPriorityClass()) {
 @Composable
 private fun AlertListPreview() {
     val leg = getT1Leg()
+    AlertListScreen(
+        leg = leg,
+        onViewAlert = {},
+        state = rememberScalingLazyListState()
+    )
+}
+
+private fun getAlertLeg(priority: AlertPriority) = getT1Leg().copy(
+    infos = listOf(
+        TripPlannerAlert(
+            priority = priority.value,
+            id = "preview-alert",
+            infoLinks = listOf(
+                TripPlannerAlertLink(
+                    subtitle = "This is a sample ${priority.value} priority alert",
+                    content = "This is a sample ${priority.value} priority alert"
+                )
+            )
+        )
+    )
+)
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun AlertListInfoPreview() {
+    val leg = getAlertLeg(AlertPriority.Low)
+    AlertListScreen(
+        leg = leg,
+        onViewAlert = {},
+        state = rememberScalingLazyListState()
+    )
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun AlertListErrorPreview() {
+    val leg = getAlertLeg(AlertPriority.High)
     AlertListScreen(
         leg = leg,
         onViewAlert = {},

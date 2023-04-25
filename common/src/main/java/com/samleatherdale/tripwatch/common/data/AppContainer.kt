@@ -7,7 +7,6 @@ import com.samleatherdale.tripwatch.common.network.NetworkTFNSWApiRepository
 import com.samleatherdale.tripwatch.common.network.TFNSWApiRepository
 import com.samleatherdale.tripwatch.common.network.TFNSWApiService
 import com.samleatherdale.tripwatch.common.network.TFNSWRealtimeService
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -52,7 +51,6 @@ class DefaultAppContainer(apiKey: String) : AppContainer {
         ignoreUnknownKeys = true
     }
 
-    @OptIn(ExperimentalSerializationApi::class)
     private val jsonFactory = jsonDecoder.asConverterFactory("application/json".toMediaType())
     private val protobufFactory by lazy {
         val registry = ExtensionRegistryLite.newInstance()
