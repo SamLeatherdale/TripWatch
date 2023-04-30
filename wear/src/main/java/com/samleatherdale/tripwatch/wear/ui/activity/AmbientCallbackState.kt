@@ -1,10 +1,9 @@
 package com.samleatherdale.tripwatch.wear.ui.activity
 
-import android.os.Bundle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.wear.ambient.AmbientModeSupport
+import androidx.wear.ambient.AmbientLifecycleObserverInterface
 import java.time.Clock
 import java.time.Instant
 
@@ -43,7 +42,7 @@ internal var clock: Clock = Clock.systemDefaultZone()
 class AmbientCallbackState(
     val onEnterAmbient: (state: AmbientState.Ambient) -> Unit,
     val onExitAmbient: (state: AmbientState.Interactive) -> Unit
-) : AmbientModeSupport.AmbientCallback() {
+) : AmbientLifecycleObserverInterface.AmbientLifecycleCallback {
 
     /**
      * The current [AmbientState].
@@ -53,17 +52,10 @@ class AmbientCallbackState(
     /**
      * Prepares the UI for ambient mode.
      */
-    override fun onEnterAmbient(ambientDetails: Bundle) {
+    override fun onEnterAmbient(ambientDetails: AmbientLifecycleObserverInterface.AmbientDetails) {
         super.onEnterAmbient(ambientDetails)
-        val isLowBitAmbient = ambientDetails.getBoolean(
-            AmbientModeSupport.EXTRA_LOWBIT_AMBIENT,
-            false
-        )
-        val doBurnInProtection = ambientDetails.getBoolean(
-            AmbientModeSupport.EXTRA_BURN_IN_PROTECTION,
-            false
-        )
-
+        val isLowBitAmbient = ambientDetails.deviceHasLowBitAmbient
+        val doBurnInProtection = ambientDetails.burnInProtectionRequired
         val state = AmbientState.Ambient(
             isLowBitAmbient = isLowBitAmbient,
             doBurnInProtection = doBurnInProtection

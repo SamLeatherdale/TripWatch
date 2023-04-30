@@ -31,7 +31,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
-import androidx.wear.ambient.AmbientModeSupport
+import androidx.wear.ambient.AmbientLifecycleObserver
 import androidx.wear.compose.material.*
 import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
@@ -56,7 +56,7 @@ import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.util.Preferences
 
-class MainActivity : FragmentActivity(), AmbientModeSupport.AmbientCallbackProvider {
+class MainActivity : FragmentActivity() {
     private val ambientCallbackState = AmbientCallbackState(
         onEnterAmbient = {
             model.disableTimer()
@@ -65,7 +65,9 @@ class MainActivity : FragmentActivity(), AmbientModeSupport.AmbientCallbackProvi
             model.enableTimerAndFetch(force = false)
         },
     )
-    private lateinit var ambientController: AmbientModeSupport.AmbientController
+    private val ambientObserver = AmbientLifecycleObserver(this, ambientCallbackState)
+
+
     private lateinit var container: AppContainer
     private lateinit var navController: NavHostController
     private lateinit var model: TripViewModel
@@ -73,7 +75,7 @@ class MainActivity : FragmentActivity(), AmbientModeSupport.AmbientCallbackProvi
     override fun onCreate(savedInstanceState: Bundle?) {
         this.installSplashScreen()
         super.onCreate(savedInstanceState)
-        ambientController = AmbientModeSupport.attach(this)
+        lifecycle.addObserver(ambientObserver)
         container = DefaultAppContainer(BuildConfig.API_KEY)
         val preferences = Preferences()
         model = TripViewModel(container.apiRepository, preferences, ambientCallbackState)
@@ -98,8 +100,6 @@ class MainActivity : FragmentActivity(), AmbientModeSupport.AmbientCallbackProvi
         Log.v(TAG, "onPause")
         model.disableTimer()
     }
-
-    override fun getAmbientCallback(): AmbientModeSupport.AmbientCallback = ambientCallbackState
 
     companion object {
         const val TAG = "MainActivity"
