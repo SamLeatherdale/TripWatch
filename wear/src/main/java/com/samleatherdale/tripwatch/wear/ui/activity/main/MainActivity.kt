@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.zIndex
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
@@ -408,6 +409,23 @@ fun DetailsScreen(
         JourneySource.NotFound -> {
             ListCross
         }
+    }
+
+    if (journey != null && currentJourney.source is JourneySource.NotFound && model.shouldShowBoardModal) {
+        Dialog(onDismissRequest = { model.selectTrip(null) }) {
+            StartNavigationDialog(
+                journey = journey,
+                onClose = {
+                    if (it) {
+                        model.toggleIsNavigation(true)
+                    } else {
+                        model.selectTrip(null)
+                    }
+                }
+            )
+        }
+
+        return
     }
 
     Column(

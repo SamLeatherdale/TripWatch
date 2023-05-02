@@ -73,6 +73,7 @@ interface TripViewModelInterface {
     var scheduledTrip: ScheduledTripSettings?
     var savedTrip: SavedTripPlannerJourney?
     var isNavigation: Boolean
+    var shouldShowBoardModal: Boolean
     val testOverrideNavTime: ZonedDateTime?
     fun getMoreTrips(isPrev: Boolean)
     fun getTrips(getMore: Int? = null)
@@ -269,6 +270,7 @@ class TripViewModel(
     override var scheduledTrip: ScheduledTripSettings? by mutableStateOf(preferences.getScheduledTrip())
     override var savedTrip: SavedTripPlannerJourney? by mutableStateOf(preferences.getSelectedTrip())
     override var isNavigation: Boolean by mutableStateOf(preferences.getIsNavigation())
+    override var shouldShowBoardModal: Boolean by mutableStateOf(true)
 
     override val testOverrideNavTime: ZonedDateTime? = null
     private val handler = Handler(Looper.getMainLooper())
@@ -401,7 +403,8 @@ class TripViewModel(
                         return
                     }
             selectTrip(selectedTrip)
-        } else {
+        } else if (isNavigation) {
+            // Only need to clear if we were already in navigation mode
             tripListState = TripUiState.Initial
         }
         isNavigation = newIsNavigation
@@ -461,6 +464,7 @@ class TripViewModel(
             val departTime =
                 parseApiDateTime(trip.legs[0].origin.departureTimePlanned).toLocalDateTime()
             val selectTime = LocalDateTime.now()
+            shouldShowBoardModal = selectTime.isBefore(departTime)
             val useTime = if (selectTime.isBefore(departTime)) selectTime else departTime
             savedTrip = SavedTripPlannerJourney(
                 journey = trip,
@@ -504,6 +508,7 @@ class MockTripViewModel(
     override var scheduledTrip: ScheduledTripSettings? = null,
     override var savedTrip: SavedTripPlannerJourney? = null,
     override var isNavigation: Boolean = false,
+    override var shouldShowBoardModal: Boolean = true,
     override val testOverrideNavTime: ZonedDateTime? = null,
     override var route: String = MainActivityRoute.Main.route,
     val mockIsAmbient: Boolean = false
