@@ -529,7 +529,7 @@ fun DetailsScreen(
                     CompactButton(
                         enabled = journey != null,
                         colors = iconButtonColors(
-                            color = if (model.hasSelectedTrip()) Green500 else MaterialTheme.colors.primary
+                            color = if (model.hasSelectedTrip() && currentJourney.source is JourneySource.Selected) Green500 else MaterialTheme.colors.primary
                         ),
                         onClick = {
                             if (journey != null) {

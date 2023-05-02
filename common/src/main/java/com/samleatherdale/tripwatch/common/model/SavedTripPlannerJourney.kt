@@ -3,20 +3,31 @@ package com.samleatherdale.tripwatch.common.model
 import kotlinx.serialization.Serializable
 
 @Serializable
-open class SavedTripPlannerJourney(
-    var journey: TripPlannerJourney,
-    val originId: String,
-    val destinationId: String,
-    val excludedModes: Set<String>,
+open class SavedTripPlannerJourney {
+    var journey: TripPlannerJourney
+    val originId: String
+    val destinationId: String
+    val excludedModes: Set<String>
     val scheduleSettings: ScheduledTripSettings
-) {
-    fun init() {
-        journey = setHasRealtimeFalse(journey)
+
+    constructor(
+        journey: TripPlannerJourney,
+        originId: String,
+        destinationId: String,
+        excludedModes: Set<String>,
+        scheduleSettings: ScheduledTripSettings
+    ) {
+        this.journey = setSavedJourneyFields(journey)
+        this.originId = originId
+        this.destinationId = destinationId
+        this.excludedModes = excludedModes
+        this.scheduleSettings = scheduleSettings
     }
 }
 
-fun setHasRealtimeFalse(journey: TripPlannerJourney): TripPlannerJourney {
+fun setSavedJourneyFields(journey: TripPlannerJourney): TripPlannerJourney {
     return journey.copy(
+        fromApi = false,
         hasRealtime = false,
         legs = journey.legs.map { leg ->
             leg.copy(

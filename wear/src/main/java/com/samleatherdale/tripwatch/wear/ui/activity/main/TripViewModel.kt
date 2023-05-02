@@ -62,7 +62,6 @@ data class JourneyWithSource(
 interface TripViewModelInterface {
     var route: String
     var tripListState: TripUiState
-    var tripTrackState: TripPlannerJourney?
     var isLoading: Boolean
     var error: Exception?
     var lastRefresh: LocalDateTime?
@@ -106,9 +105,6 @@ interface TripViewModelInterface {
         if (getTripFromList != null) {
             return getTripFromList
         }
-        if (tripTrackState?.getId() == id) {
-            return tripTrackState
-        }
         val savedTripJourney = savedTrip?.journey
         if (savedTripJourney?.getId() == id) {
             return savedTripJourney
@@ -146,16 +142,14 @@ interface TripViewModelInterface {
         var source: JourneySource = JourneySource.NoneSelected
         val savedTrip = savedTrip
         if (savedTrip != null) {
+            source = JourneySource.NotFound
             val selectedTrip = journeys.findTrackedTrip(savedTrip)
-            if (selectedTrip != null) {
-                source = JourneySource.Selected
+            // We will always find the trip as it's appended to the journeys list
+            if (selectedTrip != null && (selectedTrip.isDepartureInFuture() || isNavigation)) {
                 journey = selectedTrip
-            } else if (tripTrackState != null) {
-                source = JourneySource.Selected
-                journey = tripTrackState
-            } else {
-                journey = savedTrip.journey
-                source = JourneySource.NotFound
+                if (selectedTrip.fromApi) {
+                    source = JourneySource.Selected
+                }
             }
         }
         return JourneyWithSource(
@@ -263,7 +257,6 @@ class TripViewModel(
     /** The mutable State that stores the status of the most recent request */
     override var route: String by mutableStateOf(MainActivityRoute.Main.route)
     override var tripListState: TripUiState by mutableStateOf(TripUiState.Initial)
-    override var tripTrackState: TripPlannerJourney? by mutableStateOf(null)
     override var isLoading: Boolean by mutableStateOf(true)
     override var error: Exception? by mutableStateOf(null)
     override var lastRefresh: LocalDateTime? by mutableStateOf(null)
@@ -306,7 +299,7 @@ class TripViewModel(
             var didUpdate = false
             try {
                 val localSavedTrip = savedTrip
-                val journeys = repo.getTrips(
+                var journeys = repo.getTrips(
                     tripCount = tripListCount,
                     fromStop = preferences.getOriginId(),
                     toStop = preferences.getDestinationId(),
@@ -315,22 +308,21 @@ class TripViewModel(
                     scheduledTrip = preferences.getScheduledTrip(),
                     getMore = getMore
                 ).sortedBy { it.getDepartureEst() }
+                if (getMore != null) {
+                    journeys = journeys.concat(getTripList())
+                }
+                if (localSavedTrip != null && journeys.findTrackedTrip(localSavedTrip) == null) {
+                    journeys = listOf(localSavedTrip.journey) + journeys
+                }
                 var successTrips = TripUiState.Success(
-                    journeys = if (getMore != null) (journeys.concat(getTripList())) else journeys
+                    journeys = journeys
                 )
                 // Save trip planner trips now in case something goes wrong with realtime
                 tripListState = successTrips
                 didUpdate = true
 
                 // Now start realtime augmentation
-                var tripsToFetch = successTrips.journeys
-                if (localSavedTrip != null
-                    && tripsToFetch.findTrackedTrip(localSavedTrip) == null
-                ) {
-                    tripsToFetch = mutableListOf(localSavedTrip.journey)
-                    tripsToFetch.addAll(successTrips.journeys)
-                }
-
+                val tripsToFetch = successTrips.journeys
                 val realtimeJourneys = repo.getRealtimeForTrips(
                     journeys = tripsToFetch
                 )
@@ -338,9 +330,6 @@ class TripViewModel(
                     journeys = realtimeJourneys
                 )
                 tripListState = successTrips
-                tripTrackState = localSavedTrip?.let {
-                    realtimeJourneys.findTrackedTrip(it)
-                }
 
                 // Save results to datastore
                 val currentTrip = getCurrentTrip()
@@ -412,7 +401,6 @@ class TripViewModel(
                         return
                     }
             selectTrip(selectedTrip)
-            tripTrackState = selectedTrip
         } else {
             tripListState = TripUiState.Initial
         }
@@ -427,7 +415,6 @@ class TripViewModel(
         val invalidated = savedLastEdited != prefsLastEdited
         if (invalidated) {
             tripListState = TripUiState.Initial
-            tripTrackState = null
         }
 
         originName = preferences.getOriginName()
@@ -467,7 +454,6 @@ class TripViewModel(
     }
 
     override fun selectTrip(trip: TripPlannerJourney?) {
-        tripTrackState = null
         if (trip == null) {
             savedTrip = null
             toggleIsNavigation(false)
@@ -507,7 +493,6 @@ data class JourneyDetails(
 
 class MockTripViewModel(
     override var tripListState: TripUiState,
-    override var tripTrackState: TripPlannerJourney? = null,
     override var isLoading: Boolean = tripListState is TripUiState.Initial,
     override var error: Exception? = null,
     override var lastRefresh: LocalDateTime? = LocalDateTime.now(),

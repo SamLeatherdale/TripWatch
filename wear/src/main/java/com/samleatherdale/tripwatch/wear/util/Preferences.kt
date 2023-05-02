@@ -111,7 +111,6 @@ class Preferences : PreferencesInterface {
         return if (json != null) {
             try {
                 val journey: SavedTripPlannerJourney = decoder.decodeFromString(json)
-                journey.init()
                 journey
             } catch (e: SerializationException) {
                 // We've changed the format, so need to clear
