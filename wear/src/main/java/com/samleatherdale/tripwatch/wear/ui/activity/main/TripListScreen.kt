@@ -138,22 +138,6 @@ fun TripList(
         item {
             GetMoreChip(isPrev = true, onClick = { model.getMoreTrips(true) })
         }
-        if (savedTrip != null) {
-            val tripTrackState = model.tripTrackState
-            if (tripTrackState != null
-                // Don't show again if already in below list
-                && journeys.findTrackedTrip(savedTrip) == null
-            ) {
-                item {
-                    TripListChip(
-                        model = model,
-                        journey = tripTrackState,
-                        onSelectTrip = onSelectTrip,
-                        onViewTrip = onViewTrip
-                    )
-                }
-            }
-        }
         items(journeys.size) { idx ->
             val journey = journeys[idx]
             TripListChip(

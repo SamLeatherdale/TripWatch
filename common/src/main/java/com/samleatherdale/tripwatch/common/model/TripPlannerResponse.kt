@@ -30,6 +30,7 @@ data class TripPlannerJourney(
     val legs: List<TripPlannerLeg>,
     val fare: TripPlannerFare? = null,
     // Custom fields
+    val fromApi: Boolean = true,
     var hasRealtime: Boolean? = null,
     var isCancelled: TripStatus = TripStatus.None,
 ) {
