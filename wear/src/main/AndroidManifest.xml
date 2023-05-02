@@ -153,6 +153,23 @@
 
         <receiver android:name=".AlarmBroadcastReceiver" />
         <receiver android:name=".ui.complication.helper.ComplicationTapBroadcastReceiver" />
+
+        <!-- Tiles -->
+        <service
+            android:name="com.example.wear.tiles.messaging.MessagingTileService"
+            android:exported="true"
+            android:label="@string/tile_messaging_label"
+            android:description="@string/tile_messaging_description"
+            android:icon="@drawable/ic_launcher_foreground"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="androidx.wear.tiles.PREVIEW"
+                android:resource="@drawable/tripwatch" />
+        </service>
     </application>
 
 </manifest>
