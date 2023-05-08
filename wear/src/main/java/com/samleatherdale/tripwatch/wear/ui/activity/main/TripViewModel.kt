@@ -332,9 +332,8 @@ class TripViewModel(
                 tripListState = successTrips
 
                 // Save results to datastore
-                val currentTrip = getCurrentTrip()
-                App.getInstance().dataStore.setSelectedTrip(currentTrip.journey.takeIf {
-                    currentTrip.source == JourneySource.Selected
+                App.getInstance().dataStore.setSelectedTrip(localSavedTrip?.let {
+                    realtimeJourneys.findTrackedTrip(localSavedTrip)
                 })
                 error = null
             } catch (e: Exception) {

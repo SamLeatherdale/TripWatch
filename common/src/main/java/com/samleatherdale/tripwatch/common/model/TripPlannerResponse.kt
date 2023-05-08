@@ -517,8 +517,8 @@ data class TripPlannerOriginProperties(
 
 @Serializable
 data class TripPlannerOperator(
-    val id: String,
-    val name: String
+    val id: String? = null,
+    val name: String? = null,
 )
 
 @Serializable
