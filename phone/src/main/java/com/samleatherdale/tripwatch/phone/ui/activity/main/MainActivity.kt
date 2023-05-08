@@ -93,9 +93,11 @@ class MainActivity : ComponentActivity() {
                 permissions.getOrDefault(Manifest.permission.ACCESS_FINE_LOCATION, false) -> {
                     model.permissionResult(true)
                 }
+
                 permissions.getOrDefault(Manifest.permission.ACCESS_COARSE_LOCATION, false) -> {
                     model.permissionResult(true)
                 }
+
                 else -> {
                     Toast.makeText(this, "Location permission denied!", Toast.LENGTH_SHORT).show()
                     model.permissionResult(false)
@@ -110,7 +112,7 @@ class MainActivity : ComponentActivity() {
                 Manifest.permission.ACCESS_COARSE_LOCATION
             )
         }
-        val openAppSettings = {
+        val openAppOps = {
             startActivity(Intent().apply {
                 action = Settings.ACTION_APPLICATION_DETAILS_SETTINGS
                 data = Uri.fromParts("package", packageName, null)
@@ -123,7 +125,7 @@ class MainActivity : ComponentActivity() {
             checkGps = checkGps,
             checkLocationPermission = checkLocationPermission,
             locationProvider = fusedLocationClient,
-            openAppSettings = openAppSettings,
+            openAppOps = openAppOps,
             locationPermissionRequest = locationPermissionRequest
         )
 
@@ -589,6 +591,7 @@ fun DropdownMenuContents(
                 )
             }
         }
+
         is StopFinderState.Loading -> {
             DropdownMenuItem(
                 text = {
@@ -600,6 +603,7 @@ fun DropdownMenuContents(
                 }
             )
         }
+
         else -> {
             DropdownMenuItem(
                 text = {

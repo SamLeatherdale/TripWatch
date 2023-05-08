@@ -21,7 +21,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import retrofit2.HttpException
 import java.io.IOException
-import java.util.*
+import java.util.Date
 
 sealed interface StopFinderState {
     data class Success(
@@ -65,7 +65,7 @@ class PhoneSettingsModel(
     private val sendRequest: (path: String, byteArray: ByteArray) -> Unit,
     private val locationPermissionRequest: ActivityResultLauncher<Array<String>>,
     private val checkLocationPermission: () -> Int,
-    private val openAppSettings: () -> Unit,
+    private val openAppOps: () -> Unit,
     override val checkGps: () -> Boolean,
     private val locationProvider: FusedLocationProviderClient
 ) :
@@ -127,6 +127,7 @@ class PhoneSettingsModel(
                 destinationStopName = payload.destinationName
                 wearableConnected = ConnectedState.Connected()
             }
+
             MessagePayload.PATH_WEAR_CLOSE -> {
                 wearableConnected = ConnectedState.Disconnected
             }
@@ -185,7 +186,7 @@ class PhoneSettingsModel(
         if (allowed) {
             getStopsByGps()
         } else if (checkLocationPermission() == PermissionChecker.PERMISSION_DENIED_APP_OP) {
-            openAppSettings()
+            openAppOps()
         }
     }
 

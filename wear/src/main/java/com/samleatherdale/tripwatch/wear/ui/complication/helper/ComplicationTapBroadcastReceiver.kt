@@ -5,7 +5,6 @@ import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.util.Log
 import androidx.wear.watchface.complications.datasource.ComplicationDataSourceUpdateRequester
 import com.samleatherdale.tripwatch.wear.App
@@ -28,7 +27,6 @@ class ComplicationTapBroadcastReceiver : BroadcastReceiver() {
         // Required when using async code in onReceive().
         val result = goAsync()
 
-        // Launches coroutine to update the DataStore counter value.
         scope.launch {
             try {
                 // Open the app
@@ -36,7 +34,7 @@ class ComplicationTapBroadcastReceiver : BroadcastReceiver() {
                     Intent(
                         context,
                         MainActivity::class.java
-                    ).addFlags(FLAG_ACTIVITY_NEW_TASK)
+                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 )
 
                 // TODO Get the new data

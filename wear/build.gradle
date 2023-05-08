@@ -1,6 +1,6 @@
 buildscript {
     ext {
-        horologist_version = '0.4.3'
+        horologist_version = '0.4.5'
         wear_compose_version = '1.2.0-alpha09'
     }
 }
@@ -94,7 +94,7 @@ dependencies {
     implementation 'com.google.android.gms:play-services-location:21.0.1'
     implementation "com.google.android.horologist:horologist-composables:$horologist_version"
     implementation "com.google.android.horologist:horologist-compose-layout:$horologist_version"
-    implementation platform('com.google.firebase:firebase-bom:31.5.0')
+    implementation platform('com.google.firebase:firebase-bom:32.0.0')
     implementation 'com.google.firebase:firebase-analytics-ktx'
     implementation 'com.google.firebase:firebase-crashlytics-ktx'
     // Test stuff

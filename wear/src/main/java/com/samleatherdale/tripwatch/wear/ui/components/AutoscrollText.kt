@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.wear.compose.material.Text
+import com.google.firebase.crashlytics.CustomKeysAndValues
 import com.google.firebase.crashlytics.ktx.crashlytics
 import com.google.firebase.ktx.Firebase
 import kotlinx.coroutines.delay
@@ -56,11 +57,11 @@ data class AutoscrollProps(
                 state.scrollTo(0)
             }
             LaunchedEffect(route, flingKey.value) {
+                val speed = 15
+                val delayMs = 1000
+                val duration = (state.maxValue * speed) + delayMs * 2
+                val target = state.maxValue * 1f
                 try {
-                    val speed = 15
-                    val delayMs = 1000
-                    val duration = (state.maxValue * speed) + delayMs * 2
-                    val target = state.maxValue * 1f
                     if (flingDirection.value != 0f) {
                         if (flingDirection.value > 0f) {
                             state.animateScrollTo(
@@ -84,6 +85,13 @@ data class AutoscrollProps(
                         )
                     )
                 } catch (e: RuntimeException) {
+                    Firebase.crashlytics.setCustomKeys(
+                        CustomKeysAndValues.Builder()
+                            .putInt("value", state.value)
+                            .putInt("maxValue", state.maxValue)
+                            .putInt("duration", duration)
+                            .build()
+                    )
                     Firebase.crashlytics.recordException(e)
                 }
             }

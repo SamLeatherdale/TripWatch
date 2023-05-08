@@ -23,9 +23,10 @@ class DataLayerListenerService : WearableListenerService() {
                 START_ACTIVITY_PATH -> {
                     startActivity(
                         Intent(this, SettingsActivity::class.java)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                     )
                 }
+
                 else -> {
                     Log.w(DataLayerListenerService::class.toString(), "Unknown path $path")
                 }

@@ -115,7 +115,7 @@ class SettingsActivity : ComponentActivity() {
                 Manifest.permission.ACCESS_COARSE_LOCATION
             )
         }
-        val openAppSettings = {
+        val openAppOps = {
             startActivity(Intent().apply {
                 action = Settings.ACTION_APPLICATION_DETAILS_SETTINGS
                 data = Uri.fromParts("package", packageName, null)
@@ -128,7 +128,7 @@ class SettingsActivity : ComponentActivity() {
             locationPermissionRequest = locationPermissionRequest,
             checkGps = checkGps,
             checkLocationPermission = checkLocationPermission,
-            openAppSettings = openAppSettings,
+            openAppOps = openAppOps,
             sendMessage = ::sendMessage,
             locationProvider = fusedLocationClient
         )

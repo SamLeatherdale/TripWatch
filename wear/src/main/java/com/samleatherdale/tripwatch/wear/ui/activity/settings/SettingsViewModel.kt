@@ -26,7 +26,7 @@ import java.io.IOException
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
-import java.util.*
+import java.util.Date
 
 sealed interface StopFinderState {
     data class Success(
@@ -70,7 +70,7 @@ class SettingsViewModel(
     private val preferences: Preferences,
     private val locationPermissionRequest: ActivityResultLauncher<Array<String>>,
     private val checkLocationPermission: () -> Int,
-    private val openAppSettings: () -> Unit,
+    private val openAppOps: () -> Unit,
     private val sendMessage: (path: String, byteArray: ByteArray, nodeId: String?) -> Unit,
     override val checkGps: () -> Boolean,
     private val locationProvider: FusedLocationProviderClient
@@ -149,7 +149,7 @@ class SettingsViewModel(
         if (allowed) {
             getStopsByGps()
         } else if (checkLocationPermission() == PermissionChecker.PERMISSION_DENIED_APP_OP) {
-            openAppSettings()
+            openAppOps()
         }
     }
 

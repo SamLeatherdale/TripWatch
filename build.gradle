@@ -1,11 +1,11 @@
 buildscript {
     ext {
-        compose_version = '1.4.0'
-        kotlinx_version = '1.6.4'
+        compose_version = '1.4.3'
+        kotlinx_version = '1.7.0'
         retrofit_version = '2.9.0'
 
         commonLibraries = [
-                "androidx.core:core-ktx:1.9.0",
+                'androidx.core:core-ktx:1.10.0',
                 "androidx.compose.ui:ui:$compose_version",
                 "com.google.android.gms:play-services-wearable:18.0.0",
                 'com.google.protobuf:protobuf-kotlin:3.22.3',

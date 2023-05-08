@@ -61,7 +61,7 @@
         <service
             android:name=".ui.complication.AbsoluteDepartureTimeComplicationService"
             android:exported="true"
-            android:icon="@drawable/tripwatch"
+            android:icon="@drawable/complication"
             android:label="@string/complication_departure_time_absolute"
             android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
@@ -78,7 +78,7 @@
         <service
             android:name=".ui.complication.PlatformComplicationService"
             android:exported="true"
-            android:icon="@drawable/tripwatch"
+            android:icon="@drawable/complication"
             android:label="@string/complication_platform"
             android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
@@ -95,7 +95,7 @@
         <service
             android:name=".ui.complication.RelativeDepartureTimeComplicationService"
             android:exported="true"
-            android:icon="@drawable/tripwatch"
+            android:icon="@drawable/complication"
             android:label="@string/complication_departure_time_relative"
             android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
@@ -112,7 +112,7 @@
         <service
             android:name=".ui.complication.TransportTypeComplicationService"
             android:exported="true"
-            android:icon="@drawable/tripwatch"
+            android:icon="@drawable/complication"
             android:label="@string/complication_transport_type"
             android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
@@ -129,7 +129,7 @@
         <service
             android:name=".ui.complication.TripProgressComplicationService"
             android:exported="true"
-            android:icon="@drawable/tripwatch"
+            android:icon="@drawable/complication"
             android:label="@string/complication_trip_progress"
             android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
