@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
+import com.samleatherdale.tripwatch.common.icons.ChevronRight
 import com.samleatherdale.tripwatch.common.icons.Error
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.theme.Orange850
@@ -130,7 +131,13 @@ private fun AlertChip(
     val bgColor = getAlertColor(alert)
     TitleCard(
         onClick = onViewAlert,
-        time = { },
+        time = {
+            Icon(
+                imageVector = ChevronRight,
+                contentDescription = "Show details",
+                modifier = Modifier.size(18.dp)
+            )
+        },
         backgroundPainter = CardDefaults.cardBackgroundPainter(
             startBackgroundColor = bgColor
         ),

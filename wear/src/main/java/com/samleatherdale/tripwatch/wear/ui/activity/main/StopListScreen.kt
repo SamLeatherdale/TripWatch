@@ -18,10 +18,7 @@ import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate.ScheduleRelationship
-import com.samleatherdale.tripwatch.common.icons.ArrowDown
-import com.samleatherdale.tripwatch.common.icons.Change
-import com.samleatherdale.tripwatch.common.icons.LineEnd
-import com.samleatherdale.tripwatch.common.icons.LineStart
+import com.samleatherdale.tripwatch.common.icons.*
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.util.getNameParts
 import com.samleatherdale.tripwatch.common.util.getRunningRelativeText
@@ -144,7 +141,13 @@ private fun StopChip(
         .size(14.dp)
     TitleCard(
         onClick = onClick,
-        time = { },
+        time = {
+            Icon(
+                imageVector = ChevronRight,
+                contentDescription = "Show details",
+                modifier = Modifier.size(18.dp)
+            )
+        },
         backgroundPainter = CardDefaults.cardBackgroundPainter(
             startBackgroundColor = bgColor,
             endBackgroundColor = bgColor
