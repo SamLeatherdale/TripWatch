@@ -39,10 +39,10 @@ sealed interface TripUiState {
         @Serializable(with = ZonedDateTimeSerializer::class)
         val fetchTime: ZonedDateTime = ZonedDateTime.now(),
     ) : TripUiState {
-        fun isFresh(buffer: Long = 0) =
-            Duration.between(fetchTime, ZonedDateTime.now()) < Duration.ofMillis(
-                REFRESH_INTERVAL_MS + buffer
-            )
+        fun isFresh(buffer: Duration) =
+            Duration.between(fetchTime, ZonedDateTime.now()) < (Duration.ofMillis(
+                REFRESH_INTERVAL_MS
+            ) + buffer)
     }
 
     object Initial : TripUiState
@@ -85,7 +85,7 @@ interface TripViewModelInterface {
     fun isAmbient(): Boolean
     fun getAmbientState(): AmbientState
 
-    fun isFresh(buffer: Long = 0) =
+    fun isFresh(buffer: Duration = Duration.ZERO) =
         tripListState is TripUiState.Success && (tripListState as TripUiState.Success).isFresh(
             buffer
         )
@@ -277,6 +277,28 @@ class TripViewModel(
     }
     private var isTimerActive = false
     private var tripsJob: Job? = null
+
+    fun syncInit() {
+        clearStaleTrip()
+    }
+
+    suspend fun asyncInit() {
+        getCachedTrips()
+    }
+
+    private suspend fun getCachedTrips() {
+        val cachedTrips = App.getInstance().dataStore.getCachedTrips() ?: return
+        if (cachedTrips.isFresh(Duration.ofHours(1))) {
+            tripListState = cachedTrips
+        }
+    }
+
+    private fun clearStaleTrip() {
+        val localSavedTrip = savedTrip ?: return
+        if (localSavedTrip.journey.getArrivalEst().plusHours(1).isBefore(ZonedDateTime.now())) {
+            selectTrip(null)
+        }
+    }
 
     override fun getMoreTrips(isPrev: Boolean) {
         if (isPrev) {

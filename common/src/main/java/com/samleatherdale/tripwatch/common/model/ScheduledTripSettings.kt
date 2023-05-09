@@ -31,4 +31,9 @@ data class ScheduledTripSettings(
             date?.let { DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).format(date) },
         ).joinToString(" ")
     }
+
+    fun getDateTime(): LocalDateTime = LocalDateTime.of(
+        date ?: LocalDate.now(),
+        time ?: LocalTime.now()
+    )
 }

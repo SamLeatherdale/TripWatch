@@ -26,6 +26,7 @@ import com.samleatherdale.tripwatch.wear.ui.components.PlatformIcon
 import com.samleatherdale.tripwatch.wear.ui.components.TransportIcon
 import com.samleatherdale.tripwatch.wear.ui.theme.AppThemeBg
 import com.samleatherdale.tripwatch.wear.ui.util.getDepartureTimeInfo
+import java.time.Duration
 import java.time.ZonedDateTime
 
 @Composable
@@ -40,7 +41,9 @@ fun MainTripDetails(
         isAmbient = model.isAmbient()
     )
     NextEventTime(
-        isError = model.hasError() || journey.hasRealtime != true || !model.isFresh(5000),
+        isError = model.hasError() || journey.hasRealtime != true || !model.isFresh(
+            Duration.ofSeconds(5)
+        ),
         isAmbient = model.isAmbient(),
         isArrival = journeyDetails.onFinalLeg,
         isCancelled = journey.isCancelled,

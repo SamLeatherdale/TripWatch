@@ -7,7 +7,6 @@ import com.samleatherdale.tripwatch.common.model.*
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -114,10 +113,7 @@ class NetworkTFNSWApiRepository(
     ): Map<String, String> {
         if (settings.date != null || settings.time != null) {
             return getDateTimeOptions(
-                LocalDateTime.of(
-                    settings.date ?: LocalDate.now(),
-                    settings.time ?: LocalTime.now()
-                ).plusMinutes((getMore ?: 0).toLong()),
+                settings.getDateTime().plusMinutes((getMore ?: 0).toLong()),
                 settings.isDeparture
             )
         }

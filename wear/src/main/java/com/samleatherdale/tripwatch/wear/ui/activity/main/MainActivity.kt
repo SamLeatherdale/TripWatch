@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -79,6 +80,7 @@ class MainActivity : FragmentActivity() {
         container = DefaultAppContainer(BuildConfig.API_KEY)
         val preferences = Preferences()
         model = TripViewModel(container.apiRepository, preferences, ambientCallbackState)
+        model.syncInit()
         setContent {
             navController = rememberSwipeDismissableNavController()
             WearApp(
@@ -115,6 +117,9 @@ data class LegInfo(
 @OptIn(ExperimentalHorologistApi::class)
 @Composable
 fun WearApp(navHostController: NavHostController, model: TripViewModel) {
+    LaunchedEffect(Unit) {
+        model.asyncInit()
+    }
     @Composable
     fun RefreshSpinner() {
         if (!model.isAmbient()) {
