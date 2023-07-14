@@ -1,7 +1,7 @@
 package com.samleatherdale.tripwatch.wear.ui.tile
 
+import androidx.wear.protolayout.material.layouts.PrimaryLayout
 import androidx.wear.tiles.*
-import androidx.wear.tiles.material.layouts.PrimaryLayout
 import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.tiles.SuspendingTileService
 
