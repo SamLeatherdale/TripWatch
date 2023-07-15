@@ -141,13 +141,6 @@ private fun StopChip(
         .size(14.dp)
     TitleCard(
         onClick = onClick,
-        time = {
-            Icon(
-                imageVector = ChevronRight,
-                contentDescription = "Show details",
-                modifier = Modifier.size(18.dp)
-            )
-        },
         backgroundPainter = CardDefaults.cardBackgroundPainter(
             startBackgroundColor = bgColor,
             endBackgroundColor = bgColor
@@ -169,7 +162,13 @@ private fun StopChip(
                     )
                 }
 
-                Text(text = nameParts.station)
+                Text(modifier = Modifier.weight(1f, fill = true), text = nameParts.station)
+
+                Icon(
+                    imageVector = ChevronRight,
+                    contentDescription = "Show details",
+                    modifier = Modifier.size(18.dp)
+                )
             }
         },
         content = {

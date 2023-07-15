@@ -211,7 +211,8 @@ fun StopItem(
         label = {
             CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.caption1) {
                 Text(
-                    text = stop.shortName()
+                    text = stop.shortName(),
+                    maxLines = 2
                 )
             }
         }
