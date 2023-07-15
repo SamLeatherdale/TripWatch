@@ -15,12 +15,12 @@ import androidx.wear.compose.material.curvedText
 import com.samleatherdale.tripwatch.common.icons.ArriveLocation
 import com.samleatherdale.tripwatch.common.icons.TripTime
 import com.samleatherdale.tripwatch.common.util.formatUserTime
-import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
+import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
 import java.time.ZonedDateTime
 
 @Composable
 fun BottomTimeText(depart: ZonedDateTime, arrive: ZonedDateTime) {
-    val departString = getRelativeTimeString(arrive, depart, false)
+    val departString = getHoursMinutesDiff(arrive, depart)
     val arriveString = formatUserTime(LocalContext.current, arrive, true)
     if (LocalContext.current.resources.configuration.isScreenRound) {
         BottomTimeTextCurved(

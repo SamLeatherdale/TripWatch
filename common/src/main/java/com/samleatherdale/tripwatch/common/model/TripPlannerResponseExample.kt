@@ -1,6 +1,5 @@
 package com.samleatherdale.tripwatch.common.model
 
-import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import java.time.ZonedDateTime
 
@@ -77,6 +76,18 @@ fun getTrip(trips: List<TripPlannerJourney>, id: String) = trips.first { it.getI
 
 fun getParraTrip(trips: List<TripPlannerJourney> = getTripPlannerResponseExample()) =
     getTrip(trips, "122V.959.133.12.A.8.74118085")
+
+fun getTripWithChangeover() = getTripPlannerResponseExample()[1]
+
+fun getTripWithLateChangeover() = getTripWithChangeover().let {
+    it.copy(legs = it.legs.map { leg ->
+        leg.copy(
+            destination = leg.destination.applyStopTimeUpdate(
+                10 * 60
+            )
+        )
+    })
+}
 
 fun getLeg(trips: List<TripPlannerJourney>, id: String): TripPlannerLeg {
     trips.forEach { trip ->
@@ -700,4 +711,3 @@ private const val testJson = """
   }
 ]
 """
-

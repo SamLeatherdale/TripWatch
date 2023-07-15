@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.wear.compose.material.Colors
 import androidx.wear.compose.material.MaterialTheme
+import com.samleatherdale.tripwatch.common.model.ChangeoverStatus
 import com.samleatherdale.tripwatch.common.model.TripPlannerTransportation
 import com.samleatherdale.tripwatch.common.theme.*
 
@@ -28,3 +29,18 @@ fun getLineColor(transport: TripPlannerTransportation) =
 
 @Composable
 fun getStationColor(modes: List<Int>) = maybeGetStationColor(modes) ?: MaterialTheme.colors.surface
+
+@Composable
+fun getChangeoverColor(changeoverStatus: ChangeoverStatus?) = when (changeoverStatus) {
+    ChangeoverStatus.Warning -> {
+        Yellow400
+    }
+
+    ChangeoverStatus.Impossible -> {
+        Red500
+    }
+
+    else -> {
+        Color.White
+    }
+}

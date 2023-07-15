@@ -6,6 +6,7 @@ import com.samleatherdale.tripwatch.common.util.capitalize
 import com.samleatherdale.tripwatch.common.util.parseApiDateTime
 import com.samleatherdale.tripwatch.common.util.serializeApiDateTime
 import kotlinx.serialization.Serializable
+import java.time.Duration
 import java.time.ZonedDateTime
 
 @Serializable
@@ -91,6 +92,17 @@ data class TripPlannerJourney(
             )
         }
         return newLegs
+    }
+
+    fun getChangeoverStatus(): ChangeoverStatus? {
+        val legs = getLegsWithChangeovers(false)
+        if (legs.any { it.getChangeoverStatus() == ChangeoverStatus.Impossible && it.isCurrentOrFuture() }) {
+            return ChangeoverStatus.Impossible
+        }
+        if (legs.any { it.getChangeoverStatus() == ChangeoverStatus.Warning && it.isCurrentOrFuture() }) {
+            return ChangeoverStatus.Warning
+        }
+        return null
     }
 
     fun isDepartureInFuture(): Boolean {
@@ -229,6 +241,27 @@ data class TripPlannerLeg(
         } else null
     }
 
+    fun getChangeoverStatus(): ChangeoverStatus? {
+        if (!isChangeover) {
+            return null
+        }
+        val duration = Duration.between(getDepartureEst(), getArrivalEst())
+        val minutes = duration.toMinutes()
+        return when {
+            minutes > 0 -> {
+                null
+            }
+
+            (minutes == 0L && transportation.mode != TransportMode.WAIT) -> {
+                ChangeoverStatus.Warning
+            }
+
+            else -> {
+                ChangeoverStatus.Impossible
+            }
+        }
+    }
+
     fun applyHasRealtime(): TripPlannerLeg {
         val newHasRealtime =
             getStops().all { it.hasRealtime == true } && getTransportMode(transportation) != TransportMode.WALK
@@ -249,6 +282,11 @@ data class TripPlannerLeg(
         return this
     }
 
+}
+
+enum class ChangeoverStatus {
+    Warning,
+    Impossible
 }
 
 @Serializable
@@ -420,7 +458,7 @@ data class TripPlannerStop(
         )
 }
 
-private fun applyDateTimeUpdate(dateTime: String, update: Int) = serializeApiDateTime(
+public fun applyDateTimeUpdate(dateTime: String, update: Int) = serializeApiDateTime(
     parseApiDateTime(
         dateTime
     ).plusSeconds(update.toLong())

@@ -27,8 +27,8 @@ import com.samleatherdale.tripwatch.common.icons.TripTime
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.formatUserTime
+import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
 import com.samleatherdale.tripwatch.common.util.getPlatformName
-import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
 import com.samleatherdale.tripwatch.wear.ui.components.CenterColumn
 import com.samleatherdale.tripwatch.wear.ui.components.HorizontalDivider
 import com.samleatherdale.tripwatch.wear.ui.components.InfoItem
@@ -39,6 +39,7 @@ import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRota
 import com.samleatherdale.tripwatch.wear.ui.components.TransportIcon
 import com.samleatherdale.tripwatch.wear.ui.components.WatchStartNavigationChip
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
+import com.samleatherdale.tripwatch.wear.ui.theme.getChangeoverColor
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
 import com.samleatherdale.tripwatch.wear.ui.util.RelativeTimeInfo
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
@@ -67,7 +68,11 @@ fun TripDetailsScreen(
     fun getCurrentLegIndex() = legs.indexOfFirst { it.isCurrentOrFuture() }
 
     LaunchedEffect(key1 = trip.getId()) {
-        val selectedItem = getCurrentLegIndex()
+        val selectedItem =
+            if (trip.getChangeoverStatus() != null) legs.indexOfFirst {
+                it.getChangeoverStatus() != null && it.isCurrentOrFuture()
+            }
+            else getCurrentLegIndex()
         if (selectedItem > 0) {
             delay(250)
             state.animateScrollToItem(staticListItemCount + selectedItem)
@@ -125,10 +130,9 @@ fun TripDetailsScreen(
             val infoItems = mutableListOf(
                 InfoItem(
                     title = "Trip duration",
-                    body = getRelativeTimeString(
+                    body = getHoursMinutesDiff(
                         trip.getDepartureEst(),
                         trip.getArrivalEst(),
-                        affix = false
                     ),
                     icon = TripTime
                 )
@@ -155,6 +159,8 @@ fun TripDetailsScreen(
 
 @Composable
 private fun ChangeoverSegment(leg: TripPlannerLeg) {
+    val changeoverStatus = leg.getChangeoverStatus()
+    val color = getChangeoverColor(changeoverStatus = changeoverStatus)
     Row(
         modifier = Modifier.padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -163,14 +169,16 @@ private fun ChangeoverSegment(leg: TripPlannerLeg) {
         Icon(
             imageVector = leg.transportation.mode?.icon ?: Transfer,
             contentDescription = "Transfer",
-            modifier = Modifier.size(22.dp)
+            modifier = Modifier.size(22.dp),
+            tint = color
         )
         Text(
-            text = getRelativeTimeString(
+            text = getHoursMinutesDiff(
                 leg.getDepartureEst(),
                 leg.getArrivalEst(),
-                affix = false
-            )
+                allowNegative = true,
+            ),
+            color = color
         )
     }
 }

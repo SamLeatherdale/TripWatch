@@ -25,7 +25,7 @@ import com.samleatherdale.tripwatch.common.icons.*
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.TripPlannerLeg
 import com.samleatherdale.tripwatch.common.model.getT1Leg
-import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
+import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
@@ -135,10 +135,9 @@ fun LegDetailsScreen(
             infoItems.add(
                 InfoItem(
                     title = "Duration",
-                    body = getRelativeTimeString(
+                    body = getHoursMinutesDiff(
                         leg.getDepartureEst(),
-                        leg.getArrivalEst(),
-                        affix = false
+                        leg.getArrivalEst()
                     ),
                     icon = TripTime
                 )

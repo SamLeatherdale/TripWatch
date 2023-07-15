@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.wear.watchface.complications.data.*
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import com.samleatherdale.tripwatch.common.model.TransportMode
-import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
+import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
 import com.samleatherdale.tripwatch.wear.ui.activity.main.JourneySource
 import java.time.Duration
 import java.time.ZonedDateTime
@@ -24,6 +24,7 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                 .setSmallImage(getPreviewIcon())
                 .setMonochromaticImage(getMonoPreviewIcon())
                 .build()
+
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
                 text = PlainComplicationText.Builder("25m / 45m")
                     .build(),
@@ -34,6 +35,7 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                 .setSmallImage(getPreviewIcon())
                 .setMonochromaticImage(getMonoPreviewIcon())
                 .build()
+
             ComplicationType.RANGED_VALUE -> RangedValueComplicationData.Builder(
                 min = 0f,
                 value = 25f,
@@ -46,6 +48,7 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                 .setSmallImage(getPreviewIcon())
                 .setMonochromaticImage(getMonoPreviewIcon())
                 .build()
+
             ComplicationType.WEIGHTED_ELEMENTS -> WeightedElementsComplicationData.Builder(
                 elements = listOf(
                     TransportMode.TRAIN,
@@ -65,6 +68,7 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                 .setSmallImage(getPreviewIcon())
                 .setMonochromaticImage(getMonoPreviewIcon())
                 .build()
+
             else -> {
                 if (Log.isLoggable(TAG, Log.WARN)) {
                     Log.w(TAG, "Unexpected preview complication type $type")
@@ -87,8 +91,7 @@ class TripProgressComplicationService : TripWatchComplicationService() {
             Duration.between(start, ZonedDateTime.now()).toMinutes().toFloat()
                 .coerceAtLeast(0f)
                 .coerceAtMost(minsTotal)
-        val totalLength =
-            getRelativeTimeString(compare = start, now = end, affix = false)
+        val totalLength = getHoursMinutesDiff(compare = start, now = end)
 
         val tripElapsedText = TimeDifferenceComplicationText.Builder(
             style,
@@ -110,6 +113,7 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                 .setSmallImage(getIcon())
                 .setMonochromaticImage(getMonoIcon())
                 .build()
+
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
                 text = tripElapsedText
                     .setText(
@@ -124,6 +128,7 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                 .setSmallImage(getIcon())
                 .setMonochromaticImage(getMonoIcon())
                 .build()
+
             ComplicationType.RANGED_VALUE -> {
                 val colors =
                     trip.legs.mapNotNull { it.transportation.getTransportMode()?.color?.toArgb() }
@@ -145,6 +150,7 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                 }
                 builder.build()
             }
+
             ComplicationType.WEIGHTED_ELEMENTS -> WeightedElementsComplicationData.Builder(
                 elements = trip.legs.map { leg ->
                     val legLength =
@@ -165,6 +171,7 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                 .setSmallImage(getIcon())
                 .setMonochromaticImage(getMonoIcon())
                 .build()
+
             else -> {
                 if (Log.isLoggable(TAG, Log.WARN)) {
                     Log.w(TAG, "Unexpected complication type ${request.complicationType}")

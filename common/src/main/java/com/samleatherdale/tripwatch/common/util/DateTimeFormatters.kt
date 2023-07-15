@@ -11,23 +11,19 @@ import kotlin.math.abs
 
 fun getRelativeTimeString(
     compare: ZonedDateTime,
-    now: ZonedDateTime = ZonedDateTime.now(),
-    affix: Boolean = true,
-    prefix: Boolean = affix,
-    suffix: Boolean = affix,
-    showNow: Boolean = affix,
+    now: ZonedDateTime = ZonedDateTime.now()
 ): String {
     val upcoming = now.isBefore(compare)
     val result = StringBuilder()
 
-    if (showNow && Duration.between(now, compare).toMinutes() == 0L) {
+    if (Duration.between(now, compare).toMinutes() == 0L) {
         return "now"
     }
-    if (upcoming && prefix) {
+    if (upcoming) {
         result.append("in ")
     }
     getHoursMinutesDiff(compare, now, builder = result)
-    if (!upcoming && suffix) {
+    if (!upcoming) {
         result.append(" ago")
     }
     return result.toString()
@@ -37,10 +33,13 @@ fun getHoursMinutesDiff(
     compare: ZonedDateTime,
     now: ZonedDateTime = ZonedDateTime.now(),
     builder: StringBuilder = StringBuilder(),
+    allowNegative: Boolean = false
 ): String {
     val diff = Duration.between(now, compare)
     val hours = abs(diff.toHours())
     val minutes = abs(diff.toMinutes() % 60)
+    val sign = if (allowNegative && now.isBefore(compare)) "-" else ""
+    builder.append(sign)
     if (hours > 0) {
         builder.append("${hours}h ${minutes}m")
     } else {

@@ -55,6 +55,7 @@ import com.samleatherdale.tripwatch.wear.ui.activity.AmbientCallbackState
 import com.samleatherdale.tripwatch.wear.ui.activity.settings.SettingsActivity
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
+import com.samleatherdale.tripwatch.wear.ui.theme.getChangeoverColor
 import com.samleatherdale.tripwatch.wear.util.Preferences
 
 class MainActivity : FragmentActivity() {
@@ -531,10 +532,15 @@ fun DetailsScreen(
                             modifier = iconModifier
                         )
                     }
+                    val isChangeoverImpossible = journey?.getChangeoverStatus()
                     CompactButton(
                         enabled = journey != null,
                         colors = iconButtonColors(
-                            color = if (model.hasSelectedTrip() && currentJourney.source is JourneySource.Selected) Green500 else MaterialTheme.colors.primary
+                            color = if (isChangeoverImpossible != null) {
+                                getChangeoverColor(changeoverStatus = isChangeoverImpossible)
+                            } else if (model.hasSelectedTrip() && currentJourney.source is JourneySource.Selected) {
+                                Green500
+                            } else MaterialTheme.colors.primary
                         ),
                         onClick = {
                             if (journey != null) {
@@ -543,7 +549,8 @@ fun DetailsScreen(
                         },
                     ) {
                         Icon(
-                            imageVector = Route,
+                            imageVector = Route.takeUnless { isChangeoverImpossible != null }
+                                ?: Transfer,
                             contentDescription = "Route",
                             modifier = iconModifier
                         )
