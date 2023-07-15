@@ -1,22 +1,22 @@
 buildscript {
     ext {
         compose_version = '1.4.3'
-        kotlinx_version = '1.7.0'
+        kotlinx_version = '1.7.2'
         retrofit_version = '2.9.0'
 
         commonLibraries = [
-                'androidx.core:core-ktx:1.10.0',
+                'androidx.core:core-ktx:1.10.1',
                 "androidx.compose.ui:ui:$compose_version",
                 "com.google.android.gms:play-services-wearable:18.0.0",
-                'com.google.protobuf:protobuf-kotlin:3.22.3',
+                'com.google.protobuf:protobuf-kotlin:3.23.4',
                 'com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter:1.0.0',
-                "com.squareup.okhttp3:logging-interceptor:4.10.0",
+                'com.squareup.okhttp3:logging-interceptor:4.11.0',
                 "com.squareup.retrofit2:retrofit:$retrofit_version",
                 "com.squareup.retrofit2:converter-protobuf:$retrofit_version",
                 "org.jetbrains.kotlinx:kotlinx-coroutines-android:$kotlinx_version",
                 "org.jetbrains.kotlinx:kotlinx-coroutines-core:$kotlinx_version",
                 "org.jetbrains.kotlinx:kotlinx-coroutines-play-services:$kotlinx_version",
-                "org.jetbrains.kotlinx:kotlinx-serialization-json:1.5.0",
+                'org.jetbrains.kotlinx:kotlinx-serialization-json:1.5.1',
         ]
     }
     dependencies {
@@ -25,8 +25,8 @@ buildscript {
     }
 }// Top-level build file where you can add configuration options common to all sub-projects/modules
 plugins {
-    id 'com.android.application' version '8.0.1' apply false
-    id 'com.android.library' version '8.0.1' apply false
+    id 'com.android.application' version '8.2.0-alpha12' apply false
+    id 'com.android.library' version '8.2.0-alpha12' apply false
     id 'org.jetbrains.kotlin.android' version '1.8.0' apply false
 }
 
