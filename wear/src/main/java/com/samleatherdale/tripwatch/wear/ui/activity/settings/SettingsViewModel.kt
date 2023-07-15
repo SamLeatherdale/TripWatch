@@ -18,7 +18,6 @@ import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.network.TFNSWApiRepository
 import com.samleatherdale.tripwatch.wear.util.*
 import kotlinx.coroutines.launch
-import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import retrofit2.HttpException
@@ -50,6 +49,8 @@ interface SettingsViewModelInterface {
     var recentStops: List<GenericStopFinderLocation>
     var permissionDenied: Boolean
     val checkGps: () -> Boolean
+    fun addRecentStop(stop: GenericStopFinderLocation)
+    fun clearRecentStops()
     fun reverseTrip() {}
     fun initGetStopsByLocation() {}
     fun setScheduledTime(time: LocalTime) {
@@ -200,6 +201,14 @@ class SettingsViewModel(
         clearSearchedStops()
     }
 
+    override fun addRecentStop(stop: GenericStopFinderLocation) {
+        recentStops = preferences.addRecentStop(stop)
+    }
+
+    override fun clearRecentStops() {
+        recentStops = preferences.clearRecentStops()
+    }
+
     fun setTripMode(mode: TransportMode, on: Boolean) {
         excludedModes = preferences.setTripMode(mode, on)
     }
@@ -269,7 +278,8 @@ class MockSettingsViewModel(
         GenericStopFinderLocation(
             "10000",
             "Central",
-            listOf(TransportMode.TRAIN.value)
+            listOf(TransportMode.TRAIN.value),
+            true
         ),
         GenericStopFinderLocation(
             "10001",
@@ -284,4 +294,12 @@ class MockSettingsViewModel(
     ),
     override var permissionDenied: Boolean = false,
     override var checkGps: () -> Boolean = { true }
-) : SettingsViewModelInterface
+) : SettingsViewModelInterface {
+    override fun addRecentStop(stop: GenericStopFinderLocation) {
+        TODO("Not yet implemented")
+    }
+
+    override fun clearRecentStops() {
+        TODO("Not yet implemented")
+    }
+}

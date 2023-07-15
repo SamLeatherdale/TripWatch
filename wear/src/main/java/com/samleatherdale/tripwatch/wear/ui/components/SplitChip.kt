@@ -1,7 +1,6 @@
 package com.samleatherdale.tripwatch.wear.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
@@ -13,13 +12,17 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.*
+import com.samleatherdale.tripwatch.common.icons.ChevronRight
 
-val DefaultHeight = 52.dp
-val DefaultSecondaryWidth = 32.dp
-val ToggleControlSpacing = 4.dp
+object SplitChipDefaults {
+    val height = 52.dp
+    val secondaryWidth = 32.dp
+    val secondaryControlSpacing = 4.dp
+}
 
 @Composable
 fun SplitChip(
@@ -39,7 +42,7 @@ fun SplitChip(
     val checkedAppearance = false
     val borderStroke = border.borderStroke(enabled = enabled).value
     val primaryModifier = modifier
-        .height(DefaultHeight)
+        .height(SplitChipDefaults.height)
         .width(IntrinsicSize.Max)
         .clip(shape = shape)
         .background(colors.backgroundColor(enabled = enabled).value)
@@ -74,7 +77,7 @@ fun SplitChip(
                 )
                 Spacer(
                     modifier = Modifier
-                        .size(ToggleControlSpacing)
+                        .size(SplitChipDefaults.secondaryControlSpacing)
                 )
             }
             var secondaryModifier = Modifier.clickable(
@@ -165,4 +168,18 @@ private fun RowScope.Labels(
             }
         }
     }
+}
+
+@Preview
+@Composable
+private fun SplitChipPreview() {
+    SplitChip(
+        label = { Text("Preview") },
+        onClick = { },
+        onClickSecondary = { },
+        secondaryWidth = SplitChipDefaults.secondaryWidth,
+        secondaryControl = {
+            Icon(imageVector = ChevronRight, contentDescription = "Details")
+        },
+    )
 }

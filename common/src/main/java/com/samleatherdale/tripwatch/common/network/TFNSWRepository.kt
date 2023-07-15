@@ -204,7 +204,7 @@ class NetworkTFNSWApiRepository(
                 loc.transportModes.add(TransportMode.LIGHT_RAIL.value)
             }
         }
-        var locationsList = locations.map { it.value }
+        var locationsList = locations.map { it.value.toGeneric() }
         if (excludedModes.isNotEmpty()) {
             val includedModes = getIncludedModes(excludedModes).map { it.value }
             locationsList = locationsList.filter { location ->

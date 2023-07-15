@@ -200,7 +200,7 @@ fun TripListChip(
         colors = ToggleChipDefaults.splitToggleChipColors(
             backgroundColor = getLineColor(journey.legs.first().transportation)
         ),
-        secondaryWidth = DefaultSecondaryWidth,
+        secondaryWidth = SplitChipDefaults.secondaryWidth,
         secondaryControl = {
             Icon(imageVector = ChevronRight, contentDescription = "Details")
         },

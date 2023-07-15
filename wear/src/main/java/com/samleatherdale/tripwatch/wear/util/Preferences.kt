@@ -10,7 +10,6 @@ import com.samleatherdale.tripwatch.wear.ui.complication.helper.ComplicationTapB
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.SerializationException
-import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.time.LocalDateTime
@@ -157,10 +156,26 @@ class Preferences : PreferencesInterface {
     fun addRecentStop(stop: GenericStopFinderLocation): List<GenericStopFinderLocation> {
         val stops = getRecentStops().filter { it.id != stop.id }.toMutableList()
         stops.add(0, stop)
-        val recentStops = if (stops.size > MAX_RECENT_STOPS) stops.subList(0, 5) else stops
+        val recentStops = truncateStops(stops)
         val json = decoder.encodeToString(recentStops)
         getEditor(invalidate = false).putString(PrefKey.RECENT_STOPS.key, json).apply()
         return recentStops
+    }
+
+    fun clearRecentStops(): List<GenericStopFinderLocation> {
+        val stops = getRecentStops().filter { it.isStarred }
+        val json = decoder.encodeToString(stops)
+        getEditor(invalidate = false).putString(PrefKey.RECENT_STOPS.key, json).apply()
+        return stops
+    }
+
+    private fun truncateStops(stops: List<GenericStopFinderLocation>): List<GenericStopFinderLocation> {
+        var count = 0
+        return stops.filter {
+            if (it.isStarred) {
+                true
+            } else (++count <= MAX_RECENT_STOPS)
+        }
     }
 
     fun setTripMode(mode: TransportMode, on: Boolean): Set<String> {

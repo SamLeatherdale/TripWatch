@@ -4,12 +4,16 @@ import kotlinx.serialization.Serializable
 import java.util.regex.Pattern
 
 @Serializable
-open class GenericStopFinderLocation(
+data class GenericStopFinderLocation(
     val id: String,
     val name: String,
-    open val transportModes: List<Int>
+    val transportModes: List<Int>,
+    // Added for recent locations
+    val isStarred: Boolean = false
 ) {
     fun shortName() = shortName(name)
+
+    fun toggleStarred() = this.copy(isStarred = !this.isStarred)
 
     companion object {
         fun shortName(name: String): String {
@@ -28,9 +32,22 @@ open class GenericStopFinderLocation(
 
         fun fromStopSequence(stop: TripPlannerStop) =
             GenericStopFinderLocation(stop.id, stop.name, stop.productClasses)
+
+        fun sortStops(stops: List<GenericStopFinderLocation>): List<GenericStopFinderLocation> {
+            return stops.sortedWith(Comparator { o1, o2 ->
+                if (o1.isStarred != o2.isStarred) {
+                    return@Comparator if (o1.isStarred) -1 else 1
+                }
+                return@Comparator 0
+            })
+        }
     }
 }
 
-class MutableStopFinderLocation(
-    id: String, name: String, override val transportModes: MutableList<Int>,
-) : GenericStopFinderLocation(id, name, transportModes)
+data class MutableStopFinderLocation(
+    val id: String, val name: String, val transportModes: MutableList<Int>,
+) {
+    fun toGeneric(): GenericStopFinderLocation {
+        return GenericStopFinderLocation(id, name, transportModes)
+    }
+}

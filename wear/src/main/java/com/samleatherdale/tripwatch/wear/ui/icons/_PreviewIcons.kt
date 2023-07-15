@@ -5,6 +5,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Devices
@@ -51,6 +52,8 @@ private val allIcons = listOf(
     Route,
     Schedule,
     Shop,
+    Icons.Default.Star,
+    OutlinedStar,
     Timelapse,
     Timer,
     Train,

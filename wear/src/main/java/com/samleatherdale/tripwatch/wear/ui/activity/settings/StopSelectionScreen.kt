@@ -8,8 +8,10 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -33,12 +35,11 @@ import androidx.wear.compose.foundation.rememberActiveFocusRequester
 import androidx.wear.compose.material.*
 import com.samleatherdale.tripwatch.common.icons.History
 import com.samleatherdale.tripwatch.common.icons.LocationOff
+import com.samleatherdale.tripwatch.common.icons.OutlinedStar
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
 import com.samleatherdale.tripwatch.common.model.getStopFinderResponseExample
-import com.samleatherdale.tripwatch.wear.ui.components.ErrorStack
-import com.samleatherdale.tripwatch.wear.ui.components.LoadingSpinner
-import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
+import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getStationColor
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
@@ -156,7 +157,8 @@ fun StopSelectionScreen(
                 }
 
             is StopFinderState.Initial -> {
-                if (model.recentStops.isNotEmpty()) {
+                val recentStops = GenericStopFinderLocation.sortStops(model.recentStops)
+                if (recentStops.isNotEmpty()) {
                     item(key = "stop_recents") {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
@@ -170,8 +172,19 @@ fun StopSelectionScreen(
                         }
                     }
                 }
-                items(model.recentStops.size) {
-                    StopItem(stop = model.recentStops[it], onSelect = onSelect)
+                items(recentStops.size) {
+                    RecentStopItem(
+                        stop = recentStops[it],
+                        onSelect = onSelect,
+                        onStar = model::addRecentStop
+                    )
+                }
+                if (recentStops.any { !it.isStarred }) {
+                    item(key = "clear_recents") {
+                        ClearRecentStops {
+                            model.clearRecentStops()
+                        }
+                    }
                 }
             }
 
@@ -208,13 +221,60 @@ fun StopItem(
         modifier = Modifier.fillMaxWidth(),
         colors = ChipDefaults.chipColors(backgroundColor = getStationColor(stop.transportModes)),
         onClick = { onSelect(stop) },
-        label = {
-            CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.caption1) {
-                Text(
-                    text = stop.shortName(),
-                    maxLines = 2
-                )
-            }
+        label = { StopItemLabel(stop) }
+    )
+}
+
+@Composable
+fun RecentStopItem(
+    stop: GenericStopFinderLocation,
+    onSelect: (stop: GenericStopFinderLocation) -> Unit,
+    onStar: (stop: GenericStopFinderLocation) -> Unit,
+) {
+    SplitChip(
+        modifier = Modifier.fillMaxWidth(),
+        colors = ToggleChipDefaults.splitToggleChipColors(backgroundColor = getStationColor(stop.transportModes)),
+        onClick = { onSelect(stop) },
+        label = { StopItemLabel(stop) },
+        secondaryControl = {
+            Icon(
+                imageVector = if (stop.isStarred) Icons.Default.Star else OutlinedStar,
+                contentDescription = "Favourite",
+                modifier = Modifier.size(24.dp)
+            )
+        },
+        secondaryWidth = SplitChipDefaults.secondaryWidth,
+        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+        onClickSecondary = {
+            onStar(stop.toggleStarred())
+        }
+    )
+}
+
+@Composable
+fun StopItemLabel(stop: GenericStopFinderLocation) {
+    CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.caption1) {
+        Text(
+            modifier = Modifier.fillMaxWidth(),
+            text = stop.shortName(),
+            maxLines = 2
+        )
+    }
+}
+
+@Composable
+fun ClearRecentStops(
+    onClearStops: () -> Unit
+) {
+    CompactChip(
+        onClick = onClearStops,
+        colors = ChipDefaults.chipColors(backgroundColor = MaterialTheme.colors.error),
+        label = { Text(text = "Clear recent stops") },
+        icon = {
+            Icon(
+                imageVector = Icons.Default.Delete,
+                contentDescription = "Clear"
+            )
         }
     )
 }
