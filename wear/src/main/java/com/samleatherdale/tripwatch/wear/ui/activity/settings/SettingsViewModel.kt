@@ -16,7 +16,9 @@ import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.MessageClient
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.network.TFNSWApiRepository
-import com.samleatherdale.tripwatch.wear.util.*
+import com.samleatherdale.tripwatch.wear.util.DEFAULT_DESTINATION
+import com.samleatherdale.tripwatch.wear.util.DEFAULT_ORIGIN
+import com.samleatherdale.tripwatch.wear.util.Preferences
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -40,17 +42,23 @@ sealed interface StopFinderState {
 
 interface SettingsViewModelInterface {
     var stopFinderState: StopFinderState
-    var originStopId: String
-    var originStopName: String
-    var destinationStopId: String
-    var destinationStopName: String
+    var originStop: GenericStopFinderLocation
+    var destinationStop: GenericStopFinderLocation
     var excludedModes: Set<String>
     var scheduledTrip: ScheduledTripSettings?
     var recentStops: List<GenericStopFinderLocation>
+    var savedTrips: List<SavedTrip>
     var permissionDenied: Boolean
     val checkGps: () -> Boolean
     fun addRecentStop(stop: GenericStopFinderLocation)
     fun clearRecentStops()
+    fun getSelectedTripId(): String {
+        return SavedTrip(originStop, destinationStop).getId()
+    }
+
+    fun selectTrip(trip: SavedTrip)
+    fun addTrip()
+    fun clearTrip(trip: SavedTrip)
     fun reverseTrip() {}
     fun initGetStopsByLocation() {}
     fun setScheduledTime(time: LocalTime) {
@@ -82,13 +90,12 @@ class SettingsViewModel(
 
     /** The mutable State that stores the status of the most recent request */
     override var stopFinderState: StopFinderState by mutableStateOf(StopFinderState.Initial)
-    override var originStopId: String by mutableStateOf(preferences.getOriginId())
-    override var originStopName: String by mutableStateOf(preferences.getOriginName())
-    override var destinationStopId: String by mutableStateOf(preferences.getDestinationId())
-    override var destinationStopName: String by mutableStateOf(preferences.getDestinationName())
+    override var originStop: GenericStopFinderLocation by mutableStateOf(preferences.getOrigin())
+    override var destinationStop: GenericStopFinderLocation by mutableStateOf(preferences.getDestination())
     override var excludedModes: Set<String> by mutableStateOf(preferences.getExcludedModes())
     override var scheduledTrip: ScheduledTripSettings? by mutableStateOf(preferences.getScheduledTrip())
     override var recentStops: List<GenericStopFinderLocation> by mutableStateOf(preferences.getRecentStops())
+    override var savedTrips: List<SavedTrip> by mutableStateOf(preferences.getSavedTrips())
     override var permissionDenied: Boolean by mutableStateOf(checkLocationPermission() == PermissionChecker.PERMISSION_DENIED)
 
     fun getStops(search: String) {
@@ -185,20 +192,22 @@ class SettingsViewModel(
         refreshPreferences()
     }
 
-    fun selectOrigin(stop: GenericStopFinderLocation) {
+    fun selectOrigin(stop: GenericStopFinderLocation, addRecent: Boolean = true) {
         preferences.setOrigin(stop)
-        originStopName = stop.name
-        originStopId = stop.id
-        recentStops = preferences.addRecentStop(stop)
-        clearSearchedStops()
+        originStop = stop
+        if (addRecent) {
+            recentStops = preferences.addRecentStop(stop)
+            clearSearchedStops()
+        }
     }
 
-    fun selectDestination(stop: GenericStopFinderLocation) {
+    fun selectDestination(stop: GenericStopFinderLocation, addRecent: Boolean = true) {
         preferences.setDestination(stop)
-        destinationStopId = stop.id
-        destinationStopName = stop.name
-        recentStops = preferences.addRecentStop(stop)
-        clearSearchedStops()
+        destinationStop = stop
+        if (addRecent) {
+            recentStops = preferences.addRecentStop(stop)
+            clearSearchedStops()
+        }
     }
 
     override fun addRecentStop(stop: GenericStopFinderLocation) {
@@ -207,6 +216,21 @@ class SettingsViewModel(
 
     override fun clearRecentStops() {
         recentStops = preferences.clearRecentStops()
+    }
+
+    override fun selectTrip(trip: SavedTrip) {
+        // Resort list but don't apply it immediately so items don't jump
+        preferences.addTrip(trip.copy(modified = LocalDateTime.now()))
+        selectOrigin(trip.origin, addRecent = false)
+        selectDestination(trip.destination, addRecent = false)
+    }
+
+    override fun addTrip() {
+        savedTrips = preferences.addTrip(SavedTrip(originStop, destinationStop))
+    }
+
+    override fun clearTrip(trip: SavedTrip) {
+        savedTrips = preferences.clearTrip(trip)
     }
 
     fun setTripMode(mode: TransportMode, on: Boolean) {
@@ -219,10 +243,8 @@ class SettingsViewModel(
     }
 
     private fun refreshPreferences() {
-        originStopId = preferences.getOriginId()
-        originStopName = preferences.getOriginName()
-        destinationStopId = preferences.getDestinationId()
-        destinationStopName = preferences.getDestinationName()
+        originStop = preferences.getOrigin()
+        destinationStop = preferences.getDestination()
     }
 
     fun clearSearchedStops() {
@@ -256,8 +278,8 @@ class SettingsViewModel(
             MessagePayload.PATH_WEAR_HELLO,
             Json.encodeToString(
                 WearHelloPayload(
-                    originName = originStopName,
-                    destinationName = destinationStopName
+                    originName = originStop.name,
+                    destinationName = destinationStop.name
                 )
             ).toByteArray(),
             nodeId
@@ -268,38 +290,61 @@ class SettingsViewModel(
 
 class MockSettingsViewModel(
     override var stopFinderState: StopFinderState = StopFinderState.Initial,
-    override var originStopId: String = DEFAULT_ORIGIN_ID,
-    override var originStopName: String = DEFAULT_ORIGIN_NAME,
-    override var destinationStopId: String = DEFAULT_DESTINATION_ID,
-    override var destinationStopName: String = DEFAULT_DESTINATION_NAME,
+    override var originStop: GenericStopFinderLocation = DEFAULT_ORIGIN,
+    override var destinationStop: GenericStopFinderLocation = DEFAULT_DESTINATION,
     override var excludedModes: Set<String> = setOf(),
     override var scheduledTrip: ScheduledTripSettings? = null,
     override var recentStops: List<GenericStopFinderLocation> = listOf(
-        GenericStopFinderLocation(
-            "10000",
-            "Central",
-            listOf(TransportMode.TRAIN.value),
-            true
-        ),
-        GenericStopFinderLocation(
-            "10001",
-            "Parramatta",
-            listOf(TransportMode.TRAIN.value)
-        ),
+        Central,
+        Parramatta,
         GenericStopFinderLocation(
             "10002",
             "Surry Hills",
             listOf(TransportMode.LIGHT_RAIL.value)
         ),
     ),
+    override var savedTrips: List<SavedTrip> = listOf(SavedTrip),
     override var permissionDenied: Boolean = false,
     override var checkGps: () -> Boolean = { true }
 ) : SettingsViewModelInterface {
+    companion object {
+        val NullStop = GenericStopFinderLocation(
+            "",
+            "",
+            listOf()
+        )
+        val Central = GenericStopFinderLocation(
+            "10000",
+            "Central",
+            listOf(TransportMode.TRAIN.value),
+            true
+        )
+        val Parramatta = GenericStopFinderLocation(
+            "10001",
+            "Parramatta",
+            listOf(TransportMode.TRAIN.value)
+        )
+        val SavedTrip = SavedTrip(Parramatta, Central)
+        val NullTrip = SavedTrip(NullStop, NullStop)
+    }
+
     override fun addRecentStop(stop: GenericStopFinderLocation) {
         TODO("Not yet implemented")
     }
 
     override fun clearRecentStops() {
+        TODO("Not yet implemented")
+    }
+
+    override fun selectTrip(trip: SavedTrip) {
+        TODO("Not yet implemented")
+    }
+
+    override fun addTrip() {
+        TODO("Not yet implemented")
+    }
+
+    override fun clearTrip(trip: SavedTrip) {
         TODO("Not yet implemented")
     }
 }

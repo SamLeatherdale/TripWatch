@@ -240,7 +240,9 @@ fun RecentStopItem(
             Icon(
                 imageVector = if (stop.isStarred) Icons.Default.Star else OutlinedStar,
                 contentDescription = "Favourite",
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier
+                    .size(24.dp)
+                    .padding(start = 2.dp)
             )
         },
         secondaryWidth = SplitChipDefaults.secondaryWidth,
@@ -269,7 +271,7 @@ fun ClearRecentStops(
     CompactChip(
         onClick = onClearStops,
         colors = ChipDefaults.chipColors(backgroundColor = MaterialTheme.colors.error),
-        label = { Text(text = "Clear recent stops") },
+        label = { Text(text = "Clear recents") },
         icon = {
             Icon(
                 imageVector = Icons.Default.Delete,

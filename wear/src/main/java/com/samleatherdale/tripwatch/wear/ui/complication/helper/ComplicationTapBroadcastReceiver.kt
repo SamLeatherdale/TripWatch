@@ -34,7 +34,9 @@ class ComplicationTapBroadcastReceiver : BroadcastReceiver() {
                     Intent(
                         context,
                         MainActivity::class.java
-                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    )
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 )
 
                 // TODO Get the new data

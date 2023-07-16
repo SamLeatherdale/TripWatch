@@ -22,20 +22,22 @@ object SplitChipDefaults {
     val height = 52.dp
     val secondaryWidth = 32.dp
     val secondaryControlSpacing = 4.dp
+    val contentPadding = PaddingValues(start = 14.dp, end = 0.dp, top = 6.dp, bottom = 6.dp)
 }
 
 @Composable
 fun SplitChip(
+    modifier: Modifier = Modifier,
     label: @Composable RowScope.() -> Unit,
+    icon: @Composable (RowScope.() -> Unit)? = null,
     onClick: () -> Unit,
     onClickSecondary: () -> Unit,
     secondaryControl: @Composable BoxScope.() -> Unit,
-    modifier: Modifier = Modifier,
     secondaryLabel: @Composable (RowScope.() -> Unit)? = null,
     secondaryWidth: Dp = Dp.Unspecified,
     colors: SplitToggleChipColors = ToggleChipDefaults.splitToggleChipColors(),
     enabled: Boolean = true,
-    contentPadding: PaddingValues = ToggleChipDefaults.ContentPadding,
+    contentPadding: PaddingValues = SplitChipDefaults.contentPadding,
     shape: Shape = MaterialTheme.shapes.small,
     border: ChipBorder = ChipDefaults.chipBorder(),
 ) {
@@ -70,6 +72,15 @@ fun SplitChip(
                     .weight(1.0f),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                if (icon != null) {
+                    CompositionLocalProvider(
+                        LocalContentColor provides colors.contentColor(enabled = true).value,
+                    ) {
+                        Row(modifier = Modifier.padding(end = 6.dp)) {
+                            icon()
+                        }
+                    }
+                }
                 Labels(
                     contentColor = colors.contentColor(enabled).value,
                     label = label,
@@ -120,6 +131,7 @@ fun SplitChip(
             )
             Box(
                 modifier = secondaryModifier,
+                contentAlignment = Alignment.Center
             ) {
                 CompositionLocalProvider(
                     LocalContentColor provides
@@ -151,7 +163,7 @@ private fun RowScope.Labels(
             CompositionLocalProvider(
                 LocalContentColor provides
                         contentColor,
-//                LocalTextStyle provides MaterialTheme.typography.button,
+                LocalTextStyle provides MaterialTheme.typography.button,
                 LocalContentAlpha provides
                         contentColor.alpha,
             ) {

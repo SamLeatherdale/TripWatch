@@ -81,7 +81,7 @@ fun LegDetailsScreen(
                 }
             }
             item {
-                Chip(
+                ChevronChip(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = onViewStops,
                     label = { Text(text = "View ${if (isWalk) "route" else "stops"}") },
@@ -96,7 +96,7 @@ fun LegDetailsScreen(
             }
             if (alerts.isNotEmpty()) {
                 item {
-                    Chip(
+                    ChevronChip(
                         modifier = Modifier.fillMaxWidth(),
                         onClick = onViewAlerts,
                         label = {

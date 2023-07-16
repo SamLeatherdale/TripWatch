@@ -31,8 +31,11 @@ import androidx.navigation.NavHostController
 import androidx.wear.compose.foundation.lazy.AutoCenteringParams
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
-import androidx.wear.compose.material.*
+import androidx.wear.compose.material.Chip
 import androidx.wear.compose.material.ChipDefaults.chipColors
+import androidx.wear.compose.material.Icon
+import androidx.wear.compose.material.MaterialTheme
+import androidx.wear.compose.material.Text
 import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.google.android.gms.location.FusedLocationProviderClient
@@ -45,8 +48,9 @@ import com.google.android.horologist.compose.navscaffold.WearNavScaffold
 import com.google.android.horologist.compose.navscaffold.scrollable
 import com.samleatherdale.tripwatch.common.data.AppContainer
 import com.samleatherdale.tripwatch.common.data.DefaultAppContainer
-import com.samleatherdale.tripwatch.common.icons.*
-import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
+import com.samleatherdale.tripwatch.common.icons.Commute
+import com.samleatherdale.tripwatch.common.icons.PinLocation
+import com.samleatherdale.tripwatch.common.icons.Schedule
 import com.samleatherdale.tripwatch.common.model.MessagePayload
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.getIncludedModes
@@ -72,18 +76,31 @@ class SettingsActivity : ComponentActivity() {
     private lateinit var messageClient: MessageClient
     private val capabilityClient by lazy { Wearable.getCapabilityClient(this) }
 
+    companion object {
+        const val TAG = "WearSettingsActivity"
+        const val EXTRA_START_MANAGE_TRIPS = "startManageTrips"
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        intent?.let { maybeNavigateToManageTrips(it) }
+    }
 
     override fun onDestroy() {
         super.onDestroy()
-        activityIsOpen = false
         messageClient.removeRpcService(model)
         Log.v(TAG, "onDestroy")
         sendMessage(MessagePayload.PATH_WEAR_CLOSE, byteArrayOf(), null)
     }
 
+    private fun maybeNavigateToManageTrips(intent: Intent) {
+        if (intent.getBooleanExtra(EXTRA_START_MANAGE_TRIPS, false)) {
+            navController.navigate(route = SettingsScreenRoute.ManageTrips.route)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        activityIsOpen = true
         container = DefaultAppContainer(BuildConfig.API_KEY)
         preferences = Preferences()
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
@@ -139,6 +156,7 @@ class SettingsActivity : ComponentActivity() {
         setContent {
             navController = rememberSwipeDismissableNavController()
             LaunchedEffect(Unit) {
+                maybeNavigateToManageTrips(intent)
                 navController.addOnDestinationChangedListener { _, _, _ ->
                     model.clearSearchedStops()
                 }
@@ -185,12 +203,6 @@ class SettingsActivity : ComponentActivity() {
             }
         }
     }
-
-    companion object {
-        @JvmStatic
-        var activityIsOpen: Boolean = false
-        const val TAG = "WearSettingsActivity"
-    }
 }
 
 val iconModifier = Modifier.size(24.dp)
@@ -224,6 +236,17 @@ fun SettingsScreen(
             }
 
             scrollable(
+                route = SettingsScreenRoute.ManageTrips.route,
+                columnStateFactory = columnStartCentered
+            ) {
+                ManageTripsScreen(
+                    model = model,
+                    navController = navController,
+                    state = it.scrollableState
+                )
+            }
+
+            scrollable(
                 route = SettingsScreenRoute.Origin.route,
                 columnStateFactory = columnStartCentered
             ) { context ->
@@ -240,7 +263,7 @@ fun SettingsScreen(
                     onSelect = {
                         model.selectOrigin(it)
                         navController.popBackStack(
-                            route = SettingsScreenRoute.Landing.route,
+                            route = SettingsScreenRoute.ManageTrips.route,
                             inclusive = false
                         )
                     },
@@ -265,7 +288,7 @@ fun SettingsScreen(
                     onSelect = {
                         model.selectDestination(it)
                         navController.popBackStack(
-                            route = SettingsScreenRoute.Landing.route,
+                            route = SettingsScreenRoute.ManageTrips.route,
                             inclusive = false
                         )
                     },
@@ -341,27 +364,26 @@ private fun LandingScreen(
     model: SettingsViewModelInterface,
     onClose: () -> Unit
 ) {
-    val itemOrigin = menuNameAndCallback(
+    val itemManageTrips = createSettingsMenuItem(
         navController = navController,
-        R.string.label_origin,
-        SettingsScreenRoute.Origin,
+        R.string.label_manage_trips,
+        SettingsScreenRoute.ManageTrips,
+        PinLocation
     )
-    val itemDestination = menuNameAndCallback(
-        navController = navController,
-        R.string.label_destination,
-        SettingsScreenRoute.Destination,
-    )
-    val itemModes = menuNameAndCallback(
+    val itemModes = createSettingsMenuItem(
         navController = navController,
         R.string.label_modes,
         SettingsScreenRoute.Modes,
+        Commute
     )
-    val itemScheduleTrip = menuNameAndCallback(
+    val itemScheduleTrip = createSettingsMenuItem(
         navController = navController,
         R.string.label_schedule_trip,
         SettingsScreenRoute.ScheduleTrip,
+        Schedule
     )
     val surfaceBg = chipColors(backgroundColor = MaterialTheme.colors.surface)
+    val primaryBg = chipColors(backgroundColor = MaterialTheme.colors.primary)
 
     ScalingLazyColumnWithRotary(
         modifier = Modifier
@@ -371,12 +393,12 @@ private fun LandingScreen(
         state = state,
         autoCentering = AutoCenteringParams(0)
     ) {
-        val modifier = Modifier.fillMaxWidth()
+        val menuItemModifier = Modifier.fillMaxWidth()
         val route = navController.currentDestination?.route ?: ""
         item(key = "settingsClose") {
             Chip(
-                modifier = modifier,
-                label = { Text(text = "Back to home") },
+                modifier = menuItemModifier,
+                label = { Text(text = "Back to home", maxLines = 1) },
                 colors = surfaceBg,
                 icon = {
                     Icon(
@@ -388,70 +410,36 @@ private fun LandingScreen(
                 onClick = onClose
             )
         }
-        item(key = "settingsOrigin") {
+        item(key = "settingsManageTrips") {
             Chip(
-                modifier = modifier,
-                label = { Text(text = itemOrigin.name) },
-                secondaryLabel = {
-                    AutoscrollText(
-                        text = GenericStopFinderLocation.shortName(model.originStopName),
-                        route = route
-                    )
+                modifier = menuItemModifier,
+                onClick = itemManageTrips.clickHandler,
+                label = {
+                    ChevronLabel {
+                        Text(text = itemManageTrips.name, maxLines = 1)
+                    }
                 },
-                onClick = itemOrigin.clickHandler,
+                secondaryLabel = {
+                    Text(text = stringResource(R.string.label_subtitle_manage_trips), maxLines = 1)
+                },
                 colors = surfaceBg,
                 icon = {
                     Icon(
-                        imageVector = LineStart,
-                        contentDescription = itemOrigin.name,
+                        imageVector = itemManageTrips.icon,
+                        contentDescription = itemManageTrips.name,
                         modifier = iconModifier
                     )
-                },
-            )
-        }
-        item(key = "settingsDestination") {
-            Chip(
-                modifier = modifier,
-                label = { Text(text = itemDestination.name) },
-                secondaryLabel = {
-                    AutoscrollText(
-                        text = GenericStopFinderLocation.shortName(model.destinationStopName),
-                        route = route
-                    )
-                },
-                onClick = itemDestination.clickHandler,
-                colors = surfaceBg,
-                icon = {
-                    Icon(
-                        imageVector = LineEnd,
-                        contentDescription = itemDestination.name,
-                        modifier = iconModifier
-                    )
-                },
-            )
-        }
-        item(key = "settingsReverseTrip") {
-            Chip(
-                modifier = modifier,
-                label = { Text(text = "Reverse trip") },
-                icon = {
-                    Icon(
-                        imageVector = CompareArrowsVert,
-                        contentDescription = "Reverse trip",
-                        modifier = iconModifier
-                    )
-                },
-                onClick = {
-                    model.reverseTrip()
                 }
             )
         }
         item(key = "settingsTransitModes") {
             Chip(
-                modifier = modifier,
+                modifier = menuItemModifier,
                 onClick = itemModes.clickHandler,
                 label = {
-                    Text(text = itemModes.name)
+                    ChevronLabel {
+                        Text(text = itemModes.name, maxLines = 1)
+                    }
                 },
                 secondaryLabel = {
                     getIncludedModes(model.excludedModes).filterNot { it == TransportMode.SCHOOL_BUS }
@@ -461,9 +449,10 @@ private fun LandingScreen(
                             )
                         }
                 },
+                colors = surfaceBg,
                 icon = {
                     Icon(
-                        imageVector = Commute,
+                        imageVector = itemModes.icon,
                         contentDescription = itemModes.name,
                         modifier = iconModifier
                     )
@@ -471,13 +460,16 @@ private fun LandingScreen(
             )
         }
         item(key = "settingsScheduleTrip") {
+            val scheduleIsActive = model.scheduledTrip?.isActive == true
             Chip(
-                modifier = modifier,
+                modifier = menuItemModifier,
                 onClick = itemScheduleTrip.clickHandler,
                 label = {
-                    Text(text = itemScheduleTrip.name)
+                    ChevronLabel {
+                        Text(text = itemScheduleTrip.name, maxLines = 1)
+                    }
                 },
-                secondaryLabel = if (model.scheduledTrip?.isActive == true) {
+                secondaryLabel = if (scheduleIsActive) {
                     {
                         AutoscrollText(
                             route = route,
@@ -485,9 +477,10 @@ private fun LandingScreen(
                         )
                     }
                 } else null,
+                colors = if (scheduleIsActive) primaryBg else surfaceBg,
                 icon = {
                     Icon(
-                        imageVector = Schedule,
+                        imageVector = itemScheduleTrip.icon,
                         contentDescription = itemScheduleTrip.name,
                         modifier = iconModifier
                     )
@@ -496,15 +489,6 @@ private fun LandingScreen(
         }
     }
 }
-
-@Composable
-private fun menuNameAndCallback(
-    navController: NavHostController,
-    menuNameResource: Int,
-    screen: SettingsScreenRoute
-) = MenuItem(stringResource(menuNameResource)) { navController.navigate(screen.route) }
-
-data class MenuItem(val name: String, val clickHandler: () -> Unit)
 
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)

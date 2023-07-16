@@ -312,9 +312,9 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
                     stop = stop,
                     onSelect = { origin, location ->
                         if (origin) {
-                            model.setOrigin(location)
+                            model.setOriginStop(location)
                         } else {
-                            model.setDestination(location)
+                            model.setDestinationStop(location)
                         }
                         navHostController.popBackStack(
                             route = MainActivityRoute.Main.route,
@@ -488,12 +488,12 @@ fun DetailsScreen(
                         .padding(horizontal = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    StopName(name = formatStationName(model.originName))
+                    StopName(name = formatStationName(model.origin.name))
                     Text(
                         text = stringResource(R.string.loading),
                         color = if (model.isAmbient()) Color.Unspecified else MaterialTheme.colors.secondary
                     )
-                    StopName(name = formatStationName(model.destinationName))
+                    StopName(name = formatStationName(model.destination.name))
                 }
             } else {
                 Column {

@@ -66,18 +66,16 @@ interface TripViewModelInterface {
     var error: Exception?
     var lastRefresh: LocalDateTime?
     var prefsLastEdited: String
-    var originId: String
-    var originName: String
-    var destinationId: String
-    var destinationName: String
+    var origin: GenericStopFinderLocation
+    var destination: GenericStopFinderLocation
     var scheduledTrip: ScheduledTripSettings?
     var savedTrip: SavedTripPlannerJourney?
     var isNavigation: Boolean
     val testOverrideNavTime: ZonedDateTime?
     fun getMoreTrips(isPrev: Boolean)
     fun getTrips(getMore: Int? = null)
-    fun setOrigin(stop: GenericStopFinderLocation)
-    fun setDestination(stop: GenericStopFinderLocation)
+    fun setOriginStop(stop: GenericStopFinderLocation)
+    fun setDestinationStop(stop: GenericStopFinderLocation)
     fun reverseTrip()
     fun toggleIsNavigation(override: Boolean? = null, trip: TripPlannerJourney? = null)
     fun selectTrip(trip: TripPlannerJourney?)
@@ -261,10 +259,8 @@ class TripViewModel(
     override var error: Exception? by mutableStateOf(null)
     override var lastRefresh: LocalDateTime? by mutableStateOf(null)
 
-    override var originName: String by mutableStateOf(preferences.getOriginName())
-    override var originId: String by mutableStateOf(preferences.getOriginId())
-    override var destinationName: String by mutableStateOf(preferences.getDestinationName())
-    override var destinationId: String by mutableStateOf(preferences.getDestinationId())
+    override var origin: GenericStopFinderLocation by mutableStateOf(preferences.getOrigin())
+    override var destination: GenericStopFinderLocation by mutableStateOf(preferences.getDestination())
 
     override var scheduledTrip: ScheduledTripSettings? by mutableStateOf(preferences.getScheduledTrip())
     override var savedTrip: SavedTripPlannerJourney? by mutableStateOf(preferences.getSelectedTrip())
@@ -323,8 +319,8 @@ class TripViewModel(
                 val localSavedTrip = savedTrip
                 var journeys = repo.getTrips(
                     tripCount = tripListCount,
-                    fromStop = preferences.getOriginId(),
-                    toStop = preferences.getDestinationId(),
+                    fromStop = preferences.getOrigin().id,
+                    toStop = preferences.getDestination().id,
                     excludedModes = preferences.getExcludedModes(),
                     savedTrip = if (isNavigation) localSavedTrip else null,
                     scheduledTrip = preferences.getScheduledTrip(),
@@ -386,14 +382,14 @@ class TripViewModel(
         }
     }
 
-    override fun setOrigin(stop: GenericStopFinderLocation) {
+    override fun setOriginStop(stop: GenericStopFinderLocation) {
         tripsJob?.cancel()
         preferences.setOrigin(stop)
         refreshPreferences()
         getTrips()
     }
 
-    override fun setDestination(stop: GenericStopFinderLocation) {
+    override fun setDestinationStop(stop: GenericStopFinderLocation) {
         tripsJob?.cancel()
         preferences.setDestination(stop)
         refreshPreferences()
@@ -438,10 +434,8 @@ class TripViewModel(
             tripListState = TripUiState.Initial
         }
 
-        originName = preferences.getOriginName()
-        originId = preferences.getOriginId()
-        destinationName = preferences.getDestinationName()
-        destinationId = preferences.getDestinationId()
+        origin = preferences.getOrigin()
+        destination = preferences.getDestination()
         scheduledTrip = preferences.getScheduledTrip()
         savedTrip = preferences.getSelectedTrip()
         isNavigation = preferences.getIsNavigation()
@@ -485,8 +479,8 @@ class TripViewModel(
             val useTime = if (selectTime.isBefore(departTime)) selectTime else departTime
             savedTrip = SavedTripPlannerJourney(
                 journey = trip,
-                originId = preferences.getOriginId(),
-                destinationId = preferences.getDestinationId(),
+                originId = preferences.getOrigin().id,
+                destinationId = preferences.getDestination().id,
                 excludedModes = preferences.getExcludedModes(),
                 scheduleSettings = preferences.getScheduledTripIfActive()
                     ?: ScheduledTripSettings(
@@ -518,10 +512,8 @@ class MockTripViewModel(
     override var error: Exception? = null,
     override var lastRefresh: LocalDateTime? = LocalDateTime.now(),
     override var prefsLastEdited: String = "",
-    override var originId: String = DEFAULT_ORIGIN_ID,
-    override var originName: String = DEFAULT_ORIGIN_NAME,
-    override var destinationId: String = DEFAULT_DESTINATION_ID,
-    override var destinationName: String = DEFAULT_DESTINATION_NAME,
+    override var origin: GenericStopFinderLocation = DEFAULT_ORIGIN,
+    override var destination: GenericStopFinderLocation = DEFAULT_DESTINATION,
     override var scheduledTrip: ScheduledTripSettings? = null,
     override var savedTrip: SavedTripPlannerJourney? = null,
     override var isNavigation: Boolean = false,
@@ -537,11 +529,11 @@ class MockTripViewModel(
         TODO("Not yet implemented")
     }
 
-    override fun setOrigin(stop: GenericStopFinderLocation) {
+    override fun setOriginStop(stop: GenericStopFinderLocation) {
         TODO("Not yet implemented")
     }
 
-    override fun setDestination(stop: GenericStopFinderLocation) {
+    override fun setDestinationStop(stop: GenericStopFinderLocation) {
         TODO("Not yet implemented")
     }
 

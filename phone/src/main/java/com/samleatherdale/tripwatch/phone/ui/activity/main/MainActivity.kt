@@ -621,7 +621,7 @@ fun DropdownMenuContents(
     }
 }
 
-const val previewDevice = Devices.NEXUS_5
+const val previewDevice = Devices.PIXEL_4
 
 @Preview(showBackground = true, device = previewDevice)
 @Composable

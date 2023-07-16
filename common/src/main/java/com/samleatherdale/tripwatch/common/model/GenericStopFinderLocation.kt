@@ -1,5 +1,6 @@
 package com.samleatherdale.tripwatch.common.model
 
+import com.samleatherdale.tripwatch.common.util.formatStationName
 import kotlinx.serialization.Serializable
 import java.util.regex.Pattern
 
@@ -9,11 +10,13 @@ data class GenericStopFinderLocation(
     val name: String,
     val transportModes: List<Int>,
     // Added for recent locations
-    val isStarred: Boolean = false
+    val isStarred: Boolean = false,
 ) {
-    fun shortName() = shortName(name)
+    fun shortName() = formatStationName(name, true)
 
     fun toggleStarred() = this.copy(isStarred = !this.isStarred)
+
+    fun getTransportMode() = getTransportMode(this.transportModes)
 
     companion object {
         fun shortName(name: String): String {

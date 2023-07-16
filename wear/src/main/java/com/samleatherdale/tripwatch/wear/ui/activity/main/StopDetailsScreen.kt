@@ -71,45 +71,31 @@ fun StopDetailsScreen(
             )
             item {
                 Chip(
-                    enabled = model.originId != location.id,
+                    enabled = model.origin.id != location.id,
                     modifier = chipModifier,
-                    label = { Text(text = "Set origin") },
+                    label = { Text(text = "Replace origin", maxLines = 1) },
                     secondaryLabel = {
                         AutoscrollText(
-                            text = GenericStopFinderLocation.shortName(model.originName),
+                            text = model.origin.shortName(),
                             route = model.route
                         )
                     },
                     colors = surfaceBg,
-                    icon = {
-                        Icon(
-                            imageVector = LineStart,
-                            contentDescription = "Origin",
-                            modifier = iconModifier
-                        )
-                    },
                     onClick = { onSelect(true, location) }
                 )
             }
             item {
                 Chip(
-                    enabled = model.destinationId != location.id,
+                    enabled = model.destination.id != location.id,
                     modifier = chipModifier,
-                    label = { Text(text = "Set destination") },
+                    label = { Text(text = "Replace destination", maxLines = 1) },
                     secondaryLabel = {
                         AutoscrollText(
-                            text = GenericStopFinderLocation.shortName(model.destinationName),
+                            text = model.destination.shortName(),
                             route = model.route
                         )
                     },
                     colors = surfaceBg,
-                    icon = {
-                        Icon(
-                            imageVector = LineEnd,
-                            contentDescription = "Destination",
-                            modifier = iconModifier
-                        )
-                    },
                     onClick = { onSelect(false, location) }
                 )
             }

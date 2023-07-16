@@ -18,18 +18,18 @@ class DataLayerListenerService : WearableListenerService() {
     override fun onRequest(nodeId: String, path: String, message: ByteArray): Task<ByteArray> {
         super.onRequest(nodeId, path, message)
 
-        if (!SettingsActivity.activityIsOpen) {
-            when (path) {
-                START_ACTIVITY_PATH -> {
-                    startActivity(
-                        Intent(this, SettingsActivity::class.java)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                    )
-                }
+        when (path) {
+            START_ACTIVITY_PATH -> {
+                startActivity(
+                    Intent(this, SettingsActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                        .putExtra(SettingsActivity.EXTRA_START_MANAGE_TRIPS, true)
+                )
+            }
 
-                else -> {
-                    Log.w(DataLayerListenerService::class.toString(), "Unknown path $path")
-                }
+            else -> {
+                Log.w(DataLayerListenerService::class.toString(), "Unknown path $path")
             }
         }
         return Tasks.forResult(byteArrayOf())
