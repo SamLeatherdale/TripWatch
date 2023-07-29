@@ -80,10 +80,20 @@ fun getParraTrip(trips: List<TripPlannerJourney> = getTripPlannerResponseExample
 fun getTripWithChangeover() = getTripPlannerResponseExample()[1]
 
 fun getTripWithLateChangeover() = getTripWithChangeover().let {
-    it.copy(legs = it.legs.map { leg ->
+    it.copy(legs = it.legs.mapIndexed { index, leg ->
+        val date = ZonedDateTime.now().withSecond(0).plusMinutes(10)
+        val depart = date.plusMinutes(9 * index.toLong()).toString()
+        val arrival = date.plusMinutes(10 * (index + 1).toLong()).toString()
+        // depart -> arrive, then depart -> arrive
+        // 00:00 -> 00:10, then 00:09 -> 00:19
         leg.copy(
-            destination = leg.destination.applyStopTimeUpdate(
-                10 * 60
+            origin = leg.origin.copy(
+                departureTimeEstimated = depart,
+                departureTimePlanned = depart
+            ),
+            destination = leg.destination.copy(
+                arrivalTimeEstimated = arrival,
+                arrivalTimePlanned = arrival
             )
         )
     })
