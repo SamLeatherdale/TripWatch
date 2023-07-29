@@ -17,6 +17,7 @@ enum class TransportMode(
     val icon: ImageVector? = null,
     val letter: String = niceName.substring(0, 1),
 ) {
+    // Ordering here is used for select modes screen
     METRO(2, "Metro", metroColor, R.drawable.metro, R.drawable.ambient_metro),
     TRAIN(1, "Train", trainColor, R.drawable.train, R.drawable.ambient_train),
     BUS(5, "Bus", busColor, R.drawable.bus, R.drawable.ambient_bus),
@@ -94,9 +95,10 @@ fun getTransportModes(modes: List<Int>): List<TransportMode> {
 }
 
 fun getTransportMode(modes: List<Int>): TransportMode? {
+    // Ordering here is used for deciding which mode a particular stop is shown as
     return listOf(
-        TransportMode.METRO,
         TransportMode.TRAIN,
+        TransportMode.METRO,
         TransportMode.LIGHT_RAIL,
         TransportMode.FERRY,
         TransportMode.BUS,
