@@ -3,9 +3,6 @@ package com.samleatherdale.tripwatch.wear.ui.activity.main
 import android.text.Html
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,6 +17,8 @@ import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
 import com.samleatherdale.tripwatch.common.icons.ChevronRight
 import com.samleatherdale.tripwatch.common.icons.Error
+import com.samleatherdale.tripwatch.common.icons.Info
+import com.samleatherdale.tripwatch.common.icons.Warning
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.theme.Orange850
 import com.samleatherdale.tripwatch.common.theme.Red500
@@ -186,17 +185,19 @@ fun getAlertColor(alert: TripPlannerAlert) = when (alert.getPriorityClass()) {
     }
 }
 
-fun getAlertIcon(alert: TripPlannerAlert) = when (alert.getPriorityClass()) {
+fun getAlertIcon(alert: TripPlannerAlert) = getAlertPriorityIcon(alert.getPriorityClass())
+
+fun getAlertPriorityIcon(priority: AlertPriority?) = when (priority) {
     AlertPriority.VeryLow -> {
-        Icons.Default.Info
+        Info
     }
 
     AlertPriority.Low -> {
-        Icons.Default.Info
+        Info
     }
 
     AlertPriority.Normal -> {
-        Icons.Default.Warning
+        Warning
     }
 
     AlertPriority.High -> {
@@ -208,7 +209,7 @@ fun getAlertIcon(alert: TripPlannerAlert) = when (alert.getPriorityClass()) {
     }
 
     else -> {
-        Icons.Default.Warning
+        Warning
     }
 }
 

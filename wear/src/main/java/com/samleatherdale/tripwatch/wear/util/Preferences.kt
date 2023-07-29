@@ -92,15 +92,13 @@ class Preferences : PreferencesInterface {
         return tryParse(json)
     }
 
-    private fun getOriginId() = sharedPref.getString(PrefKey.ORIGIN_ID.key, DEFAULT_ORIGIN_ID)
+    private fun getOriginId() = sharedPref.getString(PrefKey.ORIGIN_ID.key, null)
 
-    private fun getOriginName() = sharedPref.getString(PrefKey.ORIGIN_NAME.key, DEFAULT_ORIGIN_NAME)
+    private fun getOriginName() = sharedPref.getString(PrefKey.ORIGIN_NAME.key, null)
 
-    private fun getDestinationId() =
-        sharedPref.getString(PrefKey.DESTINATION_ID.key, DEFAULT_DESTINATION_ID)
+    private fun getDestinationId() = sharedPref.getString(PrefKey.DESTINATION_ID.key, null)
 
-    private fun getDestinationName() =
-        sharedPref.getString(PrefKey.DESTINATION_NAME.key, DEFAULT_DESTINATION_NAME)
+    private fun getDestinationName() = sharedPref.getString(PrefKey.DESTINATION_NAME.key, null)
 
     fun setOrigin(stop: GenericStopFinderLocation) {
         getEditor()

@@ -46,6 +46,18 @@ fun mockJourneys(
                             now.plusMinutes(departPlanned + index * 4).toString()
                         } else null,
                     )
+                },
+                infos = AlertPriority.values().map { priority ->
+                    TripPlannerAlert(
+                        priority = priority.value,
+                        id = priority.value,
+                        infoLinks = listOf(
+                            TripPlannerAlertLink(
+                                content = "https://www.transportnsw.info/alerts#/trip",
+                                subtitle = "Alert $priority",
+                            )
+                        ),
+                    )
                 }
             )
         }
@@ -262,7 +274,7 @@ private const val testJson = """
             "AVMSTripID": "122V.959.133.12.A.8.74118085",
             "RealtimeTripId": "122V.959.133.12.A.8.74118085"
           }
-        }
+        },
         "stopSequence": [
             {
                 "isGlobalId": true,

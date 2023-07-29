@@ -256,10 +256,11 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
                 goBack()
             } else {
                 LegDetailsScreen(
+                    model = model,
                     state = context.scrollableState,
                     leg = leg,
                     onViewStops = { onViewStops(trip, leg) },
-                    onViewAlerts = { onViewAlerts(trip, leg) }
+                    onViewAlerts = { onViewAlerts(trip, leg) },
                 )
             }
         }
@@ -588,9 +589,7 @@ fun DetailsScreen(
 @Composable
 private fun DefaultPreview() {
     TripViewScreen(
-        model = MockTripViewModel(
-            tripListState = TripUiState.Success(getTripPlannerResponseExample())
-        ),
+        model = MockTripViewModel(),
         navHostController = rememberSwipeDismissableNavController()
     )
 }

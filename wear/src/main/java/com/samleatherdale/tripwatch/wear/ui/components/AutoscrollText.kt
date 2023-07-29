@@ -6,10 +6,7 @@ import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.wear.compose.material.Text
 import com.google.firebase.crashlytics.CustomKeysAndValues
@@ -29,7 +26,9 @@ fun AutoscrollText(
         modifier = modifier
             .horizontalScroll(
                 state = autoscroll.state,
-                enabled = false
+                // TODO: Disabled as the clip bounds prevent interacting with content above and below
+                enabled = false,
+                flingBehavior = null
             ),
         text = text,
         maxLines = maxLines
@@ -44,26 +43,26 @@ data class AutoscrollProps(
         @Composable
         fun autoScrollState(route: String): AutoscrollProps {
             val state = rememberScrollState()
-            val flingKey = remember { mutableStateOf(1) }
-            val flingDirection = remember { mutableStateOf(0f) }
+            val flingKey = remember { mutableIntStateOf(1) }
+            val flingDirection = remember { mutableFloatStateOf(0f) }
             val flingBehavior = object : FlingBehavior {
                 override suspend fun ScrollScope.performFling(initialVelocity: Float): Float {
-                    flingKey.value = flingKey.value + 1
-                    flingDirection.value = initialVelocity
+                    flingKey.intValue = flingKey.intValue + 1
+                    flingDirection.floatValue = initialVelocity
                     return initialVelocity
                 }
             }
             LaunchedEffect(route) {
                 state.scrollTo(0)
             }
-            LaunchedEffect(route, flingKey.value) {
+            LaunchedEffect(route, flingKey.intValue) {
                 val speed = 15
                 val delayMs = 1000
                 val duration = (state.maxValue * speed) + delayMs * 2
                 val target = state.maxValue * 1f
                 try {
-                    if (flingDirection.value != 0f) {
-                        if (flingDirection.value > 0f) {
+                    if (flingDirection.floatValue != 0f) {
+                        if (flingDirection.floatValue > 0f) {
                             state.animateScrollTo(
                                 state.maxValue,
                                 animationSpec = tween((state.maxValue - state.value) * speed)

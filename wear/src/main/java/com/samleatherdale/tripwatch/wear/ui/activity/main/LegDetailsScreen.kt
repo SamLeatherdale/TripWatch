@@ -2,22 +2,14 @@ package com.samleatherdale.tripwatch.wear.ui.activity.main
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.text.InlineTextContent
-import androidx.compose.foundation.text.appendInlineContent
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
-import androidx.wear.compose.material.Chip
 import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
@@ -32,6 +24,7 @@ import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 
 @Composable
 fun LegDetailsScreen(
+    model: TripViewModelInterface,
     modifier: Modifier = Modifier,
     leg: TripPlannerLeg,
     onViewStops: () -> Unit,
@@ -39,7 +32,6 @@ fun LegDetailsScreen(
     state: ScalingLazyListState,
 ) {
     TrackedScreen(name = "LegDetailsScreen")
-    val iconModifier = Modifier.size(24.dp)
     val alerts = leg.getAlerts()
     val transport = leg.transportation
     val isWalk = transport.getTransportMode() == TransportMode.WALK
@@ -56,42 +48,15 @@ fun LegDetailsScreen(
             state = state,
         ) {
             item {
-                Row {
-                    val annotated = AnnotatedString.Builder()
-                    annotated.appendInlineContent("[icon]")
-                    annotated.append(
-                        transport.getOperatorName()
-                    )
-                    Text(
-                        modifier = Modifier,
-                        text = annotated.toAnnotatedString(),
-                        textAlign = TextAlign.Center,
-                        inlineContent = mapOf(
-                            "[icon]" to InlineTextContent(
-                                placeholder = getTransportIconPlaceholder(
-                                    transport = transport,
-                                    padding = 8
-                                )
-                            ) {
-                                TransportIcon(transport = transport)
-                            }
-                        ),
-                        maxLines = 1
-                    )
-                }
+                AnnotatedTransportIcon(transport = transport, text = transport.getOperatorName())
             }
             item {
                 ChevronChip(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = onViewStops,
                     label = { Text(text = "View ${if (isWalk) "route" else "stops"}") },
-                    icon = {
-                        Icon(
-                            modifier = iconModifier,
-                            imageVector = PinLocation,
-                            contentDescription = "Stops"
-                        )
-                    }
+                    secondaryLabel = transport.getHeadsign()
+                        ?.let { { AutoscrollText(text = it, route = model.route) } },
                 )
             }
             if (alerts.isNotEmpty()) {
@@ -100,20 +65,32 @@ fun LegDetailsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         onClick = onViewAlerts,
                         label = {
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
+                            Row {
                                 Text(text = "View alerts")
-                                Badge(fgColor = Color.Black, text = alerts.size.toString())
                             }
                         },
-                        icon = {
-                            Icon(
-                                modifier = iconModifier,
-                                imageVector = Icons.Default.Warning,
-                                contentDescription = "Alerts"
+                        secondaryLabel = {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
                             )
+                            {
+                                leg.getAlerts().groupingBy { getAlertIcon(it) }.eachCount()
+                                    .forEach { (icon, count) ->
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(2.dp)
+                                        )
+                                        {
+                                            Icon(
+                                                modifier = Modifier.size(12.dp),
+                                                imageVector = icon,
+                                                contentDescription = "Alert"
+                                            )
+                                            Text(text = count.toString())
+                                        }
+                                    }
+                            }
                         }
                     )
                 }
@@ -187,7 +164,8 @@ private fun LegDetailsPreview() {
         leg = leg,
         onViewStops = { },
         onViewAlerts = { },
-        state = rememberScalingLazyListState()
+        state = rememberScalingLazyListState(),
+        model = MockTripViewModel(),
     )
 }
 
@@ -206,6 +184,7 @@ private fun LegDetailsLongNamePreview() {
         ),
         onViewStops = { },
         onViewAlerts = { },
-        state = rememberScalingLazyListState()
+        state = rememberScalingLazyListState(),
+        model = MockTripViewModel(),
     )
 }

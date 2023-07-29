@@ -173,7 +173,11 @@ private fun RowScope.Labels(
         if (secondaryLabel != null) {
             Row {
                 CompositionLocalProvider(
+                    LocalContentColor provides
+                            contentColor,
                     LocalTextStyle provides MaterialTheme.typography.caption2,
+                    LocalContentAlpha provides
+                            contentColor.alpha,
                 ) {
                     secondaryLabel()
                 }

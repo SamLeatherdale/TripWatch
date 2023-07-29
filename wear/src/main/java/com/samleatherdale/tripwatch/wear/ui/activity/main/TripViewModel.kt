@@ -507,7 +507,7 @@ data class JourneyDetails(
 )
 
 class MockTripViewModel(
-    override var tripListState: TripUiState,
+    override var tripListState: TripUiState = TripUiState.Success(getTripPlannerResponseExample()),
     override var isLoading: Boolean = tripListState is TripUiState.Initial,
     override var error: Exception? = null,
     override var lastRefresh: LocalDateTime? = LocalDateTime.now(),

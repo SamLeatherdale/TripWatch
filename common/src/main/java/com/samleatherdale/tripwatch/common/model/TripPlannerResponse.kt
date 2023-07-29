@@ -458,7 +458,7 @@ data class TripPlannerStop(
         )
 }
 
-public fun applyDateTimeUpdate(dateTime: String, update: Int) = serializeApiDateTime(
+fun applyDateTimeUpdate(dateTime: String, update: Int) = serializeApiDateTime(
     parseApiDateTime(
         dateTime
     ).plusSeconds(update.toLong())
@@ -499,6 +499,8 @@ data class TripPlannerTransportation(
             ignoreCase = true
         )
     }
+
+    fun getHeadsign() = description
 
     fun getOperatorName() =
         capitalize(operator?.name ?: number ?: getLineName())

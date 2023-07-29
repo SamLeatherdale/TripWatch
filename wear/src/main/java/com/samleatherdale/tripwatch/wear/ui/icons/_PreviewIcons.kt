@@ -5,7 +5,9 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Devices
@@ -32,11 +34,13 @@ private val allIcons = listOf(
     Directions,
     DirectionsOff,
     Download,
+    Error,
     Group,
     GroupOff,
     Groups,
     History,
     HourglassEmpty,
+    Icons.Default.Info,
     LineEnd,
     LineStart,
     ListCheck,
@@ -62,6 +66,7 @@ private val allIcons = listOf(
     Visibility,
     VisibilityOff,
     Walk,
+    Icons.Default.Warning,
     Watch,
     WatchOff
 )

@@ -33,6 +33,7 @@ fun ChevronChip(
         colors = ToggleChipDefaults.splitToggleChipColors(
             backgroundColor = color,
             contentColor = contentColorFor(backgroundColor = color),
+            secondaryContentColor = contentColorFor(backgroundColor = color),
             splitBackgroundOverlayColor = color
         ),
         secondaryWidth = 24.dp,

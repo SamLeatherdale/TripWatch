@@ -19,6 +19,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.createFontFamilyResolver
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
@@ -152,6 +153,31 @@ fun TransportIconRow(
             TransportIcon(mode = it)
         }
     }
+}
+
+@Composable
+fun AnnotatedTransportIcon(transport: TripPlannerTransportation, text: String, maxLines: Int = 1) {
+    val annotated = AnnotatedString.Builder()
+    annotated.appendInlineContent("[icon]")
+    annotated.append(
+        text
+    )
+    Text(
+        modifier = Modifier,
+        text = annotated.toAnnotatedString(),
+        textAlign = TextAlign.Center,
+        maxLines = maxLines,
+        inlineContent = mapOf(
+            "[icon]" to InlineTextContent(
+                placeholder = getTransportIconPlaceholder(
+                    transport = transport,
+                    padding = 8
+                )
+            ) {
+                TransportIcon(transport = transport)
+            }
+        )
+    )
 }
 
 @Composable
