@@ -24,4 +24,16 @@ class DateTimeFormattersTest {
         assertEquals("1h 30m", getHoursMinutesDiff(fromDate, toDate, allowNegative = true))
         assertEquals("-1h 30m", getHoursMinutesDiff(toDate, fromDate, allowNegative = true))
     }
+
+    @Test
+    fun testHoursMinutesDiffSmall() {
+        val fromDate = ZonedDateTime.of(2023, 1, 1, 0, 0, 0, 0, zoneId)
+        val toDate = ZonedDateTime.of(2023, 1, 1, 0, 0, 1, 0, zoneId)
+        assertEquals("0m", getHoursMinutesDiff(fromDate, toDate, allowNegative = true))
+        assertEquals("-1m", getHoursMinutesDiff(toDate, fromDate, allowNegative = true))
+        assertEquals(
+            "-2m",
+            getHoursMinutesDiff(toDate.plusMinutes(1), fromDate, allowNegative = true)
+        )
+    }
 }

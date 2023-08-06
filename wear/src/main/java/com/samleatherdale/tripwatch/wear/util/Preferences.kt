@@ -23,6 +23,7 @@ private enum class PrefKey(val key: String) {
     DESTINATION_ID("destinationId"),
     DESTINATION_NAME("destinationName"),
     DESTINATION_STOP("destinationStop"),
+    STOP_LIST("stopList"),
     RECENT_STOPS("recentStops"),
     SAVED_TRIPS("savedTrips"),
     TRIP_MODES("tripModes"),
@@ -60,6 +61,15 @@ class Preferences : PreferencesInterface {
     private val dataStore = App.getInstance().dataStore
 
     fun getLastEdited() = sharedPref.getString(PrefKey.LAST_EDIT_TIMESTAMP.key, "") ?: ""
+
+    fun getStops(): List<GenericStopFinderLocation> {
+        return tryParse<MutableList<GenericStopFinderLocation>>(
+            sharedPref.getString(
+                PrefKey.STOP_LIST.key,
+                ""
+            )
+        ) ?: mutableListOf()
+    }
 
     fun getOrigin(): GenericStopFinderLocation {
         val stop = getStop(PrefKey.ORIGIN_STOP.key)
@@ -100,20 +110,53 @@ class Preferences : PreferencesInterface {
 
     private fun getDestinationName() = sharedPref.getString(PrefKey.DESTINATION_NAME.key, null)
 
-    fun setOrigin(stop: GenericStopFinderLocation) {
-        getEditor()
-            .setOrigin(stop)
+    fun setStop(
+        stopType: StopSelectType,
+        stopId: Int,
+        stop: GenericStopFinderLocation,
+    ) {
+        val editor = getEditor()
+        when (stopType) {
+            StopSelectType.ORIGIN -> {
+                editor.setOrigin(stop)
+            }
+
+            StopSelectType.DESTINATION -> {
+                editor.setDestination(stop)
+            }
+
+            StopSelectType.NEW_STOP -> {
+                val stops = getStops().toMutableList()
+                stops.add(stop)
+                editor.setStops(stops)
+            }
+
+            else -> {
+                val stops = getStops().toMutableList()
+                stops[stopId] = stop
+                editor.setStops(stops)
+            }
+        }
+
+        editor
             .resetSelectedTrip()
             .apply()
         resetSelectedTrips()
     }
 
-    fun setDestination(stop: GenericStopFinderLocation) {
+    fun setStops(stops: List<GenericStopFinderLocation>) {
         getEditor()
-            .setDestination(stop)
-            .resetSelectedTrip()
+            .setStops(stops)
             .apply()
         resetSelectedTrips()
+    }
+
+    fun setOrigin(stop: GenericStopFinderLocation) {
+        setStop(StopSelectType.ORIGIN, 0, stop)
+    }
+
+    fun setDestination(stop: GenericStopFinderLocation) {
+        setStop(StopSelectType.DESTINATION, 0, stop)
     }
 
 
@@ -230,6 +273,7 @@ class Preferences : PreferencesInterface {
     fun reverseTrip() {
         getEditor()
             .setOrigin(getDestination())
+            .setStops(getStops().reversed())
             .setDestination(getOrigin())
             .resetSelectedTrip()
             .commit()
@@ -275,6 +319,9 @@ private fun Editor.setOrigin(stop: GenericStopFinderLocation) =
 
 private fun Editor.setDestination(stop: GenericStopFinderLocation) =
     this.putString(PrefKey.DESTINATION_STOP.key, decoder.encodeToString(stop))
+
+private fun Editor.setStops(stops: List<GenericStopFinderLocation>) =
+    this.putString(PrefKey.STOP_LIST.key, decoder.encodeToString(stops))
 
 private fun Editor.saveTrips(trips: List<SavedTrip>) =
     this.putString(PrefKey.SAVED_TRIPS.key, decoder.encodeToString(trips))

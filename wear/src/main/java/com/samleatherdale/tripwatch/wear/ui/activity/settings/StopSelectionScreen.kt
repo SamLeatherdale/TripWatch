@@ -12,9 +12,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -49,9 +47,7 @@ import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 fun StopSelectionScreen(
     state: ScalingLazyListState,
     label: String,
-    value: String,
-    onValueChange: (value: String) -> Unit,
-    onValueEnter: () -> Unit,
+    onValueEnter: (search: String) -> Unit,
     onSelect: (stop: GenericStopFinderLocation) -> Unit,
     model: SettingsViewModelInterface
 ) {
@@ -60,6 +56,7 @@ fun StopSelectionScreen(
     val focusManager = LocalFocusManager.current
     val focusRequester = rememberActiveFocusRequester()
     val hasGps = model.checkGps()
+    val textField = remember { mutableStateOf("") }
 
     var staticListItemCount = 0
     val keyLabel = "stopLabel"
@@ -80,8 +77,8 @@ fun StopSelectionScreen(
         }
         item(key = keyTextInput) {
             BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
+                value = textField.value,
+                onValueChange = { textField.value = it },
                 keyboardOptions = KeyboardOptions.Default.copy(
                     imeAction = ImeAction.Search
                 ),
@@ -90,7 +87,7 @@ fun StopSelectionScreen(
                 ),
                 keyboardActions = KeyboardActions(
                     onSearch = {
-                        onValueEnter()
+                        onValueEnter(textField.value)
                         this.defaultKeyboardAction(ImeAction.Search)
                         focusManager.moveFocus(focusDirection = FocusDirection.Exit)
                     }
@@ -292,9 +289,7 @@ private fun StopSelectionPreviewEmpty() {
             ),
             label = "Origin",
             onSelect = { },
-            onValueChange = { },
             onValueEnter = { },
-            value = "",
         )
     }
 
@@ -315,9 +310,7 @@ private fun StopSelectionPreviewResults() {
             ),
             label = "Origin",
             onSelect = { },
-            onValueChange = { },
             onValueEnter = { },
-            value = "Parra",
         )
     }
 }
@@ -335,9 +328,7 @@ private fun StopSelectionPreviewLoading() {
             ),
             label = "Origin",
             onSelect = { },
-            onValueChange = { },
             onValueEnter = { },
-            value = "",
         )
     }
 }
@@ -353,9 +344,7 @@ private fun StopSelectionPreviewError() {
             ),
             label = "Origin",
             onSelect = { },
-            onValueChange = { },
             onValueEnter = { },
-            value = "",
         )
     }
 }

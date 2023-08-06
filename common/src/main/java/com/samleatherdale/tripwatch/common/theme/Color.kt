@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 val Purple200 = Color(0xFFBB86FC)
 val Purple700 = Color(0xFF3700B3)
 val Yellow400 = Color(0xFFFFEE58)
+val Yellow700 = Color(0xFFFBC02D)
 val Orange100 = Color(0xFFFFE0B2)
 val Orange300 = Color(0xFFFFB74D)
 val Orange400 = Color(0xFFFFA726)

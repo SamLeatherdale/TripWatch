@@ -13,7 +13,19 @@ fun createSettingsMenuItem(
     icon: ImageVector
 ) = SettingsMenuItem(
     name = stringResource(menuNameResource),
-    icon = icon
-) { navController.navigate(screen.route) }
+    icon = icon,
+    clickHandler = { navController.navigate(screen.route) }
+)
+
+fun createSettingsMenuItem(
+    navController: NavHostController,
+    name: String,
+    route: String,
+    icon: ImageVector
+) = SettingsMenuItem(
+    name = name,
+    icon = icon,
+    clickHandler = { navController.navigate(route) }
+)
 
 data class SettingsMenuItem(val name: String, val icon: ImageVector, val clickHandler: () -> Unit)

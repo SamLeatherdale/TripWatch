@@ -52,6 +52,7 @@ import com.samleatherdale.tripwatch.common.icons.Commute
 import com.samleatherdale.tripwatch.common.icons.PinLocation
 import com.samleatherdale.tripwatch.common.icons.Schedule
 import com.samleatherdale.tripwatch.common.model.MessagePayload
+import com.samleatherdale.tripwatch.common.model.StopSelectType
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.getIncludedModes
 import com.samleatherdale.tripwatch.common.util.getPermissionStatus
@@ -214,9 +215,6 @@ fun SettingsScreen(
     model: SettingsViewModel,
     onClose: () -> Unit
 ) {
-    var inputOrigin by remember { mutableStateOf("") }
-    var inputDestination by remember { mutableStateOf("") }
-
     AppTheme {
         WearNavScaffold(
             navController = navController,
@@ -247,46 +245,20 @@ fun SettingsScreen(
             }
 
             scrollable(
-                route = SettingsScreenRoute.Origin.route,
+                route = "${SettingsScreenRoute.SelectStop.route}/{stopType}/{stopId}",
                 columnStateFactory = columnStartCentered
             ) { context ->
+                val stopTypeStr = context.arguments?.getString("stopType")
+                val stopId = context.arguments?.getString("stopId", "0")?.toIntOrNull() ?: 0
+                val stopType = StopSelectType.valueOf(stopTypeStr ?: "")
                 StopSelectionScreen(
                     state = context.scrollableState,
-                    label = stringResource(R.string.label_origin),
-                    value = inputOrigin,
-                    onValueChange = { search ->
-                        inputOrigin = search
-                    },
+                    label = stopType.getLabel(stopId),
                     onValueEnter = {
-                        model.getStops(inputOrigin)
+                        model.getStops(it)
                     },
                     onSelect = {
-                        model.selectOrigin(it)
-                        navController.popBackStack(
-                            route = SettingsScreenRoute.ManageTrips.route,
-                            inclusive = false
-                        )
-                    },
-                    model = model
-                )
-            }
-
-            scrollable(
-                route = SettingsScreenRoute.Destination.route,
-                columnStateFactory = columnStartCentered
-            ) { context ->
-                StopSelectionScreen(
-                    state = context.scrollableState,
-                    label = stringResource(R.string.label_destination),
-                    value = inputDestination,
-                    onValueChange = { search ->
-                        inputDestination = search
-                    },
-                    onValueEnter = {
-                        model.getStops(inputDestination)
-                    },
-                    onSelect = {
-                        model.selectDestination(it)
+                        model.selectStop(stopType, stopId, it)
                         navController.popBackStack(
                             route = SettingsScreenRoute.ManageTrips.route,
                             inclusive = false

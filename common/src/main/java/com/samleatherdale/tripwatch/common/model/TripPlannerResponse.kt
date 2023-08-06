@@ -2,12 +2,11 @@ package com.samleatherdale.tripwatch.common.model
 
 import com.google.transit.realtime.GtfsRealtimeTrains.CarriageDescriptor.OccupancyStatus
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
-import com.samleatherdale.tripwatch.common.util.capitalize
-import com.samleatherdale.tripwatch.common.util.parseApiDateTime
-import com.samleatherdale.tripwatch.common.util.serializeApiDateTime
+import com.samleatherdale.tripwatch.common.util.*
 import kotlinx.serialization.Serializable
 import java.time.Duration
 import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 
 @Serializable
 data class TripPlannerResponse(
@@ -35,6 +34,15 @@ data class TripPlannerJourney(
     var hasRealtime: Boolean? = null,
     var isCancelled: TripStatus = TripStatus.None,
 ) {
+    override fun toString(): String {
+        val formatter = DateTimeFormatter.ofPattern(TimeFormat12Hours)
+        return "${getId()} ${getFromName()} -> ${getToName()} @ ${formatter.format(getDepartureEst())} -> ${
+            formatter.format(
+                getArrivalEst()
+            )
+        } (${getHoursMinutesDiff(getDepartureEst(), getArrivalEst())})"
+    }
+
     fun init() {
         legs.forEachIndexed { index, leg -> leg.init(this, index) }
     }
@@ -248,17 +256,11 @@ data class TripPlannerLeg(
         val duration = Duration.between(getDepartureEst(), getArrivalEst())
         val minutes = duration.toMinutes()
         return when {
-            minutes > 0 -> {
-                null
-            }
+            duration.isNegative -> ChangeoverStatus.Impossible
 
-            (minutes == 0L && transportation.mode != TransportMode.WAIT) -> {
-                ChangeoverStatus.Warning
-            }
+            (minutes == 0L && transportation.mode != TransportMode.WAIT) -> ChangeoverStatus.Warning
 
-            else -> {
-                ChangeoverStatus.Impossible
-            }
+            else -> null
         }
     }
 
@@ -280,6 +282,14 @@ data class TripPlannerLeg(
             TripStatus.None
         }
         return this
+    }
+
+    fun append(leg: TripPlannerLeg): TripPlannerLeg {
+        return this.copy(
+            destination = leg.destination,
+            stopSequence = stopSequence + leg.stopSequence.drop(1), // Second leg duplicates the first leg's last stop
+            infos = (infos.groupBy { it.id } + leg.infos.groupBy { it.id }).values.flatten(),
+        )
     }
 
 }

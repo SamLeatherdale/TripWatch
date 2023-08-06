@@ -181,7 +181,7 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
     fun goBack() {
         try {
             navHostController.popBackStack()
-        } catch (e: java.lang.IllegalArgumentException) {
+        } catch (e: IllegalArgumentException) {
             Log.e("No Back Stack", e.toString())
             navHostController.navigate(MainActivityRoute.Main.route)
         }
@@ -224,7 +224,7 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
                 navArgument("tripId") { type = NavType.StringType }
             ),
         ) { context ->
-            val tripId = context.arguments?.getString("tripId", "")
+            val tripId = context.arguments?.getString("tripId")
             val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
             if (trip == null) {
                 goBack()
@@ -248,7 +248,7 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
                 navArgument("legIdx") { type = NavType.IntType }
             ),
         ) { context ->
-            val tripId = context.arguments?.getString("tripId", "")
+            val tripId = context.arguments?.getString("tripId")
             val legIdx = context.arguments?.getInt("legIdx", -1)
             val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
             val leg = legIdx?.let { trip?.getLegByIndex(legIdx) }
@@ -273,7 +273,7 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
                 navArgument("legIdx") { type = NavType.IntType }
             ),
         ) { context ->
-            val tripId = context.arguments?.getString("tripId", "")
+            val tripId = context.arguments?.getString("tripId")
             val legIdx = context.arguments?.getInt("legIdx", -1)
             val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
             val leg = legIdx?.let { trip?.getLegByIndex(legIdx) }
@@ -298,7 +298,7 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
                 navArgument("stopId") { type = NavType.StringType },
             ),
         ) { context ->
-            val tripId = context.arguments?.getString("tripId", "")
+            val tripId = context.arguments?.getString("tripId")
             val legIdx = context.arguments?.getInt("legIdx", -1)
             val stopId = context.arguments?.getString("stopId", "")
             val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
@@ -334,7 +334,7 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
                 navArgument("legIdx") { type = NavType.IntType }
             ),
         ) { context ->
-            val tripId = context.arguments?.getString("tripId", "")
+            val tripId = context.arguments?.getString("tripId")
             val legIdx = context.arguments?.getInt("legIdx", -1)
             val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
             val leg = legIdx?.let { trip?.getLegByIndex(it) }
@@ -361,9 +361,9 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
                 navArgument("alertId") { type = NavType.StringType }
             ),
         ) { context ->
-            val tripId = context.arguments?.getString("tripId", null)
+            val tripId = context.arguments?.getString("tripId")
             val legIdx = context.arguments?.getInt("legIdx", -1)
-            val alertId = context.arguments?.getString("alertId", null)
+            val alertId = context.arguments?.getString("alertId")
             val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
             val leg = legIdx?.let { trip?.getLegByIndex(legIdx) }
             val alert = leg?.getAlerts()?.firstOrNull { it.id == alertId }

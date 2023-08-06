@@ -33,7 +33,7 @@ fun getStationColor(modes: List<Int>) = maybeGetStationColor(modes) ?: MaterialT
 @Composable
 fun getChangeoverColor(changeoverStatus: ChangeoverStatus?) = when (changeoverStatus) {
     ChangeoverStatus.Warning -> {
-        Yellow400
+        Yellow700
     }
 
     ChangeoverStatus.Impossible -> {

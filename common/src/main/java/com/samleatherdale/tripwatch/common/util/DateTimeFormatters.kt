@@ -8,6 +8,7 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.Temporal
 import kotlin.math.abs
+import kotlin.math.floor
 
 fun getRelativeTimeString(
     compare: ZonedDateTime,
@@ -30,15 +31,15 @@ fun getRelativeTimeString(
 }
 
 fun getHoursMinutesDiff(
-    compare: ZonedDateTime,
-    now: ZonedDateTime = ZonedDateTime.now(),
+    from: ZonedDateTime,
+    to: ZonedDateTime,
     builder: StringBuilder = StringBuilder(),
     allowNegative: Boolean = false
 ): String {
-    val diff = Duration.between(now, compare)
+    val diff = Duration.between(from, to)
     val hours = abs(diff.toHours())
-    val minutes = abs(diff.toMinutes() % 60)
-    val sign = if (allowNegative && now.isBefore(compare)) "-" else ""
+    val minutes = abs(floor(diff.toMinutes() % 60 + (diff.seconds % 60 / 60.0)).toInt())
+    val sign = if (allowNegative && diff.isNegative) "-" else ""
     builder.append(sign)
     if (hours > 0) {
         builder.append("${hours}h ${minutes}m")

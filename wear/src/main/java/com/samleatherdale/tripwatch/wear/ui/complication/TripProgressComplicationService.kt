@@ -91,7 +91,7 @@ class TripProgressComplicationService : TripWatchComplicationService() {
             Duration.between(start, ZonedDateTime.now()).toMinutes().toFloat()
                 .coerceAtLeast(0f)
                 .coerceAtMost(minsTotal)
-        val totalLength = getHoursMinutesDiff(compare = start, now = end)
+        val totalLength = getHoursMinutesDiff(from = start, to = end)
 
         val tripElapsedText = TimeDifferenceComplicationText.Builder(
             style,

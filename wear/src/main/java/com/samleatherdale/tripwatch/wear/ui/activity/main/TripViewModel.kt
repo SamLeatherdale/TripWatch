@@ -20,12 +20,11 @@ import com.samleatherdale.tripwatch.wear.ui.activity.AmbientCallbackState
 import com.samleatherdale.tripwatch.wear.ui.activity.AmbientState
 import com.samleatherdale.tripwatch.wear.ui.complication.helper.ComplicationTapBroadcastReceiver
 import com.samleatherdale.tripwatch.wear.util.*
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import kotlinx.serialization.Serializable
 import retrofit2.HttpException
 import java.io.IOException
+import java.lang.Runnable
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.ZonedDateTime
@@ -68,6 +67,7 @@ interface TripViewModelInterface {
     var prefsLastEdited: String
     var origin: GenericStopFinderLocation
     var destination: GenericStopFinderLocation
+    var changeoverStops: List<GenericStopFinderLocation>
     var scheduledTrip: ScheduledTripSettings?
     var savedTrip: SavedTripPlannerJourney?
     var isNavigation: Boolean
@@ -246,9 +246,9 @@ class TripViewModel(
     ViewModel(), TripViewModelInterface {
     companion object {
         const val TAG = "TripViewModel"
+        const val MAX_TRIP_COUNT = 10
     }
 
-    private val tripListCount = 10
     private var getPreviousCount = 0
     private var getNextCount = 0
 
@@ -261,6 +261,7 @@ class TripViewModel(
 
     override var origin: GenericStopFinderLocation by mutableStateOf(preferences.getOrigin())
     override var destination: GenericStopFinderLocation by mutableStateOf(preferences.getDestination())
+    override var changeoverStops: List<GenericStopFinderLocation> by mutableStateOf(preferences.getStops())
 
     override var scheduledTrip: ScheduledTripSettings? by mutableStateOf(preferences.getScheduledTrip())
     override var savedTrip: SavedTripPlannerJourney? by mutableStateOf(preferences.getSelectedTrip())
@@ -306,6 +307,23 @@ class TripViewModel(
         }
     }
 
+    private fun getStops(): List<GenericStopFinderLocation> {
+        val stops = mutableListOf<GenericStopFinderLocation>()
+        stops.add(origin)
+        stops.addAll(changeoverStops)
+        stops.add(destination)
+        return stops
+    }
+
+    private fun getStopGroups(): List<Pair<GenericStopFinderLocation, GenericStopFinderLocation>> {
+        val stops = getStops()
+        val groups = mutableListOf<Pair<GenericStopFinderLocation, GenericStopFinderLocation>>()
+        for (i in 1 until stops.size) {
+            groups.add(Pair(stops[i - 1], stops[i]))
+        }
+        return groups
+    }
+
     override fun getTrips(getMore: Int?) {
         if (!isTimerActive) {
             return
@@ -317,15 +335,19 @@ class TripViewModel(
             var didUpdate = false
             try {
                 val localSavedTrip = savedTrip
-                var journeys = repo.getTrips(
-                    tripCount = tripListCount,
-                    fromStop = preferences.getOrigin().id,
-                    toStop = preferences.getDestination().id,
-                    excludedModes = preferences.getExcludedModes(),
-                    savedTrip = if (isNavigation) localSavedTrip else null,
-                    scheduledTrip = preferences.getScheduledTrip(),
-                    getMore = getMore
-                ).sortedBy { it.getDepartureEst() }
+                var journeys = linkTrips(getStopGroups().map { it ->
+                    async {
+                        repo.getTrips(
+                            tripCount = MAX_TRIP_COUNT,
+                            fromStop = it.first.id,
+                            toStop = it.second.id,
+                            excludedModes = preferences.getExcludedModes(),
+                            savedTrip = if (isNavigation) localSavedTrip else null,
+                            scheduledTrip = preferences.getScheduledTrip(),
+                            getMore = getMore
+                        ).sortedBy { it.getDepartureEst() }
+                    }
+                }.awaitAll())
                 if (getMore != null) {
                     journeys = journeys.concat(getTripList())
                 }
@@ -382,6 +404,66 @@ class TripViewModel(
         }
     }
 
+    private fun linkTrips(tripLists: List<List<TripPlannerJourney>>): List<TripPlannerJourney> {
+        val subtrips = getSubtrips(tripLists[0], tripLists.drop(1))
+        return subtrips.map { journeys ->
+            // Create a new journey from the subtrips
+            val first = journeys.first()
+            if (journeys.size == 1) {
+                return@map first
+            }
+            // Collapse any consecutive legs with the same ID
+            val allLegs = journeys.flatMap { it.legs }
+            val legs = mutableListOf(allLegs.first())
+            for (i in 1 until allLegs.size) {
+                val lastLeg = legs.last()
+                val leg = allLegs[i]
+                if (leg.getId() == lastLeg.getId() && leg.getId() != null) {
+                    legs[legs.lastIndex] = lastLeg.append(leg)
+                } else {
+                    legs.add(leg)
+                }
+            }
+            return@map first.copy(
+                interchanges = legs.size - 1,
+                legs = legs
+            )
+        }
+    }
+
+    private fun getSubtrips(
+        subtrips: List<TripPlannerJourney>,
+        restLists: List<List<TripPlannerJourney>>,
+        parentNext: TripPlannerJourney? = null
+    ): List<List<TripPlannerJourney>> {
+        return subtrips.mapIndexed { index, trip ->
+            val trips = if (restLists.isNotEmpty()) {
+                getLinkedTrips(
+                    trip,
+                    if (subtrips.lastIndex == index) parentNext else subtrips[index + 1],
+                    restLists
+                ).map { listOf(trip) + it }
+            } else {
+                listOf(listOf(trip))
+            }
+            trips
+        }.flatten()
+    }
+
+    private fun getLinkedTrips(
+        current: TripPlannerJourney,
+        next: TripPlannerJourney?,
+        tripLists: List<List<TripPlannerJourney>>
+    ): List<List<TripPlannerJourney>> {
+        val list = tripLists[0]
+        val restLists = tripLists.drop(1)
+        val subtrips = list.filter { trip ->
+            trip.getDepartureEst().isAfter(current.getArrivalEst())
+                    && (next == null || trip.getDepartureEst().isBefore(next.getArrivalEst()))
+        }
+        return getSubtrips(subtrips, restLists, next)
+    }
+
     override fun setOriginStop(stop: GenericStopFinderLocation) {
         tripsJob?.cancel()
         preferences.setOrigin(stop)
@@ -436,6 +518,7 @@ class TripViewModel(
 
         origin = preferences.getOrigin()
         destination = preferences.getDestination()
+        changeoverStops = preferences.getStops()
         scheduledTrip = preferences.getScheduledTrip()
         savedTrip = preferences.getSelectedTrip()
         isNavigation = preferences.getIsNavigation()
@@ -514,6 +597,7 @@ class MockTripViewModel(
     override var prefsLastEdited: String = "",
     override var origin: GenericStopFinderLocation = DEFAULT_ORIGIN,
     override var destination: GenericStopFinderLocation = DEFAULT_DESTINATION,
+    override var changeoverStops: List<GenericStopFinderLocation> = listOf(),
     override var scheduledTrip: ScheduledTripSettings? = null,
     override var savedTrip: SavedTripPlannerJourney? = null,
     override var isNavigation: Boolean = false,

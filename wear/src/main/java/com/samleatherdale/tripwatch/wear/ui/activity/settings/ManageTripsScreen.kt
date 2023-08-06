@@ -3,27 +3,30 @@ package com.samleatherdale.tripwatch.wear.ui.activity.settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.times
 import androidx.navigation.NavHostController
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
+import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
 import androidx.wear.compose.material.dialog.Alert
 import androidx.wear.compose.material.dialog.Dialog
+import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
+import com.samleatherdale.tripwatch.common.icons.Change
 import com.samleatherdale.tripwatch.common.icons.CompareArrowsVert
 import com.samleatherdale.tripwatch.common.icons.LineEnd
 import com.samleatherdale.tripwatch.common.icons.LineStart
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
+import com.samleatherdale.tripwatch.common.model.StopSelectType
 import com.samleatherdale.tripwatch.common.theme.Red500
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.components.*
@@ -59,19 +62,53 @@ fun ManageTripsScreen(
     }
 
     val route = navController.currentDestination?.route ?: ""
-    val itemOrigin = createSettingsMenuItem(
-        navController = navController,
-        R.string.label_origin,
-        SettingsScreenRoute.Origin,
-        LineStart
-    )
-    val itemDestination = createSettingsMenuItem(
-        navController = navController,
-        R.string.label_destination,
-        SettingsScreenRoute.Destination,
-        LineEnd
+
+    data class SelectStopChipItem(
+        val stopSelectType: StopSelectType,
+        val stop: GenericStopFinderLocation,
+        val menuItem: SettingsMenuItem,
+        val index: Int = 0
     )
 
+
+    val stops = mutableListOf(
+        SelectStopChipItem(
+            StopSelectType.ORIGIN,
+            model.originStop,
+            createSettingsMenuItem(
+                navController = navController,
+                name = StopSelectType.ORIGIN.getLabel(0),
+                route = "${SettingsScreenRoute.SelectStop.route}/${StopSelectType.ORIGIN.name}/0",
+                icon = LineStart
+            ),
+        ),
+    )
+    stops += model.changeoverStops.mapIndexed { index, it ->
+        SelectStopChipItem(
+            StopSelectType.EDIT_STOP,
+            it,
+            createSettingsMenuItem(
+                navController = navController,
+                name = StopSelectType.EDIT_STOP.getLabel(index),
+                route =
+                "${SettingsScreenRoute.SelectStop.route}/${StopSelectType.EDIT_STOP.name}/$index",
+                icon = Change
+            ),
+            index
+        )
+    }
+    stops.add(
+        SelectStopChipItem(
+            StopSelectType.DESTINATION,
+            model.destinationStop,
+            createSettingsMenuItem(
+                navController = navController,
+                name = StopSelectType.DESTINATION.getLabel(0),
+                route = "${SettingsScreenRoute.SelectStop.route}/${StopSelectType.DESTINATION.name}/0",
+                icon = LineEnd
+            ),
+        ),
+    )
     ScalingLazyColumnWithRotary(
         modifier = Modifier
             .fillMaxSize()
@@ -82,21 +119,31 @@ fun ManageTripsScreen(
         item(key = addStaticItem("labelManageTrips")) {
             Text(text = stringResource(R.string.label_manage_trips))
         }
-
-        item(key = addStaticItem("settingsOrigin")) {
+        items(stops.size) {
+            val item = stops[it]
             SelectStopChip(
+                type = item.stopSelectType,
                 modifier = menuItemModifier,
-                stop = model.originStop,
-                menuItem = itemOrigin,
-                route = route
+                stop = item.stop,
+                menuItem = item.menuItem,
+                route = route,
+                onDelete = { model.deleteStop(item.index) },
             )
         }
-        item(key = addStaticItem("settingsDestination")) {
-            SelectStopChip(
+        item(key = addStaticItem("settingsAddStop")) {
+            Chip(
                 modifier = menuItemModifier,
-                stop = model.destinationStop,
-                menuItem = itemDestination,
-                route = route
+                label = { Text(text = "Add stop") },
+                icon = {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = "Add stop",
+                        modifier = iconModifier
+                    )
+                },
+                onClick = {
+                    navController.navigate("${SettingsScreenRoute.SelectStop.route}/${StopSelectType.NEW_STOP}/0")
+                }
             )
         }
         item(key = addStaticItem("buttonReverseTrip")) {
@@ -131,7 +178,7 @@ fun ManageTripsScreen(
                 },
                 icon = {
                     Icon(
-                        imageVector = Icons.Default.Add,
+                        imageVector = Icons.Default.Star,
                         contentDescription = "Add Trip",
                         modifier = iconModifier
                     )
@@ -172,18 +219,20 @@ fun ManageTripsScreen(
 
 @Composable
 private fun SelectStopChip(
+    type: StopSelectType,
     modifier: Modifier,
     stop: GenericStopFinderLocation,
     menuItem: SettingsMenuItem,
     route: String,
+    onDelete: () -> Unit
 ) {
     val transportMode = stop.getTransportMode()
-    Chip(
+    val color = transportMode?.color ?: MaterialTheme.colors.surface
+    val isDeletable = type == StopSelectType.EDIT_STOP
+    SplitChip(
         modifier = modifier,
         label = {
-            ChevronLabel {
-                Text(text = menuItem.name)
-            }
+            Text(text = menuItem.name)
         },
         secondaryLabel = {
             AutoscrollText(
@@ -192,8 +241,10 @@ private fun SelectStopChip(
             )
         },
         onClick = menuItem.clickHandler,
-        colors = ChipDefaults.chipColors(
-            backgroundColor = transportMode?.color ?: MaterialTheme.colors.surface
+        colors = ToggleChipDefaults.splitToggleChipColors(
+            backgroundColor = color,
+            contentColor = contentColorFor(color),
+            splitBackgroundOverlayColor = MaterialTheme.colors.error
         ),
         icon = {
             if (transportMode != null) {
@@ -206,6 +257,22 @@ private fun SelectStopChip(
                 )
             }
         },
+        onClickSecondary = {
+            if (isDeletable) {
+                onDelete()
+            }
+        },
+        secondaryWidth = if (isDeletable) SplitChipDefaults.secondaryWidth else 0.dp,
+        secondaryControl = {
+            if (isDeletable) {
+                Icon(
+                    modifier = Modifier.size(20.dp),
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = "Delete",
+                    tint = Color.White
+                )
+            }
+        }
     )
 }
 
@@ -221,7 +288,9 @@ private fun SavedTripChip(
         .padding(end = 4.dp)
         .size(12.dp)
     SplitChip(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(SplitChipDefaults.height + trip.stops.size * 18.dp),
         contentPadding = PaddingValues(start = 12.dp, bottom = 6.dp, top = 6.dp, end = 0.dp),
         colors = ToggleChipDefaults.splitToggleChipColors(
             splitBackgroundOverlayColor = Red500
@@ -250,16 +319,31 @@ private fun SavedTripChip(
             }
         },
         secondaryLabel = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    modifier = iconModifier,
-                    imageVector = LineEnd,
-                    contentDescription = "Destination",
-                )
-                AutoscrollText(text = trip.destination.shortName(), route = route)
+            Column {
+                trip.stops.map {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            modifier = iconModifier,
+                            imageVector = Change,
+                            contentDescription = "Stop",
+                        )
+                        AutoscrollText(text = it.shortName(), route = route)
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        modifier = iconModifier,
+                        imageVector = LineEnd,
+                        contentDescription = "Destination",
+                    )
+                    AutoscrollText(text = trip.destination.shortName(), route = route)
+                }
             }
         },
         onClick = {
@@ -288,7 +372,13 @@ fun ConfirmDeleteDialog(
         PaddingValues(start = 10.dp, end = 10.dp, top = 32.dp, bottom = 32.dp),
         title = { Text(text = "Delete this trip?", textAlign = TextAlign.Center) },
         message = {
-            Text(text = "${trip.origin.shortName()} to ${trip.destination.shortName()}")
+            Text(
+                text = "${trip.origin.shortName()} to ${trip.destination.shortName()}${
+                    if (trip.stops.isNotEmpty()) " via ${
+                        trip.stops.joinToString(separator = ", ") { it.shortName() }
+                    }" else ""
+                }", textAlign = TextAlign.Center
+            )
         }
     ) {
         item {
@@ -310,6 +400,18 @@ fun ConfirmDeleteDialog(
                 }
             }
         }
+    }
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun ManageTripsPreview() {
+    AppTheme {
+        ManageTripsScreen(
+            navController = rememberSwipeDismissableNavController(),
+            state = rememberScalingLazyListState(),
+            model = MockSettingsViewModel(),
+        )
     }
 }
 
