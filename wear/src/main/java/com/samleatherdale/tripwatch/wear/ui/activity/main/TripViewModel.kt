@@ -20,11 +20,13 @@ import com.samleatherdale.tripwatch.wear.ui.activity.AmbientCallbackState
 import com.samleatherdale.tripwatch.wear.ui.activity.AmbientState
 import com.samleatherdale.tripwatch.wear.ui.complication.helper.ComplicationTapBroadcastReceiver
 import com.samleatherdale.tripwatch.wear.util.*
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.serialization.Serializable
 import retrofit2.HttpException
 import java.io.IOException
-import java.lang.Runnable
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.ZonedDateTime
@@ -62,7 +64,7 @@ interface TripViewModelInterface {
     var route: String
     var tripListState: TripUiState
     var isLoading: Boolean
-    var error: Exception?
+    var error: Throwable?
     var lastRefresh: LocalDateTime?
     var prefsLastEdited: String
     var origin: GenericStopFinderLocation
@@ -256,7 +258,7 @@ class TripViewModel(
     override var route: String by mutableStateOf(MainActivityRoute.Main.route)
     override var tripListState: TripUiState by mutableStateOf(TripUiState.Initial)
     override var isLoading: Boolean by mutableStateOf(true)
-    override var error: Exception? by mutableStateOf(null)
+    override var error: Throwable? by mutableStateOf(null)
     override var lastRefresh: LocalDateTime? by mutableStateOf(null)
 
     override var origin: GenericStopFinderLocation by mutableStateOf(preferences.getOrigin())
@@ -331,11 +333,13 @@ class TripViewModel(
         unscheduleTimer()
         isLoading = true
         tripsJob?.cancel()
-        tripsJob = viewModelScope.launch {
+        // Use async instead of launch because it doesn't propagate exceptions
+        // See https://kotlinlang.org/docs/exception-handling.html#exception-propagation
+        tripsJob = viewModelScope.async {
             var didUpdate = false
             try {
                 val localSavedTrip = savedTrip
-                var journeys = linkTrips(getStopGroups().map { it ->
+                val tripLists = getStopGroups().map { it ->
                     async {
                         repo.getTrips(
                             tripCount = MAX_TRIP_COUNT,
@@ -347,7 +351,8 @@ class TripViewModel(
                             getMore = getMore
                         ).sortedBy { it.getDepartureEst() }
                     }
-                }.awaitAll())
+                }.awaitAll()
+                var journeys = linkTrips(tripLists)
                 if (getMore != null) {
                     journeys = journeys.concat(getTripList())
                 }
@@ -378,10 +383,10 @@ class TripViewModel(
                 error = null
             } catch (e: Exception) {
                 // Save progress we've made
-
-                if (e is IOException || e is HttpException) {
-                    Log.e(TAG, e.toString())
-                    error = e
+                val ex = if (e is CancellationException && e.cause != null) e.cause else e
+                if (ex is IOException || ex is HttpException) {
+                    Log.e(TAG, ex.toString())
+                    error = ex
                 } else {
                     if (e is CancellationException) {
                         Log.v(TAG, "getTrips cancelled")
@@ -592,7 +597,7 @@ data class JourneyDetails(
 class MockTripViewModel(
     override var tripListState: TripUiState = TripUiState.Success(getTripPlannerResponseExample()),
     override var isLoading: Boolean = tripListState is TripUiState.Initial,
-    override var error: Exception? = null,
+    override var error: Throwable? = null,
     override var lastRefresh: LocalDateTime? = LocalDateTime.now(),
     override var prefsLastEdited: String = "",
     override var origin: GenericStopFinderLocation = DEFAULT_ORIGIN,

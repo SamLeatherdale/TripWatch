@@ -4,8 +4,6 @@ import android.util.Log
 import com.google.transit.realtime.GtfsRealtimeTrains.*
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
 import com.samleatherdale.tripwatch.common.model.*
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -238,24 +236,10 @@ class NetworkTFNSWApiRepository(
                 }
             }
 
-            val bucketByType = false
-            val itemsList: List<ResponseItem> = if (bucketByType) {
-                // Bucket requests by transport type
-                val requestsByMode = requests.groupBy { it.mode }
-                requestsByMode.map {
-                    async {
-                        realtimeService.getRealtime(
-                            mapOf("mode" to it.key),
-                            RealtimeProxyBody(requests = it.value)
-                        )
-                    }
-                }.awaitAll().flatMap { it.itemsList }
-            } else {
-                realtimeService.getRealtime(
-                    mapOf("mode" to requests.map { it.mode }.toSet().sorted().joinToString("-")),
-                    RealtimeProxyBody(requests = requests)
-                ).itemsList
-            }
+            val itemsList: List<ResponseItem> = realtimeService.getRealtime(
+                mapOf("mode" to requests.map { it.mode }.toSet().sorted().joinToString("-")),
+                RealtimeProxyBody(requests = requests)
+            ).itemsList
 
             journeys.map { journey ->
                 val legs = journey.legs.map { leg ->

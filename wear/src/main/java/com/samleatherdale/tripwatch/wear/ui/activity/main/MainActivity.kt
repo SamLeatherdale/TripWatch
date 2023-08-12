@@ -499,7 +499,7 @@ fun DetailsScreen(
             } else {
                 Column {
                     CenterRow {
-                        Text(text = if (model.error == null) "No trips found" else "Failed to load trips")
+                        Text(text = if (model.hasError()) "Failed to load trips" else "No trips found")
                     }
                 }
             }

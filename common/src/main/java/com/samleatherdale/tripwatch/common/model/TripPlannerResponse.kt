@@ -477,7 +477,7 @@ fun applyDateTimeUpdate(dateTime: String, update: Int) = serializeApiDateTime(
 @Serializable
 data class TripPlannerTransportation(
     /** Verbose name of the line, eg Sydney Trains Network T1 North Shore & Western Line */
-    val name: String = "",
+    val name: String? = null,
     /** Name of the line, eg T8, F2 */
     val disassembledName: String? = null,
     /** Shorter than the verbose name, eg T1 North Shore & Western Line */
@@ -499,11 +499,11 @@ data class TripPlannerTransportation(
             }
             return result
         }
-        return listOf(name)
+        return if (name.isNullOrEmpty()) listOf() else listOf(name)
     }
 
     fun getLineName(): String {
-        return (disassembledName ?: product?.name ?: name).replace(
+        return (disassembledName ?: product?.name ?: name ?: "").replace(
             "footpath",
             TransportMode.WALK.niceName,
             ignoreCase = true
