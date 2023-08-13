@@ -3,7 +3,9 @@ package com.samleatherdale.tripwatch.wear.ui.activity.settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,7 +20,6 @@ import androidx.navigation.NavHostController
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
-import androidx.wear.compose.material.dialog.Alert
 import androidx.wear.compose.material.dialog.Dialog
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.samleatherdale.tripwatch.common.icons.Change
@@ -31,7 +32,6 @@ import com.samleatherdale.tripwatch.common.theme.Red500
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
-import com.samleatherdale.tripwatch.wear.ui.theme.success
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 
 @Composable
@@ -50,8 +50,8 @@ fun ManageTripsScreen(
         return label
     }
 
-    var showDialog by remember { mutableStateOf(false) }
-    var pendingClearTrip by remember { mutableStateOf(MockSettingsViewModel.NullTrip) }
+    var pendingClearTrip: SavedTrip? by remember { mutableStateOf(null) }
+    var pendingClearStop: SelectStopChipItem? by remember { mutableStateOf(null) }
 
     var scrollCount: Int by remember { mutableIntStateOf(0) }
     var scrollTo: Int by remember { mutableIntStateOf(0) }
@@ -63,15 +63,7 @@ fun ManageTripsScreen(
 
     val route = navController.currentDestination?.route ?: ""
 
-    data class SelectStopChipItem(
-        val stopSelectType: StopSelectType,
-        val stop: GenericStopFinderLocation,
-        val menuItem: SettingsMenuItem,
-        val index: Int = 0
-    )
-
-
-    val stops = mutableListOf(
+    val stops = listOf(
         SelectStopChipItem(
             StopSelectType.ORIGIN,
             model.originStop,
@@ -82,8 +74,7 @@ fun ManageTripsScreen(
                 icon = LineStart
             ),
         ),
-    )
-    stops += model.changeoverStops.mapIndexed { index, it ->
+    ) + model.changeoverStops.mapIndexed { index, it ->
         SelectStopChipItem(
             StopSelectType.EDIT_STOP,
             it,
@@ -96,8 +87,7 @@ fun ManageTripsScreen(
             ),
             index
         )
-    }
-    stops.add(
+    } + listOf(
         SelectStopChipItem(
             StopSelectType.DESTINATION,
             model.destinationStop,
@@ -127,7 +117,9 @@ fun ManageTripsScreen(
                 stop = item.stop,
                 menuItem = item.menuItem,
                 route = route,
-                onDelete = { model.deleteStop(item.index) },
+                onDelete = {
+                    pendingClearStop = item
+                },
             )
         }
         item(key = addStaticItem("settingsAddStop")) {
@@ -195,26 +187,50 @@ fun ManageTripsScreen(
                 onSelect = model::selectTrip,
                 onDelete = { savedTrip ->
                     pendingClearTrip = savedTrip
-                    showDialog = true
                 }
             )
         }
     }
     Dialog(
-        showDialog = showDialog,
-        onDismissRequest = { showDialog = false },
+        showDialog = pendingClearTrip != null,
+        onDismissRequest = { pendingClearTrip = null },
     ) {
-        ConfirmDeleteDialog(
-            trip = pendingClearTrip,
-            onClose = { delete ->
-                showDialog = false
-                if (delete) {
-                    model.clearTrip(pendingClearTrip)
+        pendingClearTrip?.let {
+            ConfirmDeleteTripDialog(
+                trip = it,
+                onClose = { delete ->
+                    pendingClearTrip = null
+                    if (delete) {
+                        model.clearTrip(it)
+                    }
                 }
-            }
-        )
+            )
+        }
+    }
+    Dialog(
+        showDialog = pendingClearStop != null,
+        onDismissRequest = { pendingClearStop = null },
+    ) {
+        pendingClearStop?.let {
+            ConfirmDeleteStopDialog(
+                item = it,
+                onClose = { delete ->
+                    pendingClearStop = null
+                    if (delete) {
+                        model.deleteStop(it.index)
+                    }
+                }
+            )
+        }
     }
 }
+
+private data class SelectStopChipItem(
+    val stopSelectType: StopSelectType,
+    val stop: GenericStopFinderLocation,
+    val menuItem: SettingsMenuItem,
+    val index: Int = 0
+)
 
 
 @Composable
@@ -363,13 +379,11 @@ private fun SavedTripChip(
 }
 
 @Composable
-fun ConfirmDeleteDialog(
+private fun ConfirmDeleteTripDialog(
     trip: SavedTrip,
     onClose: (result: Boolean) -> Unit
 ) {
-    Alert(
-        contentPadding =
-        PaddingValues(start = 10.dp, end = 10.dp, top = 32.dp, bottom = 32.dp),
+    ConfirmationDialog(
         title = { Text(text = "Delete this trip?", textAlign = TextAlign.Center) },
         message = {
             Text(
@@ -379,28 +393,27 @@ fun ConfirmDeleteDialog(
                     }" else ""
                 }", textAlign = TextAlign.Center
             )
-        }
-    ) {
-        item {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(24.dp)
-            ) {
+        },
+        onClose = onClose
+    )
+}
 
-                Button(
-                    onClick = { onClose(false) },
-                    colors = ButtonDefaults.buttonColors(MaterialTheme.colors.error),
-                ) {
-                    Icon(imageVector = Icons.Filled.Close, contentDescription = "No")
-                }
-                Button(
-                    onClick = { onClose(true) },
-                    colors = ButtonDefaults.buttonColors(MaterialTheme.colors.success),
-                ) {
-                    Icon(imageVector = Icons.Filled.Check, contentDescription = "Yes")
-                }
-            }
-        }
-    }
+@Composable
+private fun ConfirmDeleteStopDialog(
+    item: SelectStopChipItem,
+    onClose: (result: Boolean) -> Unit
+) {
+    ConfirmationDialog(title = {
+        Text(
+            text = "Delete stop ${item.index + 1}?",
+            textAlign = TextAlign.Center
+        )
+    }, message = {
+        Text(
+            text = item.stop.shortName(),
+            textAlign = TextAlign.Center
+        )
+    }, onClose = onClose)
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
@@ -443,9 +456,9 @@ private fun PreviewSavedTripChip() {
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
-private fun ConfirmDeletePreview() {
+private fun ConfirmDeleteTripPreview() {
     val trip = MockSettingsViewModel.SavedTrip
     AppTheme {
-        ConfirmDeleteDialog(trip = trip, onClose = {})
+        ConfirmDeleteTripDialog(trip = trip, onClose = {})
     }
 }

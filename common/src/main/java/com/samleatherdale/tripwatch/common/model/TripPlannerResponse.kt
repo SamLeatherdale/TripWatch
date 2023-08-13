@@ -512,8 +512,7 @@ data class TripPlannerTransportation(
 
     fun getHeadsign() = description
 
-    fun getOperatorName() =
-        capitalize(operator?.name ?: number ?: getLineName())
+    fun getOperatorName() = (operator?.name ?: number ?: getLineName()).firstToUpper()
 
     fun isWalk(): Boolean {
         return getLineName() == TransportMode.WALK.niceName
@@ -557,11 +556,9 @@ data class TripPlannerOriginProperties(
         if (TravelInCarsMessage.isNullOrEmpty() || TravelInCarsMessage == "any") {
             return null
         }
-        return capitalize(
-            "$TravelInCarsMessage ${
-                if (!TravelInCarsFrom.isNullOrEmpty() && !TravelInCarsTo.isNullOrEmpty()) "($TravelInCarsFrom - $TravelInCarsTo)" else ""
-            }".trim()
-        )
+        return "$TravelInCarsMessage ${
+            if (!TravelInCarsFrom.isNullOrEmpty() && !TravelInCarsTo.isNullOrEmpty()) "($TravelInCarsFrom - $TravelInCarsTo)" else ""
+        }".trim().firstToUpper()
     }
 }
 

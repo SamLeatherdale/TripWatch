@@ -74,8 +74,12 @@ fun getPlatformPart(name: String, search: String, replace: String): String? {
     return null
 }
 
-fun capitalize(str: String): String {
-    return str.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
+fun String.firstToUpper(): String {
+    return this.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
+}
+
+fun String.firstToLower(): String {
+    return this.replaceFirstChar { if (it.isUpperCase()) it.lowercase(Locale.getDefault()) else it.toString() }
 }
 
 /** @see <a href="https://stackoverflow.com/questions/6263250/convert-pixels-to-sp">Pixels to SP</a> */

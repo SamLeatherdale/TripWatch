@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -14,11 +16,9 @@ import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
-import com.samleatherdale.tripwatch.common.icons.LineEnd
-import com.samleatherdale.tripwatch.common.icons.LineStart
 import com.samleatherdale.tripwatch.common.model.*
+import com.samleatherdale.tripwatch.common.util.firstToLower
 import com.samleatherdale.tripwatch.common.util.getNameParts
-import com.samleatherdale.tripwatch.wear.ui.activity.settings.iconModifier
 import com.samleatherdale.tripwatch.wear.ui.components.AutoscrollText
 import com.samleatherdale.tripwatch.wear.ui.components.PlatformIconWithDetail
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
@@ -31,7 +31,11 @@ fun StopDetailsScreen(
     state: ScalingLazyListState,
     model: TripViewModelInterface,
     stop: TripPlannerStop,
-    onSelect: (origin: Boolean, stop: GenericStopFinderLocation) -> Unit
+    onSelect: (
+        stopType: StopSelectType,
+        stopId: Int,
+        stop: GenericStopFinderLocation
+    ) -> Unit
 ) {
     TrackedScreen(name = "StopDetailsScreen")
     val chipModifier = Modifier.fillMaxWidth()
@@ -69,39 +73,68 @@ fun StopDetailsScreen(
                 name = stop.parent?.name ?: stop.name,
                 transportModes = stop.productClasses
             )
-            item {
+
+            val items = mutableListOf(
+                StopItem(StopSelectType.ORIGIN, model.origin),
+            ) + model.changeoverStops.mapIndexed { index, stop ->
+                StopItem(StopSelectType.EDIT_STOP, stop, index)
+            } + StopItem(StopSelectType.DESTINATION, model.destination)
+            items(items.size) {
+                val item = items[it]
                 Chip(
-                    enabled = model.origin.id != location.id,
+                    enabled = item.stop.id != location.id,
                     modifier = chipModifier,
-                    label = { Text(text = "Replace origin", maxLines = 1) },
+                    label = {
+                        Text(
+                            text = "Replace ${
+                                item.stopSelectType.getLabel(item.index).firstToLower()
+                            }",
+                            maxLines = 1
+                        )
+                    },
                     secondaryLabel = {
                         AutoscrollText(
-                            text = model.origin.shortName(),
+                            text = item.stop.shortName(),
                             route = model.route
                         )
                     },
                     colors = surfaceBg,
-                    onClick = { onSelect(true, location) }
+                    onClick = { onSelect(item.stopSelectType, item.index, location) }
                 )
             }
             item {
                 Chip(
-                    enabled = model.destination.id != location.id,
-                    modifier = chipModifier,
-                    label = { Text(text = "Replace destination", maxLines = 1) },
-                    secondaryLabel = {
-                        AutoscrollText(
-                            text = model.destination.shortName(),
-                            route = model.route
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        onSelect(
+                            StopSelectType.NEW_STOP,
+                            model.changeoverStops.size,
+                            location
                         )
                     },
-                    colors = surfaceBg,
-                    onClick = { onSelect(false, location) }
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = "Add"
+                        )
+                    },
+                    label = {
+                        Text(
+                            text = "Add as stop ${model.changeoverStops.size + 1}",
+                            maxLines = 1
+                        )
+                    },
                 )
             }
         }
     }
 }
+
+private data class StopItem(
+    val stopSelectType: StopSelectType,
+    val stop: GenericStopFinderLocation,
+    val index: Int = 0
+)
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
@@ -114,6 +147,6 @@ private fun StopDetailsPreview() {
         stop = stop,
         state = rememberScalingLazyListState(),
         model = model,
-        onSelect = { _, _ -> }
+        onSelect = { _, _, _ -> },
     )
 }

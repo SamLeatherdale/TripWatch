@@ -151,15 +151,6 @@ class Preferences : PreferencesInterface {
         resetSelectedTrips()
     }
 
-    fun setOrigin(stop: GenericStopFinderLocation) {
-        setStop(StopSelectType.ORIGIN, 0, stop)
-    }
-
-    fun setDestination(stop: GenericStopFinderLocation) {
-        setStop(StopSelectType.DESTINATION, 0, stop)
-    }
-
-
     fun getExcludedModes(): Set<String> = sharedPref.getStringSet(
         PrefKey.TRIP_MODES.key, setOf()
     ) ?: setOf()

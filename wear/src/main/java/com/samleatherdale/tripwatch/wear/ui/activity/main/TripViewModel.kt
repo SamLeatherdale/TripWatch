@@ -76,8 +76,6 @@ interface TripViewModelInterface {
     val testOverrideNavTime: ZonedDateTime?
     fun getMoreTrips(isPrev: Boolean)
     fun getTrips(getMore: Int? = null)
-    fun setOriginStop(stop: GenericStopFinderLocation)
-    fun setDestinationStop(stop: GenericStopFinderLocation)
     fun reverseTrip()
     fun toggleIsNavigation(override: Boolean? = null, trip: TripPlannerJourney? = null)
     fun selectTrip(trip: TripPlannerJourney?)
@@ -472,16 +470,13 @@ class TripViewModel(
         return getSubtrips(subtrips, restLists, next)
     }
 
-    override fun setOriginStop(stop: GenericStopFinderLocation) {
+    fun setStop(
+        stopType: StopSelectType,
+        stopId: Int,
+        stop: GenericStopFinderLocation,
+    ) {
         tripsJob?.cancel()
-        preferences.setOrigin(stop)
-        refreshPreferences()
-        getTrips()
-    }
-
-    override fun setDestinationStop(stop: GenericStopFinderLocation) {
-        tripsJob?.cancel()
-        preferences.setDestination(stop)
+        preferences.setStop(stopType, stopId, stop)
         refreshPreferences()
         getTrips()
     }
@@ -618,14 +613,6 @@ class MockTripViewModel(
     }
 
     override fun getTrips(getMore: Int?) {
-        TODO("Not yet implemented")
-    }
-
-    override fun setOriginStop(stop: GenericStopFinderLocation) {
-        TODO("Not yet implemented")
-    }
-
-    override fun setDestinationStop(stop: GenericStopFinderLocation) {
         TODO("Not yet implemented")
     }
 

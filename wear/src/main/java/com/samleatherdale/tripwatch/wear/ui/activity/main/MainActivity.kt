@@ -311,12 +311,8 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
                     state = context.scrollableState,
                     model = model,
                     stop = stop,
-                    onSelect = { origin, location ->
-                        if (origin) {
-                            model.setOriginStop(location)
-                        } else {
-                            model.setDestinationStop(location)
-                        }
+                    onSelect = { stopType, stopIndex, selectedStop ->
+                        model.setStop(stopType, stopIndex, selectedStop)
                         navHostController.popBackStack(
                             route = MainActivityRoute.Main.route,
                             inclusive = false
