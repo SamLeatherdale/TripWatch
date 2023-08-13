@@ -288,7 +288,7 @@ fun SettingsScreen(
                 route = SettingsScreenRoute.ScheduleTrip.route,
                 columnStateFactory = columnStartCentered
             ) {
-                DateTimeScreen(
+                ScheduleTripScreen(
                     navController = navController,
                     state = it.scrollableState,
                     scheduledTrip = model.scheduledTrip,

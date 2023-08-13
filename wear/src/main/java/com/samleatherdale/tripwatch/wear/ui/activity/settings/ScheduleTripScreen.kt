@@ -38,7 +38,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 @Composable
-fun DateTimeScreen(
+fun ScheduleTripScreen(
     navController: NavController,
     state: ScalingLazyListState,
     scheduledTrip: ScheduledTripSettings?,
@@ -243,9 +243,9 @@ fun ScheduleTimeScreen(
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
-private fun DateTimeScreenActivePreview() {
+private fun ScheduleTripScreenActivePreview() {
     AppTheme {
-        DateTimeScreen(
+        ScheduleTripScreen(
             onChange = {},
             navController = rememberSwipeDismissableNavController(),
             state = rememberScalingLazyListState(),
@@ -259,9 +259,9 @@ private fun DateTimeScreenActivePreview() {
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
-private fun DateTimeScreenInactivePreview() {
+private fun ScheduleTripScreenInactivePreview() {
     AppTheme {
-        DateTimeScreen(
+        ScheduleTripScreen(
             onChange = {},
             navController = rememberSwipeDismissableNavController(),
             state = rememberScalingLazyListState(),
