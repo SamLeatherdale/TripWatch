@@ -24,7 +24,10 @@ class DataLayerListenerService : WearableListenerService() {
                     Intent(this, SettingsActivity::class.java)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                        .putExtra(SettingsActivity.EXTRA_START_MANAGE_TRIPS, true)
+                        .putExtra(
+                            SettingsActivity.EXTRA_START_DESTINATION,
+                            SettingsScreenRoute.ManageTrips.route
+                        )
                 )
             }
 

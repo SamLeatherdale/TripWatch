@@ -51,10 +51,7 @@ import com.samleatherdale.tripwatch.common.data.DefaultAppContainer
 import com.samleatherdale.tripwatch.common.icons.Commute
 import com.samleatherdale.tripwatch.common.icons.PinLocation
 import com.samleatherdale.tripwatch.common.icons.Schedule
-import com.samleatherdale.tripwatch.common.model.MessagePayload
-import com.samleatherdale.tripwatch.common.model.StopSelectType
-import com.samleatherdale.tripwatch.common.model.TransportMode
-import com.samleatherdale.tripwatch.common.model.getIncludedModes
+import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.util.getPermissionStatus
 import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.R
@@ -79,12 +76,12 @@ class SettingsActivity : ComponentActivity() {
 
     companion object {
         const val TAG = "WearSettingsActivity"
-        const val EXTRA_START_MANAGE_TRIPS = "startManageTrips"
+        const val EXTRA_START_DESTINATION = "startDestination"
     }
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        intent?.let { maybeNavigateToManageTrips(it) }
+        intent?.let { navigateFromIntent(it, true) }
     }
 
     override fun onDestroy() {
@@ -94,14 +91,20 @@ class SettingsActivity : ComponentActivity() {
         sendMessage(MessagePayload.PATH_WEAR_CLOSE, byteArrayOf(), null)
     }
 
-    private fun maybeNavigateToManageTrips(intent: Intent) {
-        if (intent.getBooleanExtra(EXTRA_START_MANAGE_TRIPS, false)) {
-            navController.navigate(route = SettingsScreenRoute.ManageTrips.route)
+    private fun navigateFromIntent(intent: Intent, navigate: Boolean = false): String {
+        val start = intent.getStringExtra(EXTRA_START_DESTINATION)
+        if (start != null) {
+            if (navigate) {
+                navController.navigate(route = start)
+            }
+            return start
         }
+        return SettingsScreenRoute.Landing.route
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val startRoute = navigateFromIntent(intent)
         container = DefaultAppContainer(BuildConfig.API_KEY)
         preferences = Preferences()
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
@@ -141,6 +144,7 @@ class SettingsActivity : ComponentActivity() {
         }
 
         model = SettingsViewModel(
+            startRoute,
             container.apiRepository,
             preferences = preferences,
             locationPermissionRequest = locationPermissionRequest,
@@ -157,7 +161,6 @@ class SettingsActivity : ComponentActivity() {
         setContent {
             navController = rememberSwipeDismissableNavController()
             LaunchedEffect(Unit) {
-                maybeNavigateToManageTrips(intent)
                 navController.addOnDestinationChangedListener { _, _, _ ->
                     model.clearSearchedStops()
                 }
@@ -218,7 +221,7 @@ fun SettingsScreen(
     AppTheme {
         WearNavScaffold(
             navController = navController,
-            startDestination = SettingsScreenRoute.Landing.route,
+            startDestination = model.startRoute,
             modifier = Modifier.background(MaterialTheme.colors.background),
         ) {
             scrollable(
@@ -432,7 +435,7 @@ private fun LandingScreen(
             )
         }
         item(key = "settingsScheduleTrip") {
-            val scheduleIsActive = model.scheduledTrip?.isActive == true
+            val scheduleIsActive = model.scheduledTrip.isScheduleActive()
             Chip(
                 modifier = menuItemModifier,
                 onClick = itemScheduleTrip.clickHandler,

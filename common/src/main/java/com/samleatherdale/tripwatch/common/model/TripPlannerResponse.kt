@@ -607,4 +607,6 @@ fun List<TripPlannerJourney>.findTrackedTrip(savedTrip: SavedTripPlannerJourney)
 
 fun List<TripPlannerJourney>.concat(trips: List<TripPlannerJourney>) =
     (this + trips).groupBy { it.getId() }.values.map { it.first() }
-        .sortedBy { it.getDepartureEst() }
+
+fun List<TripPlannerJourney>.sorted(isArrival: Boolean) = this.sortedBy { it.getDepartureEst() }
+    .let { if (isArrival) it.reversed() else it }

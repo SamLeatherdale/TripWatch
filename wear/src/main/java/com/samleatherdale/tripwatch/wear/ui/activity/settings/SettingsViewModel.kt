@@ -77,6 +77,7 @@ interface SettingsViewModelInterface {
 }
 
 class SettingsViewModel(
+    val startRoute: String,
     private val repo: TFNSWApiRepository,
     private val preferences: Preferences,
     private val locationPermissionRequest: ActivityResultLauncher<Array<String>>,

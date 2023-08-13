@@ -25,7 +25,7 @@ data class ScheduledTripSettings(
 ) {
     fun print(context: Context): String {
         return listOfNotNull(
-            if (isDeparture) "Depart" else "Arrive",
+            getDepartLabel(),
             if (time == null && date == null) "now" else null,
             time?.let { formatUserTime(context, time, true) },
             date?.let { DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).format(date) },
@@ -36,4 +36,11 @@ data class ScheduledTripSettings(
         date ?: LocalDate.now(),
         time ?: LocalTime.now()
     )
+
+    fun getDepartLabel() = if (isDeparture) "Depart" else "Arrive"
+    fun getDepartLabelLong() = if (isDeparture) "Departure" else "Arrival"
+}
+
+fun ScheduledTripSettings?.isScheduleActive(): Boolean {
+    return this?.isActive ?: false
 }

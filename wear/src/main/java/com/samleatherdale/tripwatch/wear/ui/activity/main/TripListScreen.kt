@@ -19,7 +19,6 @@ import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
 import com.samleatherdale.tripwatch.common.icons.ChevronRight
-import com.samleatherdale.tripwatch.common.icons.Schedule
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.util.formatUserTime
 import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
@@ -108,24 +107,7 @@ fun TripList(
         }
         if (scheduledTrip?.isActive == true) {
             item(key = "trip_list_schedule") {
-                Row(
-                    modifier = Modifier
-                        .border(
-                            width = 2.dp,
-                            color = Color.White,
-                            shape = RoundedCornerShape(size = 8.dp)
-                        )
-                        .padding(4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Schedule,
-                        contentDescription = "Schedule",
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Text(text = getScheduledText(scheduledTrip))
-                }
+                SetScheduleChip(scheduledTrip = scheduledTrip)
             }
         }
         if (savedTrip != null) {

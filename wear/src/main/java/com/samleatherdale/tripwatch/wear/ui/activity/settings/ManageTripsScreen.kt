@@ -142,7 +142,7 @@ fun ManageTripsScreen(
                     )
                 },
                 onClick = {
-                    navController.navigate("${SettingsScreenRoute.SelectStop.route}/${StopSelectType.NEW_STOP}/0")
+                    navController.navigate("${SettingsScreenRoute.SelectStop.route}/${StopSelectType.NEW_STOP}/${model.changeoverStops.size}")
                 }
             )
         }

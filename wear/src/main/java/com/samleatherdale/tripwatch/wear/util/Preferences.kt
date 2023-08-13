@@ -171,7 +171,7 @@ class Preferences : PreferencesInterface {
 
     fun getScheduledTripIfActive(): ScheduledTripSettings? {
         val trip = getScheduledTrip()
-        return if (trip?.isActive == true) trip else null
+        return if (trip.isScheduleActive()) trip else null
     }
 
     fun setScheduledTrip(settings: ScheduledTripSettings?) {

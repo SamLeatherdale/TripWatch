@@ -356,6 +356,9 @@ class TripViewModel(
                 if (getMore != null) {
                     journeys = journeys.concat(getTripList())
                 }
+                journeys = journeys.sorted(
+                    scheduledTrip.isScheduleActive() && scheduledTrip?.isDeparture == false
+                )
                 if (localSavedTrip != null && journeys.findTrackedTrip(localSavedTrip) == null) {
                     journeys = listOf(localSavedTrip.journey) + journeys
                 }

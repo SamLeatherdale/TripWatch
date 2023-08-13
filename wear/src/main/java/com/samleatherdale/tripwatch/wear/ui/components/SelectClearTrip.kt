@@ -1,6 +1,8 @@
 package com.samleatherdale.tripwatch.wear.ui.components
 
+import android.content.Intent
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -9,14 +11,16 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.*
-import com.samleatherdale.tripwatch.common.icons.Directions
-import com.samleatherdale.tripwatch.common.icons.DirectionsOff
-import com.samleatherdale.tripwatch.common.icons.Visibility
-import com.samleatherdale.tripwatch.common.icons.VisibilityOff
+import com.samleatherdale.tripwatch.common.icons.*
+import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
 import com.samleatherdale.tripwatch.common.theme.Green500
+import com.samleatherdale.tripwatch.wear.ui.activity.main.getScheduledText
+import com.samleatherdale.tripwatch.wear.ui.activity.settings.SettingsActivity
+import com.samleatherdale.tripwatch.wear.ui.activity.settings.SettingsScreenRoute
 import com.samleatherdale.tripwatch.wear.ui.theme.colors
 import com.samleatherdale.tripwatch.wear.ui.theme.success
 
@@ -144,12 +148,10 @@ fun WatchStartNavigationChip(
 
 @Composable
 fun GetMoreChip(
-    modifier: Modifier = Modifier,
     isPrev: Boolean,
     onClick: () -> Unit
 ) {
     CompactChip(
-        modifier = modifier,
         onClick = onClick,
         colors = ChipDefaults.chipColors(MaterialTheme.colors.surface),
         label = { Text(text = "Load ${if (isPrev) "Previous" else "Next"}") },
@@ -158,6 +160,40 @@ fun GetMoreChip(
                 imageVector = if (isPrev) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
                 contentDescription = "Clear"
             )
+        }
+    )
+}
+
+@Composable
+fun SetScheduleChip(
+    scheduledTrip: ScheduledTripSettings
+) {
+    val context = LocalContext.current
+    Chip(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = {
+            context.startActivity(
+                Intent(context, SettingsActivity::class.java)
+                    .putExtra(
+                        SettingsActivity.EXTRA_START_DESTINATION,
+                        SettingsScreenRoute.ScheduleTrip.route
+                    )
+            )
+        },
+        icon = {
+            Icon(
+                imageVector = Schedule,
+                contentDescription = "Schedule",
+                modifier = Modifier.size(16.dp)
+            )
+        },
+        label = {
+            ChevronLabel {
+                Text(text = scheduledTrip.getDepartLabelLong())
+            }
+        },
+        secondaryLabel = {
+            Text(text = getScheduledText(scheduledTrip))
         }
     )
 }

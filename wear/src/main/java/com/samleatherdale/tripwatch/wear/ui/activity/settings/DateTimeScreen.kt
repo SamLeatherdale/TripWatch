@@ -24,6 +24,7 @@ import com.google.android.horologist.composables.DatePicker
 import com.google.android.horologist.composables.TimePickerWith12HourClock
 import com.samleatherdale.tripwatch.common.icons.Schedule
 import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
+import com.samleatherdale.tripwatch.common.model.isScheduleActive
 import com.samleatherdale.tripwatch.common.theme.Red500
 import com.samleatherdale.tripwatch.common.util.formatUserTime
 import com.samleatherdale.tripwatch.wear.ui.components.ChevronLabel
@@ -49,7 +50,7 @@ fun DateTimeScreen(
     }
 
     val chipModifier = Modifier.fillMaxWidth()
-    val isActive = scheduledTrip?.isActive == true
+    val isActive = scheduledTrip.isScheduleActive()
 
     ScalingLazyColumnWithRotary(
         modifier = Modifier
