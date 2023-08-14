@@ -20,7 +20,8 @@ import com.samleatherdale.tripwatch.wear.ui.theme.success
 fun ConfirmationDialog(
     title: @Composable ColumnScope.() -> Unit,
     message: @Composable ColumnScope.() -> Unit,
-    onClose: (result: Boolean) -> Unit
+    onClose: (result: Boolean) -> Unit,
+    showDismiss: Boolean = true
 ) {
     Alert(
         contentPadding =
@@ -32,12 +33,13 @@ fun ConfirmationDialog(
             Row(
                 horizontalArrangement = Arrangement.spacedBy(24.dp)
             ) {
-
-                Button(
-                    onClick = { onClose(false) },
-                    colors = ButtonDefaults.buttonColors(MaterialTheme.colors.error),
-                ) {
-                    Icon(imageVector = Icons.Filled.Close, contentDescription = "No")
+                if (showDismiss) {
+                    Button(
+                        onClick = { onClose(false) },
+                        colors = ButtonDefaults.buttonColors(MaterialTheme.colors.error),
+                    ) {
+                        Icon(imageVector = Icons.Filled.Close, contentDescription = "No")
+                    }
                 }
                 Button(
                     onClick = { onClose(true) },

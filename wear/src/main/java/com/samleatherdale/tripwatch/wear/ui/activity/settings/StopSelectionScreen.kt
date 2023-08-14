@@ -52,6 +52,7 @@ fun StopSelectionScreen(
     model: SettingsViewModelInterface
 ) {
     TrackedScreen(name = "StopSelectionScreen")
+    val iconModifier = Modifier.size(24.dp)
     val stopFinderState = model.stopFinderState
     val focusManager = LocalFocusManager.current
     val focusRequester = rememberActiveFocusRequester()

@@ -1,10 +1,7 @@
 package com.samleatherdale.tripwatch.wear.ui.activity.settings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
@@ -49,6 +46,7 @@ fun ScheduleTripScreen(
         return scheduledTrip ?: ScheduledTripSettings()
     }
 
+    val iconModifier = Modifier.size(24.dp)
     val chipModifier = Modifier.fillMaxWidth()
     val isActive = scheduledTrip.isScheduleActive()
 

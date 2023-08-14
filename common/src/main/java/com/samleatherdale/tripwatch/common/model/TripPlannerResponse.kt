@@ -121,10 +121,16 @@ data class TripPlannerJourney(
         return legs.joinToString(";") { it.getId() ?: "walk" }
     }
 
+    fun hasRealtimeId() = getLegsWithIds().isNotEmpty()
+
     fun getLegsWithIds() = legs.filter { !it.getId().isNullOrEmpty() }
 
-    fun getFromName() = legs.first().getFromName()
-    fun getToName() = legs.last().getToName()
+    fun getFromName(short: Boolean = false) =
+        legs.first().getFromName().let { if (short) formatStationName(it, true) else it }
+
+    fun getToName(short: Boolean = false) =
+        legs.last().getToName().let { if (short) formatStationName(it, true) else it }
+
     fun getDepartureEst() = legs.first().getDepartureEst()
     fun getDeparturePlanned() = legs.first().getDeparturePlanned()
     fun getArrivalEst() = legs.last().getArrivalEst()

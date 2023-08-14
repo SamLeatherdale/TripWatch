@@ -17,27 +17,13 @@ import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
-import com.samleatherdale.tripwatch.common.icons.Change
-import com.samleatherdale.tripwatch.common.icons.ChevronRight
-import com.samleatherdale.tripwatch.common.icons.LineEnd
-import com.samleatherdale.tripwatch.common.icons.LineStart
-import com.samleatherdale.tripwatch.common.icons.Payments
-import com.samleatherdale.tripwatch.common.icons.Transfer
-import com.samleatherdale.tripwatch.common.icons.TripTime
+import com.samleatherdale.tripwatch.common.icons.*
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.formatUserTime
 import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
 import com.samleatherdale.tripwatch.common.util.getPlatformName
-import com.samleatherdale.tripwatch.wear.ui.components.CenterColumn
-import com.samleatherdale.tripwatch.wear.ui.components.HorizontalDivider
-import com.samleatherdale.tripwatch.wear.ui.components.InfoItem
-import com.samleatherdale.tripwatch.wear.ui.components.InfoItemChip
-import com.samleatherdale.tripwatch.wear.ui.components.OccupancyIndicatorSingle
-import com.samleatherdale.tripwatch.wear.ui.components.RealtimeStatusIndicator
-import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
-import com.samleatherdale.tripwatch.wear.ui.components.TransportIcon
-import com.samleatherdale.tripwatch.wear.ui.components.WatchStartNavigationChip
+import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getChangeoverColor
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
@@ -57,6 +43,8 @@ fun TripDetailsScreen(
     onSelectTrip: (trip: TripPlannerJourney?) -> Unit,
     onStartTrip: (trip: TripPlannerJourney?) -> Unit,
     onViewLeg: (leg: TripPlannerLeg) -> Unit,
+    alarm: AlarmSettings? = null,
+    onScheduleAlarm: () -> Unit,
     state: ScalingLazyListState,
 ) {
     TrackedScreen(name = "TripDetailsScreen")
@@ -121,6 +109,27 @@ fun TripDetailsScreen(
                         onViewLeg = onViewLeg,
                         isFirst = isFirst,
                         isLast = isLast
+                    )
+                }
+            }
+            if (trip.hasRealtimeId() && !trip.getHasArrived()) {
+                item {
+                    Chip(
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = onScheduleAlarm,
+                        icon = {
+                            Icon(
+                                modifier = Modifier.size(24.dp),
+                                imageVector = Alarm,
+                                contentDescription = "Set alarm",
+                            )
+                        },
+                        label = {
+                            ChevronLabel {
+                                Text(text = "Set alarm")
+                            }
+                        },
+                        secondaryLabel = alarm?.let { { Text(text = it.print()) } },
                     )
                 }
             }
@@ -342,12 +351,13 @@ private fun TripDetailsScreenPreview() {
     )
     val trip = getParraTrip()
     TripDetailsScreen(
+        state = rememberScalingLazyListState(),
         model = model,
         trip = trip,
         onSelectTrip = {},
         onStartTrip = {},
         onViewLeg = {},
-        state = rememberScalingLazyListState()
+        onScheduleAlarm = {},
     )
 }
 

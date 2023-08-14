@@ -7,9 +7,12 @@
         android:name="android.hardware.location"
         android:required="false" />
 
-    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
 
@@ -146,6 +149,7 @@
                 android:value="60" />
         </service>
 
+        <receiver android:name=".AlarmBroadcastReceiver" />
         <receiver android:name=".ui.complication.helper.ComplicationTapBroadcastReceiver" />
     </application>
 

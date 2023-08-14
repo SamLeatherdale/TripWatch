@@ -13,9 +13,10 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.time.DateTimeException
 import java.time.LocalDateTime
 
-private enum class PrefKey(val key: String) {
+enum class PrefKey(val key: String) {
     LAST_EDIT_TIMESTAMP("lastEditTimestamp"),
     ORIGIN_ID("originId"),
     ORIGIN_NAME("originName"),
@@ -30,6 +31,8 @@ private enum class PrefKey(val key: String) {
     SCHEDULED_TRIP("scheduledTrip"),
     SELECTED_TRIP("selectedTrip"),
     IS_NAVIGATION("isNavigation"),
+    SCHEDULED_ALARMS("scheduledAlarms"),
+    LAST_ALARM("lastAlarm"),
 }
 
 private const val DEFAULT_ORIGIN_ID = "215020"
@@ -56,23 +59,18 @@ interface PreferencesInterface {
 
 class Preferences : PreferencesInterface {
     private val prefName: String = App.getInstance().packageName
-    private val sharedPref: SharedPreferences =
+    val sharedPref: SharedPreferences =
         App.getInstance().getSharedPreferences(prefName, Context.MODE_PRIVATE)
     private val dataStore = App.getInstance().dataStore
 
     fun getLastEdited() = sharedPref.getString(PrefKey.LAST_EDIT_TIMESTAMP.key, "") ?: ""
 
     fun getStops(): List<GenericStopFinderLocation> {
-        return tryParse<MutableList<GenericStopFinderLocation>>(
-            sharedPref.getString(
-                PrefKey.STOP_LIST.key,
-                ""
-            )
-        ) ?: mutableListOf()
+        return tryGetJson(PrefKey.STOP_LIST, listOf())
     }
 
     fun getOrigin(): GenericStopFinderLocation {
-        val stop = getStop(PrefKey.ORIGIN_STOP.key)
+        val stop = getStop(PrefKey.ORIGIN_STOP)
         if (stop != null) {
             return stop
         }
@@ -85,7 +83,7 @@ class Preferences : PreferencesInterface {
     }
 
     fun getDestination(): GenericStopFinderLocation {
-        val stop = getStop(PrefKey.DESTINATION_STOP.key)
+        val stop = getStop(PrefKey.DESTINATION_STOP)
         if (stop != null) {
             return stop
         }
@@ -97,10 +95,7 @@ class Preferences : PreferencesInterface {
         return DEFAULT_DESTINATION
     }
 
-    private fun getStop(key: String): GenericStopFinderLocation? {
-        val json = sharedPref.getString(key, null)
-        return tryParse(json)
-    }
+    private fun getStop(key: PrefKey): GenericStopFinderLocation? = tryGetJson(key, null)
 
     private fun getOriginId() = sharedPref.getString(PrefKey.ORIGIN_ID.key, null)
 
@@ -156,8 +151,7 @@ class Preferences : PreferencesInterface {
     ) ?: setOf()
 
     fun getScheduledTrip(): ScheduledTripSettings? {
-        val scheduleJson = sharedPref.getString(PrefKey.SCHEDULED_TRIP.key, null)
-        return tryParse(scheduleJson)
+        return tryGetJson(PrefKey.SCHEDULED_TRIP, null)
     }
 
     fun getScheduledTripIfActive(): ScheduledTripSettings? {
@@ -173,8 +167,7 @@ class Preferences : PreferencesInterface {
     fun getIsNavigation() = sharedPref.getBoolean(PrefKey.IS_NAVIGATION.key, DEFAULT_IS_NAVIGATION)
 
     fun getSelectedTrip(): SavedTripPlannerJourney? {
-        val json = sharedPref.getString(PrefKey.SELECTED_TRIP.key, null)
-        return tryParse(json)
+        return tryGetJson(PrefKey.SELECTED_TRIP, null)
     }
 
     fun selectTrip(savedTripPlannerJourney: SavedTripPlannerJourney?) {
@@ -185,6 +178,30 @@ class Preferences : PreferencesInterface {
             setDataStoreSelectedTripAsync(savedTripPlannerJourney?.journey)
         }
         ComplicationTapBroadcastReceiver.updateAll()
+    }
+
+    fun getAlarms(): List<AlarmSettings> {
+        return tryGetJson(PrefKey.SCHEDULED_ALARMS, listOf())
+    }
+
+
+    fun setAlarms(alarms: List<AlarmSettings>) {
+        // Clear out any alarms that have alerted and are stale
+        val json = decoder.encodeToString(alarms.filterNot {
+            (it.hasAlerted || !it.isActive) && it.modified.isBefore(
+                LocalDateTime.now().minusMinutes(5)
+            )
+        })
+        getEditor(invalidate = false).putString(PrefKey.SCHEDULED_ALARMS.key, json).apply()
+    }
+
+    fun getLastAlarm(): AlarmSettings? {
+        return tryGetJson(PrefKey.LAST_ALARM, null)
+    }
+
+    fun setLastAlarm(alarm: AlarmSettings) {
+        val json = decoder.encodeToString(alarm)
+        getEditor(invalidate = false).putString(PrefKey.LAST_ALARM.key, json).apply()
     }
 
     private fun resetSelectedTrips() {
@@ -202,8 +219,7 @@ class Preferences : PreferencesInterface {
         }
 
     fun getRecentStops(): MutableList<GenericStopFinderLocation> {
-        val json = sharedPref.getString(PrefKey.RECENT_STOPS.key, "[]") ?: "[]"
-        return tryParse(json) ?: mutableListOf()
+        return tryGetJson(PrefKey.RECENT_STOPS, mutableListOf())
     }
 
     fun addRecentStop(stop: GenericStopFinderLocation): List<GenericStopFinderLocation> {
@@ -223,8 +239,7 @@ class Preferences : PreferencesInterface {
     }
 
     fun getSavedTrips(): MutableList<SavedTrip> {
-        return tryParse<MutableList<SavedTrip>>(sharedPref.getString(PrefKey.SAVED_TRIPS.key, ""))
-            ?: mutableListOf()
+        return tryGetJson(PrefKey.SAVED_TRIPS, mutableListOf())
     }
 
     fun addTrip(trip: SavedTrip): List<SavedTrip> {
@@ -287,16 +302,28 @@ class Preferences : PreferencesInterface {
         }
         return editor
     }
+
+    private inline fun <reified T> tryGetJson(
+        key: PrefKey,
+        defaultValue: T
+    ): T {
+        val json = sharedPref.getString(key.key, null) ?: return defaultValue
+        return tryParseJson<T>(json, "Error parsing ${key.key}\n") ?: defaultValue
+    }
 }
 
-inline fun <reified T> tryParse(json: String?): T? {
+inline fun <reified T> tryParseJson(json: String?, errMessage: String = ""): T? {
     return try {
         return Json.decodeFromString(json ?: "")
     } catch (e: SerializationException) {
-        Log.e("JSON Decoder", e.toString())
+        Log.e("JSON Decoder", errMessage + e.toString())
+        null
+    } catch (e: DateTimeException) {
+        Log.e("JSON Decoder", errMessage + e.toString())
         null
     }
 }
+
 
 private fun Editor.resetSelectedTrip(): Editor =
     this.putString(PrefKey.SELECTED_TRIP.key, null)

@@ -16,6 +16,7 @@ import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.MessageClient
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.network.TFNSWApiRepository
+import com.samleatherdale.tripwatch.wear.App
 import com.samleatherdale.tripwatch.wear.util.DEFAULT_DESTINATION
 import com.samleatherdale.tripwatch.wear.util.DEFAULT_ORIGIN
 import com.samleatherdale.tripwatch.wear.util.Preferences
@@ -80,9 +81,8 @@ class SettingsViewModel(
     val startRoute: String,
     private val repo: TFNSWApiRepository,
     private val preferences: Preferences,
-    private val locationPermissionRequest: ActivityResultLauncher<Array<String>>,
+    private val multiPermissionRequest: ActivityResultLauncher<Array<String>>,
     private val checkLocationPermission: () -> Int,
-    private val openAppOps: () -> Unit,
     private val sendMessage: (path: String, byteArray: ByteArray, nodeId: String?) -> Unit,
     override val checkGps: () -> Boolean,
     private val locationProvider: FusedLocationProviderClient
@@ -147,7 +147,7 @@ class SettingsViewModel(
         if (permission == PermissionChecker.PERMISSION_GRANTED) {
             getStopsByGps()
         } else {
-            locationPermissionRequest.launch(
+            multiPermissionRequest.launch(
                 arrayOf(
                     Manifest.permission.ACCESS_FINE_LOCATION,
                     Manifest.permission.ACCESS_COARSE_LOCATION
@@ -161,7 +161,7 @@ class SettingsViewModel(
         if (allowed) {
             getStopsByGps()
         } else if (checkLocationPermission() == PermissionChecker.PERMISSION_DENIED_APP_OP) {
-            openAppOps()
+            App.getInstance().openPermissionSettings()
         }
     }
 
@@ -324,11 +324,6 @@ class MockSettingsViewModel(
     override var checkGps: () -> Boolean = { true }
 ) : SettingsViewModelInterface {
     companion object {
-        val NullStop = GenericStopFinderLocation(
-            "",
-            "",
-            listOf()
-        )
         val Central = GenericStopFinderLocation(
             "10000",
             "Central",
@@ -341,7 +336,6 @@ class MockSettingsViewModel(
             listOf(TransportMode.TRAIN.value)
         )
         val SavedTrip = SavedTrip(Parramatta, Central)
-        val NullTrip = SavedTrip(NullStop, NullStop)
     }
 
     override fun addRecentStop(stop: GenericStopFinderLocation) {

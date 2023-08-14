@@ -10,6 +10,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -30,8 +31,6 @@ import androidx.compose.ui.zIndex
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
-import androidx.navigation.navArgument
 import androidx.wear.ambient.AmbientLifecycleObserver
 import androidx.wear.compose.material.*
 import androidx.wear.compose.navigation.composable
@@ -47,8 +46,10 @@ import com.samleatherdale.tripwatch.common.icons.*
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.theme.Green500
 import com.samleatherdale.tripwatch.common.util.formatStationName
+import com.samleatherdale.tripwatch.common.util.getPermissionStatus
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
 import com.samleatherdale.tripwatch.common.util.getRunningRelativeText
+import com.samleatherdale.tripwatch.wear.AlarmBroadcastReceiver
 import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.activity.AmbientCallbackState
@@ -74,21 +75,70 @@ class MainActivity : FragmentActivity() {
     private lateinit var navController: NavHostController
     private lateinit var model: TripViewModel
 
+    companion object {
+        const val TAG = "MainActivity"
+        const val EXTRA_START_DESTINATION = "startDestination"
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         this.installSplashScreen()
         super.onCreate(savedInstanceState)
+
+        // Global app init
+        AlarmBroadcastReceiver.createAlarmChannel(this)
+
+        // Local activity init
+        val singlePermissionRequest =
+            registerForActivityResult(
+                ActivityResultContracts.RequestPermission()
+            ) { isGranted: Boolean ->
+                model.permissionResult(isGranted)
+            }
+
         lifecycle.addObserver(ambientObserver)
         container = DefaultAppContainer(BuildConfig.API_KEY)
+
         val preferences = Preferences()
-        model = TripViewModel(container.apiRepository, preferences, ambientCallbackState)
+        val checkPermission = { permission: String ->
+            getPermissionStatus(
+                this,
+                permission
+            )
+        }
+        model = TripViewModel(
+            repo = container.apiRepository,
+            preferences = preferences,
+            ambientCallbackState = ambientCallbackState,
+            singlePermissionRequest = singlePermissionRequest,
+            checkPermission = checkPermission,
+        )
         model.syncInit()
         setContent {
             navController = rememberSwipeDismissableNavController()
-            WearApp(
-                model = model,
-                navHostController = navController
-            )
+            AppTheme {
+                WearApp(
+                    startRoute = navigateFromIntent(intent),
+                    model = model,
+                    navHostController = navController
+                )
+            }
         }
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        intent?.let { navigateFromIntent(it, true) }
+    }
+
+    private fun navigateFromIntent(intent: Intent, navigate: Boolean = false): String? {
+        val start = intent.getStringExtra(EXTRA_START_DESTINATION)
+        if (start != null) {
+            if (navigate) {
+                navController.navigate(route = start)
+            }
+            return start
+        }
+        return null
     }
 
     override fun onResume() {
@@ -103,10 +153,6 @@ class MainActivity : FragmentActivity() {
         Log.v(TAG, "onPause")
         model.disableTimer()
     }
-
-    companion object {
-        const val TAG = "MainActivity"
-    }
 }
 
 data class LegInfo(
@@ -117,24 +163,23 @@ data class LegInfo(
 
 @OptIn(ExperimentalHorologistApi::class)
 @Composable
-fun WearApp(navHostController: NavHostController, model: TripViewModel) {
+fun WearApp(startRoute: String?, navHostController: NavHostController, model: TripViewModel) {
     LaunchedEffect(Unit) {
+        startRoute?.let { navHostController.navigate(route = it) }
         model.asyncInit()
     }
     @Composable
     fun RefreshSpinner() {
         if (!model.isAmbient()) {
-            AppTheme {
-                RefreshTimer(
-                    lastRefresh = model.lastRefresh,
-                    elapsed = model.getElapsedSinceRefresh(),
-                    durationMillis = REFRESH_INTERVAL_MS,
-                    isLoading = model.isLoading,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .zIndex(1f)
-                )
-            }
+            RefreshTimer(
+                lastRefresh = model.lastRefresh,
+                elapsed = model.getElapsedSinceRefresh(),
+                durationMillis = REFRESH_INTERVAL_MS,
+                isLoading = model.isLoading,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .zIndex(1f)
+            )
         }
     }
 
@@ -187,6 +232,23 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
         }
     }
 
+    fun getFromContextArgs(arguments: Bundle?): MainActivityParams {
+        val tripId = arguments?.getString("tripId")
+        val legIdx = arguments?.getInt("legIdx", -1)
+        val stopId = arguments?.getString("stopId", "")
+        val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
+        val leg = legIdx?.let { trip?.getLegByIndex(it) }
+        val stop = leg?.let { it.stopSequence.firstOrNull { stop -> stop.id == stopId } }
+        return MainActivityParams(
+            tripId = tripId,
+            trip = trip,
+            legIdx = legIdx,
+            leg = leg,
+            stopId = stopId,
+            stop = stop
+        )
+    }
+
     if (model.isAmbient()) {
         Scaffold(
             timeText = { TimeText() }
@@ -220,12 +282,10 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
         scrollable(
             route = "${MainActivityRoute.TripDetails.route}/{tripId}",
             columnStateFactory = columnStartCentered,
-            arguments = listOf(
-                navArgument("tripId") { type = NavType.StringType }
-            ),
+            arguments = listOf(MainActivityParams.tripId),
         ) { context ->
-            val tripId = context.arguments?.getString("tripId")
-            val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
+            val params = getFromContextArgs(context.arguments)
+            val trip = params.trip
             if (trip == null) {
                 goBack()
             } else {
@@ -235,7 +295,13 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
                     trip = trip,
                     onSelectTrip = { onSelectTrip(it) },
                     onStartTrip = { onStartTrip(it) },
-                    onViewLeg = { onViewLeg(trip, it) }
+                    onViewLeg = { onViewLeg(trip, it) },
+                    alarm = model.getPendingAlarm(trip.getId())?.takeIf { it.isActive },
+                    onScheduleAlarm = {
+                        navHostController.navigate(
+                            route = "${MainActivityRoute.ScheduleAlarm.route}/${trip.getId()}"
+                        )
+                    }
                 )
             }
         }
@@ -243,16 +309,13 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
         scrollable(
             route = "${MainActivityRoute.LegDetails.route}/{tripId}/{legIdx}",
             columnStateFactory = columnStartCentered,
-            arguments = listOf(
-                navArgument("tripId") { type = NavType.StringType },
-                navArgument("legIdx") { type = NavType.IntType }
-            ),
+            arguments = listOf(MainActivityParams.tripId, MainActivityParams.legIdx),
         ) { context ->
-            val tripId = context.arguments?.getString("tripId")
-            val legIdx = context.arguments?.getInt("legIdx", -1)
-            val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
-            val leg = legIdx?.let { trip?.getLegByIndex(legIdx) }
+            val params = getFromContextArgs(context.arguments)
+            val trip = params.trip
+            val leg = params.leg
             if (trip == null || leg == null) {
+                Log.v("LegDetailsScreen", "Trip or leg is null")
                 goBack()
             } else {
                 LegDetailsScreen(
@@ -268,16 +331,13 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
         scrollable(
             route = "${MainActivityRoute.StopList.route}/{tripId}/{legIdx}",
             columnStateFactory = columnStartCentered,
-            arguments = listOf(
-                navArgument("tripId") { type = NavType.StringType },
-                navArgument("legIdx") { type = NavType.IntType }
-            ),
+            arguments = listOf(MainActivityParams.tripId, MainActivityParams.legIdx),
         ) { context ->
-            val tripId = context.arguments?.getString("tripId")
-            val legIdx = context.arguments?.getInt("legIdx", -1)
-            val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
-            val leg = legIdx?.let { trip?.getLegByIndex(legIdx) }
+            val params = getFromContextArgs(context.arguments)
+            val trip = params.trip
+            val leg = params.leg
             if (trip == null || leg == null) {
+                Log.v("StopListScreen", "Trip or leg is null")
                 goBack()
             } else {
                 StopListScreen(
@@ -293,18 +353,15 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
             route = "${MainActivityRoute.StopDetails.route}/{tripId}/{legIdx}/{stopId}",
             columnStateFactory = columnStartCentered,
             arguments = listOf(
-                navArgument("tripId") { type = NavType.StringType },
-                navArgument("legIdx") { type = NavType.IntType },
-                navArgument("stopId") { type = NavType.StringType },
+                MainActivityParams.tripId,
+                MainActivityParams.legIdx,
+                MainActivityParams.stopId
             ),
         ) { context ->
-            val tripId = context.arguments?.getString("tripId")
-            val legIdx = context.arguments?.getInt("legIdx", -1)
-            val stopId = context.arguments?.getString("stopId", "")
-            val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
-            val leg = legIdx?.let { trip?.getLegByIndex(it) }
-            val stop = leg?.let { it.stopSequence.firstOrNull { stop -> stop.id == stopId } }
+            val params = getFromContextArgs(context.arguments)
+            val stop = params.stop
             if (stop == null) {
+                Log.v("StopDetailsScreen", "Stop is null")
                 goBack()
             } else {
                 StopDetailsScreen(
@@ -325,16 +382,13 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
         scrollable(
             route = "${MainActivityRoute.AlertList.route}/{tripId}/{legIdx}",
             columnStateFactory = columnStartCentered,
-            arguments = listOf(
-                navArgument("tripId") { type = NavType.StringType },
-                navArgument("legIdx") { type = NavType.IntType }
-            ),
+            arguments = listOf(MainActivityParams.tripId, MainActivityParams.legIdx),
         ) { context ->
-            val tripId = context.arguments?.getString("tripId")
-            val legIdx = context.arguments?.getInt("legIdx", -1)
-            val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
-            val leg = legIdx?.let { trip?.getLegByIndex(it) }
+            val params = getFromContextArgs(context.arguments)
+            val trip = params.trip
+            val leg = params.leg
             if (trip == null || leg == null) {
+                Log.v("AlertListScreen", "Trip or leg is null")
                 goBack()
             } else {
                 AlertListScreen(
@@ -352,23 +406,98 @@ fun WearApp(navHostController: NavHostController, model: TripViewModel) {
                 initialCenterIndex = 0
             ),
             arguments = listOf(
-                navArgument("tripId") { type = NavType.StringType },
-                navArgument("legIdx") { type = NavType.IntType },
-                navArgument("alertId") { type = NavType.StringType }
+                MainActivityParams.tripId,
+                MainActivityParams.legIdx,
+                MainActivityParams.alertId
             ),
         ) { context ->
-            val tripId = context.arguments?.getString("tripId")
-            val legIdx = context.arguments?.getInt("legIdx", -1)
+            val params = getFromContextArgs(context.arguments)
+            val leg = params.leg
             val alertId = context.arguments?.getString("alertId")
-            val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
-            val leg = legIdx?.let { trip?.getLegByIndex(legIdx) }
             val alert = leg?.getAlerts()?.firstOrNull { it.id == alertId }
             if (alert == null) {
+                Log.v("AlertDetailsScreen", "Alert is null")
                 goBack()
             } else {
                 AlertDetailsScreen(
                     state = context.scrollableState,
                     alert = alert
+                )
+            }
+        }
+
+        scrollable(
+            route = "${MainActivityRoute.ScheduleAlarm.route}/{tripId}",
+            columnStateFactory = columnStartCentered,
+            arguments = listOf(
+                MainActivityParams.tripId
+            ),
+        ) { context ->
+            val params = getFromContextArgs(context.arguments)
+            val trip = params.trip
+            if (trip == null) {
+                Log.v("ScheduleAlarmScreen", "Trip is null")
+                goBack()
+            } else {
+                ScheduleAlarmScreen(
+                    state = context.scrollableState,
+                    alarm = model.getPendingAlarm(trip.getId()),
+                    supportsExactAlarm = model.supportsExactAlarm(),
+                    onChange = { model.saveAlarm(it) },
+                    onSetTime = {
+                        model.getNotificationPermission {
+                            navHostController.navigate(
+                                route = "${MainActivityRoute.SetAlarmTime.route}/${trip.getId()}"
+                            )
+                        }
+                    },
+                )
+            }
+        }
+
+        composable(
+            route = "${MainActivityRoute.SetAlarmTime.route}/{tripId}",
+            arguments = listOf(
+                MainActivityParams.tripId
+            ),
+        ) { context ->
+            val params = getFromContextArgs(context.arguments)
+            val trip = params.trip
+            val alarm = trip?.getId()?.let { model.getPendingAlarm(it) }
+            if (trip == null) {
+                Log.v("SetAlarmTimeScreen", "Trip or alarm is null")
+                goBack()
+            } else {
+                SetAlarmTimeScreen(
+                    alarm = alarm ?: AlarmSettings().fromLastAlarm(model.lastAlarm),
+                    trip = trip,
+                    onChange = {
+                        model.saveAlarm(it)
+                        navHostController.popBackStack()
+                    },
+                )
+            }
+        }
+
+        composable(
+            route = "${MainActivityRoute.RingAlarm.route}/{tripId}",
+            arguments = listOf(
+                MainActivityParams.tripId
+            ),
+        ) { context ->
+            val params = getFromContextArgs(context.arguments)
+            val trip = params.trip
+            // Fetch alarm even if it has already fired
+            val alarm = model.alarms.firstOrNull { it.tripId == trip?.getId() }
+            if (alarm == null) {
+                Log.v("RingAlarmScreen", "Alarm is null")
+                goBack()
+            } else {
+                RingAlarmScreen(
+                    alarm = alarm,
+                    onDismiss = {
+                        navHostController.popBackStack()
+                    },
                 )
             }
         }

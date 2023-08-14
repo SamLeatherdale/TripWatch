@@ -34,6 +34,8 @@ import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 
+private val iconModifier = Modifier.size(24.dp)
+
 @Composable
 fun ManageTripsScreen(
     navController: NavHostController,
@@ -42,7 +44,6 @@ fun ManageTripsScreen(
 ) {
     TrackedScreen(name = "ManageTripsScreen")
 
-    val iconModifier = Modifier.size(24.dp)
     val menuItemModifier = Modifier.fillMaxWidth()
     var staticItemCount = 0
     fun addStaticItem(label: String): String {
@@ -313,7 +314,7 @@ private fun SavedTripChip(
         ),
         icon = {
             RadioButton(
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(12.dp),
                 selected = selected
             )
         },

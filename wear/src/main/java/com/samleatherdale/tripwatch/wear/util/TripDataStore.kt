@@ -19,9 +19,9 @@ val PREF_KEY_CACHED_TRIPS = stringPreferencesKey("cached_trips")
 private val encoder = Json
 
 suspend fun DataStore<Preferences>.getSelectedTrip(): TripPlannerJourney? =
-    tryParse<TripPlannerJourney>(this.data.map {
+    tryParseJson<TripPlannerJourney>(this.data.map {
         it[PREF_KEY_SELECTED_TRIP]
-    }.first())
+    }.first(), "DataStore getSelectedTrip")
 
 suspend fun DataStore<Preferences>.setSelectedTrip(trip: TripPlannerJourney?) =
     this.edit {
@@ -29,9 +29,9 @@ suspend fun DataStore<Preferences>.setSelectedTrip(trip: TripPlannerJourney?) =
     }
 
 suspend fun DataStore<Preferences>.getCachedTrips(): TripUiState.Success? =
-    tryParse<TripUiState.Success>(this.data.map {
+    tryParseJson<TripUiState.Success>(this.data.map {
         it[PREF_KEY_CACHED_TRIPS]
-    }.first())
+    }.first(), "DataStore getCachedTrips")
 
 suspend fun DataStore<Preferences>.setCachedTrips(trips: TripUiState.Success?) =
     this.edit {

@@ -1,11 +1,21 @@
 package com.samleatherdale.tripwatch.wear.ui.activity.main
 
+import android.Manifest
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.widget.Toast
+import androidx.activity.result.ActivityResultLauncher
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.content.PermissionChecker
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.samleatherdale.tripwatch.common.icons.Change
@@ -15,6 +25,7 @@ import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.network.TFNSWApiRepository
 import com.samleatherdale.tripwatch.common.util.ZonedDateTimeSerializer
 import com.samleatherdale.tripwatch.common.util.parseApiDateTime
+import com.samleatherdale.tripwatch.wear.AlarmBroadcastReceiver
 import com.samleatherdale.tripwatch.wear.App
 import com.samleatherdale.tripwatch.wear.ui.activity.AmbientCallbackState
 import com.samleatherdale.tripwatch.wear.ui.activity.AmbientState
@@ -30,6 +41,7 @@ import java.io.IOException
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.ZonedDateTime
+
 
 const val REFRESH_INTERVAL_MS = 30000L
 
@@ -73,6 +85,7 @@ interface TripViewModelInterface {
     var scheduledTrip: ScheduledTripSettings?
     var savedTrip: SavedTripPlannerJourney?
     var isNavigation: Boolean
+    var alarms: List<AlarmSettings>
     val testOverrideNavTime: ZonedDateTime?
     fun getMoreTrips(isPrev: Boolean)
     fun getTrips(getMore: Int? = null)
@@ -241,6 +254,8 @@ class TripViewModel(
     private val repo: TFNSWApiRepository,
     private val preferences: Preferences,
     private val ambientCallbackState: AmbientCallbackState,
+    private val singlePermissionRequest: ActivityResultLauncher<String>,
+    private val checkPermission: (String) -> Int,
     override var prefsLastEdited: String = "",
 ) :
     ViewModel(), TripViewModelInterface {
@@ -267,11 +282,15 @@ class TripViewModel(
     override var savedTrip: SavedTripPlannerJourney? by mutableStateOf(preferences.getSelectedTrip())
     override var isNavigation: Boolean by mutableStateOf(preferences.getIsNavigation())
 
+    override var alarms: List<AlarmSettings> by mutableStateOf(preferences.getAlarms())
+    var lastAlarm: AlarmSettings? by mutableStateOf(preferences.getLastAlarm())
+
     override val testOverrideNavTime: ZonedDateTime? = null
     private val handler = Handler(Looper.getMainLooper())
     private val runnable = Runnable {
         getTrips()
     }
+    private var permissionCallback: ((Boolean) -> Unit)? = null
     private var isTimerActive = false
     private var tripsJob: Job? = null
 
@@ -381,6 +400,7 @@ class TripViewModel(
                 App.getInstance().dataStore.setSelectedTrip(localSavedTrip?.let {
                     realtimeJourneys.findTrackedTrip(localSavedTrip)
                 })
+                rescheduleAllAlarms(realtimeJourneys)
                 error = null
             } catch (e: Exception) {
                 // Save progress we've made
@@ -511,6 +531,152 @@ class TripViewModel(
         getTrips()
     }
 
+    fun getPendingAlarm(tripId: String): AlarmSettings? {
+        return alarms.firstOrNull { it.tripId == tripId && !it.hasAlerted }
+    }
+
+    private fun getAlarmManager() =
+        App.getInstance().getSystemService(Context.ALARM_SERVICE) as AlarmManager
+
+    fun supportsExactAlarm(): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.S || getAlarmManager().canScheduleExactAlarms()
+    }
+
+    fun permissionResult(isGranted: Boolean) {
+        permissionCallback?.invoke(isGranted)
+        permissionCallback = null
+    }
+
+    fun getNotificationPermission(callback: () -> Unit) {
+        val context = App.getInstance().applicationContext
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || checkPermission(Manifest.permission.POST_NOTIFICATIONS) == PermissionChecker.PERMISSION_GRANTED) {
+            callback()
+        } else {
+            permissionCallback = {
+                if (it) {
+                    callback()
+                } else {
+                    Toast.makeText(
+                        context,
+                        "Enable notifications to use alarms",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    if (checkPermission(Manifest.permission.POST_NOTIFICATIONS) == PermissionChecker.PERMISSION_DENIED_APP_OP) {
+                        App.getInstance().openPermissionSettings()
+                    }
+                }
+            }
+            singlePermissionRequest.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    private fun rescheduleAllAlarms(trips: List<TripPlannerJourney>) {
+        val tripById = trips.associateBy { it.getId() }
+        alarms = preferences.getAlarms().map {
+            // If the alarm has already gone off, don't reschedule it
+            if (it.hasAlerted || !it.isActive) {
+                return@map it
+            }
+            // If we can't find the trip, leave the alarm as is
+            val trip = tripById[it.tripId] ?: return@map it
+
+            // Cancel the existing alarm
+            cancelAlarm(it)
+
+            // Create a new alarm with the new time
+            val alarm = it.setTrip(trip)
+
+            // Reschedule the alarm at the new time
+            scheduleAlarm(alarm)
+            alarm
+        }
+        preferences.setAlarms(alarms)
+    }
+
+    private fun getAlarmIntent(alarm: AlarmSettings): PendingIntent {
+        val tripId = alarm.tripId
+        val context = App.getInstance().applicationContext
+        val handleAlarmIntent = Intent(context, AlarmBroadcastReceiver::class.java)
+            .setData(Uri.parse(AlarmBroadcastReceiver.createAlarmBroadcastUri(tripId)))
+            .putExtra(AlarmBroadcastReceiver.EXTRA_TRIP_ID, tripId)
+            .putExtra(
+                AlarmBroadcastReceiver.EXTRA_ALARM_MESSAGE,
+                alarm.getNotificationMessage(context)
+            )
+            .putExtra(
+                MainActivity.EXTRA_START_DESTINATION,
+                "${MainActivityRoute.RingAlarm.route}/$tripId"
+            )
+        return PendingIntent.getBroadcast(
+            context,
+            0,
+            handleAlarmIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    /**
+     * Handles scheduling the alarm with the system alarm manager.
+     */
+    private fun scheduleAlarm(
+        alarm: AlarmSettings,
+    ) {
+        val context = App.getInstance().applicationContext
+        val alarmManager = getAlarmManager()
+        val pendingHandleAlarm = getAlarmIntent(alarm)
+        val tripId = alarm.tripId
+
+        val alarmTime = alarm.getAlarmTime()
+        val epochMillis = alarmTime.toInstant().toEpochMilli()
+
+        if (supportsExactAlarm()) {
+            Log.v(TAG, "Setting alarm for $alarmTime ($tripId)")
+            val editAlarmIntent = Intent(context, MainActivity::class.java)
+                .setData(Uri.parse(AlarmBroadcastReceiver.createAlarmEditUri(tripId)))
+                .putExtra(
+                    MainActivity.EXTRA_START_DESTINATION,
+                    "${MainActivityRoute.ScheduleAlarm.route}/$tripId"
+                )
+            val pendingEditAlarm = PendingIntent.getActivity(
+                context, 0, editAlarmIntent,
+                PendingIntent.FLAG_IMMUTABLE
+            )
+            alarmManager.setAlarmClock(
+                AlarmManager.AlarmClockInfo(
+                    epochMillis,
+                    pendingEditAlarm
+                ), pendingHandleAlarm
+            )
+        } else {
+            Log.v(TAG, "Setting idle wakeup for $alarmTime ($tripId)")
+            alarmManager.setAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                epochMillis,
+                pendingHandleAlarm
+            )
+        }
+    }
+
+    private fun cancelAlarm(alarm: AlarmSettings) {
+        getAlarmManager().cancel(getAlarmIntent(alarm))
+    }
+
+    fun saveAlarm(alarm: AlarmSettings) {
+        writeAlarm(alarm)
+        if (!alarm.isActive) {
+            cancelAlarm(alarm)
+        } else {
+            scheduleAlarm(alarm)
+        }
+    }
+
+    private fun writeAlarm(alarm: AlarmSettings) {
+        alarms = alarm.removeFromList(alarms) + listOf(alarm)
+        lastAlarm = alarm
+        preferences.setAlarms(alarms)
+        preferences.setLastAlarm(alarm)
+    }
+
     fun refreshPreferences(): Boolean {
         val savedLastEdited = prefsLastEdited
         prefsLastEdited = preferences.getLastEdited()
@@ -525,6 +691,8 @@ class TripViewModel(
         scheduledTrip = preferences.getScheduledTrip()
         savedTrip = preferences.getSelectedTrip()
         isNavigation = preferences.getIsNavigation()
+        alarms = preferences.getAlarms()
+        lastAlarm = preferences.getLastAlarm()
 
         return invalidated
     }
@@ -604,6 +772,7 @@ class MockTripViewModel(
     override var scheduledTrip: ScheduledTripSettings? = null,
     override var savedTrip: SavedTripPlannerJourney? = null,
     override var isNavigation: Boolean = false,
+    override var alarms: List<AlarmSettings> = listOf(),
     override val testOverrideNavTime: ZonedDateTime? = null,
     override var route: String = MainActivityRoute.Main.route,
     val mockIsAmbient: Boolean = false

@@ -2,10 +2,7 @@ package com.samleatherdale.tripwatch.wear.ui.activity.settings
 
 import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Bundle
-import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -53,6 +50,7 @@ import com.samleatherdale.tripwatch.common.icons.PinLocation
 import com.samleatherdale.tripwatch.common.icons.Schedule
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.util.getPermissionStatus
+import com.samleatherdale.tripwatch.wear.App
 import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.components.*
@@ -110,7 +108,7 @@ class SettingsActivity : ComponentActivity() {
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         messageClient = Wearable.getMessageClient(this)
 
-        val locationPermissionRequest = registerForActivityResult(
+        val multiPermissionRequest = registerForActivityResult(
             ActivityResultContracts.RequestMultiplePermissions()
         ) { permissions ->
             when {
@@ -129,28 +127,20 @@ class SettingsActivity : ComponentActivity() {
             }
         }
 
-        val checkGps = { packageManager.hasSystemFeature(PackageManager.FEATURE_LOCATION_GPS) }
         val checkLocationPermission = {
             getPermissionStatus(
                 this,
                 Manifest.permission.ACCESS_COARSE_LOCATION
             )
         }
-        val openAppOps = {
-            startActivity(Intent().apply {
-                action = Settings.ACTION_APPLICATION_DETAILS_SETTINGS
-                data = Uri.fromParts("package", packageName, null)
-            })
-        }
 
         model = SettingsViewModel(
-            startRoute,
-            container.apiRepository,
+            startRoute = startRoute,
+            repo = container.apiRepository,
             preferences = preferences,
-            locationPermissionRequest = locationPermissionRequest,
-            checkGps = checkGps,
+            multiPermissionRequest = multiPermissionRequest,
+            checkGps = { App.getInstance().supportsGps() },
             checkLocationPermission = checkLocationPermission,
-            openAppOps = openAppOps,
             sendMessage = ::sendMessage,
             locationProvider = fusedLocationClient
         )
@@ -209,7 +199,7 @@ class SettingsActivity : ComponentActivity() {
     }
 }
 
-val iconModifier = Modifier.size(24.dp)
+private val iconModifier = Modifier.size(24.dp)
 
 @OptIn(ExperimentalHorologistApi::class)
 @Composable
