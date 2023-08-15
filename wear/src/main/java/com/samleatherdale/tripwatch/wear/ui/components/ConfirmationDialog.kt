@@ -21,7 +21,8 @@ fun ConfirmationDialog(
     title: @Composable ColumnScope.() -> Unit,
     message: @Composable ColumnScope.() -> Unit,
     onClose: (result: Boolean) -> Unit,
-    showDismiss: Boolean = true
+    showDismiss: Boolean = true,
+    showConfirm: Boolean = true
 ) {
     Alert(
         contentPadding =
@@ -41,11 +42,13 @@ fun ConfirmationDialog(
                         Icon(imageVector = Icons.Filled.Close, contentDescription = "No")
                     }
                 }
-                Button(
-                    onClick = { onClose(true) },
-                    colors = ButtonDefaults.buttonColors(MaterialTheme.colors.success),
-                ) {
-                    Icon(imageVector = Icons.Filled.Check, contentDescription = "Yes")
+                if (showConfirm) {
+                    Button(
+                        onClick = { onClose(true) },
+                        colors = ButtonDefaults.buttonColors(MaterialTheme.colors.success),
+                    ) {
+                        Icon(imageVector = Icons.Filled.Check, contentDescription = "Yes")
+                    }
                 }
             }
         }

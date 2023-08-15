@@ -25,7 +25,8 @@ import com.samleatherdale.tripwatch.wear.ui.util.infiniteVibrate
 @Composable
 fun RingAlarmScreen(
     alarm: AlarmSettings,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    isAmbient: Boolean,
 ) {
     val context = LocalContext.current
     DisposableEffect(alarm.tripId) {
@@ -37,6 +38,7 @@ fun RingAlarmScreen(
     TrackedScreen(name = "RingAlarmScreen")
     ConfirmationDialog(
         showDismiss = false,
+        showConfirm = !isAmbient,
         title = {
             CenterRow(
                 horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)
@@ -66,8 +68,21 @@ fun RingAlarmScreen(
 private fun RingAlarmPreview() {
     AppTheme {
         RingAlarmScreen(
-            alarm = AlarmSettings().forTrip(getParraTrip()),
-            onDismiss = {}
+            alarm = AlarmSettings().setTrip(getParraTrip()),
+            onDismiss = {},
+            isAmbient = false
+        )
+    }
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun RingAlarmPreviewAmbient() {
+    AppTheme {
+        RingAlarmScreen(
+            alarm = AlarmSettings().setTrip(getParraTrip()),
+            onDismiss = {},
+            isAmbient = true
         )
     }
 }

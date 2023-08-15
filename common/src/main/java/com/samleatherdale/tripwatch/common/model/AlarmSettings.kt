@@ -33,12 +33,6 @@ data class AlarmSettings(
         return this.toggleActive(true).setIsDeparture(isDeparture).setMinutes(minutes).setTrip(trip)
     }
 
-    fun forTrip(trip: TripPlannerJourney): AlarmSettings {
-        return copy(
-            tripId = trip.getId(),
-        ).setMinutes(offsetMinutes)
-    }
-
     fun toggleActive(active: Boolean) = copy(isActive = active, modified = LocalDateTime.now())
 
     private fun setIsDeparture(isDeparture: Boolean): AlarmSettings {
@@ -79,20 +73,27 @@ data class AlarmSettings(
         )
     }
 
-    fun print(): String {
-        return "${offsetMinutes}m before ${getDepartLabel()}"
+    fun primaryLabel(): String {
+        return "${if (isDeparture) "Depart" else "Arrival"} alarm"
     }
 
-    fun getDepartLabel() = if (isDeparture) "depart" else "arrival"
-    fun getDepartLabelPlural() = if (isDeparture) "departs" else "arrives"
+    fun secondaryLabel(context: Context): String {
+        return "${offsetMinutes}m / ${getEventTime(context)}"
+    }
+
+    private fun getEventTime(context: Context): String {
+        return formatUserTime(
+            context,
+            eventTime,
+            true
+        )
+    }
+
+    private fun getDepartLabelPlural() = if (isDeparture) "departs" else "arrives"
     fun getNotificationMessage(context: Context) =
-        "Your trip from $fromName to $toName ${getDepartLabelPlural()} in $offsetMinutes minutes, at ${
-            formatUserTime(
-                context,
-                getAlarmTime(),
-                true
-            )
-        }."
+        "Your trip from $fromName to $toName ${getDepartLabelPlural()} in $offsetMinutes minute${
+            if (offsetMinutes != 1) "s" else ""
+        } (${getEventTime(context)})"
 
     fun removeFromList(list: List<AlarmSettings>): List<AlarmSettings> =
         list.filter { it.tripId != tripId }

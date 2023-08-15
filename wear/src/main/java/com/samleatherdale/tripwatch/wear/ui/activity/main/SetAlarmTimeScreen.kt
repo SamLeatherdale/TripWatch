@@ -17,7 +17,7 @@ import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 
-val allOptions = ((1..15).toList() + (20..60 step 5).toList())
+val allOptions = ((0..15).toList() + (20..60 step 5).toList())
 
 @Composable
 fun SetAlarmTimeScreen(
@@ -51,7 +51,10 @@ fun SetAlarmTimeScreen(
         minutes
     }
 
-    val minsIndex = validMins[selectedType].indexOf(alarm.offsetMinutes).takeIf { it >= 0 } ?: 0
+    val availableMins = validMins[selectedType]
+    val minsIndex = availableMins.indexOf(alarm.offsetMinutes).takeIf { it >= 0 }
+    // Default to the last item in the list
+        ?: (availableMins.size - 1)
 
     MultiColumnPicker(
         title = "Mins before",
@@ -61,7 +64,7 @@ fun SetAlarmTimeScreen(
                 modifier = Modifier.width(100.dp),
                 selectedItem = selectedType,
                 count = { offsetTypes.size }) {
-                offsetTypes[it]
+                offsetTypes.getOrElse(it) { offsetTypes.last() }
             },
             PickerColumn(
                 description = "Minutes",

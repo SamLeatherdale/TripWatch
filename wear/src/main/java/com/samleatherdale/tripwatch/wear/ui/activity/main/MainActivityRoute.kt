@@ -7,6 +7,16 @@ import com.samleatherdale.tripwatch.common.model.TripPlannerLeg
 import com.samleatherdale.tripwatch.common.model.TripPlannerStop
 
 sealed class MainActivityRoute(val route: String) {
+    companion object {
+        fun showInAmbient(route: String?): Boolean {
+            if (route == null) return false
+            // Loop through all the routes and find the matching one
+            return listOf(
+                RingAlarm
+            ).any { route.startsWith(it.route) }
+        }
+    }
+
     object Main : MainActivityRoute("main")
     object TripList : MainActivityRoute("tripList")
     object TripDetails : MainActivityRoute("tripDetails")

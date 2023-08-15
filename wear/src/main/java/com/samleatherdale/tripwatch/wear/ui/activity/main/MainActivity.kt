@@ -135,6 +135,8 @@ class MainActivity : FragmentActivity() {
         if (start != null) {
             if (navigate) {
                 navController.navigate(route = start)
+                // Manually force an ambient update
+                ambientCallbackState.onUpdateAmbient()
             }
             return start
         }
@@ -170,17 +172,16 @@ fun WearApp(startRoute: String?, navHostController: NavHostController, model: Tr
     }
     @Composable
     fun RefreshSpinner() {
-        if (!model.isAmbient()) {
-            RefreshTimer(
-                lastRefresh = model.lastRefresh,
-                elapsed = model.getElapsedSinceRefresh(),
-                durationMillis = REFRESH_INTERVAL_MS,
-                isLoading = model.isLoading,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .zIndex(1f)
-            )
-        }
+        if (model.isAmbient()) return
+        RefreshTimer(
+            lastRefresh = model.lastRefresh,
+            elapsed = model.getElapsedSinceRefresh(),
+            durationMillis = REFRESH_INTERVAL_MS,
+            isLoading = model.isLoading,
+            modifier = Modifier
+                .fillMaxSize()
+                .zIndex(1f)
+        )
     }
 
     fun onSelectTrip(trip: TripPlannerJourney?) {
@@ -249,7 +250,9 @@ fun WearApp(startRoute: String?, navHostController: NavHostController, model: Tr
         )
     }
 
-    if (model.isAmbient()) {
+    if (model.isAmbient() &&
+        !MainActivityRoute.showInAmbient(navHostController.currentDestination?.route)
+    ) {
         Scaffold(
             timeText = { TimeText() }
         ) {
@@ -498,6 +501,7 @@ fun WearApp(startRoute: String?, navHostController: NavHostController, model: Tr
                     onDismiss = {
                         navHostController.popBackStack()
                     },
+                    isAmbient = model.isAmbient()
                 )
             }
         }

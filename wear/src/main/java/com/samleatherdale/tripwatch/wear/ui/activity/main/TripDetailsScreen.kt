@@ -126,10 +126,14 @@ fun TripDetailsScreen(
                         },
                         label = {
                             ChevronLabel {
-                                Text(text = "Set alarm")
+                                Text(text = alarm?.primaryLabel() ?: "Set alarm")
                             }
                         },
-                        secondaryLabel = alarm?.let { { Text(text = it.print()) } },
+                        secondaryLabel = alarm?.let {
+                            {
+                                Text(text = it.secondaryLabel(LocalContext.current))
+                            }
+                        },
                     )
                 }
             }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
@@ -79,13 +80,13 @@ fun ScheduleAlarmScreen(
                 enabled = isActive,
                 label = {
                     ChevronLabel {
-                        Text(text = "Set alarm")
+                        Text(text = alarm?.primaryLabel() ?: "Set alarm")
                     }
                 },
                 secondaryLabel = alarm?.let {
                     {
                         Text(
-                            text = it.print()
+                            text = it.secondaryLabel(LocalContext.current)
                         )
                     }
                 },
