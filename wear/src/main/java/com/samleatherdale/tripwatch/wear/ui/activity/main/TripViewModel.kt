@@ -15,6 +15,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.core.content.PermissionChecker
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -804,3 +805,9 @@ class MockTripViewModel(
             doBurnInProtection = true
         ) else AmbientState.Interactive
 }
+
+data class LegInfo(
+    var name: String,
+    var transport: TripPlannerTransportation?,
+    var icon: ImageVector
+)
