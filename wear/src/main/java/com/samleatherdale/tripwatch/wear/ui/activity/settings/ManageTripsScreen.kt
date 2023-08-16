@@ -68,7 +68,7 @@ fun ManageTripsScreen(
         SelectStopChipItem(
             StopSelectType.ORIGIN,
             model.originStop,
-            createSettingsMenuItem(
+            SettingsMenuItem.create(
                 navController = navController,
                 name = StopSelectType.ORIGIN.getLabel(0),
                 route = "${SettingsScreenRoute.SelectStop.route}/${StopSelectType.ORIGIN.name}/0",
@@ -79,7 +79,7 @@ fun ManageTripsScreen(
         SelectStopChipItem(
             StopSelectType.EDIT_STOP,
             it,
-            createSettingsMenuItem(
+            SettingsMenuItem.create(
                 navController = navController,
                 name = StopSelectType.EDIT_STOP.getLabel(index),
                 route =
@@ -92,7 +92,7 @@ fun ManageTripsScreen(
         SelectStopChipItem(
             StopSelectType.DESTINATION,
             model.destinationStop,
-            createSettingsMenuItem(
+            SettingsMenuItem.create(
                 navController = navController,
                 name = StopSelectType.DESTINATION.getLabel(0),
                 route = "${SettingsScreenRoute.SelectStop.route}/${StopSelectType.DESTINATION.name}/0",
