@@ -21,7 +21,7 @@ data class AlarmSettings(
     val toName: String = "",
     /** Time of the event, either departure or arrival */
     @Serializable(with = ZonedDateTimeSerializer::class)
-    val eventTime: ZonedDateTime = ZonedDateTime.now().plusMinutes(offsetMinutes.toLong()),
+    val eventTime: ZonedDateTime = ZonedDateTime.now(),
 
     /** Internal fields */
     @Serializable(with = LocalDateTimeSerializer::class)
@@ -78,7 +78,7 @@ data class AlarmSettings(
     }
 
     fun secondaryLabel(context: Context): String {
-        return "${offsetMinutes}m / ${getEventTime(context)}"
+        return "${offsetMinutes}m / ${formatUserTime(context, getAlarmTime(), true)}"
     }
 
     private fun getEventTime(context: Context): String {
