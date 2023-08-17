@@ -114,27 +114,7 @@ fun TripDetailsScreen(
             }
             if (trip.hasRealtimeId() && !trip.getHasArrived()) {
                 item {
-                    Chip(
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = onScheduleAlarm,
-                        icon = {
-                            Icon(
-                                modifier = Modifier.size(24.dp),
-                                imageVector = Alarm,
-                                contentDescription = "Set alarm",
-                            )
-                        },
-                        label = {
-                            ChevronLabel {
-                                Text(text = alarm?.primaryLabel() ?: "Set alarm")
-                            }
-                        },
-                        secondaryLabel = alarm?.let {
-                            {
-                                Text(text = it.secondaryLabel(LocalContext.current))
-                            }
-                        },
-                    )
+                    SetAlarmChip(alarm = alarm, onClick = onScheduleAlarm)
                 }
             }
             item {

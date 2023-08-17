@@ -626,6 +626,7 @@ class TripViewModel(
         val alarmManager = getAlarmManager()
         val pendingHandleAlarm = getAlarmIntent(alarm)
         val tripId = alarm.tripId
+        val legIdx = alarm.legIdx
 
         val alarmTime = alarm.getAlarmTime()
         val epochMillis = alarmTime.toInstant().toEpochMilli()
@@ -636,7 +637,7 @@ class TripViewModel(
                 .setData(Uri.parse(AlarmBroadcastReceiver.createAlarmEditUri(tripId)))
                 .putExtra(
                     MainActivity.EXTRA_START_DESTINATION,
-                    "${MainActivityRoute.ScheduleAlarm.route}/$tripId"
+                    MainActivityRoute.ScheduleAlarm.getUrl(tripId, legIdx)
                 )
             val pendingEditAlarm = PendingIntent.getActivity(
                 context, 0, editAlarmIntent,

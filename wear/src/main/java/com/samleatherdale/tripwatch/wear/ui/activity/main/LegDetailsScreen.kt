@@ -14,6 +14,7 @@ import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
 import com.samleatherdale.tripwatch.common.icons.*
+import com.samleatherdale.tripwatch.common.model.AlarmSettings
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.TripPlannerLeg
 import com.samleatherdale.tripwatch.common.model.getT1Leg
@@ -24,12 +25,14 @@ import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 
 @Composable
 fun LegDetailsScreen(
+    state: ScalingLazyListState,
     model: TripViewModelInterface,
     modifier: Modifier = Modifier,
     leg: TripPlannerLeg,
+    alarm: AlarmSettings?,
     onViewStops: () -> Unit,
     onViewAlerts: () -> Unit,
-    state: ScalingLazyListState,
+    onScheduleAlarm: () -> Unit,
 ) {
     TrackedScreen(name = "LegDetailsScreen")
     val alerts = leg.getAlerts()
@@ -93,6 +96,11 @@ fun LegDetailsScreen(
                             }
                         }
                     )
+                }
+            }
+            if (!leg.transportation.isWalk()) {
+                item {
+                    SetAlarmChip(alarm = alarm, onClick = onScheduleAlarm)
                 }
             }
             item {
@@ -166,6 +174,8 @@ private fun LegDetailsPreview() {
         onViewAlerts = { },
         state = rememberScalingLazyListState(),
         model = MockTripViewModel(),
+        alarm = AlarmSettings(),
+        onScheduleAlarm = {}
     )
 }
 
@@ -186,5 +196,7 @@ private fun LegDetailsLongNamePreview() {
         onViewAlerts = { },
         state = rememberScalingLazyListState(),
         model = MockTripViewModel(),
+        alarm = null,
+        onScheduleAlarm = {}
     )
 }

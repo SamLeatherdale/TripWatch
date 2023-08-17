@@ -19,7 +19,12 @@ sealed class MainActivityRoute(val route: String) {
     object StopDetails : MainActivityRoute("stopDetails")
     object AlertList : MainActivityRoute("alertList")
     object AlertDetails : MainActivityRoute("alertDetails")
-    object ScheduleAlarm : MainActivityRoute("scheduleAlarm")
+    object ScheduleAlarm : MainActivityRoute("scheduleAlarm") {
+        fun getUrl(tripId: String, legIdx: Int?): String {
+            return "$route/$tripId${if (legIdx != null) "?legIdx=$legIdx" else ""}"
+        }
+    }
+
     object SetAlarmTime : MainActivityRoute("setAlarmTime")
     object RingAlarm : MainActivityRoute("ringAlarm")
 }

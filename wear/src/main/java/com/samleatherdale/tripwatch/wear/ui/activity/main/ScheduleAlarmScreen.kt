@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
@@ -16,10 +15,9 @@ import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
-import com.samleatherdale.tripwatch.common.icons.Alarm
 import com.samleatherdale.tripwatch.common.model.AlarmSettings
-import com.samleatherdale.tripwatch.wear.ui.components.ChevronLabel
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
+import com.samleatherdale.tripwatch.wear.ui.components.SetAlarmChip
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 
@@ -74,30 +72,7 @@ fun ScheduleAlarmScreen(
             )
         }
         item(key = "settings_schedule_time") {
-            Chip(
-                modifier = chipModifier,
-                onClick = onSetTime,
-                enabled = isActive,
-                label = {
-                    ChevronLabel {
-                        Text(text = alarm?.primaryLabel() ?: "Set alarm")
-                    }
-                },
-                secondaryLabel = alarm?.let {
-                    {
-                        Text(
-                            text = it.secondaryLabel(LocalContext.current)
-                        )
-                    }
-                },
-                icon = {
-                    Icon(
-                        imageVector = Alarm,
-                        contentDescription = "Set alarm",
-                        modifier = iconModifier
-                    )
-                }
-            )
+            SetAlarmChip(alarm = alarm, onClick = onSetTime, enabled = isActive)
         }
         if (!supportsExactAlarm) {
             item(key = "settings_schedule_exact") {

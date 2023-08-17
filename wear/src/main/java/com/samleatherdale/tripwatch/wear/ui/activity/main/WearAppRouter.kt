@@ -159,7 +159,7 @@ fun WearAppRouter(startRoute: String?, navHostController: NavHostController, mod
                     alarm = model.getPendingAlarm(trip.getId())?.takeIf { it.isActive },
                     onScheduleAlarm = {
                         navHostController.navigate(
-                            route = "${MainActivityRoute.ScheduleAlarm.route}/${trip.getId()}"
+                            route = MainActivityRoute.ScheduleAlarm.getUrl(trip.getId(), null)
                         )
                     }
                 )
@@ -184,6 +184,12 @@ fun WearAppRouter(startRoute: String?, navHostController: NavHostController, mod
                     leg = leg,
                     onViewStops = { onViewStops(trip, leg) },
                     onViewAlerts = { onViewAlerts(trip, leg) },
+                    alarm = model.getPendingAlarm(trip.getId())?.takeIf { it.isActive },
+                    onScheduleAlarm = {
+                        navHostController.navigate(
+                            route = "${MainActivityRoute.ScheduleAlarm.route}/${trip.getId()}?legIdx=${leg.legIndex}"
+                        )
+                    }
                 )
             }
         }
@@ -290,7 +296,7 @@ fun WearAppRouter(startRoute: String?, navHostController: NavHostController, mod
             route = "${MainActivityRoute.ScheduleAlarm.route}/{tripId}",
             columnStateFactory = columnStartCentered,
             arguments = listOf(
-                MainActivityParams.tripId
+                MainActivityParams.tripId, MainActivityParams.legIdx
             ),
         ) { context ->
             val params = getFromContextArgs(context.arguments)

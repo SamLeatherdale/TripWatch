@@ -17,6 +17,7 @@ data class AlarmSettings(
 
     /** Trip fields */
     val tripId: String = "",
+    val legIdx: Int? = null,
     val fromName: String = "",
     val toName: String = "",
     /** Time of the event, either departure or arrival */
