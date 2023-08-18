@@ -16,12 +16,13 @@ data class MainActivityParams(
 ) {
     companion object {
         val tripId = navArgument("tripId") { type = NavType.StringType }
-        val legIdx = navArgument("legIdx") { type = NavType.IntType }
+        val legIdx = navArgument("legIdx") { type = NavType.StringType }
         val legIdxOptional = navArgument("legIdx") {
-            type = NavType.IntType
+            type = NavType.StringType
             nullable = true
         }
         val stopId = navArgument("stopId") { type = NavType.StringType }
         val alertId = navArgument("alertId") { type = NavType.StringType }
+        val alarmId = navArgument("alarmId") { type = NavType.StringType }
     }
 }

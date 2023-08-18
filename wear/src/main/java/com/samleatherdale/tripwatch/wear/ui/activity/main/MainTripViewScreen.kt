@@ -190,7 +190,11 @@ fun MainTripViewScreen(model: TripViewModelInterface, navHostController: NavHost
                         ),
                         onClick = {
                             if (journey != null) {
-                                navHostController.navigate(route = "${MainActivityRoute.TripDetails.route}/${journey.getId()}")
+                                navHostController.navigate(
+                                    route = MainActivityRoute.TripDetails.buildRoute(
+                                        journey.getId()
+                                    )
+                                )
                             }
                         },
                     ) {

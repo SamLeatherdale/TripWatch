@@ -16,6 +16,7 @@ import androidx.wear.compose.material.Text
 import com.samleatherdale.tripwatch.common.icons.Alarm
 import com.samleatherdale.tripwatch.common.model.AlarmSettings
 import com.samleatherdale.tripwatch.common.model.getParraTrip
+import com.samleatherdale.tripwatch.common.model.getT1Leg
 import com.samleatherdale.tripwatch.wear.ui.components.CenterRow
 import com.samleatherdale.tripwatch.wear.ui.components.ConfirmationDialog
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
@@ -68,7 +69,7 @@ fun RingAlarmScreen(
 private fun RingAlarmPreview() {
     AppTheme {
         RingAlarmScreen(
-            alarm = AlarmSettings().setTrip(getParraTrip()),
+            alarm = AlarmSettings().setTrip(getParraTrip(), getT1Leg()),
             onDismiss = {},
             isAmbient = false
         )
@@ -80,7 +81,7 @@ private fun RingAlarmPreview() {
 private fun RingAlarmPreviewAmbient() {
     AppTheme {
         RingAlarmScreen(
-            alarm = AlarmSettings().setTrip(getParraTrip()),
+            alarm = AlarmSettings().setTrip(getParraTrip(), getT1Leg()),
             onDismiss = {},
             isAmbient = true
         )

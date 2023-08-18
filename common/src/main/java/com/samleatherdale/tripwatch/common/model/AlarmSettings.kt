@@ -3,6 +3,7 @@ package com.samleatherdale.tripwatch.common.model
 import android.content.Context
 import com.samleatherdale.tripwatch.common.util.LocalDateTimeSerializer
 import com.samleatherdale.tripwatch.common.util.ZonedDateTimeSerializer
+import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.formatUserTime
 import kotlinx.serialization.Serializable
 import java.time.LocalDateTime
@@ -16,6 +17,7 @@ data class AlarmSettings(
     val offsetMinutes: Int = 10,
 
     /** Trip fields */
+    val alarmId: String = "",
     val tripId: String = "",
     val legIdx: Int? = null,
     val fromName: String = "",
@@ -30,8 +32,16 @@ data class AlarmSettings(
     /** Whether the alarm has been triggered, set by AlarmBroadcastReceiver */
     val hasAlerted: Boolean = false,
 ) {
-    fun create(minutes: Int, isDeparture: Boolean, trip: TripPlannerJourney): AlarmSettings {
-        return this.toggleActive(true).setIsDeparture(isDeparture).setMinutes(minutes).setTrip(trip)
+    fun create(
+        minutes: Int,
+        isDeparture: Boolean,
+        trip: TripPlannerJourney,
+        leg: TripPlannerLeg?
+    ): AlarmSettings {
+        return this.toggleActive(true)
+            .setIsDeparture(isDeparture)
+            .setMinutes(minutes)
+            .setTrip(trip, leg)
     }
 
     fun toggleActive(active: Boolean) = copy(isActive = active, modified = LocalDateTime.now())
@@ -47,12 +57,16 @@ data class AlarmSettings(
         )
     }
 
-    fun setTrip(trip: TripPlannerJourney): AlarmSettings {
-        val compareToTime = if (isDeparture) trip.getDepartureEst() else trip.getArrivalEst()
+    fun setTrip(trip: TripPlannerJourney, leg: TripPlannerLeg?): AlarmSettings {
+        val segment = leg ?: trip
+        val compareToTime = if (isDeparture) segment.getDepartureEst() else segment.getArrivalEst()
         return copy(
+            alarmId = listOf(trip.getId(), leg?.legIndex).filterNot { it == null }
+                .joinToString("|"),
             tripId = trip.getId(),
-            fromName = trip.getFromName(true),
-            toName = trip.getToName(true),
+            legIdx = leg?.legIndex,
+            fromName = formatStationName(segment.getFromName(), true),
+            toName = formatStationName(segment.getToName(), true),
             eventTime = compareToTime,
             modified = LocalDateTime.now()
         )
@@ -92,9 +106,10 @@ data class AlarmSettings(
 
     private fun getDepartLabelPlural() = if (isDeparture) "departs" else "arrives"
     fun getNotificationMessage(context: Context) =
-        "Your trip from $fromName to $toName ${getDepartLabelPlural()} in $offsetMinutes minute${
-            if (offsetMinutes != 1) "s" else ""
-        } (${getEventTime(context)})"
+        "Your ${if (legIdx != null) "segment" else "trip"} " +
+                "from $fromName to $toName ${getDepartLabelPlural()} " +
+                "in $offsetMinutes minute${if (offsetMinutes != 1) "s" else ""} " +
+                "(${getEventTime(context)})"
 
     fun removeFromList(list: List<AlarmSettings>): List<AlarmSettings> =
         list.filter { it.tripId != tripId }

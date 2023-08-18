@@ -24,6 +24,14 @@ data class TripPlannerSystemMessage(
     val text: String,
 )
 
+interface TripPlannerSegment {
+    fun getFromName(): String
+    fun getToName(): String
+    fun getDepartureEst(): ZonedDateTime
+    fun getDeparturePlanned(): ZonedDateTime
+    fun getArrivalEst(): ZonedDateTime
+}
+
 @Serializable
 data class TripPlannerJourney(
     val interchanges: Int,
@@ -33,7 +41,7 @@ data class TripPlannerJourney(
     val fromApi: Boolean = true,
     var hasRealtime: Boolean? = null,
     var isCancelled: TripStatus = TripStatus.None,
-) {
+) : TripPlannerSegment {
     override fun toString(): String {
         val formatter = DateTimeFormatter.ofPattern(TimeFormat12Hours)
         return "${getId()} ${getFromName()} -> ${getToName()} @ ${formatter.format(getDepartureEst())} -> ${
@@ -43,8 +51,9 @@ data class TripPlannerJourney(
         } (${getHoursMinutesDiff(getDepartureEst(), getArrivalEst())})"
     }
 
-    fun init() {
+    fun init(): TripPlannerJourney {
         legs.forEachIndexed { index, leg -> leg.init(this, index) }
+        return this
     }
 
     fun getLeg(id: String): TripPlannerLeg? {
@@ -125,15 +134,13 @@ data class TripPlannerJourney(
 
     fun getLegsWithIds() = legs.filter { !it.getId().isNullOrEmpty() }
 
-    fun getFromName(short: Boolean = false) =
-        legs.first().getFromName().let { if (short) formatStationName(it, true) else it }
+    override fun getFromName() = legs.first().getFromName()
 
-    fun getToName(short: Boolean = false) =
-        legs.last().getToName().let { if (short) formatStationName(it, true) else it }
+    override fun getToName() = legs.last().getToName()
 
-    fun getDepartureEst() = legs.first().getDepartureEst()
-    fun getDeparturePlanned() = legs.first().getDeparturePlanned()
-    fun getArrivalEst() = legs.last().getArrivalEst()
+    override fun getDepartureEst() = legs.first().getDepartureEst()
+    override fun getDeparturePlanned() = legs.first().getDeparturePlanned()
+    override fun getArrivalEst() = legs.last().getArrivalEst()
     fun getHasArrived() = ZonedDateTime.now().isAfter(getArrivalEst())
 
     fun applyHasRealtime(): TripPlannerJourney {
@@ -229,7 +236,7 @@ data class TripPlannerLeg(
     var isCancelled: TripStatus = TripStatus.None,
     val carriages: List<OccupancyStatus> = listOf(),
     val occupancy: StopTimeUpdate.OccupancyStatus? = null,
-) {
+) : TripPlannerSegment {
     fun init(journey: TripPlannerJourney, idx: Int) {
         legIndex = idx
         isFirst = idx == 0
@@ -237,11 +244,11 @@ data class TripPlannerLeg(
     }
 
     fun getId() = transportation.properties?.RealtimeTripId
-    fun getFromName() = origin.resolveName()
-    fun getToName() = destination.resolveName()
-    fun getDepartureEst() = parseApiDateTime(origin.departureTimeEstimated)
-    fun getDeparturePlanned() = parseApiDateTime(origin.departureTimePlanned)
-    fun getArrivalEst() = parseApiDateTime(destination.arrivalTimeEstimated)
+    override fun getFromName() = origin.resolveName()
+    override fun getToName() = destination.resolveName()
+    override fun getDepartureEst() = parseApiDateTime(origin.departureTimeEstimated)
+    override fun getDeparturePlanned() = parseApiDateTime(origin.departureTimePlanned)
+    override fun getArrivalEst() = parseApiDateTime(destination.arrivalTimeEstimated)
     fun getStops() = stopSequence.filter { it.isIncludedStop() }
     fun getAlerts() = infos.filter { it.isNotEmpty() }
         .sortedByDescending { it.getPriorityClass()?.ordinal ?: Int.MAX_VALUE }

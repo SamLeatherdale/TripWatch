@@ -22,7 +22,7 @@ class AlarmBroadcastReceiver : BroadcastReceiver() {
         const val ALARM_CHANNEL_ID = "alarm"
         private const val ALARM_CHANNEL_NAME = "Alarms"
         private const val ALARM_CHANNEL_DESCRIPTION = "Alarms for before a trip departs or arrives."
-        const val EXTRA_TRIP_ID = "tripId"
+        const val EXTRA_ALARM_ID = "alarmId"
         const val EXTRA_ALARM_MESSAGE = "alarmMessage"
         private const val BASE_URI = "https://samleatherdale.com/tripwatch"
         fun createAlarmChannel(context: Context) {
@@ -66,8 +66,8 @@ class AlarmBroadcastReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Log.v(TAG, "Received alarm broadcast")
 
-        val tripId = intent.getStringExtra(EXTRA_TRIP_ID)
-        if (tripId.isNullOrEmpty()) {
+        val alarmId = intent.getStringExtra(EXTRA_ALARM_ID)
+        if (alarmId.isNullOrEmpty()) {
             Log.e(TAG, "Alarm ID was null or empty")
             return
         }
@@ -75,7 +75,7 @@ class AlarmBroadcastReceiver : BroadcastReceiver() {
         // First, clear out the alarm
         val preferences = Preferences()
         val alarms = preferences.getAlarms()
-        val alarm = alarms.firstOrNull { it.tripId == tripId }
+        val alarm = alarms.firstOrNull { it.alarmId == alarmId }
         if (alarm == null) {
             Log.e(TAG, "Alarm was not found, was it already cleared?")
             return
@@ -94,7 +94,7 @@ class AlarmBroadcastReceiver : BroadcastReceiver() {
                 PendingIntent.getActivity(
                     context,
                     0,
-                    createLaunchIntent(context, intent, createAlarmNotificationUri(tripId), false),
+                    createLaunchIntent(context, intent, createAlarmNotificationUri(alarmId), false),
                     PendingIntent.FLAG_IMMUTABLE
                 )
             )
@@ -116,7 +116,7 @@ class AlarmBroadcastReceiver : BroadcastReceiver() {
             createLaunchIntent(
                 context,
                 intent,
-                createAlarmLaunchUri(tripId),
+                createAlarmLaunchUri(alarmId),
                 true
             )
         )

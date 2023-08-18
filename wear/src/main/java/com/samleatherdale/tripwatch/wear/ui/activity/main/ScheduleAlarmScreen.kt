@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,12 +20,11 @@ import com.samleatherdale.tripwatch.wear.ui.components.SetAlarmChip
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 
-private val iconModifier = Modifier.size(24.dp)
-
 @Composable
 fun ScheduleAlarmScreen(
     state: ScalingLazyListState,
     alarm: AlarmSettings?,
+    isLeg: Boolean,
     onChange: (settings: AlarmSettings) -> Unit,
     onSetTime: () -> Unit,
     supportsExactAlarm: Boolean = false,
@@ -47,7 +45,7 @@ fun ScheduleAlarmScreen(
         state = state
     ) {
         item(key = "settings_schedule_label") {
-            Text(text = "Set trip alarm")
+            Text(text = "Set ${if (isLeg) "segment" else "trip"} alarm")
         }
         item(key = "settings_schedule_enabled") {
             ToggleChip(
@@ -93,8 +91,9 @@ private fun ScheduleTripScreenActivePreview() {
         ScheduleAlarmScreen(
             state = rememberScalingLazyListState(),
             alarm = AlarmSettings(),
+            isLeg = false,
             onChange = {},
-            onSetTime = {}
+            onSetTime = {},
         )
     }
 }
@@ -106,6 +105,7 @@ private fun ScheduleTripScreenInactivePreview() {
         ScheduleAlarmScreen(
             state = rememberScalingLazyListState(),
             alarm = null,
+            isLeg = true,
             onChange = {},
             onSetTime = {}
         )

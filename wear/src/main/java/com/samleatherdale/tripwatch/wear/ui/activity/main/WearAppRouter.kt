@@ -57,30 +57,6 @@ fun WearAppRouter(startRoute: String?, navHostController: NavHostController, mod
         )
     }
 
-    fun onViewTrip(trip: TripPlannerJourney) {
-        navHostController.navigate(route = "${MainActivityRoute.TripDetails.route}/${trip.getId()}")
-    }
-
-    fun onViewLeg(trip: TripPlannerJourney, leg: TripPlannerLeg) {
-        navHostController.navigate(route = "${MainActivityRoute.LegDetails.route}/${trip.getId()}/${leg.legIndex}")
-    }
-
-    fun onViewStops(trip: TripPlannerJourney, leg: TripPlannerLeg) {
-        navHostController.navigate(route = "${MainActivityRoute.StopList.route}/${trip.getId()}/${leg.legIndex}")
-    }
-
-    fun onViewStop(trip: TripPlannerJourney, leg: TripPlannerLeg, stop: TripPlannerStop) {
-        navHostController.navigate(route = "${MainActivityRoute.StopDetails.route}/${trip.getId()}/${leg.legIndex}/${stop.id}")
-    }
-
-    fun onViewAlerts(trip: TripPlannerJourney, leg: TripPlannerLeg) {
-        navHostController.navigate(route = "${MainActivityRoute.AlertList.route}/${trip.getId()}/${leg.legIndex}")
-    }
-
-    fun onViewAlert(trip: TripPlannerJourney, leg: TripPlannerLeg, alert: TripPlannerAlert) {
-        navHostController.navigate(route = "${MainActivityRoute.AlertDetails.route}/${trip.getId()}/${leg.legIndex}/${alert.id}")
-    }
-
     fun goBack() {
         try {
             navHostController.popBackStack()
@@ -92,7 +68,7 @@ fun WearAppRouter(startRoute: String?, navHostController: NavHostController, mod
 
     fun getFromContextArgs(arguments: Bundle?): MainActivityParams {
         val tripId = arguments?.getString("tripId")
-        val legIdx = arguments?.getInt("legIdx", -1)
+        val legIdx = arguments?.getString("legIdx", null)?.toIntOrNull()
         val stopId = arguments?.getString("stopId", "")
         val trip = if (!tripId.isNullOrEmpty()) model.getTripById(tripId) else null
         val leg = legIdx?.let { trip?.getLegByIndex(it) }
@@ -135,7 +111,9 @@ fun WearAppRouter(startRoute: String?, navHostController: NavHostController, mod
                 model = model,
                 state = context.scrollableState,
                 onSelectTrip = { onSelectTrip(it) },
-                onViewTrip = { onViewTrip(it) }
+                onViewTrip = {
+                    navHostController.navigate(route = MainActivityRoute.TripDetails.buildRoute(it.getId()))
+                }
             )
         }
 
@@ -155,11 +133,18 @@ fun WearAppRouter(startRoute: String?, navHostController: NavHostController, mod
                     trip = trip,
                     onSelectTrip = { onSelectTrip(it) },
                     onStartTrip = { onStartTrip(it) },
-                    onViewLeg = { onViewLeg(trip, it) },
-                    alarm = model.getPendingAlarm(trip.getId())?.takeIf { it.isActive },
+                    onViewLeg = {
+                        navHostController.navigate(
+                            route = MainActivityRoute.LegDetails.buildRoute(
+                                trip.getId(),
+                                it.legIndex
+                            )
+                        )
+                    },
+                    alarm = model.getPendingAlarm(trip.getId(), null)?.takeIf { it.isActive },
                     onScheduleAlarm = {
                         navHostController.navigate(
-                            route = MainActivityRoute.ScheduleAlarm.getUrl(trip.getId(), null)
+                            route = MainActivityRoute.ScheduleAlarm.buildRoute(trip.getId(), null)
                         )
                     }
                 )
@@ -182,12 +167,30 @@ fun WearAppRouter(startRoute: String?, navHostController: NavHostController, mod
                     model = model,
                     state = context.scrollableState,
                     leg = leg,
-                    onViewStops = { onViewStops(trip, leg) },
-                    onViewAlerts = { onViewAlerts(trip, leg) },
-                    alarm = model.getPendingAlarm(trip.getId())?.takeIf { it.isActive },
+                    onViewStops = {
+                        navHostController.navigate(
+                            route = MainActivityRoute.StopList.buildRoute(
+                                trip.getId(),
+                                leg.legIndex
+                            )
+                        )
+                    },
+                    onViewAlerts = {
+                        navHostController.navigate(
+                            route = MainActivityRoute.AlertList.buildRoute(
+                                trip.getId(),
+                                leg.legIndex
+                            )
+                        )
+                    },
+                    alarm = model.getPendingAlarm(trip.getId(), params.legIdx)
+                        ?.takeIf { it.isActive },
                     onScheduleAlarm = {
                         navHostController.navigate(
-                            route = "${MainActivityRoute.ScheduleAlarm.route}/${trip.getId()}?legIdx=${leg.legIndex}"
+                            route = MainActivityRoute.ScheduleAlarm.buildRoute(
+                                trip.getId(),
+                                leg.legIndex
+                            )
                         )
                     }
                 )
@@ -210,7 +213,15 @@ fun WearAppRouter(startRoute: String?, navHostController: NavHostController, mod
                     state = context.scrollableState,
                     model = model,
                     leg = leg,
-                    onViewStop = { onViewStop(trip, leg, it) }
+                    onViewStop = {
+                        navHostController.navigate(
+                            route = MainActivityRoute.StopDetails.buildRoute(
+                                trip.getId(),
+                                leg.legIndex,
+                                it.id
+                            )
+                        )
+                    }
                 )
             }
         }
@@ -260,7 +271,15 @@ fun WearAppRouter(startRoute: String?, navHostController: NavHostController, mod
                 AlertListScreen(
                     state = context.scrollableState,
                     leg = leg,
-                    onViewAlert = { onViewAlert(trip, leg, it) }
+                    onViewAlert = {
+                        navHostController.navigate(
+                            route = MainActivityRoute.AlertDetails.buildRoute(
+                                trip.getId(),
+                                leg.legIndex,
+                                it.id
+                            )
+                        )
+                    }
                 )
             }
         }
@@ -293,11 +312,9 @@ fun WearAppRouter(startRoute: String?, navHostController: NavHostController, mod
         }
 
         scrollable(
-            route = "${MainActivityRoute.ScheduleAlarm.route}/{tripId}",
+            route = "${MainActivityRoute.ScheduleAlarm.route}/{tripId}?legIdx={legIdx}",
             columnStateFactory = columnStartCentered,
-            arguments = listOf(
-                MainActivityParams.tripId, MainActivityParams.legIdx
-            ),
+            arguments = listOf(MainActivityParams.tripId, MainActivityParams.legIdxOptional),
         ) { context ->
             val params = getFromContextArgs(context.arguments)
             val trip = params.trip
@@ -307,13 +324,17 @@ fun WearAppRouter(startRoute: String?, navHostController: NavHostController, mod
             } else {
                 ScheduleAlarmScreen(
                     state = context.scrollableState,
-                    alarm = model.getPendingAlarm(trip.getId()),
+                    alarm = model.getPendingAlarm(trip.getId(), params.legIdx),
+                    isLeg = params.legIdx != null,
                     supportsExactAlarm = model.supportsExactAlarm(),
                     onChange = { model.saveAlarm(it) },
                     onSetTime = {
                         model.getNotificationPermission {
                             navHostController.navigate(
-                                route = "${MainActivityRoute.SetAlarmTime.route}/${trip.getId()}"
+                                route = MainActivityRoute.SetAlarmTime.buildRoute(
+                                    trip.getId(),
+                                    params.legIdx
+                                )
                             )
                         }
                     },
@@ -322,14 +343,12 @@ fun WearAppRouter(startRoute: String?, navHostController: NavHostController, mod
         }
 
         composable(
-            route = "${MainActivityRoute.SetAlarmTime.route}/{tripId}",
-            arguments = listOf(
-                MainActivityParams.tripId
-            ),
+            route = "${MainActivityRoute.SetAlarmTime.route}/{tripId}?legIdx={legIdx}",
+            arguments = listOf(MainActivityParams.tripId, MainActivityParams.legIdxOptional),
         ) { context ->
             val params = getFromContextArgs(context.arguments)
             val trip = params.trip
-            val alarm = trip?.getId()?.let { model.getPendingAlarm(it) }
+            val alarm = trip?.getId()?.let { model.getPendingAlarm(it, params.legIdx) }
             if (trip == null) {
                 Log.v("SetAlarmTimeScreen", "Trip or alarm is null")
                 goBack()
@@ -337,6 +356,7 @@ fun WearAppRouter(startRoute: String?, navHostController: NavHostController, mod
                 SetAlarmTimeScreen(
                     alarm = alarm ?: AlarmSettings().fromLastAlarm(model.lastAlarm),
                     trip = trip,
+                    leg = params.leg,
                     onChange = {
                         model.saveAlarm(it)
                         navHostController.popBackStack()
@@ -346,15 +366,14 @@ fun WearAppRouter(startRoute: String?, navHostController: NavHostController, mod
         }
 
         composable(
-            route = "${MainActivityRoute.RingAlarm.route}/{tripId}",
-            arguments = listOf(
-                MainActivityParams.tripId
-            ),
+            route = "${MainActivityRoute.RingAlarm.route}/{alarmId}",
+            arguments = listOf(MainActivityParams.alarmId),
         ) { context ->
-            val params = getFromContextArgs(context.arguments)
-            val trip = params.trip
+            val alarmId = context.arguments?.getString("alarmId")
             // Fetch alarm even if it has already fired
-            val alarm = model.alarms.firstOrNull { it.tripId == trip?.getId() }
+            val alarm = model.alarms.firstOrNull {
+                it.alarmId == alarmId
+            }
             if (alarm == null) {
                 Log.v("RingAlarmScreen", "Alarm is null")
                 goBack()

@@ -454,7 +454,7 @@ class TripViewModel(
             return@map first.copy(
                 interchanges = legs.size - 1,
                 legs = legs
-            )
+            ).init()
         }
     }
 
@@ -532,8 +532,10 @@ class TripViewModel(
         getTrips()
     }
 
-    fun getPendingAlarm(tripId: String): AlarmSettings? {
-        return alarms.firstOrNull { it.tripId == tripId && !it.hasAlerted }
+    fun getPendingAlarm(tripId: String, legIdx: Int?): AlarmSettings? {
+        return alarms.firstOrNull {
+            !it.hasAlerted && it.tripId == tripId && it.legIdx == legIdx
+        }
     }
 
     private fun getAlarmManager() =
@@ -585,7 +587,8 @@ class TripViewModel(
             cancelAlarm(it)
 
             // Create a new alarm with the new time
-            val alarm = it.setTrip(trip)
+            val leg = it.legIdx?.let { idx -> trip.legs[idx] }
+            val alarm = it.setTrip(trip, leg)
 
             // Reschedule the alarm at the new time
             scheduleAlarm(alarm)
@@ -595,18 +598,17 @@ class TripViewModel(
     }
 
     private fun getAlarmIntent(alarm: AlarmSettings): PendingIntent {
-        val tripId = alarm.tripId
         val context = App.getInstance().applicationContext
         val handleAlarmIntent = Intent(context, AlarmBroadcastReceiver::class.java)
-            .setData(Uri.parse(AlarmBroadcastReceiver.createAlarmBroadcastUri(tripId)))
-            .putExtra(AlarmBroadcastReceiver.EXTRA_TRIP_ID, tripId)
+            .setData(Uri.parse(AlarmBroadcastReceiver.createAlarmBroadcastUri(alarm.alarmId)))
+            .putExtra(AlarmBroadcastReceiver.EXTRA_ALARM_ID, alarm.alarmId)
             .putExtra(
                 AlarmBroadcastReceiver.EXTRA_ALARM_MESSAGE,
                 alarm.getNotificationMessage(context)
             )
             .putExtra(
                 MainActivity.EXTRA_START_DESTINATION,
-                "${MainActivityRoute.RingAlarm.route}/$tripId"
+                MainActivityRoute.RingAlarm.buildRoute(alarm.alarmId)
             )
         return PendingIntent.getBroadcast(
             context,
@@ -625,19 +627,17 @@ class TripViewModel(
         val context = App.getInstance().applicationContext
         val alarmManager = getAlarmManager()
         val pendingHandleAlarm = getAlarmIntent(alarm)
-        val tripId = alarm.tripId
-        val legIdx = alarm.legIdx
-
+        val alarmId = alarm.alarmId
         val alarmTime = alarm.getAlarmTime()
         val epochMillis = alarmTime.toInstant().toEpochMilli()
 
         if (supportsExactAlarm()) {
-            Log.v(TAG, "Setting alarm for $alarmTime ($tripId)")
+            Log.v(TAG, "Setting alarm for $alarmTime ($alarmId)")
             val editAlarmIntent = Intent(context, MainActivity::class.java)
-                .setData(Uri.parse(AlarmBroadcastReceiver.createAlarmEditUri(tripId)))
+                .setData(Uri.parse(AlarmBroadcastReceiver.createAlarmEditUri(alarmId)))
                 .putExtra(
                     MainActivity.EXTRA_START_DESTINATION,
-                    MainActivityRoute.ScheduleAlarm.getUrl(tripId, legIdx)
+                    MainActivityRoute.ScheduleAlarm.buildRoute(alarm.tripId, alarm.legIdx)
                 )
             val pendingEditAlarm = PendingIntent.getActivity(
                 context, 0, editAlarmIntent,
@@ -650,7 +650,7 @@ class TripViewModel(
                 ), pendingHandleAlarm
             )
         } else {
-            Log.v(TAG, "Setting idle wakeup for $alarmTime ($tripId)")
+            Log.v(TAG, "Setting idle wakeup for $alarmTime ($alarmId)")
             alarmManager.setAndAllowWhileIdle(
                 AlarmManager.RTC_WAKEUP,
                 epochMillis,
