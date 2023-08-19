@@ -1,7 +1,7 @@
 buildscript {
     ext {
-        horologist_version = '0.4.12'
-        wear_compose_version = '1.2.0-beta02'
+        horologist_version = '0.5.4'
+        wear_compose_version = '1.3.0-alpha03'
     }
 }
 plugins {
@@ -33,8 +33,9 @@ android {
         applicationId "com.samleatherdale.tripwatch"
         minSdk 26
         targetSdk 33
-        versionCode 57
-        versionName '1.19.0'
+        compileSdk 34
+        versionCode 58
+        versionName '1.19.1'
         vectorDrawables {
             useSupportLibrary true
         }
@@ -84,17 +85,17 @@ dependencies {
     implementation "androidx.compose.ui:ui-tooling-preview:$compose_version"
     implementation 'androidx.core:core-splashscreen:1.0.1'
     implementation "androidx.datastore:datastore-preferences:1.0.0"
-    implementation 'androidx.fragment:fragment-ktx:1.6.0'
+    implementation 'androidx.fragment:fragment-ktx:1.6.1'
     implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.6.1'
     implementation "androidx.wear.compose:compose-material:$wear_compose_version"
     implementation "androidx.wear.compose:compose-foundation:$wear_compose_version"
     implementation "androidx.wear.compose:compose-navigation:$wear_compose_version"
-    implementation 'androidx.wear:wear:1.3.0-rc01'
-    implementation 'androidx.wear.watchface:watchface-complications-data-source-ktx:1.2.0-alpha08'
+    implementation 'androidx.wear:wear:1.3.0'
+    implementation 'androidx.wear.watchface:watchface-complications-data-source-ktx:1.2.0-alpha09'
     implementation 'com.google.android.gms:play-services-location:21.0.1'
     implementation "com.google.android.horologist:horologist-composables:$horologist_version"
     implementation "com.google.android.horologist:horologist-compose-layout:$horologist_version"
-    implementation platform('com.google.firebase:firebase-bom:32.2.0')
+    implementation platform('com.google.firebase:firebase-bom:32.2.2')
     implementation 'com.google.firebase:firebase-analytics-ktx'
     implementation 'com.google.firebase:firebase-crashlytics-ktx'
     // Test stuff
