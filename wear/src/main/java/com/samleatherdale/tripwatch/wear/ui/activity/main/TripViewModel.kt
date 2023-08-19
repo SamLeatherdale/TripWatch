@@ -354,7 +354,7 @@ class TripViewModel(
         // Use async instead of launch because it doesn't propagate exceptions
         // See https://kotlinlang.org/docs/exception-handling.html#exception-propagation
         tripsJob = viewModelScope.async {
-            var didUpdate = false
+            var tempState: TripUiState? = null
             try {
                 val localSavedTrip = savedTrip
                 val tripLists = getStopGroups().map { it ->
@@ -384,8 +384,8 @@ class TripViewModel(
                     journeys = journeys
                 )
                 // Save trip planner trips now in case something goes wrong with realtime
-                tripListState = successTrips
-                didUpdate = true
+                @Suppress("UNUSED_VALUE") // It's not unused because it might throw an exception
+                tempState = successTrips
 
                 // Now start realtime augmentation
                 val tripsToFetch = successTrips.journeys
@@ -395,7 +395,7 @@ class TripViewModel(
                 successTrips = successTrips.copy(
                     journeys = realtimeJourneys
                 )
-                tripListState = successTrips
+                tempState = successTrips
 
                 // Save results to datastore
                 App.getInstance().dataStore.setSelectedTrip(localSavedTrip?.let {
@@ -420,10 +420,14 @@ class TripViewModel(
                     getPreviousCount = 0
                     getNextCount = 0
                 }
-                if (didUpdate && tripListState is TripUiState.Success) {
-                    App.getInstance().dataStore.setCachedTrips((tripListState as TripUiState.Success))
-                    ComplicationTapBroadcastReceiver.updateAll()
+                if (tempState != null) {
+                    tripListState = tempState
+                    if (tripListState is TripUiState.Success) {
+                        App.getInstance().dataStore.setCachedTrips((tripListState as TripUiState.Success))
+                        ComplicationTapBroadcastReceiver.updateAll()
+                    }
                 }
+
             }
             isLoading = false
             lastRefresh = LocalDateTime.now()

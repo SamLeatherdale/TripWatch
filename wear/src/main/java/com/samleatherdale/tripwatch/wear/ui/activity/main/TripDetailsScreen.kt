@@ -19,10 +19,7 @@ import androidx.wear.compose.material.*
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
 import com.samleatherdale.tripwatch.common.icons.*
 import com.samleatherdale.tripwatch.common.model.*
-import com.samleatherdale.tripwatch.common.util.formatStationName
-import com.samleatherdale.tripwatch.common.util.formatUserTime
-import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
-import com.samleatherdale.tripwatch.common.util.getPlatformName
+import com.samleatherdale.tripwatch.common.util.*
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getChangeoverColor
@@ -306,6 +303,16 @@ private fun RealtimeRow(
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        Text(
+            text = "${formatTime(leg.getDepartureEst())} - ${formatTime(leg.getArrivalEst())}",
+            fontSize = MaterialTheme.typography.caption1.fontSize
+        )
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         RealtimeStatusIndicator(
             color = departTimeInfo.color.bg,
             isError = model.hasError(),
@@ -313,16 +320,17 @@ private fun RealtimeRow(
             isCancelled = leg.isCancelled
         )
         Text(
-            text = if (leg.isCancelled != TripStatus.None) leg.isCancelled.name else "${
-                formatTime(
-                    leg.getDepartureEst()
+            text = when {
+                leg.isCancelled != TripStatus.None -> leg.isCancelled.name
+                model.hasError() -> "Failed to fetch data"
+                hasRealtime == true -> getRunningRelativeText(
+                    leg.getDepartureEst(),
+                    leg.getDeparturePlanned()
                 )
-            } - ${
-                formatTime(
-                    leg.getArrivalEst()
-                )
-            }",
-            fontSize = MaterialTheme.typography.caption1.fontSize
+                hasRealtime == false -> "Realtime unavailable"
+                else -> "Fetching realtime data..."
+            },
+            fontSize = MaterialTheme.typography.caption2.fontSize
         )
     }
 }
@@ -374,6 +382,26 @@ private fun TripSegmentNoRealtimePreview() {
     )
     val leg = getT1Leg().copy(
         hasRealtime = false,
+        occupancy = StopTimeUpdate.OccupancyStatus.NOT_ACCEPTING_PASSENGERS
+    )
+    CenterColumn {
+        TripSegment(
+            model = model,
+            leg = leg,
+            onViewLeg = {},
+            isFirst = true,
+            isLast = false
+        )
+    }
+}
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun TripSegmentLoadingRealtimePreview() {
+    val model = MockTripViewModel(
+        TripUiState.Success(getTripPlannerResponseExample())
+    )
+    val leg = getT1Leg().copy(
+        hasRealtime = null,
         occupancy = StopTimeUpdate.OccupancyStatus.NOT_ACCEPTING_PASSENGERS
     )
     CenterColumn {

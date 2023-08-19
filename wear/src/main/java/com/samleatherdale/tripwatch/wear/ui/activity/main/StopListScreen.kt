@@ -200,7 +200,6 @@ private fun StopChip(
                     }
 
                     val hasRealtime = stop.hasRealtime ?: if (timeEst != null) true else null
-                    if (hasRealtime != null) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -215,28 +214,17 @@ private fun StopChip(
 
                             Text(
                                 text = when {
-                                    model.hasError() -> {
-                                        "Failed to fetch data"
-                                    }
-
-                                    stop.isSkipped === TripStatus.Skipped -> {
-                                        "Stop skipped"
-                                    }
-
-                                    timeEst != null && hasRealtime != false -> {
-                                        getRunningRelativeText(
-                                            timeEst,
-                                            timePlanned
-                                        )
-                                    }
-
-                                    else -> {
-                                        "Realtime unavailable"
-                                    }
+                                    model.hasError() -> "Failed to fetch data"
+                                    stop.isSkipped === TripStatus.Skipped -> "Stop skipped"
+                                    timeEst != null && hasRealtime == true -> getRunningRelativeText(
+                                        timeEst,
+                                        timePlanned
+                                    )
+                                    hasRealtime == false -> "Realtime unavailable"
+                                    else -> "Fetching realtime data..."
                                 },
                                 fontSize = MaterialTheme.typography.caption2.fontSize
                             )
-                        }
                     }
                 }
             }
@@ -290,6 +278,27 @@ private fun StopChipNoRealtimePreview() {
             leg = leg,
             stop = leg.stopSequence.first().applyScheduleRelationship(
                 ScheduleRelationship.NO_DATA
+            ),
+            stopType = StopType.CHANGE,
+            onClick = {}
+        )
+    }
+}
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun StopChipLoadingRealtimePreview() {
+    val model = MockTripViewModel(
+        TripUiState.Success(getTripPlannerResponseExample())
+    )
+    val leg = getT1Leg()
+    CenterColumn {
+        StopChip(
+            model = model,
+            leg = leg,
+            stop = leg.stopSequence.first().copy(
+                hasRealtime = null,
+                arrivalTimeEstimated = null,
+                departureTimeEstimated = null
             ),
             stopType = StopType.CHANGE,
             onClick = {}
