@@ -10,7 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
-import androidx.wear.compose.material.CircularProgressIndicator
 import androidx.wear.compose.material.Icon
 import com.samleatherdale.tripwatch.common.icons.Block
 import com.samleatherdale.tripwatch.common.icons.NoRealtime
@@ -45,7 +44,5 @@ fun RealtimeStatusIndicator(
                     width = 0.5.dp
                 )
         )
-    } else {
-        CircularProgressIndicator(modifier = Modifier.padding(end = 2.dp).size(14.dp), strokeWidth = 2.dp)
     }
 }

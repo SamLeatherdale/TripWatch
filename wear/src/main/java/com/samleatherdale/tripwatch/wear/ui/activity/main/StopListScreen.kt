@@ -2,12 +2,7 @@ package com.samleatherdale.tripwatch.wear.ui.activity.main
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -52,8 +47,8 @@ fun StopListScreen(
         return if (idx >= 0) idx else stops.lastIndex
     }
 
-    var selectedItem by remember { mutableStateOf(getCurrentStopIndex()) }
-    var animationCount by remember { mutableStateOf(0) }
+    var selectedItem by remember { mutableIntStateOf(getCurrentStopIndex()) }
+    var animationCount by remember { mutableIntStateOf(0) }
     val iconModifier = Modifier.size(24.dp)
 
     LaunchedEffect(key1 = animationCount) {
@@ -216,12 +211,11 @@ private fun StopChip(
                                 text = when {
                                     model.hasError() -> "Failed to fetch data"
                                     stop.isSkipped === TripStatus.Skipped -> "Stop skipped"
-                                    timeEst != null && hasRealtime == true -> getRunningRelativeText(
+                                    timeEst != null && hasRealtime != false -> getRunningRelativeText(
                                         timeEst,
                                         timePlanned
                                     )
-                                    hasRealtime == false -> "Realtime unavailable"
-                                    else -> "Fetching realtime data..."
+                                    else -> "Realtime unavailable"
                                 },
                                 fontSize = MaterialTheme.typography.caption2.fontSize
                             )

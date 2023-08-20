@@ -323,12 +323,11 @@ private fun RealtimeRow(
             text = when {
                 leg.isCancelled != TripStatus.None -> leg.isCancelled.name
                 model.hasError() -> "Failed to fetch data"
-                hasRealtime == true -> getRunningRelativeText(
+                hasRealtime != false -> getRunningRelativeText(
                     leg.getDepartureEst(),
                     leg.getDeparturePlanned()
                 )
-                hasRealtime == false -> "Realtime unavailable"
-                else -> "Fetching realtime data..."
+                else -> "Realtime unavailable"
             },
             fontSize = MaterialTheme.typography.caption2.fontSize
         )
@@ -394,6 +393,7 @@ private fun TripSegmentNoRealtimePreview() {
         )
     }
 }
+
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 private fun TripSegmentLoadingRealtimePreview() {
