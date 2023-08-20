@@ -47,8 +47,8 @@ fun MainTripDetails(
         isAmbient = model.isAmbient(),
         isArrival = journeyDetails.onFinalLeg,
         isCancelled = journey.isCancelled,
-        departureEst = journeyDetails.timeEst,
-        departurePlanned = journeyDetails.timePlan
+        timeEst = journeyDetails.timeEst,
+        timePlanned = journeyDetails.timePlan
     )
     StopInfo(
         info = journeyDetails.toInfo,
@@ -59,14 +59,14 @@ fun MainTripDetails(
 
 @Composable
 private fun NextEventTime(
-    departureEst: ZonedDateTime,
-    departurePlanned: ZonedDateTime,
+    timeEst: ZonedDateTime,
+    timePlanned: ZonedDateTime,
     isError: Boolean,
     isAmbient: Boolean,
     isArrival: Boolean,
     isCancelled: TripStatus,
 ) {
-    val info = getDepartureTimeInfo(departureEst, departurePlanned)
+    val info = getDepartureTimeInfo(timeEst, timePlanned)
     val fontSize = if (LocalConfiguration.current.screenHeightDp >= 200) 18.sp else 16.sp
     if (isCancelled != TripStatus.None) {
         CenterRow {

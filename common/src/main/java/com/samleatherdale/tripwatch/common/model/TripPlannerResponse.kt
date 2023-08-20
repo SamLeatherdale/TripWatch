@@ -142,6 +142,16 @@ data class TripPlannerJourney(
     override fun getDeparturePlanned() = legs.first().getDeparturePlanned()
     override fun getArrivalEst() = legs.last().getArrivalEst()
     fun getHasArrived() = ZonedDateTime.now().isAfter(getArrivalEst())
+    fun getCurrentEstPlannedTimes(): Pair<ZonedDateTime, ZonedDateTime> {
+        val hasDeparted = getDepartureEst() < ZonedDateTime.now()
+
+        return if (hasDeparted) {
+            val currentLeg = legs.firstOrNull { it.isCurrentOrFuture() } ?: legs.last()
+            currentLeg.getCurrentEstPlannedTimes()
+        } else {
+            Pair(getDepartureEst(), getDeparturePlanned())
+        }
+    }
 
     fun applyHasRealtime(): TripPlannerJourney {
         val newHasRealtime = getLiveLegInfo(includeChangeover = false).next.hasRealtime == true
@@ -249,7 +259,28 @@ data class TripPlannerLeg(
     override fun getDepartureEst() = parseApiDateTime(origin.departureTimeEstimated)
     override fun getDeparturePlanned() = parseApiDateTime(origin.departureTimePlanned)
     override fun getArrivalEst() = parseApiDateTime(destination.arrivalTimeEstimated)
+    private fun getArrivalPlanned() = parseApiDateTime(destination.arrivalTimePlanned)
+    fun getCurrentEstPlannedTimes(): Pair<ZonedDateTime, ZonedDateTime> {
+        val hasDeparted = getDepartureEst() < ZonedDateTime.now()
+        val hasArrived = getArrivalEst() < ZonedDateTime.now()
+        var est = if (hasArrived) getArrivalEst() else getDepartureEst()
+        var planned = if (hasArrived) getArrivalPlanned() else getDeparturePlanned()
+
+        if (hasDeparted && !hasArrived) {
+            // Find current stop
+            val currentStop = getFutureStops().firstOrNull()
+            val stopEst = currentStop?.getTimeEst()
+            val stopPlanned = currentStop?.getTimePlanned()
+            if (stopEst != null && stopPlanned != null) {
+                est = stopEst
+                planned = stopPlanned
+            }
+        }
+        return Pair(est, planned)
+    }
+
     fun getStops() = stopSequence.filter { it.isIncludedStop() }
+    private fun getFutureStops() = getStops().filter { it.isTimeInFuture() }
     fun getAlerts() = infos.filter { it.isNotEmpty() }
         .sortedByDescending { it.getPriorityClass()?.ordinal ?: Int.MAX_VALUE }
 
@@ -278,8 +309,10 @@ data class TripPlannerLeg(
     }
 
     fun applyHasRealtime(): TripPlannerLeg {
+        val futureStops = getFutureStops()
+        val stops = futureStops.ifEmpty { getStops() }
         val newHasRealtime =
-            getStops().all { it.hasRealtime == true } && getTransportMode(transportation) != TransportMode.WALK
+            stops.any { it.hasRealtime == true } && getTransportMode(transportation) != TransportMode.WALK
         if (hasRealtime == false || newHasRealtime) {
             hasRealtime = newHasRealtime
         }

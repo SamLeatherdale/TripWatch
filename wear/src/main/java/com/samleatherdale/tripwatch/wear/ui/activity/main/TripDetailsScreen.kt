@@ -24,7 +24,6 @@ import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getChangeoverColor
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
-import com.samleatherdale.tripwatch.wear.ui.util.RelativeTimeInfo
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 import com.samleatherdale.tripwatch.wear.ui.util.getDepartureTimeInfo
 import kotlinx.coroutines.delay
@@ -182,8 +181,6 @@ private fun TripSegment(
     isLast: Boolean
 ) {
     val transport = leg.transportation
-    val departTimeInfo =
-        getDepartureTimeInfo(leg.getDepartureEst(), leg.getDeparturePlanned())
 
     val bgColor =
         if (leg.isCurrentOrFuture()) getLineColor(transport) else MaterialTheme.colors.surface
@@ -244,8 +241,7 @@ private fun TripSegment(
         ) {
             RealtimeRow(
                 model = model,
-                leg = leg,
-                departTimeInfo = departTimeInfo
+                leg = leg
             )
         }
     }
@@ -292,8 +288,9 @@ fun StationPlatformRow(
 private fun RealtimeRow(
     model: TripViewModelInterface,
     leg: TripPlannerLeg,
-    departTimeInfo: RelativeTimeInfo,
 ) {
+    val (est, planned) = leg.getCurrentEstPlannedTimes()
+    val departTimeInfo = getDepartureTimeInfo(est, planned)
     val hasRealtime = leg.hasRealtime
     val formatTime = @Composable { time: Temporal ->
         formatUserTime(LocalContext.current, time, true)
@@ -308,7 +305,7 @@ private fun RealtimeRow(
             fontSize = MaterialTheme.typography.caption1.fontSize
         )
     }
-    if (!leg.transportation.isWalk()) {
+    if (hasRealtime != null && !leg.transportation.isWalk()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -324,10 +321,7 @@ private fun RealtimeRow(
                 text = when {
                     leg.isCancelled != TripStatus.None -> leg.isCancelled.name
                     model.hasError() -> "Failed to fetch data"
-                    hasRealtime != false -> getRunningRelativeText(
-                        leg.getDepartureEst(),
-                        leg.getDeparturePlanned()
-                    )
+                    hasRealtime != false -> getRunningRelativeText(est, planned)
                     else -> "Realtime unavailable"
                 },
                 fontSize = MaterialTheme.typography.caption2.fontSize

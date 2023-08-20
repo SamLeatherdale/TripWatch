@@ -18,6 +18,20 @@ class DateTimeFormattersTest {
     }
 
     @Test
+    fun testHoursMinutesDiff60m() {
+        val fromDate = ZonedDateTime.of(2023, 1, 1, 2, 0, 0, 0, zoneId)
+        val toDate = ZonedDateTime.of(2023, 1, 1, 0, 0, 59, 0, zoneId)
+        assertEquals("1h 59m", getHoursMinutesDiff(fromDate, toDate))
+    }
+
+    @Test
+    fun testHoursMinutesDiffExactHour() {
+        val fromDate = ZonedDateTime.of(2023, 1, 1, 2, 0, 0, 0, zoneId)
+        val toDate = ZonedDateTime.of(2023, 1, 1, 0, 0, 0, 0, zoneId)
+        assertEquals("2h", getHoursMinutesDiff(fromDate, toDate))
+    }
+
+    @Test
     fun testHoursMinutesDiffAbsolute() {
         val fromDate = ZonedDateTime.of(2023, 1, 1, 0, 0, 0, 0, zoneId)
         val toDate = ZonedDateTime.of(2023, 1, 1, 1, 30, 0, 0, zoneId)

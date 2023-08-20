@@ -37,12 +37,13 @@ fun getHoursMinutesDiff(
     allowNegative: Boolean = false
 ): String {
     val diff = Duration.between(from, to)
+    val seconds = (if (allowNegative) diff.seconds % 60 / 60.0 else 0).toDouble()
+    val minutes = abs(floor(diff.toMinutes() % 60 + seconds).toInt())
     val hours = abs(diff.toHours())
-    val minutes = abs(floor(diff.toMinutes() % 60 + (diff.seconds % 60 / 60.0)).toInt())
     val sign = if (allowNegative && diff.isNegative) "-" else ""
     builder.append(sign)
     if (hours > 0) {
-        builder.append("${hours}h ${minutes}m")
+        builder.append("${hours}h${if (minutes > 0) " ${minutes}m" else ""}")
     } else {
         builder.append("${minutes}m")
     }
@@ -77,10 +78,6 @@ fun getRunningRelativeText(
 const val TimeFormat24Hours = "HH:mm"
 const val TimeFormat12Hours = "hh:mma"
 const val TimeFormat12HoursOnly = "hh:mm"
-
-val dateTimeFormatter12HoursOnly: DateTimeFormatter = DateTimeFormatter.ofPattern(
-    TimeFormat12HoursOnly
-)
 
 private fun getUserTimeFormat(context: Context, suffix: Boolean) =
     if (is24HourFormat(context)) TimeFormat24Hours else if (suffix) TimeFormat12Hours else TimeFormat12HoursOnly

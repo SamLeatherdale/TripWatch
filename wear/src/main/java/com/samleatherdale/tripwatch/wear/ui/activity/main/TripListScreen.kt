@@ -156,8 +156,8 @@ fun TripListChip(
     onViewTrip: (trip: TripPlannerJourney) -> Unit,
     onSelectTrip: (journey: TripPlannerJourney) -> Unit
 ) {
-    val departTimeInfo =
-        getDepartureTimeInfo(journey.getDepartureEst(), journey.getDeparturePlanned())
+    val (est, planned) = journey.getCurrentEstPlannedTimes()
+    val departTimeInfo = getDepartureTimeInfo(est, planned)
     val savedTrip = model.savedTrip
     var modifier = Modifier.fillMaxWidth()
     if (savedTrip != null && savedTrip.journey.getId() == journey.getId()) {

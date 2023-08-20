@@ -195,29 +195,32 @@ private fun StopChip(
                     }
 
                     val hasRealtime = stop.hasRealtime ?: if (timeEst != null) true else null
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RealtimeStatusIndicator(
-                            color = departTimeInfo.color.bg,
-                            isError = model.hasError(),
-                            isRealtime = hasRealtime,
-                            isCancelled = stop.isSkipped
-                        )
-                        Text(
-                            text = when {
-                                model.hasError() -> "Failed to fetch data"
-                                stop.isSkipped === TripStatus.Skipped -> "Stop skipped"
-                                timeEst != null && hasRealtime != false -> getRunningRelativeText(
-                                    timeEst,
-                                    timePlanned
-                                )
-                                else -> "Realtime unavailable"
-                            },
-                            fontSize = MaterialTheme.typography.caption2.fontSize
-                        )
+                    if (hasRealtime != null) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RealtimeStatusIndicator(
+                                color = departTimeInfo.color.bg,
+                                isError = model.hasError(),
+                                isRealtime = hasRealtime,
+                                isCancelled = stop.isSkipped
+                            )
+                            Text(
+                                text = when {
+                                    model.hasError() -> "Failed to fetch data"
+                                    stop.isSkipped === TripStatus.Skipped -> "Stop skipped"
+                                    timeEst != null && hasRealtime != false -> getRunningRelativeText(
+                                        timeEst,
+                                        timePlanned
+                                    )
+
+                                    else -> "Realtime unavailable"
+                                },
+                                fontSize = MaterialTheme.typography.caption2.fontSize
+                            )
+                        }
                     }
                 }
             }
@@ -277,6 +280,7 @@ private fun StopChipNoRealtimePreview() {
         )
     }
 }
+
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 private fun StopChipLoadingRealtimePreview() {
