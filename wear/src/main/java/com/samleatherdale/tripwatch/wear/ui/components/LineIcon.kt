@@ -48,15 +48,11 @@ fun TransportIcon(
 ) {
     val mode = getTransportMode(transport)
     val text = getTransportText(transport = transport, mode = mode, letterOnly = letterOnly)
-    if (mode != null && letterOnly) {
-        TransportIcon(mode = mode)
-    } else {
-        TransportIcon(
-            color = if (isAmbient) MaterialTheme.colors.background else getLineColor(transport),
-            text = if (letterOnly) text.substring(0, 1) else text,
-            mode = mode
-        )
-    }
+    TransportIcon(
+        color = if (isAmbient) MaterialTheme.colors.background else getLineColor(transport),
+        text = if (letterOnly) text.substring(0, 1) else text,
+        mode = mode
+    )
 
 }
 
