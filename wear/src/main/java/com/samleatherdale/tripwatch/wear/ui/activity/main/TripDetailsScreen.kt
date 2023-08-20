@@ -308,30 +308,33 @@ private fun RealtimeRow(
             fontSize = MaterialTheme.typography.caption1.fontSize
         )
     }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        RealtimeStatusIndicator(
-            color = departTimeInfo.color.bg,
-            isError = model.hasError(),
-            isRealtime = hasRealtime,
-            isCancelled = leg.isCancelled
-        )
-        Text(
-            text = when {
-                leg.isCancelled != TripStatus.None -> leg.isCancelled.name
-                model.hasError() -> "Failed to fetch data"
-                hasRealtime != false -> getRunningRelativeText(
-                    leg.getDepartureEst(),
-                    leg.getDeparturePlanned()
-                )
-                else -> "Realtime unavailable"
-            },
-            fontSize = MaterialTheme.typography.caption2.fontSize
-        )
+    if (!leg.transportation.isWalk()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            RealtimeStatusIndicator(
+                color = departTimeInfo.color.bg,
+                isError = model.hasError(),
+                isRealtime = hasRealtime,
+                isCancelled = leg.isCancelled
+            )
+            Text(
+                text = when {
+                    leg.isCancelled != TripStatus.None -> leg.isCancelled.name
+                    model.hasError() -> "Failed to fetch data"
+                    hasRealtime != false -> getRunningRelativeText(
+                        leg.getDepartureEst(),
+                        leg.getDeparturePlanned()
+                    )
+                    else -> "Realtime unavailable"
+                },
+                fontSize = MaterialTheme.typography.caption2.fontSize
+            )
+        }
     }
+
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
