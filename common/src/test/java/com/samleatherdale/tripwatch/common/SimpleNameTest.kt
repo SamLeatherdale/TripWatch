@@ -15,6 +15,14 @@ class SimpleNameTest {
         @JvmStatic
         fun data() = listOf(
             arrayOf(
+                "Simple Name",
+                "Simple Name"
+            ),
+            arrayOf(
+                "Kingswood Station, Kingswood (2747)",
+                "Kingswood Station, Kingswood (2747)",
+            ),
+            arrayOf(
                 "Victoria Street, Kingswood, Kingswood (2747)",
                 "Victoria Street, Kingswood (2747)"
             ),
@@ -29,7 +37,7 @@ class SimpleNameTest {
             arrayOf(
                 "Strathfield Bus Interchange, Strathfield, Strathfield",
                 "Strathfield Bus Interchange, Strathfield"
-            )
+            ),
         )
     }
 
