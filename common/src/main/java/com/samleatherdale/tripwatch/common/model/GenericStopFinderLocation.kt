@@ -28,13 +28,18 @@ data class GenericStopFinderLocation(
 
     companion object {
         fun shortName(name: String): String {
-            var parts = name.split(Pattern.compile(", ?"))
-            parts = parts.toSet().toList()
+            val parts = name.split(Pattern.compile(", ?")).toSet()
+            val removed = mutableSetOf<String>()
             var newParts = parts.toList()
-            for (i in parts.indices) {
-                val part = newParts.getOrNull(i)
-                part?.let {
-                    newParts = newParts.filterIndexed { index, s -> index == i || !s.contains(it) }
+            parts.forEach {
+                it.takeUnless { removed.contains(it) }?.let { part ->
+                    newParts = newParts.filter { s ->
+                        val remove = part != s && part.contains(s)
+                        if (remove) {
+                            removed.add(s)
+                        }
+                        !remove
+                    }
                 }
             }
             return newParts.joinToString(", ")

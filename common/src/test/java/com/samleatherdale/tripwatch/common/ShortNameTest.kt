@@ -14,7 +14,18 @@ class ShortNameTest {
         @Parameters
         @JvmStatic
         fun data() = listOf(
-            arrayOf("Victoria Street, Kingswood, Kingswood (2747)", "Victoria Street, Kingswood"),
+            arrayOf(
+                "Victoria Street, Kingswood, Kingswood (2747)",
+                "Victoria Street, Kingswood (2747)"
+            ),
+            arrayOf(
+                "Kingswood, Kingswood Station, Victoria Station, Victoria",
+                "Kingswood Station, Victoria Station"
+            ),
+            arrayOf(
+                "Kingswood Station, Kingswood, Victoria Station, Victoria",
+                "Kingswood Station, Victoria Station"
+            )
         )
     }
 
