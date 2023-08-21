@@ -141,7 +141,9 @@ fun StopSelectionScreen(
                         Text(text = "No results found.", textAlign = align)
                     }
                     item(key = "stop_no_results_subtitle") {
-                        val flavourText = if (stopFinderState.response.initialLength == 0) {
+                        val flavourText = if (stopFinderState.isLocation) {
+                            "Check location settings."
+                        } else if (stopFinderState.response.initialLength == 0) {
                             "Check the spelling and try again."
                         } else {
                             "Try being more specific."
@@ -154,38 +156,6 @@ fun StopSelectionScreen(
                     }
                 }
 
-            is StopFinderState.Initial -> {
-                val recentStops = GenericStopFinderLocation.sortStops(model.recentStops)
-                if (recentStops.isNotEmpty()) {
-                    item(key = "stop_recents") {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = History,
-                                contentDescription = "Recent",
-                                modifier = Modifier
-                                    .padding(end = 4.dp)
-                                    .size(16.dp)
-                            )
-                            Text(text = "Recents", fontSize = 16.sp)
-                        }
-                    }
-                }
-                items(recentStops.size) {
-                    RecentStopItem(
-                        stop = recentStops[it],
-                        onSelect = onSelect,
-                        onStar = model::addRecentStop
-                    )
-                }
-                if (recentStops.any { !it.isStarred }) {
-                    item(key = "clear_recents") {
-                        ClearRecentStops {
-                            model.clearRecentStops()
-                        }
-                    }
-                }
-            }
-
             is StopFinderState.Loading ->
                 item(key = "stop_results_loading") {
                     LoadingSpinner()
@@ -197,6 +167,37 @@ fun StopSelectionScreen(
                         ErrorStack()
                     }
                 }
+
+            else -> {}
+        }
+        val recentStops = GenericStopFinderLocation.sortStops(model.recentStops)
+        if (recentStops.isNotEmpty()) {
+            item(key = "stop_recents") {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = History,
+                        contentDescription = "Recent",
+                        modifier = Modifier
+                            .padding(end = 4.dp)
+                            .size(16.dp)
+                    )
+                    Text(text = "Recents", fontSize = 16.sp)
+                }
+            }
+        }
+        items(recentStops.size) {
+            RecentStopItem(
+                stop = recentStops[it],
+                onSelect = onSelect,
+                onStar = model::addRecentStop
+            )
+        }
+        if (recentStops.any { !it.isStarred }) {
+            item(key = "clear_recents") {
+                ClearRecentStops {
+                    model.clearRecentStops()
+                }
+            }
         }
     }
 
@@ -219,7 +220,10 @@ fun StopItem(
         modifier = Modifier.fillMaxWidth(),
         colors = ChipDefaults.chipColors(backgroundColor = getStationColor(stop.transportModes)),
         onClick = { onSelect(stop) },
-        label = { StopItemLabel(stop) }
+        label = { StopItemLabel(stop) },
+        secondaryLabel = stop.shortNameParts().second?.let {
+            { StopItemSecondaryLabel(it) }
+        }
     )
 }
 
@@ -234,6 +238,9 @@ fun RecentStopItem(
         colors = ToggleChipDefaults.splitToggleChipColors(backgroundColor = getStationColor(stop.transportModes)),
         onClick = { onSelect(stop) },
         label = { StopItemLabel(stop) },
+        secondaryLabel = stop.shortNameParts().second?.let {
+            { StopItemSecondaryLabel(it) }
+        },
         secondaryControl = {
             Icon(
                 imageVector = if (stop.isStarred) Icons.Default.Star else OutlinedStar,
@@ -244,7 +251,7 @@ fun RecentStopItem(
             )
         },
         secondaryWidth = SplitChipDefaults.secondaryWidth,
-        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+        contentPadding = PaddingValues(start = 14.dp, top = 6.dp, end = 10.dp, bottom = 6.dp),
         onClickSecondary = {
             onStar(stop.toggleStarred())
         }
@@ -252,12 +259,23 @@ fun RecentStopItem(
 }
 
 @Composable
-fun StopItemLabel(stop: GenericStopFinderLocation) {
+private fun StopItemLabel(stop: GenericStopFinderLocation) {
     CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.caption1) {
         Text(
             modifier = Modifier.fillMaxWidth(),
-            text = stop.shortName(),
-            maxLines = 2
+            text = stop.shortNameParts().first,
+            maxLines = 2,
+        )
+    }
+}
+
+@Composable
+private fun StopItemSecondaryLabel(text: String) {
+    CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.caption3) {
+        AutoscrollText(
+            modifier = Modifier.fillMaxWidth(),
+            text = text,
+            maxLines = 1,
         )
     }
 }
@@ -306,7 +324,8 @@ private fun StopSelectionPreviewResults() {
                 StopFinderState.Success(
                     GenericStopFinderResponse(
                         getStopFinderResponseExample(), 20
-                    )
+                    ),
+                    false
                 )
             ),
             label = "Origin",

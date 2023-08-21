@@ -35,7 +35,6 @@ fun SplitChip(
     secondaryControl: @Composable BoxScope.() -> Unit,
     secondaryLabel: @Composable (RowScope.() -> Unit)? = null,
     secondaryWidth: Dp = Dp.Unspecified,
-    height: Dp = SplitChipDefaults.height,
     colors: SplitToggleChipColors = ToggleChipDefaults.splitToggleChipColors(),
     enabled: Boolean = true,
     contentPadding: PaddingValues = SplitChipDefaults.contentPadding,
@@ -45,7 +44,8 @@ fun SplitChip(
     val checkedAppearance = false
     val borderStroke = border.borderStroke(enabled = enabled).value
     val primaryModifier = modifier
-        .height(height)
+        .defaultMinSize(minHeight = ChipDefaults.Height)
+        .height(IntrinsicSize.Min)
         .width(IntrinsicSize.Max)
         .clip(shape = shape)
         .background(colors.backgroundColor(enabled = enabled).value)

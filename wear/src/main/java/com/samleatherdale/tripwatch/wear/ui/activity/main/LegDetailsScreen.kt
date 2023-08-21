@@ -26,7 +26,6 @@ import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 @Composable
 fun LegDetailsScreen(
     state: ScalingLazyListState,
-    model: TripViewModelInterface,
     modifier: Modifier = Modifier,
     leg: TripPlannerLeg,
     alarm: AlarmSettings?,
@@ -59,7 +58,7 @@ fun LegDetailsScreen(
                     onClick = onViewStops,
                     label = { Text(text = "View ${if (isWalk) "route" else "stops"}") },
                     secondaryLabel = transport.getHeadsign()
-                        ?.let { { AutoscrollText(text = it, route = model.route) } },
+                        ?.let { { AutoscrollText(text = it) } },
                 )
             }
             if (alerts.isNotEmpty()) {
@@ -173,7 +172,6 @@ private fun LegDetailsPreview() {
         onViewStops = { },
         onViewAlerts = { },
         state = rememberScalingLazyListState(),
-        model = MockTripViewModel(),
         alarm = AlarmSettings(),
         onScheduleAlarm = {}
     )
@@ -195,7 +193,6 @@ private fun LegDetailsLongNamePreview() {
         onViewStops = { },
         onViewAlerts = { },
         state = rememberScalingLazyListState(),
-        model = MockTripViewModel(),
         alarm = null,
         onScheduleAlarm = {}
     )

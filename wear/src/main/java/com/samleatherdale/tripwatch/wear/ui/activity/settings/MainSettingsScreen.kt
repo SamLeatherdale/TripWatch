@@ -73,7 +73,6 @@ fun MainSettingsScreen(
         autoCentering = AutoCenteringParams(0)
     ) {
         val menuItemModifier = Modifier.fillMaxWidth()
-        val route = navController.currentDestination?.route ?: ""
         item(key = "settingsClose") {
             Chip(
                 modifier = menuItemModifier,
@@ -151,7 +150,6 @@ fun MainSettingsScreen(
                 secondaryLabel = if (scheduleIsActive) {
                     {
                         AutoscrollText(
-                            route = route,
                             text = model.scheduledTrip!!.print(LocalContext.current)
                         )
                     }

@@ -13,6 +13,14 @@ data class GenericStopFinderLocation(
     val isStarred: Boolean = false,
 ) {
     fun shortName() = formatStationName(name, true)
+    fun shortNameParts(): Pair<String, String?> {
+        val parts = shortName().split(", ")
+        return if (parts.size == 1) {
+            Pair(parts[0], null)
+        } else {
+            Pair(parts.first(), parts.takeLast(parts.size - 1).joinToString(", "))
+        }
+    }
 
     fun toggleStarred() = this.copy(isStarred = !this.isStarred)
 

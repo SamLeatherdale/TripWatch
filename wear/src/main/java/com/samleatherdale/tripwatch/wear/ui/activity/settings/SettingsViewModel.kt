@@ -33,6 +33,7 @@ import java.util.Date
 sealed interface StopFinderState {
     data class Success(
         val response: GenericStopFinderResponse,
+        val isLocation: Boolean,
         val timestamp: String = Date().time.toString()
     ) : StopFinderState
 
@@ -106,7 +107,10 @@ class SettingsViewModel(
         stopFinderState = StopFinderState.Loading
         viewModelScope.launch {
             stopFinderState = try {
-                StopFinderState.Success(repo.getStops(search, excludedModes))
+                StopFinderState.Success(
+                    response = repo.getStops(search, excludedModes),
+                    isLocation = false
+                )
             } catch (e: IOException) {
                 Log.e(logTag, e.toString())
                 StopFinderState.Error(e)
@@ -125,11 +129,12 @@ class SettingsViewModel(
         viewModelScope.launch {
             stopFinderState = try {
                 StopFinderState.Success(
-                    repo.getStopsByLocation(
+                    response = repo.getStopsByLocation(
                         latitude = latitude,
                         longitude = longitude,
                         excludedModes = excludedModes
-                    )
+                    ),
+                    isLocation = true
                 )
             } catch (e: IOException) {
                 Log.e(logTag, e.toString())

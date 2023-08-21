@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.wear.compose.material.Text
@@ -17,19 +18,28 @@ import kotlinx.coroutines.delay
 @Composable
 fun AutoscrollText(
     modifier: Modifier = Modifier,
-    route: String,
     text: String,
-    maxLines: Int = 1
+    maxLines: Int = 1,
+    vertical: Boolean = false,
 ) {
-    val autoscroll = AutoscrollProps.autoScrollState(route)
+    val autoscroll = AutoscrollProps.autoScrollState(LocalRoute.current)
     Text(
-        modifier = modifier
-            .horizontalScroll(
+        modifier = if (vertical) {
+            modifier.verticalScroll(
                 state = autoscroll.state,
                 // TODO: Disabled as the clip bounds prevent interacting with content above and below
                 enabled = false,
                 flingBehavior = null
-            ),
+            )
+        } else {
+            modifier
+                .horizontalScroll(
+                    state = autoscroll.state,
+                    // TODO: Disabled as the clip bounds prevent interacting with content above and below
+                    enabled = false,
+                    flingBehavior = null
+                )
+        },
         text = text,
         maxLines = maxLines
     )

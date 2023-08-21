@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavHostController
@@ -23,6 +24,7 @@ import com.samleatherdale.tripwatch.common.model.MessagePayload
 import com.samleatherdale.tripwatch.common.util.getPermissionStatus
 import com.samleatherdale.tripwatch.wear.App
 import com.samleatherdale.tripwatch.wear.BuildConfig
+import com.samleatherdale.tripwatch.wear.ui.components.LocalRoute
 import com.samleatherdale.tripwatch.wear.util.Preferences
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -123,13 +125,18 @@ class SettingsActivity : ComponentActivity() {
                     model.clearSearchedStops()
                 }
             }
-            SettingsRouter(
-                navController = navController,
-                model = model,
-                onClose = {
-                    finish()
-                }
-            )
+            CompositionLocalProvider(
+                LocalRoute provides (navController.currentDestination?.route
+                    ?: SettingsScreenRoute.Landing.route)
+            ) {
+                SettingsRouter(
+                    navController = navController,
+                    model = model,
+                    onClose = {
+                        finish()
+                    }
+                )
+            }
         }
     }
 

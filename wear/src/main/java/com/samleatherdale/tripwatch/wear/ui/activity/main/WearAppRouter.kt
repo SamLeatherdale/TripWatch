@@ -164,7 +164,6 @@ fun WearAppRouter(startRoute: String?, navHostController: NavHostController, mod
                 goBack()
             } else {
                 LegDetailsScreen(
-                    model = model,
                     state = context.scrollableState,
                     leg = leg,
                     onViewStops = {

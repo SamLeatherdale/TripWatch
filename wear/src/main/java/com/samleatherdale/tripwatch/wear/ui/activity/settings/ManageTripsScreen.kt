@@ -28,6 +28,7 @@ import com.samleatherdale.tripwatch.common.icons.LineEnd
 import com.samleatherdale.tripwatch.common.icons.LineStart
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.StopSelectType
+import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.theme.Red500
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.components.*
@@ -61,8 +62,6 @@ fun ManageTripsScreen(
             state.animateScrollToItem(scrollTo)
         }
     }
-
-    val route = navController.currentDestination?.route ?: ""
 
     val stops = listOf(
         SelectStopChipItem(
@@ -117,7 +116,6 @@ fun ManageTripsScreen(
                 modifier = menuItemModifier,
                 stop = item.stop,
                 menuItem = item.menuItem,
-                route = route,
                 onDelete = {
                     pendingClearStop = item
                 },
@@ -183,7 +181,6 @@ fun ManageTripsScreen(
             val selectedTripId = model.getSelectedTripId()
             SavedTripChip(
                 trip = trip,
-                route = route,
                 selected = selectedTripId == trip.getId(),
                 onSelect = model::selectTrip,
                 onDelete = { savedTrip ->
@@ -240,7 +237,6 @@ private fun SelectStopChip(
     modifier: Modifier,
     stop: GenericStopFinderLocation,
     menuItem: SettingsMenuItem,
-    route: String,
     onDelete: () -> Unit
 ) {
     val transportMode = stop.getTransportMode()
@@ -249,13 +245,22 @@ private fun SelectStopChip(
     SplitChip(
         modifier = modifier,
         label = {
-            Text(text = menuItem.name)
+            CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.caption1) {
+                Text(text = menuItem.name)
+            }
         },
         secondaryLabel = {
-            AutoscrollText(
-                text = stop.shortName(),
-                route = route
-            )
+            CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.caption3) {
+                Column {
+                    val (first, rest) = stop.shortNameParts()
+                    AutoscrollText(text = first)
+                    rest?.let {
+                        AutoscrollText(
+                            text = it,
+                        )
+                    }
+                }
+            }
         },
         onClick = menuItem.clickHandler,
         colors = ToggleChipDefaults.splitToggleChipColors(
@@ -263,17 +268,6 @@ private fun SelectStopChip(
             contentColor = contentColorFor(color),
             splitBackgroundOverlayColor = MaterialTheme.colors.error
         ),
-        icon = {
-            if (transportMode != null) {
-                TransportIcon(mode = transportMode)
-            } else {
-                Icon(
-                    imageVector = menuItem.icon,
-                    contentDescription = menuItem.name,
-                    modifier = iconModifier
-                )
-            }
-        },
         onClickSecondary = {
             if (isDeletable) {
                 onDelete()
@@ -297,7 +291,6 @@ private fun SelectStopChip(
 private fun SavedTripChip(
     trip: SavedTrip,
     selected: Boolean,
-    route: String,
     onSelect: (trip: SavedTrip) -> Unit,
     onDelete: (trip: SavedTrip) -> Unit,
 ) {
@@ -331,7 +324,7 @@ private fun SavedTripChip(
                         imageVector = LineStart,
                         contentDescription = "Origin",
                     )
-                    AutoscrollText(text = trip.origin.shortName(), route = route)
+                    AutoscrollText(text = trip.origin.shortName())
                 }
             }
         },
@@ -347,7 +340,7 @@ private fun SavedTripChip(
                             imageVector = Change,
                             contentDescription = "Stop",
                         )
-                        AutoscrollText(text = it.shortName(), route = route)
+                        AutoscrollText(text = it.shortName())
                     }
                 }
                 Row(
@@ -359,7 +352,7 @@ private fun SavedTripChip(
                         imageVector = LineEnd,
                         contentDescription = "Destination",
                     )
-                    AutoscrollText(text = trip.destination.shortName(), route = route)
+                    AutoscrollText(text = trip.destination.shortName())
                 }
             }
         },
@@ -424,7 +417,13 @@ private fun ManageTripsPreview() {
         ManageTripsScreen(
             navController = rememberSwipeDismissableNavController(),
             state = rememberScalingLazyListState(),
-            model = MockSettingsViewModel(),
+            model = MockSettingsViewModel(
+                originStop = GenericStopFinderLocation(
+                    id = "",
+                    name = "M2 Motorway, Cropley Dr, Baulkham Hills",
+                    transportModes = listOf(TransportMode.BUS.value)
+                )
+            ),
         )
     }
 }
@@ -440,14 +439,12 @@ private fun PreviewSavedTripChip() {
             SavedTripChip(
                 trip = trip,
                 selected = true,
-                route = "",
                 onSelect = {},
                 onDelete = {}
             )
             SavedTripChip(
                 trip = trip,
                 selected = false,
-                route = "",
                 onSelect = {},
                 onDelete = {}
             )

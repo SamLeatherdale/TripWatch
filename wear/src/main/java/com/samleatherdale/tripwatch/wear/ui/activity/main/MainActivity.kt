@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.util.Log
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
 import androidx.navigation.NavHostController
@@ -22,6 +23,7 @@ import com.samleatherdale.tripwatch.common.util.getPermissionStatus
 import com.samleatherdale.tripwatch.wear.AlarmBroadcastReceiver
 import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.ui.activity.AmbientCallbackState
+import com.samleatherdale.tripwatch.wear.ui.components.LocalRoute
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.util.Preferences
 
@@ -82,11 +84,16 @@ class MainActivity : FragmentActivity() {
         setContent {
             navController = rememberSwipeDismissableNavController()
             AppTheme {
-                WearAppRouter(
-                    startRoute = navigateFromIntent(intent),
-                    model = model,
-                    navHostController = navController
-                )
+                CompositionLocalProvider(
+                    LocalRoute provides (navController.currentDestination?.route
+                        ?: MainActivityRoute.Main.route)
+                ) {
+                    WearAppRouter(
+                        startRoute = navigateFromIntent(intent),
+                        model = model,
+                        navHostController = navController
+                    )
+                }
             }
         }
     }

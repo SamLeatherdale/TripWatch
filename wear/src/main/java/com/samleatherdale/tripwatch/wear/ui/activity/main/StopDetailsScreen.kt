@@ -93,10 +93,7 @@ fun StopDetailsScreen(
                         )
                     },
                     secondaryLabel = {
-                        AutoscrollText(
-                            text = item.stop.shortName(),
-                            route = model.route
-                        )
+                        AutoscrollText(text = item.stop.shortName())
                     },
                     colors = surfaceBg,
                     onClick = { onSelect(item.stopSelectType, item.index, location) }

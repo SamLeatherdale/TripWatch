@@ -42,6 +42,8 @@ import java.io.IOException
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.ZonedDateTime
+import kotlin.math.absoluteValue
+import kotlin.math.ceil
 
 
 const val REFRESH_INTERVAL_MS = 30000L
@@ -263,6 +265,7 @@ class TripViewModel(
     companion object {
         const val TAG = "TripViewModel"
         const val MAX_TRIP_COUNT = 10
+        const val GET_MORE_OFFSET = 15
     }
 
     private var getPreviousCount = 0
@@ -318,12 +321,31 @@ class TripViewModel(
     }
 
     override fun getMoreTrips(isPrev: Boolean) {
+        val minutesToGet = getAverageGap() * 3
         if (isPrev) {
             getPreviousCount--
-            getTrips(getPreviousCount * 20)
+            getTrips(getPreviousCount * minutesToGet)
         } else {
             getNextCount++
-            getTrips(getNextCount * 20)
+            getTrips(getNextCount * minutesToGet)
+        }
+    }
+
+    private fun getAverageGap(): Int {
+        // Find the average gap between trains and fetch x number
+        val state = tripListState
+        return if (state is TripUiState.Success && state.journeys.size >= 2) {
+            val trips = state.journeys
+            val average = trips.take(trips.size - 1).mapIndexed { index, tripPlannerJourney ->
+                // Calculate gap between this and next trip
+                Duration.between(
+                    tripPlannerJourney.getDeparturePlanned(),
+                    trips[index + 1].getDeparturePlanned()
+                ).toMinutes().absoluteValue
+            }.average()
+            ceil(average).toInt()
+        } else {
+            GET_MORE_OFFSET
         }
     }
 
@@ -511,6 +533,11 @@ class TripViewModel(
         preferences.reverseTrip()
         refreshPreferences()
         getTrips()
+    }
+
+    private fun setIsNavigation(newIsNavigation: Boolean) {
+        isNavigation = newIsNavigation
+        preferences.setIsNavigation(newIsNavigation)
     }
 
     override fun toggleIsNavigation(override: Boolean?, trip: TripPlannerJourney?) {
@@ -731,12 +758,12 @@ class TripViewModel(
     override fun selectTrip(trip: TripPlannerJourney?) {
         if (trip == null) {
             savedTrip = null
-            toggleIsNavigation(false)
+            setIsNavigation(false)
+            getTrips()
         } else {
-            val departTime =
-                parseApiDateTime(trip.legs[0].origin.departureTimePlanned).toLocalDateTime()
-            val selectTime = LocalDateTime.now()
-            val useTime = if (selectTime.isBefore(departTime)) selectTime else departTime
+            val departTime = trip.getDepartureEst()
+            val hasDeparted = departTime < ZonedDateTime.now()
+            val useTime = (if (hasDeparted) departTime else ZonedDateTime.now()).minusMinutes(2)
             savedTrip = SavedTripPlannerJourney(
                 journey = trip,
                 originId = preferences.getOrigin().id,
@@ -745,9 +772,13 @@ class TripViewModel(
                 scheduleSettings = preferences.getScheduledTripIfActive()
                     ?: ScheduledTripSettings(
                         date = useTime.toLocalDate(),
-                        time = useTime.toLocalTime().minusMinutes(2)
+                        time = useTime.toLocalTime()
                     )
             )
+            if (hasDeparted) {
+                // Otherwise the old trip won't be visible on the main screen
+                setIsNavigation(true)
+            }
         }
         preferences.selectTrip(savedTrip)
     }
