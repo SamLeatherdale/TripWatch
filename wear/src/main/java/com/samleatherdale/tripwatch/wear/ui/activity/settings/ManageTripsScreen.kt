@@ -93,7 +93,7 @@ fun ManageTripsScreen(
             model.destinationStop,
             SettingsMenuItem.create(
                 navController = navController,
-                name = StopSelectType.DESTINATION.getLabel(0),
+                name = "Dest",
                 route = "${SettingsScreenRoute.SelectStop.route}/${StopSelectType.DESTINATION.name}/0",
                 icon = LineEnd
             ),
@@ -245,21 +245,13 @@ private fun SelectStopChip(
     SplitChip(
         modifier = modifier,
         label = {
-            CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.caption1) {
-                Text(text = menuItem.name)
-            }
+            StopItemLabel(stop)
         },
-        secondaryLabel = {
-            CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.caption3) {
-                Column {
-                    val (first, rest) = stop.shortNameParts()
-                    AutoscrollText(text = first)
-                    rest?.let {
-                        AutoscrollText(
-                            text = it,
-                        )
-                    }
-                }
+        secondaryLabel = stop.shortNameParts().second?.let {
+            {
+                StopItemSecondaryLabel(
+                    text = it,
+                )
             }
         },
         onClick = menuItem.clickHandler,
@@ -268,6 +260,13 @@ private fun SelectStopChip(
             contentColor = contentColorFor(color),
             splitBackgroundOverlayColor = MaterialTheme.colors.error
         ),
+        icon = {
+            Icon(
+                imageVector = menuItem.icon,
+                contentDescription = menuItem.name,
+                modifier = iconModifier
+            )
+        },
         onClickSecondary = {
             if (isDeletable) {
                 onDelete()
@@ -422,6 +421,13 @@ private fun ManageTripsPreview() {
                     id = "",
                     name = "M2 Motorway, Cropley Dr, Baulkham Hills",
                     transportModes = listOf(TransportMode.BUS.value)
+                ),
+                changeoverStops = listOf(
+                    GenericStopFinderLocation(
+                        id = "",
+                        name = "The Crescent at M2 Motorway, Seven Hills",
+                        transportModes = listOf(TransportMode.BUS.value)
+                    )
                 )
             ),
         )

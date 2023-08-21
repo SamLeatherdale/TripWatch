@@ -13,9 +13,10 @@ val platformNames = mapOf(
 
 fun formatStationName(name: String, clean: Boolean = false): String {
     var replaced = GenericStopFinderLocation.shortName(name)
-        .replace(Regex(" Station"), "")
+        .replace(Regex(" Station$"), "")
+        .replace(Regex(" Light Rail$"), "")
         .replace(Regex(", Sydney$"), "")
-        .replace(Regex("^Strathfield Bus Interchange$"), "Strathfield")
+        .replace(Regex("(Bus\\s*)?Interchange$"), "")
     platformNames.forEach {
         replaced =
             replaced.replace(Regex("(?<!\\w)${it.key}\\s+(\\w+)"), if (clean) "" else it.value)

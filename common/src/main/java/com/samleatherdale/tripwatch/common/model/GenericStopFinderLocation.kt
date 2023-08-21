@@ -30,15 +30,14 @@ data class GenericStopFinderLocation(
         fun shortName(name: String): String {
             var parts = name.split(Pattern.compile(", ?"))
             parts = parts.toSet().toList()
-            parts = parts.filterIndexed { index, s ->
-                for (i in 0 until index) {
-                    if (parts[i].contains(s)) {
-                        return@filterIndexed false
-                    }
+            var newParts = parts.toList()
+            for (i in parts.indices) {
+                val part = newParts.getOrNull(i)
+                part?.let {
+                    newParts = newParts.filterIndexed { index, s -> index == i || !s.contains(it) }
                 }
-                return@filterIndexed true
             }
-            return parts.joinToString(", ")
+            return newParts.joinToString(", ")
         }
 
         fun fromStopSequence(stop: TripPlannerStop) =

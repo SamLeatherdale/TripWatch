@@ -259,7 +259,7 @@ fun RecentStopItem(
 }
 
 @Composable
-private fun StopItemLabel(stop: GenericStopFinderLocation) {
+fun StopItemLabel(stop: GenericStopFinderLocation) {
     CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.caption1) {
         Text(
             modifier = Modifier.fillMaxWidth(),
@@ -270,7 +270,7 @@ private fun StopItemLabel(stop: GenericStopFinderLocation) {
 }
 
 @Composable
-private fun StopItemSecondaryLabel(text: String) {
+fun StopItemSecondaryLabel(text: String) {
     CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.caption3) {
         AutoscrollText(
             modifier = Modifier.fillMaxWidth(),

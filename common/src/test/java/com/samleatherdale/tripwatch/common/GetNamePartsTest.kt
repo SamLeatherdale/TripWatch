@@ -8,13 +8,8 @@ import org.junit.runners.Parameterized
 import org.junit.runners.Parameterized.Parameter
 import org.junit.runners.Parameterized.Parameters
 
-/**
- * Example local unit test, which will execute on the development machine (host).
- *
- * See [testing documentation](http://d.android.com/tools/testing).
- */
 @RunWith(Parameterized::class)
-class UtilTest {
+class GetNamePartsTest {
     companion object {
         @Parameters
         @JvmStatic
