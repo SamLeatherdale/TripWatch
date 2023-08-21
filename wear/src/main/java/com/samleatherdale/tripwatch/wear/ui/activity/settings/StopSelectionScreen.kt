@@ -221,7 +221,7 @@ fun StopItem(
         colors = ChipDefaults.chipColors(backgroundColor = getStationColor(stop.transportModes)),
         onClick = { onSelect(stop) },
         label = { StopItemLabel(stop) },
-        secondaryLabel = stop.shortNameParts().second?.let {
+        secondaryLabel = stop.simpleNameParts().second?.let {
             { StopItemSecondaryLabel(it) }
         }
     )
@@ -238,7 +238,7 @@ fun RecentStopItem(
         colors = ToggleChipDefaults.splitToggleChipColors(backgroundColor = getStationColor(stop.transportModes)),
         onClick = { onSelect(stop) },
         label = { StopItemLabel(stop) },
-        secondaryLabel = stop.shortNameParts().second?.let {
+        secondaryLabel = stop.simpleNameParts().second?.let {
             { StopItemSecondaryLabel(it) }
         },
         secondaryControl = {
@@ -263,7 +263,7 @@ fun StopItemLabel(stop: GenericStopFinderLocation) {
     CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.caption1) {
         Text(
             modifier = Modifier.fillMaxWidth(),
-            text = stop.shortNameParts().first,
+            text = stop.simpleNameParts().first,
             maxLines = 2,
         )
     }

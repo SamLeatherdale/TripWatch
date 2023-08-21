@@ -247,7 +247,7 @@ private fun SelectStopChip(
         label = {
             StopItemLabel(stop)
         },
-        secondaryLabel = stop.shortNameParts().second?.let {
+        secondaryLabel = stop.simpleNameParts().second?.let {
             {
                 StopItemSecondaryLabel(
                     text = it,

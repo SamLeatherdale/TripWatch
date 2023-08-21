@@ -13,8 +13,8 @@ data class GenericStopFinderLocation(
     val isStarred: Boolean = false,
 ) {
     fun shortName() = formatStationName(name, true)
-    fun shortNameParts(): Pair<String, String?> {
-        val parts = shortName().split(", ")
+    fun simpleNameParts(): Pair<String, String?> {
+        val parts = simplifiedName(name).split(", ")
         return if (parts.size == 1) {
             Pair(parts[0], null)
         } else {
@@ -28,21 +28,18 @@ data class GenericStopFinderLocation(
 
     companion object {
         fun shortName(name: String): String {
-            val parts = name.split(Pattern.compile(", ?")).toSet()
-            val removed = mutableSetOf<String>()
-            var newParts = parts.toList()
-            parts.forEach {
-                it.takeUnless { removed.contains(it) }?.let { part ->
-                    newParts = newParts.filter { s ->
-                        val remove = part != s && part.contains(s)
-                        if (remove) {
-                            removed.add(s)
-                        }
-                        !remove
-                    }
-                }
-            }
-            return newParts.joinToString(", ")
+            val parts = name.split(Pattern.compile(", ?")).toSet().toList()
+            return parts.toList().filter {
+                !parts.any { other -> it != other && other.contains(it) }
+            }.joinToString(", ")
+        }
+
+        fun simplifiedName(name: String): String {
+            val parts = name.split(Pattern.compile(", ?")).toSet().toList()
+            return parts.toList().filterIndexed { index, it ->
+                index == 0 || !parts.subList(1, parts.size)
+                    .any { other -> it != other && other.contains(it) }
+            }.joinToString(", ")
         }
 
         fun fromStopSequence(stop: TripPlannerStop) =

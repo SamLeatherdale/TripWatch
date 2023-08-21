@@ -1,6 +1,7 @@
 package com.samleatherdale.tripwatch.common
 
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
+import com.samleatherdale.tripwatch.common.util.formatStationName
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -16,15 +17,28 @@ class ShortNameTest {
         fun data() = listOf(
             arrayOf(
                 "Victoria Street, Kingswood, Kingswood (2747)",
-                "Victoria Street, Kingswood (2747)"
+                "Victoria Street, Kingswood (2747)",
+                "Victoria Street, Kingswood (2747)",
             ),
             arrayOf(
-                "Kingswood, Kingswood Station, Victoria Station, Victoria",
-                "Kingswood Station, Victoria Station"
+                "Some Road, Kingswood Station, Kingswood",
+                "Some Road, Kingswood Station",
+                "Some Road, Kingswood",
             ),
             arrayOf(
-                "Kingswood Station, Kingswood, Victoria Station, Victoria",
-                "Kingswood Station, Victoria Station"
+                "Some Road opp Suburb Station, Suburb, Suburb",
+                "Some Road opp Suburb Station",
+                "Some Road opp Suburb"
+            ),
+            arrayOf(
+                "Strathfield Bus Interchange, Strathfield, Strathfield",
+                "Strathfield Bus Interchange",
+                "Strathfield"
+            ),
+            arrayOf(
+                "Strathfield Station, Platform 6",
+                "Strathfield Station, Platform 6",
+                "Strathfield"
             )
         )
     }
@@ -35,9 +49,18 @@ class ShortNameTest {
     @Parameter(1)
     lateinit var shortName: String
 
+    @Parameter(2)
+    lateinit var cleanName: String
+
     @Test
-    fun getNameParts() {
+    fun getShortName() {
         val result = GenericStopFinderLocation.shortName(name)
         assertEquals(shortName, result)
+    }
+
+    @Test
+    fun getCleanedName() {
+        val result = formatStationName(name, true)
+        assertEquals(cleanName, result)
     }
 }
