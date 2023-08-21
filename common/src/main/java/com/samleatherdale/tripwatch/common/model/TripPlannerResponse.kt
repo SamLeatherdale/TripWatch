@@ -262,20 +262,8 @@ data class TripPlannerLeg(
     private fun getArrivalPlanned() = parseApiDateTime(destination.arrivalTimePlanned)
     fun getCurrentEstPlannedTimes(): Pair<ZonedDateTime, ZonedDateTime> {
         val hasDeparted = getDepartureEst() < ZonedDateTime.now()
-        val hasArrived = getArrivalEst() < ZonedDateTime.now()
-        var est = if (hasArrived) getArrivalEst() else getDepartureEst()
-        var planned = if (hasArrived) getArrivalPlanned() else getDeparturePlanned()
-
-        if (hasDeparted && !hasArrived) {
-            // Find current stop
-            val currentStop = getFutureStops().firstOrNull()
-            val stopEst = currentStop?.getTimeEst()
-            val stopPlanned = currentStop?.getTimePlanned()
-            if (stopEst != null && stopPlanned != null) {
-                est = stopEst
-                planned = stopPlanned
-            }
-        }
+        val est = if (hasDeparted) getArrivalEst() else getDepartureEst()
+        val planned = if (hasDeparted) getArrivalPlanned() else getDeparturePlanned()
         return Pair(est, planned)
     }
 
