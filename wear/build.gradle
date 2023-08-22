@@ -27,13 +27,12 @@ android {
         }
     }
     namespace 'com.samleatherdale.tripwatch.wear'
-    compileSdk 33
+    compileSdk 34
 
     defaultConfig {
         applicationId "com.samleatherdale.tripwatch"
         minSdk 26
         targetSdk 33
-        compileSdk 34
         versionCode 62
         versionName '1.19.5'
         vectorDrawables {
