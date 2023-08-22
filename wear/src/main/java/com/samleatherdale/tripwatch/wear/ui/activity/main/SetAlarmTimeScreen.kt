@@ -15,7 +15,7 @@ import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 
-val allOptions = ((0..15).toList() + (20..60 step 5).toList())
+val allOptions = ((0..20).toList() + (25..60 step 5).toList())
 
 @Composable
 fun SetAlarmTimeScreen(

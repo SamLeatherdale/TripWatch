@@ -70,7 +70,9 @@ fun PlatformIconWithDetail(
     platform: String,
     detail: String
 ) {
-    CenterRow {
+    CenterRow(
+        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)
+    ) {
         if (detail.isNotEmpty()) {
             Text(detail)
         }

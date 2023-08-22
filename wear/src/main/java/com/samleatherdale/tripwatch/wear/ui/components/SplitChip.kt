@@ -83,7 +83,7 @@ fun SplitChip(
                     }
                 }
                 Labels(
-                    contentColor = contentColorFor(backgroundColor = colors.backgroundColor(enabled = true).value),
+                    contentColor = colors.contentColor(enabled = true).value,
                     label = label,
                     secondaryLabel = secondaryLabel,
                 )

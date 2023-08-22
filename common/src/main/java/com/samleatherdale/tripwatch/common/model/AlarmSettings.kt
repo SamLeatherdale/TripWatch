@@ -112,5 +112,5 @@ data class AlarmSettings(
                 "(${getEventTime(context)})"
 
     fun removeFromList(list: List<AlarmSettings>): List<AlarmSettings> =
-        list.filter { it.tripId != tripId }
+        list.filter { it.alarmId != alarmId }
 }

@@ -34,7 +34,7 @@ class ShortNameTest {
             arrayOf(
                 "Some Road opp Suburb Station, Suburb, Suburb",
                 "Some Road opp Suburb Station",
-                "Some Road opp Suburb"
+                "Some Road opp Suburb Station"
             ),
             arrayOf(
                 "Strathfield Bus Interchange, Strathfield, Strathfield",
@@ -45,6 +45,11 @@ class ShortNameTest {
                 "Strathfield Station, Platform 6",
                 "Strathfield Station, Platform 6",
                 "Strathfield"
+            ),
+            arrayOf(
+                "Wynyard Station, Wynyard, Sydney",
+                "Wynyard Station, Sydney",
+                "Wynyard"
             ),
         )
     }

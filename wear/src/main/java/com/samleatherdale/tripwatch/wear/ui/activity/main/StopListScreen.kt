@@ -268,11 +268,15 @@ private fun StopChipNoRealtimePreview() {
         TripUiState.Success(getTripPlannerResponseExample())
     )
     val leg = getT1Leg()
+    val name = "This is a really long stop name that goes over 3 lines"
     CenterColumn {
         StopChip(
             model = model,
             leg = leg,
-            stop = leg.stopSequence.first().applyScheduleRelationship(
+            stop = leg.stopSequence.first().copy(
+                name = name,
+                disassembledName = name
+            ).applyScheduleRelationship(
                 ScheduleRelationship.NO_DATA
             ),
             stopType = StopType.CHANGE,
