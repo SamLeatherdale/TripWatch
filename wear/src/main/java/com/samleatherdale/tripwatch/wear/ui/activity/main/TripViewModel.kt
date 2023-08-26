@@ -27,7 +27,7 @@ import com.samleatherdale.tripwatch.common.network.TFNSWApiRepository
 import com.samleatherdale.tripwatch.common.util.ZonedDateTimeSerializer
 import com.samleatherdale.tripwatch.common.util.parseApiDateTime
 import com.samleatherdale.tripwatch.wear.AlarmBroadcastReceiver
-import com.samleatherdale.tripwatch.wear.App
+import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.ui.activity.AmbientCallbackState
 import com.samleatherdale.tripwatch.wear.ui.activity.AmbientState
 import com.samleatherdale.tripwatch.wear.ui.complication.helper.ComplicationTapBroadcastReceiver
@@ -307,7 +307,7 @@ class TripViewModel(
     }
 
     private suspend fun getCachedTrips() {
-        val cachedTrips = App.getInstance().dataStore.getCachedTrips() ?: return
+        val cachedTrips = WearApp.getInstance().dataStore.getCachedTrips() ?: return
         if (cachedTrips.isFresh(Duration.ofHours(1))) {
             tripListState = cachedTrips
         }
@@ -420,7 +420,7 @@ class TripViewModel(
                 tempState = successTrips
 
                 // Save results to datastore
-                App.getInstance().dataStore.setSelectedTrip(localSavedTrip?.let {
+                WearApp.getInstance().dataStore.setSelectedTrip(localSavedTrip?.let {
                     realtimeJourneys.findTrackedTrip(localSavedTrip)
                 })
                 rescheduleAllAlarms(realtimeJourneys)
@@ -445,7 +445,7 @@ class TripViewModel(
                 if (tempState != null) {
                     tripListState = tempState
                     if (tripListState is TripUiState.Success) {
-                        App.getInstance().dataStore.setCachedTrips((tripListState as TripUiState.Success))
+                        WearApp.getInstance().dataStore.setCachedTrips((tripListState as TripUiState.Success))
                         ComplicationTapBroadcastReceiver.updateAll()
                     }
                 }
@@ -570,7 +570,7 @@ class TripViewModel(
     }
 
     private fun getAlarmManager() =
-        App.getInstance().getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        WearApp.getInstance().getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
     fun supportsExactAlarm(): Boolean {
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.S || getAlarmManager().canScheduleExactAlarms()
@@ -582,7 +582,7 @@ class TripViewModel(
     }
 
     fun getNotificationPermission(callback: () -> Unit) {
-        val context = App.getInstance().applicationContext
+        val context = WearApp.getInstance().applicationContext
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || checkPermission(Manifest.permission.POST_NOTIFICATIONS) == PermissionChecker.PERMISSION_GRANTED) {
             callback()
         } else {
@@ -596,7 +596,7 @@ class TripViewModel(
                         Toast.LENGTH_SHORT
                     ).show()
                     if (checkPermission(Manifest.permission.POST_NOTIFICATIONS) == PermissionChecker.PERMISSION_DENIED_APP_OP) {
-                        App.getInstance().openPermissionSettings()
+                        WearApp.getInstance().openPermissionSettings()
                     }
                 }
             }
@@ -629,7 +629,7 @@ class TripViewModel(
     }
 
     private fun getAlarmIntent(alarm: AlarmSettings): PendingIntent {
-        val context = App.getInstance().applicationContext
+        val context = WearApp.getInstance().applicationContext
         val handleAlarmIntent = Intent(context, AlarmBroadcastReceiver::class.java)
             .setData(Uri.parse(AlarmBroadcastReceiver.createAlarmBroadcastUri(alarm.alarmId)))
             .putExtra(AlarmBroadcastReceiver.EXTRA_ALARM_ID, alarm.alarmId)
@@ -655,7 +655,7 @@ class TripViewModel(
     private fun scheduleAlarm(
         alarm: AlarmSettings,
     ) {
-        val context = App.getInstance().applicationContext
+        val context = WearApp.getInstance().applicationContext
         val alarmManager = getAlarmManager()
         val pendingHandleAlarm = getAlarmIntent(alarm)
         val alarmId = alarm.alarmId

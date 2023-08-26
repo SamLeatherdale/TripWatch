@@ -12,6 +12,7 @@ import com.samleatherdale.tripwatch.common.theme.trainColor
 
 private val DarkColorScheme = darkColorScheme(
     primary = trainColor,
+    primaryContainer = trainColor,
     onPrimary = Color.Black,
     secondary = Teal200,
     tertiary = Orange100
@@ -19,6 +20,7 @@ private val DarkColorScheme = darkColorScheme(
 
 private val LightColorScheme = lightColorScheme(
     primary = trainColor,
+    primaryContainer = trainColor,
     onPrimary = Color.Black,
     secondary = Teal200,
     tertiary = Orange100
@@ -33,6 +35,9 @@ private val LightColorScheme = lightColorScheme(
     onSurface = Color(0xFF1C1B1F),
     */
 )
+
+val success = Color(0xFFA0D57B)
+val onSuccess = Color(0xFF163800)
 
 @Composable
 fun TripWatchTheme(
@@ -58,7 +63,10 @@ private fun getColorScheme(
     darkTheme == false -> LightColorScheme
     dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
         val context = LocalContext.current
-        if (isSystemInDarkTheme()) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        if (isSystemInDarkTheme()) dynamicDarkColorScheme(context) else dynamicLightColorScheme(
+            context
+        )
     }
+
     else -> LightColorScheme
 }

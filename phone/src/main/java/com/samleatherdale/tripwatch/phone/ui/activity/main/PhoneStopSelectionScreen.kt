@@ -1,205 +1,280 @@
 package com.samleatherdale.tripwatch.phone.ui.activity.main
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.samleatherdale.tripwatch.common.icons.LocationOff
 import com.samleatherdale.tripwatch.common.icons.PinLocation
+import com.samleatherdale.tripwatch.common.icons.QrCodeScanner
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
+import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
 import com.samleatherdale.tripwatch.common.model.getTransportMode
+import com.samleatherdale.tripwatch.common.util.firstToLower
+import com.samleatherdale.tripwatch.phone.ui.components.CenterRow
 import com.samleatherdale.tripwatch.phone.ui.components.TransportIcon
-import kotlinx.coroutines.delay
+import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
 
-@OptIn(ExperimentalMaterial3Api::class)
+private val buttonIconModifier = Modifier.size(24.dp)
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun StopSelection(
+fun PhoneStopSelectionScreen(
     model: PhoneSettingsModelInterface,
-    state: StopFinderState,
-    expanded: Boolean,
     placeholder: String,
-    onToggleExpanded: (expanded: Boolean) -> Unit,
     onChange: (stop: GenericStopFinderLocation) -> Unit,
-    onSearch: (search: String) -> Unit,
-    onSearchByLocation: () -> Unit,
-    label: String
+    onClose: () -> Unit,
+    recentStops: List<GenericStopFinderLocation>
 ) {
+    val (searchFieldFocus) = remember { FocusRequester.createRefs() }
     var value by remember { mutableStateOf(TextFieldValue("")) }
+
+    LaunchedEffect(Unit) {
+        searchFieldFocus.requestFocus()
+    }
+
     val doSearch = {
-        onSearch(value.text)
-        onToggleExpanded(true)
+        model.getStops(value.text)
     }
-
-    LaunchedEffect(key1 = value) {
-        if (value.text.isNotBlank()) {
-            delay(1000)
-            onSearch(value.text)
-        }
-    }
-
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column {
         Row(
-            modifier = Modifier.padding(bottom = 8.dp)
-        ) {
-            Text(text = "$label: ", fontWeight = FontWeight.Bold)
-            Text(text = placeholder)
-        }
-        Row(
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ExposedDropdownMenuBox(
-                modifier = Modifier.weight(weight = 1f),
-                expanded = expanded,
-                onExpandedChange = {
-                    onToggleExpanded(it)
-                },
-            ) {
-                TextField(
-                    // The `menuAnchor` modifier must be passed to the text field for correctness.
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .menuAnchor()
-                        .onKeyEvent {
-                            if (it.key == Key.Enter) {
-                                doSearch()
-                                true
-                            } else {
-                                false
-                            }
-                        },
-                    value = value,
-                    label = { Text(text = label) },
-                    onValueChange = {
-                        value = it
-                    },
-                    keyboardOptions = KeyboardOptions(
-                        imeAction = ImeAction.Search
-                    ),
-                    keyboardActions = KeyboardActions {
-                        doSearch()
-                    },
-                    singleLine = true,
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                    colors = ExposedDropdownMenuDefaults.textFieldColors(),
-                )
-                if (state !is StopFinderState.Initial) {
-                    ExposedDropdownMenu(
-                        expanded = expanded,
-                        onDismissRequest = { onToggleExpanded(false) },
-                        modifier = Modifier.exposedDropdownSize(matchTextFieldWidth = true)
-                    ) {
-                        DropdownMenuContents(
-                            state = state,
-                            onChange = onChange,
-                            onToggleExpanded = onToggleExpanded
-                        )
-                    }
-                }
-            }
-            if (state is StopFinderState.Loading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(40.dp),
-                    strokeWidth = 4.dp
-                )
-            } else if (model.checkGps()) {
-                FilledIconButton(onClick = onSearchByLocation) {
-                    val icon = if (model.permissionDenied) LocationOff else Icons.Default.LocationOn
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = icon.name
-                    )
-                }
-            }
-        }
-
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DropdownMenuContents(
-    state: StopFinderState,
-    onChange: (stop: GenericStopFinderLocation) -> Unit,
-    onToggleExpanded: (expanded: Boolean) -> Unit
-) {
-    when (state) {
-        is StopFinderState.Success -> {
-            if (state.response.locations.isEmpty()) {
-                DropdownMenuItem(
-                    text = { Text("No results found.") },
-                    onClick = { },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Info,
-                            contentDescription = "Info"
-                        )
-                    }
-                )
-            }
-            state.response.locations.forEach {
-                DropdownMenuItem(
-                    text = { Text(it.name) },
-                    onClick = {
-                        onChange(it)
-                        onToggleExpanded(false)
-                    },
-                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
-                    leadingIcon = {
-                        val mode = getTransportMode(it.transportModes)
-                        if (mode != null) {
-                            TransportIcon(mode = mode)
+            TextField(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(searchFieldFocus)
+                    .onKeyEvent {
+                        if (it.key == Key.Enter) {
+                            doSearch()
+                            true
                         } else {
+                            false
+                        }
+                    },
+                placeholder = { Text(text = "Select ${placeholder.firstToLower()}") },
+                value = value,
+                onValueChange = {
+                    value = it
+                },
+                keyboardOptions = KeyboardOptions(
+                    imeAction = ImeAction.Search
+                ),
+                keyboardActions = KeyboardActions {
+                    doSearch()
+                },
+                singleLine = true,
+                leadingIcon = {
+                    IconButton(onClick = onClose) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowBack,
+                            contentDescription = "Stop"
+                        )
+                    }
+                },
+                trailingIcon = {
+                    CenterRow(
+                        modifier = Modifier.padding(end = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(
+                            4.dp,
+                            Alignment.CenterHorizontally
+                        )
+                    ) {
+                        if (model.checkGps()) {
+                            FilledIconButton(onClick = { model.initGetStopsByLocation() }) {
+                                val icon =
+                                    if (model.permissionDenied) LocationOff else Icons.Default.LocationOn
+                                Icon(
+                                    modifier = buttonIconModifier,
+                                    imageVector = icon,
+                                    contentDescription = icon.name
+                                )
+                            }
+                        }
+                        FilledIconButton(onClick = { /* TODO QR Code */ }) {
                             Icon(
-                                modifier = Modifier.size(18.dp),
-                                imageVector = PinLocation,
-                                contentDescription = "Stop"
+                                modifier = buttonIconModifier,
+                                imageVector = QrCodeScanner,
+                                contentDescription = "Scan QR Code"
                             )
                         }
                     }
+                }
+            )
+        }
+        StopSelectionResults(
+            state = model.stopFinderState,
+            onSelect = onChange,
+            recentStops = recentStops
+        )
+    }
+}
+
+@Composable
+private fun StopSelectionResults(
+    state: StopFinderState,
+    recentStops: List<GenericStopFinderLocation>,
+    onSelect: (stop: GenericStopFinderLocation) -> Unit,
+) {
+    LazyColumn {
+        when (state) {
+            is StopFinderState.Success -> {
+                if (state.response.locations.isEmpty()) {
+                    item {
+                        ListItem(
+                            headlineContent = { Text("No results found.") },
+                            leadingContent = {
+                                Icon(
+                                    imageVector = Icons.Default.Info,
+                                    contentDescription = "Info"
+                                )
+                            }
+                        )
+                    }
+                }
+                items(state.response.locations.size) {
+                    val item = state.response.locations[it]
+                    StopSelectionResult(item = item, onSelect = onSelect)
+                }
+            }
+
+            is StopFinderState.Loading -> {
+                item {
+                    ListItem(
+                        headlineContent = {
+                            Text(text = "Loading...")
+                        },
+                        leadingContent = {
+                            CircularProgressIndicator()
+                        }
+                    )
+                }
+            }
+
+            is StopFinderState.Error -> {
+                item {
+                    ListItem(
+                        headlineContent = {
+                            Text(text = "Loading failed.")
+                        },
+                        leadingContent = {
+                            Icon(
+                                imageVector = Icons.Default.Warning,
+                                contentDescription = "Loading failed"
+                            )
+                        }
+                    )
+                }
+            }
+
+            else -> {
+            }
+        }
+        items(recentStops.size) {
+            val item = recentStops[it]
+            StopSelectionResult(item = item, onSelect = onSelect)
+        }
+    }
+}
+
+@Composable
+private fun StopSelectionResult(
+    item: GenericStopFinderLocation,
+    onSelect: (stop: GenericStopFinderLocation) -> Unit
+) {
+    val (headline, subhead) = item.simpleNameParts()
+    ListItem(
+        modifier = Modifier.clickable(
+            enabled = true,
+            onClick = { onSelect(item) }
+        ),
+        headlineContent = { Text(headline) },
+        supportingContent = subhead?.let{ { Text(it) } },
+        leadingContent = {
+            val mode = getTransportMode(item.transportModes)
+            if (mode != null) {
+                TransportIcon(mode = mode)
+            } else {
+                Icon(
+                    modifier = Modifier.size(18.dp),
+                    imageVector = PinLocation,
+                    contentDescription = "Stop"
                 )
             }
         }
+    )
+}
 
-        is StopFinderState.Loading -> {
-            DropdownMenuItem(
-                text = {
-                    Text(text = "Loading...")
-                },
-                onClick = { },
-                leadingIcon = {
-                    CircularProgressIndicator()
-                }
-            )
-        }
-
-        else -> {
-            DropdownMenuItem(
-                text = {
-                    Text(text = "Loading failed.")
-                },
-                onClick = { },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.Warning,
-                        contentDescription = "Loading failed"
+@Preview(showBackground = true, device = previewDevice)
+@Composable
+private fun StopSelectionPreview() {
+    TripWatchTheme {
+        PhoneStopSelectionScreen(
+            model = MockPhoneSettingsModel(
+                stopFinderState = StopFinderState.Success(
+                    response = GenericStopFinderResponse(
+                        listOf(
+                            stopParramatta,
+                            stopStrathfield,
+                            stopCentral
+                        ),
+                        3
                     )
-                }
+                ),
+            ),
+            onChange = {},
+            onClose = {},
+            placeholder = "Origin",
+            recentStops = listOf()
+        )
+    }
+}
+
+@Preview(showBackground = true, device = previewDevice)
+@Composable
+private fun StopSelectionExpandedPreview() {
+    TripWatchTheme {
+        PhoneStopSelectionScreen(
+            model = MockPhoneSettingsModel(
+                permissionDenied = true,
+                stopFinderState = StopFinderState.Success(
+                    response = GenericStopFinderResponse(
+                        listOf(
+                            stopParramatta,
+                            stopStrathfield,
+                            stopCentral
+                        ),
+                        3
+                    )
+                ),
+            ),
+            onChange = {},
+            onClose = {},
+            placeholder = "Destination",
+            recentStops = listOf(
+                stopHaymarket
             )
-        }
+        )
     }
 }

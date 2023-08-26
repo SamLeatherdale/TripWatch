@@ -16,7 +16,7 @@ import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.MessageClient
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.network.TFNSWApiRepository
-import com.samleatherdale.tripwatch.wear.App
+import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.util.DEFAULT_DESTINATION
 import com.samleatherdale.tripwatch.wear.util.DEFAULT_ORIGIN
 import com.samleatherdale.tripwatch.wear.util.Preferences
@@ -44,9 +44,7 @@ sealed interface StopFinderState {
 
 interface SettingsViewModelInterface {
     var stopFinderState: StopFinderState
-    var originStop: GenericStopFinderLocation
-    var destinationStop: GenericStopFinderLocation
-    var changeoverStops: List<GenericStopFinderLocation>
+    var currentTrip: SavedTrip
     var excludedModes: Set<String>
     var scheduledTrip: ScheduledTripSettings?
     var recentStops: List<GenericStopFinderLocation>
@@ -57,7 +55,7 @@ interface SettingsViewModelInterface {
     fun clearRecentStops()
     fun deleteStop(stopId: Int)
     fun getSelectedTripId(): String {
-        return SavedTrip(originStop, destinationStop, changeoverStops).getId()
+        return currentTrip.getId()
     }
 
     fun selectTrip(trip: SavedTrip)
@@ -94,9 +92,7 @@ class SettingsViewModel(
 
     /** The mutable State that stores the status of the most recent request */
     override var stopFinderState: StopFinderState by mutableStateOf(StopFinderState.Initial)
-    override var originStop: GenericStopFinderLocation by mutableStateOf(preferences.getOrigin())
-    override var destinationStop: GenericStopFinderLocation by mutableStateOf(preferences.getDestination())
-    override var changeoverStops: List<GenericStopFinderLocation> by mutableStateOf(preferences.getStops())
+    override var currentTrip: SavedTrip by mutableStateOf(preferences.getCurrentTrip())
     override var excludedModes: Set<String> by mutableStateOf(preferences.getExcludedModes())
     override var scheduledTrip: ScheduledTripSettings? by mutableStateOf(preferences.getScheduledTrip())
     override var recentStops: List<GenericStopFinderLocation> by mutableStateOf(preferences.getRecentStops())
@@ -166,7 +162,7 @@ class SettingsViewModel(
         if (allowed) {
             getStopsByGps()
         } else if (checkLocationPermission() == PermissionChecker.PERMISSION_DENIED_APP_OP) {
-            App.getInstance().openPermissionSettings()
+            WearApp.getInstance().openPermissionSettings()
         }
     }
 
@@ -220,14 +216,6 @@ class SettingsViewModel(
         refreshPreferences()
     }
 
-    fun selectOrigin(stop: GenericStopFinderLocation, addRecent: Boolean = true) {
-        selectStop(StopSelectType.ORIGIN, 0, stop, addRecent)
-    }
-
-    fun selectDestination(stop: GenericStopFinderLocation, addRecent: Boolean = true) {
-        selectStop(StopSelectType.DESTINATION, 0, stop, addRecent)
-    }
-
     override fun addRecentStop(stop: GenericStopFinderLocation) {
         recentStops = preferences.addRecentStop(stop)
     }
@@ -239,13 +227,13 @@ class SettingsViewModel(
     override fun selectTrip(trip: SavedTrip) {
         // Resort list but don't apply it immediately so items don't jump
         preferences.addTrip(trip.copy(modified = LocalDateTime.now()))
-        selectOrigin(trip.origin, addRecent = false)
+        selectStop(StopSelectType.ORIGIN, 0, trip.origin, false)
         preferences.setStops(trip.stops)
-        selectDestination(trip.destination, addRecent = false)
+        selectStop(StopSelectType.DESTINATION, 0, trip.destination, false)
     }
 
     override fun addTrip() {
-        savedTrips = preferences.addTrip(SavedTrip(originStop, destinationStop, changeoverStops))
+        savedTrips = preferences.addTrip(currentTrip)
     }
 
     override fun clearTrip(trip: SavedTrip) {
@@ -262,9 +250,8 @@ class SettingsViewModel(
     }
 
     private fun refreshPreferences() {
-        originStop = preferences.getOrigin()
-        destinationStop = preferences.getDestination()
-        changeoverStops = preferences.getStops()
+        currentTrip = preferences.getCurrentTrip()
+        savedTrips = preferences.getSavedTrips()
     }
 
     fun clearSearchedStops() {
@@ -276,18 +263,49 @@ class SettingsViewModel(
         Log.d("WearMsgRecv", path)
         if (path == MessagePayload.START_ACTIVITY_PATH) {
             sendWearHello(nodeId)
-        } else {
-            if (path == MessagePayload.PATH_SET_ORIGIN || path == MessagePayload.PATH_SET_DESTINATION) {
-                val payload = Json.decodeFromString<GenericStopFinderLocation>(data)
+        } else if (path.startsWith(MessagePayload.PATH_ADD_TRIP)
+            || path.startsWith(MessagePayload.PATH_UPDATE_TRIP)
+        ) {
+            val trip = Json.decodeFromString<SavedTrip>(data)
+            val parts = path.split("/")
+            val tripId = parts.getOrNull(2)
 
-                if (path == MessagePayload.PATH_SET_ORIGIN) {
-                    selectOrigin(payload)
-                } else {
-                    selectDestination(payload)
+            if (path.startsWith(MessagePayload.PATH_ADD_TRIP)) {
+                savedTrips = preferences.addTrip(trip)
+            } else {
+                tripId?.let {
+                    savedTrips = preferences.updateTrip(trip, tripId)
+                } ?: run {
+                    currentTrip = trip
+                    preferences.setCurrentTrip(
+                        trip
+                    )
                 }
-            } else if (path == MessagePayload.PATH_REVERSE_STOPS) {
-                reverseTrip()
             }
+            refreshPreferences()
+            return Tasks.forResult(getWearHelloPayload())
+        } else if (path.startsWith(MessagePayload.PATH_SELECT_TRIP)
+            || path.startsWith(MessagePayload.PATH_DELETE_TRIP)
+        ) {
+            val parts = path.split("/")
+            val tripId = parts.getOrNull(2)
+            val trip = savedTrips.firstOrNull { it.getId() == tripId }
+
+            if (trip == null) {
+                Log.e("WearMsgRecv", "Unknown trip: $tripId")
+            }
+            trip?.let {
+                if (path.startsWith(MessagePayload.PATH_SELECT_TRIP)) {
+                    currentTrip = trip
+                    preferences.setCurrentTrip(trip)
+                } else {
+                    savedTrips = preferences.clearTrip(trip)
+                }
+            }
+            refreshPreferences()
+            return Tasks.forResult(getWearHelloPayload())
+        } else {
+            Log.e("WearMsgRecv", "Unknown path: $path")
         }
 
         return Tasks.forResult(byteArrayOf())
@@ -296,23 +314,30 @@ class SettingsViewModel(
     fun sendWearHello(nodeId: String?) {
         sendMessage(
             MessagePayload.PATH_WEAR_HELLO,
-            Json.encodeToString(
-                WearHelloPayload(
-                    originName = originStop.name,
-                    destinationName = destinationStop.name
-                )
-            ).toByteArray(),
+            getWearHelloPayload(),
             nodeId
         )
+    }
+
+    private fun getWearHelloPayload(): ByteArray {
+        return Json.encodeToString(
+            WearHelloPayload(
+                currentTrip = currentTrip,
+                savedTrips = savedTrips,
+                recentStops = recentStops
+            )
+        ).toByteArray()
     }
 
 }
 
 class MockSettingsViewModel(
     override var stopFinderState: StopFinderState = StopFinderState.Initial,
-    override var originStop: GenericStopFinderLocation = DEFAULT_ORIGIN,
-    override var destinationStop: GenericStopFinderLocation = DEFAULT_DESTINATION,
-    override var changeoverStops: List<GenericStopFinderLocation> = listOf(),
+    override var currentTrip: SavedTrip = SavedTrip(
+        origin = DEFAULT_ORIGIN,
+        destination = DEFAULT_DESTINATION,
+        stops = listOf()
+    ),
     override var excludedModes: Set<String> = setOf(),
     override var scheduledTrip: ScheduledTripSettings? = null,
     override var recentStops: List<GenericStopFinderLocation> = listOf(
@@ -340,7 +365,7 @@ class MockSettingsViewModel(
             "Parramatta",
             listOf(TransportMode.TRAIN.value)
         )
-        val SavedTrip = SavedTrip(Parramatta, Central)
+        val SavedTrip = SavedTrip(origin = Parramatta, destination = Central)
     }
 
     override fun addRecentStop(stop: GenericStopFinderLocation) {

@@ -1,6 +1,7 @@
 package com.samleatherdale.tripwatch.wear.ui.complication
 
 import android.graphics.drawable.Icon
+import android.os.Build
 import android.util.Log
 import androidx.wear.watchface.complications.data.*
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
@@ -8,7 +9,7 @@ import androidx.wear.watchface.complications.datasource.SuspendingComplicationDa
 import com.samleatherdale.tripwatch.common.R
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.getFirst
-import com.samleatherdale.tripwatch.wear.App
+import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.ui.activity.main.JourneyDetails
 import com.samleatherdale.tripwatch.wear.ui.activity.main.JourneySource
 import com.samleatherdale.tripwatch.wear.ui.activity.main.getJourneyDetails
@@ -38,7 +39,7 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
     fun getIntent() = ComplicationTapBroadcastReceiver.getLauncherIntent(this)
 
     private suspend fun getCurrentTrip(): TripPlannerJourney? {
-        val dataStore = App.getInstance().dataStore
+        val dataStore = WearApp.getInstance().dataStore
         val selectedTrip = dataStore.getSelectedTrip()
         if (selectedTrip != null) {
             tripSource = JourneySource.Selected
@@ -71,12 +72,12 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
         val mode = details.fromInfo.transport?.getTransportMode()
         return if (mode == null) SmallImage.PLACEHOLDER else SmallImage.Builder(
             Icon.createWithResource(
-                App.getInstance(),
+                WearApp.getInstance(),
                 mode.drawable
             ),
             type = SmallImageType.ICON
         )
-            .setAmbientImage(Icon.createWithResource(App.getInstance(), mode.drawableAmbient))
+            .setAmbientImage(Icon.createWithResource(WearApp.getInstance(), mode.drawableAmbient))
             .build()
     }
 
@@ -84,7 +85,7 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
         val mode = details.fromInfo.transport?.getTransportMode()
         return if (mode == null) MonochromaticImage.PLACEHOLDER else MonochromaticImage.Builder(
             Icon.createWithResource(
-                App.getInstance(),
+                WearApp.getInstance(),
                 mode.drawableAmbient
             ),
         )
@@ -92,15 +93,15 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
     }
 
     fun getPreviewIcon(): SmallImage = SmallImage.Builder(
-        Icon.createWithResource(App.getInstance(), R.drawable.train),
+        Icon.createWithResource(WearApp.getInstance(), R.drawable.train),
         type = SmallImageType.ICON
     )
-        .setAmbientImage(Icon.createWithResource(App.getInstance(), R.drawable.ambient_train))
+        .setAmbientImage(Icon.createWithResource(WearApp.getInstance(), R.drawable.ambient_train))
         .build()
 
     fun getMonoPreviewIcon(): MonochromaticImage = MonochromaticImage.Builder(
         Icon.createWithResource(
-            App.getInstance(),
+            WearApp.getInstance(),
             R.drawable.ambient_train
         )
     )
@@ -108,7 +109,7 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
 
     private fun getMissingDataIcon() = SmallImage.Builder(
         Icon.createWithResource(
-            App.getInstance(),
+            WearApp.getInstance(),
             R.drawable.none
         ),
         type = SmallImageType.ICON
@@ -119,6 +120,18 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
         message: String = "None"
     ): ComplicationData {
         val placeholderDescription = PlainComplicationText.Builder(message).build()
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && request.complicationType == ComplicationType.WEIGHTED_ELEMENTS) {
+            WeightedElementsComplicationData.Builder(
+                elements = listOf(),
+                contentDescription = placeholderDescription
+            )
+                .setText(PlainComplicationText.Builder(message).build())
+                .setTapAction(getIntent())
+                .setSmallImage(getMissingDataIcon())
+                .build()
+        }
+
         return when (request.complicationType) {
             ComplicationType.SMALL_IMAGE -> SmallImageComplicationData.Builder(
                 smallImage = getMissingDataIcon(),
@@ -147,15 +160,6 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
                 min = 0f,
                 value = 0f,
                 max = 100f,
-                contentDescription = placeholderDescription
-            )
-                .setText(PlainComplicationText.Builder(message).build())
-                .setTapAction(getIntent())
-                .setSmallImage(getMissingDataIcon())
-                .build()
-
-            ComplicationType.WEIGHTED_ELEMENTS -> WeightedElementsComplicationData.Builder(
-                elements = listOf(),
                 contentDescription = placeholderDescription
             )
                 .setText(PlainComplicationText.Builder(message).build())

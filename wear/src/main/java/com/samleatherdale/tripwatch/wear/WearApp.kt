@@ -7,13 +7,13 @@ import android.net.Uri
 import android.provider.Settings
 
 /**
- * https://stackoverflow.com/questions/17441295/android-context-without-being-in-an-activity-and-other-activity-less-programmin
+ * @see <a href="https://stackoverflow.com/questions/17441295/android-context-without-being-in-an-activity-and-other-activity-less-programmin">StackOverflow</a>
  */
-class App : Application() {
+class WearApp : Application() {
     companion object {
-        private lateinit var instance: App
+        private lateinit var instance: WearApp
 
-        fun getInstance(): App {
+        fun getInstance(): WearApp {
             return instance
         }
 

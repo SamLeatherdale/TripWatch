@@ -7,7 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import androidx.wear.watchface.complications.datasource.ComplicationDataSourceUpdateRequester
-import com.samleatherdale.tripwatch.wear.App
+import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivity
 import com.samleatherdale.tripwatch.wear.ui.complication.*
 import kotlinx.coroutines.CoroutineScope
@@ -117,8 +117,8 @@ class ComplicationTapBroadcastReceiver : BroadcastReceiver() {
             complications.forEach {
                 val updateRequester =
                     ComplicationDataSourceUpdateRequester.create(
-                        context = App.getInstance(),
-                        complicationDataSourceComponent = ComponentName(App.getInstance(), it)
+                        context = WearApp.getInstance(),
+                        complicationDataSourceComponent = ComponentName(WearApp.getInstance(), it)
                     )
                 updateRequester.requestUpdateAll()
             }

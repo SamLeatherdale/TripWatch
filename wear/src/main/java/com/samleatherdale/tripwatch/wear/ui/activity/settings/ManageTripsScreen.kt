@@ -27,6 +27,7 @@ import com.samleatherdale.tripwatch.common.icons.CompareArrowsVert
 import com.samleatherdale.tripwatch.common.icons.LineEnd
 import com.samleatherdale.tripwatch.common.icons.LineStart
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
+import com.samleatherdale.tripwatch.common.model.SavedTrip
 import com.samleatherdale.tripwatch.common.model.StopSelectType
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.theme.Red500
@@ -66,7 +67,7 @@ fun ManageTripsScreen(
     val stops = listOf(
         SelectStopChipItem(
             StopSelectType.ORIGIN,
-            model.originStop,
+            model.currentTrip.origin,
             SettingsMenuItem.create(
                 navController = navController,
                 name = StopSelectType.ORIGIN.getLabel(0),
@@ -74,7 +75,7 @@ fun ManageTripsScreen(
                 icon = LineStart
             ),
         ),
-    ) + model.changeoverStops.mapIndexed { index, it ->
+    ) + model.currentTrip.stops.mapIndexed { index, it ->
         SelectStopChipItem(
             StopSelectType.EDIT_STOP,
             it,
@@ -90,7 +91,7 @@ fun ManageTripsScreen(
     } + listOf(
         SelectStopChipItem(
             StopSelectType.DESTINATION,
-            model.destinationStop,
+            model.currentTrip.destination,
             SettingsMenuItem.create(
                 navController = navController,
                 name = "Dest",
@@ -133,7 +134,7 @@ fun ManageTripsScreen(
                     )
                 },
                 onClick = {
-                    navController.navigate("${SettingsScreenRoute.SelectStop.route}/${StopSelectType.NEW_STOP}/${model.changeoverStops.size}")
+                    navController.navigate("${SettingsScreenRoute.SelectStop.route}/${StopSelectType.NEW_STOP}/${model.currentTrip.stops.size}")
                 }
             )
         }
@@ -417,18 +418,25 @@ private fun ManageTripsPreview() {
             navController = rememberSwipeDismissableNavController(),
             state = rememberScalingLazyListState(),
             model = MockSettingsViewModel(
-                originStop = GenericStopFinderLocation(
-                    id = "",
-                    name = "M2 Motorway, Cropley Dr, Baulkham Hills",
-                    transportModes = listOf(TransportMode.BUS.value)
-                ),
-                changeoverStops = listOf(
-                    GenericStopFinderLocation(
+                currentTrip = SavedTrip(
+                    origin = GenericStopFinderLocation(
                         id = "",
-                        name = "The Crescent at M2 Motorway, Seven Hills",
+                        name = "M2 Motorway, Cropley Dr, Baulkham Hills",
+                        transportModes = listOf(TransportMode.BUS.value)
+                    ),
+                    stops = listOf(
+                        GenericStopFinderLocation(
+                            id = "",
+                            name = "The Crescent at M2 Motorway, Seven Hills",
+                            transportModes = listOf(TransportMode.BUS.value)
+                        )
+                    ),
+                    destination = GenericStopFinderLocation(
+                        id = "",
+                        name = "Wynyard Station, Carrington St, Sydney",
                         transportModes = listOf(TransportMode.BUS.value)
                     )
-                )
+                ),
             ),
         )
     }

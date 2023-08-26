@@ -4,7 +4,7 @@ import android.util.Log
 import androidx.wear.watchface.complications.data.*
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import com.samleatherdale.tripwatch.common.util.formatUserTime
-import com.samleatherdale.tripwatch.wear.App
+import com.samleatherdale.tripwatch.wear.WearApp
 import java.time.LocalTime
 import java.time.temporal.Temporal
 
@@ -81,7 +81,7 @@ class AbsoluteDepartureTimeComplicationService : TripWatchComplicationService() 
             "Absolute departure time of upcoming or selected service."
 
         fun formatComplicationTime(time: Temporal): String {
-            return formatUserTime(context = App.getInstance(), time = time, suffix = false)
+            return formatUserTime(context = WearApp.getInstance(), time = time, suffix = false)
         }
     }
 }

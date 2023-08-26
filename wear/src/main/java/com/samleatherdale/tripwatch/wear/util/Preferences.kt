@@ -5,8 +5,7 @@ import android.content.SharedPreferences
 import android.content.SharedPreferences.Editor
 import android.util.Log
 import com.samleatherdale.tripwatch.common.model.*
-import com.samleatherdale.tripwatch.wear.App
-import com.samleatherdale.tripwatch.wear.ui.activity.settings.SavedTrip
+import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.ui.complication.helper.ComplicationTapBroadcastReceiver
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
@@ -58,10 +57,10 @@ interface PreferencesInterface {
 }
 
 class Preferences : PreferencesInterface {
-    private val prefName: String = App.getInstance().packageName
+    private val prefName: String = WearApp.getInstance().packageName
     val sharedPref: SharedPreferences =
-        App.getInstance().getSharedPreferences(prefName, Context.MODE_PRIVATE)
-    private val dataStore = App.getInstance().dataStore
+        WearApp.getInstance().getSharedPreferences(prefName, Context.MODE_PRIVATE)
+    private val dataStore = WearApp.getInstance().dataStore
 
     fun getLastEdited() = sharedPref.getString(PrefKey.LAST_EDIT_TIMESTAMP.key, "") ?: ""
 
@@ -93,6 +92,24 @@ class Preferences : PreferencesInterface {
             return GenericStopFinderLocation(id, name, listOf())
         }
         return DEFAULT_DESTINATION
+    }
+
+    fun getCurrentTrip(): SavedTrip {
+        return SavedTrip(
+            origin = getOrigin(),
+            destination = getDestination(),
+            stops = getStops()
+        )
+    }
+
+    fun setCurrentTrip(trip: SavedTrip) {
+        getEditor()
+            .setOrigin(trip.origin)
+            .setDestination(trip.destination)
+            .setStops(trip.stops)
+            .resetSelectedTrip()
+            .apply()
+        resetSelectedTrips()
     }
 
     private fun getStop(key: PrefKey): GenericStopFinderLocation? = tryGetJson(key, null)
@@ -245,6 +262,18 @@ class Preferences : PreferencesInterface {
     fun addTrip(trip: SavedTrip): List<SavedTrip> {
         val trips = getSavedTrips().filter { it.getId() != trip.getId() }.toMutableList()
         trips.add(0, trip)
+        getEditor(invalidate = false).saveTrips(trips).apply()
+        return trips
+    }
+
+    fun updateTrip(trip: SavedTrip, tripId: String): List<SavedTrip> {
+        val trips = getSavedTrips().map {
+            if (it.getId() == tripId) {
+                trip
+            } else {
+                it
+            }
+        }
         getEditor(invalidate = false).saveTrips(trips).apply()
         return trips
     }

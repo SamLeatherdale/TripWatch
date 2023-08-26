@@ -22,7 +22,7 @@ import com.samleatherdale.tripwatch.common.data.AppContainer
 import com.samleatherdale.tripwatch.common.data.DefaultAppContainer
 import com.samleatherdale.tripwatch.common.model.MessagePayload
 import com.samleatherdale.tripwatch.common.util.getPermissionStatus
-import com.samleatherdale.tripwatch.wear.App
+import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.ui.components.LocalRoute
 import com.samleatherdale.tripwatch.wear.util.Preferences
@@ -108,7 +108,7 @@ class SettingsActivity : ComponentActivity() {
             repo = container.apiRepository,
             preferences = preferences,
             multiPermissionRequest = multiPermissionRequest,
-            checkGps = { App.getInstance().supportsGps() },
+            checkGps = { WearApp.getInstance().supportsGps() },
             checkLocationPermission = checkLocationPermission,
             sendMessage = ::sendMessage,
             locationProvider = fusedLocationClient

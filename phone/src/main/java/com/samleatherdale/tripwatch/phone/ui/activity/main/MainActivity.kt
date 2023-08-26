@@ -1,11 +1,7 @@
 package com.samleatherdale.tripwatch.phone.ui.activity.main
 
 import android.Manifest
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Bundle
-import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -25,6 +21,7 @@ import com.samleatherdale.tripwatch.common.data.DefaultAppContainer
 import com.samleatherdale.tripwatch.common.model.MessagePayload
 import com.samleatherdale.tripwatch.common.util.getPermissionStatus
 import com.samleatherdale.tripwatch.phone.BuildConfig
+import com.samleatherdale.tripwatch.phone.PhoneApp
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -86,18 +83,12 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        val checkGps = { packageManager.hasSystemFeature(PackageManager.FEATURE_LOCATION_GPS) }
+        val checkGps = { PhoneApp.getInstance().supportsGps() }
         val checkLocationPermission = {
             getPermissionStatus(
                 this,
                 Manifest.permission.ACCESS_COARSE_LOCATION
             )
-        }
-        val openAppOps = {
-            startActivity(Intent().apply {
-                action = Settings.ACTION_APPLICATION_DETAILS_SETTINGS
-                data = Uri.fromParts("package", packageName, null)
-            })
         }
 
         model = PhoneSettingsModel(
@@ -106,7 +97,6 @@ class MainActivity : ComponentActivity() {
             checkGps = checkGps,
             checkLocationPermission = checkLocationPermission,
             locationProvider = fusedLocationClient,
-            openAppOps = openAppOps,
             locationPermissionRequest = locationPermissionRequest
         )
 
@@ -122,7 +112,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun sendRequest(path: String, byteArray: ByteArray) {
+    private fun sendRequest(
+        path: String,
+        byteArray: ByteArray,
+        callback: ((bytes: ByteArray) -> Unit)? = null
+    ) {
         lifecycleScope.launch {
             try {
                 model.syncsInProgress++
@@ -142,7 +136,9 @@ class MainActivity : ComponentActivity() {
                         nodes.map { node ->
                             async {
                                 try {
-                                    messageClient.sendRequest(node.id, path, byteArray).await()
+                                    val response =
+                                        messageClient.sendRequest(node.id, path, byteArray).await()
+                                    callback?.invoke(response)
                                 } catch (e: ApiException) {
                                     // Probably a timeout
                                     throw CancellationException()
@@ -176,6 +172,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openPlayStoreOnWearable() {
+        @Suppress("DeferredResultUnused") // Exception handling is done in the async block
         lifecycleScope.async {
             try {
                 val connectedNodes = appHelper.connectedNodes()
