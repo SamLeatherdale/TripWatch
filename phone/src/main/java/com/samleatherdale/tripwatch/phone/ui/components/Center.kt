@@ -25,11 +25,11 @@ fun CenterColumn(
 fun CenterRow(
     modifier: Modifier = Modifier,
     verticalAlignment: Alignment.Vertical = Alignment.CenterVertically,
-    horizontalArrangement: Arrangement.HorizontalOrVertical = Arrangement.Center,
+    horizontalArrangement: Arrangement.Horizontal = Arrangement.Center,
     content: @Composable () -> Unit
 ) {
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier,
         verticalAlignment = verticalAlignment,
         horizontalArrangement = horizontalArrangement
     ) {

@@ -7,16 +7,20 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Devices
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.samleatherdale.tripwatch.common.icons.CompareArrowsVert
 import com.samleatherdale.tripwatch.common.icons.WatchOff
+import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
 
 private val buttonIconModifier = Modifier.size(24.dp)
 
 @Composable
 fun PhoneManageTripScreen(
     model: PhoneSettingsModelInterface,
+    wearableName: String
 ) {
     Column(
         modifier = Modifier.padding(8.dp),
@@ -60,9 +64,7 @@ fun PhoneManageTripScreen(
 
         }
 
-
-
-        Text(text = "Watch settings", fontSize = 32.sp)
+        Text(text = "$wearableName settings", fontSize = 24.sp)
 
         StopSelection(
             model = model,
@@ -100,3 +102,30 @@ fun PhoneManageTripScreen(
         }
     }
 }
+
+@Preview(showBackground = true, device = previewDevice)
+@Composable
+private fun ConnectedPreview() {
+    TripWatchTheme(darkTheme = true) {
+        PhoneManageTripScreen(
+            model = MockPhoneSettingsModel(wearableConnected = ConnectedState.Connected()),
+            wearableName = "Sam's Galaxy Watch"
+        )
+    }
+}
+
+@Preview(showBackground = true, device = previewDevice)
+@Composable
+private fun SyncingPreview() {
+    TripWatchTheme(darkTheme = true) {
+        PhoneManageTripScreen(
+            model = MockPhoneSettingsModel(
+                wearableConnected = ConnectedState.Connected(),
+                syncsInProgress = 1
+            ),
+            wearableName = "Sam's Galaxy Watch"
+        )
+    }
+}
+
+const val previewDevice = Devices.PIXEL_4

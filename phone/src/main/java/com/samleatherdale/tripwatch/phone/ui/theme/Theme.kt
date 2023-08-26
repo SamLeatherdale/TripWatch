@@ -36,29 +36,29 @@ private val LightColorScheme = lightColorScheme(
 
 @Composable
 fun TripWatchTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean? = null,
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = getColorScheme(darkTheme = darkTheme, dynamicColor = dynamicColor)
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = getColorScheme(darkTheme = darkTheme, dynamicColor = dynamicColor),
         typography = Typography,
         content = content
     )
 }
 
 @Composable
-fun getColorScheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+private fun getColorScheme(
+    darkTheme: Boolean?,
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = true,
 ) = when {
+    darkTheme == true -> DarkColorScheme
+    darkTheme == false -> LightColorScheme
     dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
         val context = LocalContext.current
-        if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        if (isSystemInDarkTheme()) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     }
-    darkTheme -> DarkColorScheme
     else -> LightColorScheme
 }

@@ -1,12 +1,24 @@
 package com.samleatherdale.tripwatch.phone.ui.activity.main
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.samleatherdale.tripwatch.common.icons.*
+import com.samleatherdale.tripwatch.common.icons.AppIcon
+import com.samleatherdale.tripwatch.common.icons.Download
+import com.samleatherdale.tripwatch.common.icons.Watch
+import com.samleatherdale.tripwatch.common.icons.WatchOff
 import com.samleatherdale.tripwatch.common.theme.Orange850
+import com.samleatherdale.tripwatch.phone.ui.components.CenterRow
+import com.samleatherdale.tripwatch.phone.ui.components.MaybeOutlinedButton
+import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
 
 private val buttonIconModifier = Modifier.size(24.dp)
 
@@ -15,9 +27,11 @@ fun LandingScreen(
     model: PhoneSettingsModelInterface,
     onConnect: () -> Unit,
     onRemoteInstall: () -> Unit,
-    onLocalStore: () -> Unit,
+    isInstalled: Boolean
 ) {
     val disconnected = model.wearableConnected is ConnectedState.Disconnected
+    val isStep1Active = !isInstalled
+    val isStep2Active = isInstalled
     Column(
         modifier = Modifier.padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -35,43 +49,104 @@ fun LandingScreen(
         }
 
         Text(text = "Welcome to the TripWatch companion app.")
-        Text(text = "This app allows you to remotely control settings of your watch app, such as searching for your origin and destination, right from your phone.")
+        Text(text = "This app allows you to control your watch app, such as managing trips, right from your phone.")
         Text(text = "Get started by opening the TripWatch app on your WearOS watch, and then open the settings menu.")
-        Button(modifier = Modifier.fillMaxWidth(), onClick = onConnect) {
-            if (model.syncsInProgress > 0) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(18.dp),
-                    strokeWidth = 1.dp,
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
-            } else {
+        StepRow(text = "#1", completed = isInstalled) {
+            MaybeOutlinedButton(
+                isOutlined = !isStep1Active,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onRemoteInstall,
+            ) {
                 Icon(
-                    imageVector = if (disconnected) WatchOff else Watch,
-                    contentDescription = "Reverse",
+                    imageVector = Download,
+                    contentDescription = "Install app",
                     modifier = buttonIconModifier
                 )
+                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                Text(text = "${if (isInstalled) "Update" else "Install"} app on watch")
             }
+        }
+        StepRow(text = "#2") {
+            MaybeOutlinedButton(
+                isOutlined = !isStep2Active,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onConnect,
+            ) {
+                if (model.syncsInProgress > 0) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 1.dp,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                } else {
+                    Icon(
+                        imageVector = if (disconnected) WatchOff else Watch,
+                        contentDescription = "Reverse",
+                        modifier = buttonIconModifier
+                    )
+                }
 
-            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-            Text(text = if (disconnected) "Reconnect to watch" else "Connect to watch")
+                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                Text(text = if (disconnected) "Reconnect to watch" else "Connect to watch")
+            }
         }
-        OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = onRemoteInstall) {
-            Icon(
-                imageVector = Download,
-                contentDescription = "Install app",
-                modifier = buttonIconModifier
-            )
-            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-            Text(text = "Install app on watch")
+    }
+}
+
+@Composable
+private fun StepRow(
+    text: String,
+    completed: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    CenterRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
+    ) {
+        CenterRow(
+            modifier = Modifier
+                .border(
+                    1.dp,
+                    MaterialTheme.colorScheme.onSurface,
+                    CircleShape
+                )
+                .size(ButtonDefaults.MinHeight)
+        ) {
+            if (completed) {
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = "Check ",
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            } else {
+                Text(text = text)
+            }
         }
-        OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = onLocalStore) {
-            Icon(
-                imageVector = Shop,
-                contentDescription = "Open Play Store",
-                modifier = buttonIconModifier
-            )
-            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-            Text(text = "Open app in Play Store")
-        }
+        content()
+    }
+}
+
+@Preview(showBackground = true, device = previewDevice)
+@Composable
+private fun NotInstalledPreview() {
+    TripWatchTheme(darkTheme = true) {
+        LandingScreen(
+            model = MockPhoneSettingsModel(),
+            onConnect = {},
+            onRemoteInstall = {},
+            isInstalled = false
+        )
+    }
+}
+
+@Preview(showBackground = true, device = previewDevice)
+@Composable
+private fun InstalledPreview() {
+    TripWatchTheme(darkTheme = true) {
+        LandingScreen(
+            model = MockPhoneSettingsModel(),
+            onConnect = {},
+            onRemoteInstall = {},
+            isInstalled = true
+        )
     }
 }

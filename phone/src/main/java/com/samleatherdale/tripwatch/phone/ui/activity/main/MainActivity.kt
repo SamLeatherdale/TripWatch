@@ -12,31 +12,42 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
-import androidx.wear.remote.interactions.RemoteActivityHelper
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.Wearable
+import com.google.android.horologist.annotations.ExperimentalHorologistApi
+import com.google.android.horologist.data.WearDataLayerRegistry
+import com.google.android.horologist.datalayer.phone.PhoneDataLayerAppHelper
 import com.samleatherdale.tripwatch.common.data.AppContainer
 import com.samleatherdale.tripwatch.common.data.DefaultAppContainer
 import com.samleatherdale.tripwatch.common.model.MessagePayload
 import com.samleatherdale.tripwatch.common.util.getPermissionStatus
 import com.samleatherdale.tripwatch.phone.BuildConfig
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
-import kotlinx.coroutines.*
-import kotlinx.coroutines.guava.await
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeout
 import kotlin.coroutines.cancellation.CancellationException
 
+@OptIn(ExperimentalHorologistApi::class)
 class MainActivity : ComponentActivity() {
     private lateinit var container: AppContainer
     private lateinit var model: PhoneSettingsModel
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private val messageClient by lazy { Wearable.getMessageClient(this) }
     private val capabilityClient by lazy { Wearable.getCapabilityClient(this) }
-    private val nodeClient by lazy { Wearable.getNodeClient(this) }
-    private val remoteActivityHelper by lazy { RemoteActivityHelper(this) }
+
+    @OptIn(ExperimentalHorologistApi::class)
+    private val appHelper by lazy {
+        PhoneDataLayerAppHelper(
+            this,
+            WearDataLayerRegistry.fromContext(this, lifecycleScope)
+        )
+    }
 
 
     override fun onResume() {
@@ -105,7 +116,7 @@ class MainActivity : ComponentActivity() {
                     model = model,
                     sendRequest = ::sendRequest,
                     onRemoteInstall = ::openPlayStoreOnWearable,
-                    onLocalStore = ::openPlayStoreOnPhone,
+                    appHelper = appHelper,
                 )
             }
         }
@@ -164,44 +175,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun openPlayStoreOnPhone() {
-        val intent = Intent(Intent.ACTION_VIEW)
-            .setData(Uri.parse(PLAY_STORE_APP_URI))
-
-        try {
-            startActivity(intent)
-        } catch (throwable: Throwable) {
-            Toast.makeText(
-                this@MainActivity,
-                "Unable to launch Play Store on phone",
-                Toast.LENGTH_LONG
-            ).show()
-        }
-    }
-
     private fun openPlayStoreOnWearable() {
-        val intent = Intent(Intent.ACTION_VIEW)
-            .addCategory(Intent.CATEGORY_BROWSABLE)
-            .setData(Uri.parse(PLAY_STORE_APP_URI))
-
-
-        val handler = CoroutineExceptionHandler { _, exception ->
-            Log.e(TAG, exception.toString())
-        }
-        lifecycleScope.launch(handler) {
+        lifecycleScope.async {
             try {
-                val connectedNodes = nodeClient.connectedNodes.await()
-
-                connectedNodes.map { node ->
-                    async {
-                        remoteActivityHelper
-                            .startRemoteActivity(
-                                targetIntent = intent,
-                                targetNodeId = node.id
-                            )
-                            .await()
-                    }
-                }.awaitAll()
+                val connectedNodes = appHelper.connectedNodes()
+                connectedNodes.forEach { node -> appHelper.installOnNode(node.id) }
 
                 Toast.makeText(
                     this@MainActivity,
@@ -222,7 +200,6 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val TAG = "PhoneMainActivity"
-        const val PLAY_STORE_APP_URI = "market://details?id=com.samleatherdale.tripwatch"
     }
 }
 

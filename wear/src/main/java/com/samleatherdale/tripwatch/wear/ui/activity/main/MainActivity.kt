@@ -14,9 +14,15 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavHostController
 import androidx.wear.ambient.AmbientLifecycleObserver
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
+import com.google.android.gms.wearable.Wearable
+import com.google.android.horologist.annotations.ExperimentalHorologistApi
+import com.google.android.horologist.data.WearDataLayerRegistry
+import com.google.android.horologist.data.apphelper.DataLayerAppHelper
+import com.google.android.horologist.datalayer.watch.WearDataLayerAppHelper
 import com.samleatherdale.tripwatch.common.data.AppContainer
 import com.samleatherdale.tripwatch.common.data.DefaultAppContainer
 import com.samleatherdale.tripwatch.common.util.getPermissionStatus
@@ -26,6 +32,7 @@ import com.samleatherdale.tripwatch.wear.ui.activity.AmbientCallbackState
 import com.samleatherdale.tripwatch.wear.ui.components.LocalRoute
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.util.Preferences
+import kotlinx.coroutines.async
 
 class MainActivity : FragmentActivity() {
     private val ambientCallbackState = AmbientCallbackState(
@@ -42,18 +49,33 @@ class MainActivity : FragmentActivity() {
     private lateinit var container: AppContainer
     private lateinit var navController: NavHostController
     private lateinit var model: TripViewModel
+    private val capabilityClient by lazy { Wearable.getCapabilityClient(this) }
+
+    @OptIn(ExperimentalHorologistApi::class)
+    private val wearAppHelper by lazy {
+        WearDataLayerAppHelper(
+            this,
+            WearDataLayerRegistry.fromContext(this, lifecycleScope),
+            lifecycleScope
+        )
+    }
 
     companion object {
         const val TAG = "MainActivity"
         const val EXTRA_START_DESTINATION = "startDestination"
     }
 
+    @OptIn(ExperimentalHorologistApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         this.installSplashScreen()
         super.onCreate(savedInstanceState)
 
         // Global app init
         AlarmBroadcastReceiver.createAlarmChannel(this)
+        lifecycleScope.async {
+            wearAppHelper.markActivityLaunchedOnce()
+            capabilityClient.addLocalCapability(DataLayerAppHelper.WATCH_CAPABILITY)
+        }
 
         // Local activity init
         val singlePermissionRequest =

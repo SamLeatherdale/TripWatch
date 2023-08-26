@@ -32,7 +32,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlin.coroutines.cancellation.CancellationException
 
-
 class SettingsActivity : ComponentActivity() {
     private lateinit var preferences: Preferences
     private lateinit var navController: NavHostController
