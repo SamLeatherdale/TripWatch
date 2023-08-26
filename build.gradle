@@ -9,11 +9,10 @@ buildscript {
                 'androidx.core:core-ktx:1.10.1',
                 "androidx.compose.ui:ui:$compose_version",
                 "com.google.android.gms:play-services-wearable:18.0.0",
-                'com.google.protobuf:protobuf-kotlin:3.24.2',
+                'com.google.protobuf:protobuf-javalite:3.24.2',
                 'com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter:1.0.0',
                 'com.squareup.okhttp3:logging-interceptor:4.11.0',
                 "com.squareup.retrofit2:retrofit:$retrofit_version",
-                "com.squareup.retrofit2:converter-protobuf:$retrofit_version",
                 "org.jetbrains.kotlinx:kotlinx-coroutines-android:$kotlinx_version",
                 "org.jetbrains.kotlinx:kotlinx-coroutines-core:$kotlinx_version",
                 "org.jetbrains.kotlinx:kotlinx-coroutines-play-services:$kotlinx_version",
@@ -22,7 +21,7 @@ buildscript {
     }
     dependencies {
         classpath 'com.google.gms:google-services:4.3.15'
-        classpath 'com.google.firebase:firebase-crashlytics-gradle:2.9.8'
+        classpath 'com.google.firebase:firebase-crashlytics-gradle:2.9.9'
     }
 }// Top-level build file where you can add configuration options common to all sub-projects/modules
 plugins {
