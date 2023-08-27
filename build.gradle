@@ -13,6 +13,7 @@ buildscript {
                 'com.google.protobuf:protobuf-javalite:3.24.2',
                 'com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter:1.0.0',
                 'com.squareup.okhttp3:logging-interceptor:4.11.0',
+                "com.squareup.retrofit2:converter-scalars:$retrofit_version",
                 "com.squareup.retrofit2:retrofit:$retrofit_version",
                 "org.jetbrains.kotlinx:kotlinx-coroutines-android:$kotlinx_version",
                 "org.jetbrains.kotlinx:kotlinx-coroutines-core:$kotlinx_version",

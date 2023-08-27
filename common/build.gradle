@@ -3,6 +3,7 @@ plugins {
     id 'org.jetbrains.kotlin.android'
     id 'org.jetbrains.kotlin.plugin.serialization' version '1.8.0'
     id "com.google.protobuf" version "0.9.4"
+    id "org.openapi.generator" version "7.0.0"
 }
 
 android {
@@ -33,10 +34,38 @@ android {
 
     sourceSets {
         main {
+            java {
+                srcDirs "$buildDir/generated/openapi/src/main/kotlin"
+            }
             proto {
                 srcDir 'src/main/proto'
             }
         }
+    }
+}
+
+openApiValidate {
+    inputSpec.set "$projectDir/src/main/openapi/trip-planner.yaml"
+    recommend.set true
+}
+
+openApiGenerate {
+    generatorName.set "kotlin"
+    inputSpec.set "$projectDir/src/main/openapi/trip-planner.yaml"
+    outputDir.set "$buildDir/generated/openapi"
+    cleanupOutput.set false
+    configOptions = [
+            apiSuffix           : "TripPlannerApi",
+            library             : "jvm-retrofit2",
+            useCoroutines       : "true",
+            serializationLibrary: "kotlinx_serialization",
+            sourceFolder        : "src/main/kotlin"
+    ]
+}
+
+afterEvaluate {
+    tasks.compileDebugKotlin {
+        dependsOn tasks.openApiGenerate
     }
 }
 
