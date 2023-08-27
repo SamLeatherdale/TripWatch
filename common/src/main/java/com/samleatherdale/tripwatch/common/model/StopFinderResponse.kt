@@ -15,20 +15,4 @@ data class StopFinderLocation(
     val type: String,
     val matchQuality: Int,
     val productClasses: List<Int> = listOf(),
-    val parent: StopFinderLocationParent? = null,
-    val assignedStops: List<StopFinderStop>,
 )
-
-@Serializable
-data class StopFinderLocationParent(
-    val id: String,
-    val name: String,
-)
-
-@Serializable
-data class StopFinderStop(
-    val id: String,
-    val type: String,
-    val productClasses: List<Int> = listOf()
-)
-

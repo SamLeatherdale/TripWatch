@@ -4,10 +4,7 @@ import com.google.transit.realtime.GtfsRealtimeTrains.CarriageDescriptor.Occupan
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
 import com.samleatherdale.tripwatch.common.util.*
 import kotlinx.serialization.Serializable
-import org.openapitools.client.models.RouteProduct
-import org.openapitools.client.models.TripRequestResponseJourneyLegStopInfoLink
-import org.openapitools.client.models.TripTransportation
-import org.openapitools.client.models.TripTransportationOperator
+import org.openapitools.client.models.*
 import java.time.Duration
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -382,7 +379,7 @@ interface TripPlannerLocation {
     val name: String
     val disassembledName: String?
     val productClasses: List<Int>
-    val parent: TripPlannerLocationParent?
+    val parent: ParentLocation?
 
     // Custom fields
     val hasRealtime: Boolean?
@@ -393,17 +390,11 @@ interface TripPlannerLocation {
 }
 
 @Serializable
-data class TripPlannerLocationParent(
-    val id: String,
-    val name: String? = null
-)
-
-@Serializable
 data class TripPlannerOrigin(
     override val id: String,
     override val name: String,
     override val disassembledName: String? = null,
-    override val parent: TripPlannerLocationParent? = null,
+    override val parent: ParentLocation? = null,
     override val productClasses: List<Int> = listOf(),
     val departureTimePlanned: String,
     val departureTimeEstimated: String,
@@ -455,7 +446,7 @@ data class TripPlannerDestination(
     override val id: String,
     override val name: String,
     override val disassembledName: String? = null,
-    override val parent: TripPlannerLocationParent? = null,
+    override val parent: ParentLocation? = null,
     override val productClasses: List<Int> = listOf(),
     val arrivalTimePlanned: String,
     val arrivalTimeEstimated: String,
@@ -498,7 +489,7 @@ data class TripPlannerStop(
     override val id: String,
     override val name: String,
     override val disassembledName: String? = null,
-    override val parent: TripPlannerLocationParent? = null,
+    override val parent: ParentLocation? = null,
     override val productClasses: List<Int> = listOf(),
     // Can have departure, arrival, both, or neither if the train does not stop
     val departureTimePlanned: String? = null,
