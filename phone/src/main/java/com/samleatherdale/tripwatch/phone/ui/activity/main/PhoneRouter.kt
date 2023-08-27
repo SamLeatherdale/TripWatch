@@ -88,32 +88,30 @@ fun PhoneRouter(
                     } else {
                         model.payload.currentTrip
                     }
-                    val stop = trip?.let {
-                        when (stopType) {
-                            StopSelectType.ORIGIN -> it.origin
-                            StopSelectType.DESTINATION -> it.destination
-                            StopSelectType.EDIT_STOP -> it.stops[stopIdx]
-                            else -> null
-                        }
-                    }
 
-                    if (trip == null || stop == null) {
+                    if (trip == null) {
                         Log.w("PhoneRouter", "Trip or stop was null, returning to manage trips")
                         goBack()
                     }
 
-                    PhoneStopSelectionScreen(
-                        model = model,
-                        placeholder = stopType.getLabel(stopIdx),
-                        onChange = {
-                            goBack()
-                            model.updateTrip(trip!!.applyStopUpdate(stopType, stopIdx, it), tripId)
-                        },
-                        onClose = {
-                            goBack()
-                        },
-                        recentStops = model.payload.recentStops
-                    )
+                    trip?.let {
+                        PhoneStopSelectionScreen(
+                            model = model,
+                            placeholder = it.getStopLabel(stopType, stopIdx),
+                            onChange = { stop ->
+                                goBack()
+                                model.updateTrip(
+                                    it.applyStopUpdate(stopType, stopIdx, stop),
+                                    tripId
+                                )
+                            },
+                            onClose = {
+                                goBack()
+                            },
+                            recentStops = model.payload.recentStops
+                        )
+                    }
+
                 }
             }
         }

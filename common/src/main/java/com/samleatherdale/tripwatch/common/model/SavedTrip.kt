@@ -25,6 +25,14 @@ data class SavedTrip(
         stopIdx: Int,
         newStop: GenericStopFinderLocation
     ): SavedTrip {
+        if (stopSelectType == StopSelectType.NEW_STOP) {
+            return this.copy(
+                // Insert new stop at the given index
+                // TODO Support destination insertion
+                stops = stops.toMutableList().apply { add(stopIdx, newStop) },
+                modified = LocalDateTime.now()
+            )
+        }
         return this.copy(
             origin = if (stopSelectType == StopSelectType.ORIGIN) newStop else origin,
             destination = if (stopSelectType == StopSelectType.DESTINATION) newStop else destination,
@@ -34,6 +42,12 @@ data class SavedTrip(
             modified = LocalDateTime.now()
         )
     }
+
+    fun print() = "${origin.shortName()} to ${destination.shortName()}${
+        if (stops.isNotEmpty()) " (via ${
+            stops.joinToString(separator = ", ") { it.shortName() }
+        })" else ""
+    }"
 
     fun removeStop(stopSelectType: StopSelectType, stopIdx: Int): SavedTrip {
         return this.copy(
@@ -56,5 +70,16 @@ data class SavedTrip(
 
     fun getId(): String {
         return getStopList().joinToString(separator = ",") { it.id }
+    }
+
+    fun getStopLabel(stopSelectType: StopSelectType, stopIdx: Int): String {
+        return when (stopSelectType) {
+            StopSelectType.ORIGIN -> "Origin"
+            StopSelectType.DESTINATION -> "Destination"
+            StopSelectType.EDIT_STOP -> "Stop ${stopIdx + 1}"
+            StopSelectType.NEW_STOP -> {
+                "Stop ${stopIdx + 1}"
+            }
+        }
     }
 }

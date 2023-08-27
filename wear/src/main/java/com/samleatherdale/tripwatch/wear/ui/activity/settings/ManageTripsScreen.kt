@@ -381,11 +381,7 @@ private fun ConfirmDeleteTripDialog(
         title = { Text(text = "Delete this trip?", textAlign = TextAlign.Center) },
         message = {
             Text(
-                text = "${trip.origin.shortName()} to ${trip.destination.shortName()}${
-                    if (trip.stops.isNotEmpty()) " via ${
-                        trip.stops.joinToString(separator = ", ") { it.shortName() }
-                    }" else ""
-                }", textAlign = TextAlign.Center
+                text = trip.print(), textAlign = TextAlign.Center
             )
         },
         onClose = onClose

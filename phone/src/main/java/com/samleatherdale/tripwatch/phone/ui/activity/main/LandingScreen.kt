@@ -19,6 +19,7 @@ import com.samleatherdale.tripwatch.common.theme.Orange850
 import com.samleatherdale.tripwatch.phone.ui.components.CenterRow
 import com.samleatherdale.tripwatch.phone.ui.components.MaybeOutlinedButton
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
+import com.samleatherdale.tripwatch.phone.ui.theme.previewDevice
 
 private val buttonIconModifier = Modifier.size(24.dp)
 

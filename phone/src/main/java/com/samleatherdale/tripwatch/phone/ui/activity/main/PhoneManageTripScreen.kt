@@ -6,16 +6,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.tooling.preview.Devices
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.samleatherdale.tripwatch.common.icons.*
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.SavedTrip
@@ -26,6 +26,7 @@ import com.samleatherdale.tripwatch.phone.ui.components.CenterRow
 import com.samleatherdale.tripwatch.phone.ui.components.TransportIcon
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
 import com.samleatherdale.tripwatch.phone.ui.theme.onSuccess
+import com.samleatherdale.tripwatch.phone.ui.theme.previewDevice
 import com.samleatherdale.tripwatch.phone.ui.theme.success
 
 private val buttonIconModifier = Modifier.size(24.dp)
@@ -36,7 +37,7 @@ fun PhoneManageTripScreen(
     wearableName: String,
     onEditStop: (route: String) -> Unit
 ) {
-    val trips = (listOf(model.payload.currentTrip) + model.payload.savedTrips)
+    var tripDeleteRequest: TripDeleteRequest? by remember { mutableStateOf(null) }
     LazyColumn(
         modifier = Modifier.padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -45,17 +46,67 @@ fun PhoneManageTripScreen(
             StatusBar(model = model)
         }
         item {
-            Text(text = "$wearableName settings", fontSize = 24.sp)
+            CompositionLocalProvider(
+                LocalTextStyle provides MaterialTheme.typography.headlineMedium
+            ) {
+                Text(text = "$wearableName settings")
+            }
         }
-        items(trips.size) { index ->
-            val trip = trips[index]
+        item {
+            TripCard(
+                model = model,
+                trip = model.payload.currentTrip,
+                tripId = null,
+                selected = false,
+                title = "Current trip",
+                onEditStop = onEditStop,
+                onDelete = {
+                    tripDeleteRequest = it
+                }
+            )
+        }
+        item {
+            CompositionLocalProvider(
+                LocalTextStyle provides MaterialTheme.typography.headlineSmall
+            ) {
+                Text(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = "Saved trips",
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+        items(model.payload.savedTrips.size) { index ->
+            val trip = model.payload.savedTrips[index]
             TripCard(
                 model = model,
                 trip = trip,
-                tripId = if (index == 0) null else trip.getId(),
-                title = if (index == 0) "Current trip" else "Saved trip #$index",
-                onEditStop = onEditStop
+                tripId = trip.getId(),
+                selected = model.payload.currentTrip.getId() == trip.getId(),
+                title = "Saved trip #${index + 1}",
+                onEditStop = onEditStop,
+                onDelete = { request ->
+                    tripDeleteRequest = request
+                }
             )
+        }
+    }
+    tripDeleteRequest?.let {
+        ConfirmDeleteDialog(
+            title = it.title,
+            body = it.body
+        ) { confirm ->
+            tripDeleteRequest = null
+            if (confirm) {
+                when (it) {
+                    is TripDeleteRequest.Trip -> model.deleteTrip(it.trip)
+                    is TripDeleteRequest.Stop ->
+                        model.updateTrip(
+                            it.trip.removeStop(it.stopType, it.stopIdx),
+                            it.tripId
+                        )
+                }
+            }
         }
     }
 }
@@ -103,13 +154,16 @@ private fun StatusBar(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TripCard(
     model: PhoneSettingsModelInterface,
     trip: SavedTrip,
     tripId: String?,
+    selected: Boolean,
     title: String,
     onEditStop: (route: String) -> Unit,
+    onDelete: (request: TripDeleteRequest) -> Unit,
 ) {
     val isCurrentTrip = tripId == null
     val stops = listOf(
@@ -145,10 +199,7 @@ private fun TripCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(text = title)
-                CenterRow(
-                    modifier = Modifier.padding(start = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
+                ButtonRow {
                     if (isCurrentTrip) {
                         FilledIconButton(
                             colors = IconButtonDefaults.filledIconButtonColors(
@@ -159,46 +210,54 @@ private fun TripCard(
                         {
                             Icon(
                                 modifier = buttonIconModifier,
-                                imageVector = Icons.Default.Add,
+                                imageVector = Icons.Default.Star,
                                 contentDescription = "Reverse"
                             )
                         }
                     } else {
-                        FilledIconButton(
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                success,
-                                onSuccess
-                            ),
-                            onClick = { model.selectTrip(trip) })
-                        {
-                            Icon(
-                                modifier = buttonIconModifier,
-                                imageVector = Icons.Default.Check,
-                                contentDescription = "Reverse"
+                        Box(modifier = Modifier.padding(end = 8.dp)) {
+                            ElevatedFilterChip(
+                                selected = selected,
+                                onClick = { model.selectTrip(trip) },
+                                label = { Text(text = if (selected) "Selected" else "Select trip") },
+                                leadingIcon = if (selected) {
+                                    {
+                                        Icon(
+                                            modifier = buttonIconModifier,
+                                            imageVector = Icons.Default.Check,
+                                            contentDescription = "Reverse"
+                                        )
+                                    }
+                                } else null
                             )
                         }
+
                     }
 
+
+                    if (!isCurrentTrip) {
+                        DeleteButton {
+                            onDelete(TripDeleteRequest.Trip(trip))
+                        }
+                    }
                     FilledIconButton(onClick = { model.updateTrip(trip.reverseStops(), tripId) }) {
                         Icon(
                             modifier = buttonIconModifier,
                             imageVector = CompareArrowsVert, contentDescription = "Reverse"
                         )
                     }
-
-                    if (!isCurrentTrip) {
-                        DeleteButton {
-                            model.deleteTrip(trip)
-                        }
-                    }
                 }
-
             }
+            HorizontalDivider(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+                color = MaterialTheme.colorScheme.outline
+            )
             stops.map {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     val transportMode = getTransportMode(it.stop.transportModes)
                     AlignButton(
@@ -235,21 +294,52 @@ private fun TripCard(
                             Text(it.stop.shortName())
                         }
                     }
-                    if (it.stopSelectType != StopSelectType.ORIGIN) {
-                        CenterRow {
+                    ButtonRow {
+                        if (stops.size > 1) {
                             DeleteButton {
-                                model.updateTrip(
-                                    trip.removeStop(it.stopSelectType, it.index),
-                                    tripId
+                                onDelete(
+                                    TripDeleteRequest.Stop(
+                                        trip,
+                                        tripId,
+                                        it.stopSelectType,
+                                        it.index,
+                                        it.stop
+                                    )
                                 )
                             }
                         }
-                    } else {
-                        Spacer(modifier = Modifier.size(48.dp))
+
+                        FilledIconButton(onClick = {
+                            onEditStop(
+                                PhoneRoute.SelectStop.getRoute(
+                                    StopSelectType.NEW_STOP,
+                                    it.index,
+                                    tripId
+                                )
+                            )
+                        }) {
+                            Icon(
+                                modifier = buttonIconModifier,
+                                imageVector = Icons.Default.Add,
+                                contentDescription = "Add"
+                            )
+                        }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ButtonRow(
+    content: @Composable () -> Unit
+) {
+    CenterRow(
+        modifier = Modifier.padding(start = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        content()
     }
 }
 
@@ -294,6 +384,11 @@ private fun SyncingPreview() {
     TripWatchTheme(darkTheme = true) {
         PhoneManageTripScreen(
             model = MockPhoneSettingsModel(
+                payload = mockPayload.copy(
+                    savedTrips = listOf(
+                        mockPayload.currentTrip.copy(),
+                    )
+                ),
                 wearableConnected = ConnectedState.Connected(),
                 syncsInProgress = 1
             ),
@@ -302,5 +397,3 @@ private fun SyncingPreview() {
         )
     }
 }
-
-const val previewDevice = Devices.PIXEL_4
