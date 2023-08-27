@@ -37,6 +37,7 @@ import com.samleatherdale.tripwatch.common.icons.OutlinedStar
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
 import com.samleatherdale.tripwatch.common.model.getStopFinderResponseExample
+import com.samleatherdale.tripwatch.common.util.firstToLower
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getStationColor
@@ -74,7 +75,7 @@ fun StopSelectionScreen(
         focusRequester = focusRequester
     ) {
         item(key = keyLabel) {
-            Text(text = "Search for $label")
+            Text(text = "Search for ${label.firstToLower()}")
         }
         item(key = keyTextInput) {
             BasicTextField(

@@ -1,13 +1,15 @@
 package com.samleatherdale.tripwatch.common.model
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.samleatherdale.tripwatch.common.icons.Change
+import com.samleatherdale.tripwatch.common.icons.LineEnd
+import com.samleatherdale.tripwatch.common.icons.LineStart
 import com.samleatherdale.tripwatch.common.util.LocalDateTimeSerializer
 import kotlinx.serialization.Serializable
 import java.time.LocalDateTime
 
 @Serializable
 data class SavedTrip(
-    val origin: GenericStopFinderLocation,
-    val destination: GenericStopFinderLocation,
     val stops: List<GenericStopFinderLocation> = listOf(),
     /** When the trip was created */
     @Serializable(with = LocalDateTimeSerializer::class)
@@ -16,8 +18,17 @@ data class SavedTrip(
     @Serializable(with = LocalDateTimeSerializer::class)
     val modified: LocalDateTime = LocalDateTime.now(),
 ) {
-    private fun getStopList(): List<GenericStopFinderLocation> {
-        return listOf(origin) + stops + listOf(destination)
+    val origin: GenericStopFinderLocation
+        get() = stops.first()
+    val destination: GenericStopFinderLocation?
+        get() = stops.last().takeUnless { stops.size == 1 }
+
+    fun isDepartureOnly(): Boolean {
+        return stops.size == 1
+    }
+
+    fun hasChangeovers(): Boolean {
+        return stops.size > 2
     }
 
     fun applyStopUpdate(
@@ -25,35 +36,32 @@ data class SavedTrip(
         stopIdx: Int,
         newStop: GenericStopFinderLocation
     ): SavedTrip {
-        if (stopSelectType == StopSelectType.NEW_STOP) {
-            return this.copy(
-                // Insert new stop at the given index
-                // TODO Support destination insertion
-                stops = stops.toMutableList().apply { add(stopIdx, newStop) },
-                modified = LocalDateTime.now()
-            )
+        val stops = if (stopSelectType == StopSelectType.NEW_STOP) {
+            stops.toMutableList().apply { add(stopIdx + 1, newStop) }
+        } else {
+            stops.mapIndexed { index, stop ->
+                if (index == stopIdx) newStop else stop
+            }
         }
         return this.copy(
-            origin = if (stopSelectType == StopSelectType.ORIGIN) newStop else origin,
-            destination = if (stopSelectType == StopSelectType.DESTINATION) newStop else destination,
-            stops = stops.mapIndexed { index, stop ->
-                if (stopSelectType == StopSelectType.EDIT_STOP && index == stopIdx) newStop else stop
-            },
+            stops = stops,
             modified = LocalDateTime.now()
         )
     }
 
-    fun print() = "${origin.shortName()} to ${destination.shortName()}${
-        if (stops.isNotEmpty()) " (via ${
-            stops.joinToString(separator = ", ") { it.shortName() }
-        })" else ""
-    }"
+    fun toLabel() = destination?.let { dest ->
+        "${origin.shortName()} to ${dest.shortName()}${
+            if (hasChangeovers()) " (via ${
+                stops.joinToString(separator = ", ") { it.shortName() }
+            })" else ""
+        }"
+    } ?: "Departures from ${origin.shortName()}"
 
-    fun removeStop(stopSelectType: StopSelectType, stopIdx: Int): SavedTrip {
+    fun removeStop(stopIdx: Int): SavedTrip {
+        if (stops.size == 1) {
+            throw IllegalArgumentException("Cannot remove the last stop")
+        }
         return this.copy(
-            // Can never remove origin
-            // TODO: Handle removing destination
-            destination = if (stopSelectType == StopSelectType.DESTINATION) destination else destination,
             stops = stops.filterIndexed { index, _ -> index != stopIdx },
             modified = LocalDateTime.now()
         )
@@ -61,25 +69,47 @@ data class SavedTrip(
 
     fun reverseStops(): SavedTrip {
         return this.copy(
-            origin = destination,
-            destination = origin,
             stops = stops.reversed(),
             modified = LocalDateTime.now()
         )
     }
 
     fun getId(): String {
-        return getStopList().joinToString(separator = ",") { it.id }
+        return stops.joinToString(separator = ",") { it.id }
     }
 
-    fun getStopLabel(stopSelectType: StopSelectType, stopIdx: Int): String {
-        return when (stopSelectType) {
-            StopSelectType.ORIGIN -> "Origin"
-            StopSelectType.DESTINATION -> "Destination"
-            StopSelectType.EDIT_STOP -> "Stop ${stopIdx + 1}"
-            StopSelectType.NEW_STOP -> {
-                "Stop ${stopIdx + 1}"
-            }
+    fun getStopType(stopIdx: Int): TripStopType {
+        return when {
+            stopIdx == 0 -> TripStopType.ORIGIN
+            stopIdx < stops.lastIndex -> TripStopType.STOP
+            else -> TripStopType.DESTINATION
+        }
+    }
+
+    fun getStopIcon(stopIdx: Int): ImageVector {
+        return getStopType(stopIdx).icon
+    }
+
+    fun getStopLabel(stopIdx: Int): String {
+        return getStopType(stopIdx).getLabel(stopIdx)
+    }
+}
+
+enum class StopSelectType(val label: String) {
+    NEW_STOP("New"),
+    EDIT_STOP("Edit")
+}
+
+enum class TripStopType(val icon: ImageVector) {
+    ORIGIN(LineStart),
+    DESTINATION(LineEnd),
+    STOP(Change);
+
+    fun getLabel(stopIdx: Int): String {
+        return when (this) {
+            ORIGIN -> "Origin"
+            DESTINATION -> "Destination"
+            STOP -> "Stop $stopIdx"
         }
     }
 }

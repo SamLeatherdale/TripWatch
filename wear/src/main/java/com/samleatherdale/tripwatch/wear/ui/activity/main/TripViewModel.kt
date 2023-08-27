@@ -367,7 +367,7 @@ class TripViewModel(
             val scheduleSettings = preferences.getScheduledTrip()?.takeIf { it.isActive }
                 ?: localSavedTrip?.scheduleSettings?.takeIf { isNavigation }
             try {
-                val tripLists = if (currentTrip.stops.isEmpty()) {
+                val tripLists = if (currentTrip.isDepartureOnly()) {
                     listOf(
                         repo.getStopDepartures(
                             stopId = currentTrip.origin.id,
@@ -527,13 +527,11 @@ class TripViewModel(
         return getSubtrips(subtrips, restLists, next)
     }
 
-    fun setStop(
-        stopType: StopSelectType,
-        stopId: Int,
-        stop: GenericStopFinderLocation,
-    ) {
+    fun getFreshCurrentTrip() = preferences.getCurrentTrip()
+
+    fun saveCurrentTrip(trip: SavedTrip) {
         tripsJob?.cancel()
-        preferences.setStop(stopType, stopId, stop)
+        preferences.setCurrentTrip(trip)
         refreshPreferences()
         getTrips()
     }

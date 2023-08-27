@@ -12,12 +12,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.samleatherdale.tripwatch.common.icons.*
-import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
+import com.samleatherdale.tripwatch.common.icons.CompareArrowsVert
+import com.samleatherdale.tripwatch.common.icons.WatchOff
 import com.samleatherdale.tripwatch.common.model.SavedTrip
 import com.samleatherdale.tripwatch.common.model.StopSelectType
 import com.samleatherdale.tripwatch.common.model.getTransportMode
@@ -103,7 +102,7 @@ fun PhoneManageTripScreen(
                     is TripDeleteRequest.Trip -> model.deleteTrip(it.trip)
                     is TripDeleteRequest.Stop ->
                         model.updateTrip(
-                            it.trip.removeStop(it.stopType, it.stopIdx),
+                            it.trip.removeStop(it.stopIdx),
                             it.tripId
                         )
                 }
@@ -167,29 +166,6 @@ private fun TripCard(
     onDelete: (request: TripDeleteRequest) -> Unit,
 ) {
     val isCurrentTrip = tripId == null
-    val stops = listOf(
-        EditStopItem(
-            StopSelectType.ORIGIN,
-            trip.origin,
-            name = StopSelectType.ORIGIN.getLabel(0),
-            icon = LineStart
-        ),
-    ) + trip.stops.mapIndexed { index, it ->
-        EditStopItem(
-            StopSelectType.EDIT_STOP,
-            it,
-            name = StopSelectType.EDIT_STOP.getLabel(index),
-            icon = Change,
-            index
-        )
-    } + listOf(
-        EditStopItem(
-            StopSelectType.DESTINATION,
-            trip.destination,
-            name = "Dest",
-            icon = LineEnd
-        ),
-    )
     Card {
         Column(
             modifier = Modifier.padding(12.dp)
@@ -255,18 +231,18 @@ private fun TripCard(
                     .padding(vertical = 4.dp),
                 color = MaterialTheme.colorScheme.outline
             )
-            stops.map {
+            trip.stops.mapIndexed { stopIdx, stop ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val transportMode = getTransportMode(it.stop.transportModes)
+                    val transportMode = getTransportMode(stop.transportModes)
                     AlignButton(
                         onClick = {
                             onEditStop(
                                 PhoneRoute.SelectStop.getRoute(
-                                    it.stopSelectType,
-                                    it.index,
+                                    StopSelectType.EDIT_STOP,
+                                    stopIdx,
                                     tripId
                                 )
                             )
@@ -286,25 +262,24 @@ private fun TripCard(
                         ) {
                             Icon(
                                 modifier = Modifier.size(18.dp),
-                                imageVector = it.icon,
-                                contentDescription = it.name
+                                imageVector = trip.getStopIcon(stopIdx),
+                                contentDescription = stop.name
                             )
                             transportMode?.let {
                                 TransportIcon(it)
                             }
-                            Text(it.stop.shortName())
+                            Text(stop.shortName())
                         }
                     }
                     ButtonRow {
-                        if (stops.size > 1) {
+                        if (trip.stops.size > 1) {
                             DeleteButton {
                                 onDelete(
                                     TripDeleteRequest.Stop(
                                         trip,
                                         tripId,
-                                        it.stopSelectType,
-                                        it.index,
-                                        it.stop
+                                        stopIdx,
+                                        stop
                                     )
                                 )
                             }
@@ -314,7 +289,7 @@ private fun TripCard(
                             onEditStop(
                                 PhoneRoute.SelectStop.getRoute(
                                     StopSelectType.NEW_STOP,
-                                    it.index,
+                                    stopIdx,
                                     tripId
                                 )
                             )
@@ -358,14 +333,6 @@ private fun DeleteButton(
         )
     }
 }
-
-private data class EditStopItem(
-    val stopSelectType: StopSelectType,
-    val stop: GenericStopFinderLocation,
-    val name: String,
-    val icon: ImageVector,
-    val index: Int = 0
-)
 
 @Preview(showBackground = true, device = previewDevice)
 @Composable

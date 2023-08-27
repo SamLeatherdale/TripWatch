@@ -38,6 +38,9 @@ fun StopDetailsScreen(
     ) -> Unit
 ) {
     TrackedScreen(name = "StopDetailsScreen")
+
+    val currentTrip = model.currentTrip
+    val stops = currentTrip.stops
     val chipModifier = Modifier.fillMaxWidth()
     val surfaceBg = ChipDefaults.chipColors(backgroundColor = MaterialTheme.colors.surface)
     AppTheme {
@@ -74,29 +77,24 @@ fun StopDetailsScreen(
                 transportModes = stop.productClasses
             )
 
-            val items = mutableListOf(
-                StopItem(StopSelectType.ORIGIN, model.currentTrip.origin),
-            ) + model.currentTrip.stops.mapIndexed { index, stop ->
-                StopItem(StopSelectType.EDIT_STOP, stop, index)
-            } + StopItem(StopSelectType.DESTINATION, model.currentTrip.destination)
-            items(items.size) {
-                val item = items[it]
+            items(stops.size) { stopIdx ->
+                val tripStop = stops[stopIdx]
                 Chip(
-                    enabled = item.stop.id != location.id,
+                    enabled = tripStop.id != location.id,
                     modifier = chipModifier,
                     label = {
                         Text(
                             text = "Replace ${
-                                item.stopSelectType.getLabel(item.index).firstToLower()
+                                currentTrip.getStopLabel(stopIdx).firstToLower()
                             }",
                             maxLines = 1
                         )
                     },
                     secondaryLabel = {
-                        AutoscrollText(text = item.stop.shortName())
+                        AutoscrollText(text = tripStop.shortName())
                     },
                     colors = surfaceBg,
-                    onClick = { onSelect(item.stopSelectType, item.index, location) }
+                    onClick = { onSelect(StopSelectType.EDIT_STOP, stopIdx, location) }
                 )
             }
             item {
@@ -105,7 +103,7 @@ fun StopDetailsScreen(
                     onClick = {
                         onSelect(
                             StopSelectType.NEW_STOP,
-                            model.currentTrip.stops.size,
+                            stops.lastIndex,
                             location
                         )
                     },
@@ -116,22 +114,13 @@ fun StopDetailsScreen(
                         )
                     },
                     label = {
-                        Text(
-                            text = "Add as stop ${model.currentTrip.stops.size + 1}",
-                            maxLines = 1
-                        )
+                        Text(text = "Add as stop")
                     },
                 )
             }
         }
     }
 }
-
-private data class StopItem(
-    val stopSelectType: StopSelectType,
-    val stop: GenericStopFinderLocation,
-    val index: Int = 0
-)
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable

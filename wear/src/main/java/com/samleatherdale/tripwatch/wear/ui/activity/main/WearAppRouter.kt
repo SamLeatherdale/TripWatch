@@ -16,7 +16,8 @@ import com.google.android.horologist.compose.layout.ScalingLazyColumnDefaults
 import com.google.android.horologist.compose.layout.ScalingLazyColumnState
 import com.google.android.horologist.compose.navscaffold.WearNavScaffold
 import com.google.android.horologist.compose.navscaffold.scrollable
-import com.samleatherdale.tripwatch.common.model.*
+import com.samleatherdale.tripwatch.common.model.AlarmSettings
+import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
 import com.samleatherdale.tripwatch.wear.ui.components.RefreshTimer
 import com.samleatherdale.tripwatch.wear.ui.components.columnStartCentered
 
@@ -245,7 +246,13 @@ fun WearAppRouter(startRoute: String?, navHostController: NavHostController, mod
                     model = model,
                     stop = stop,
                     onSelect = { stopType, stopIndex, selectedStop ->
-                        model.setStop(stopType, stopIndex, selectedStop)
+                        model.saveCurrentTrip(
+                            model.getFreshCurrentTrip().applyStopUpdate(
+                                stopType,
+                                stopIndex,
+                                selectedStop
+                            )
+                        )
                         navHostController.popBackStack(
                             route = MainActivityRoute.Main.route,
                             inclusive = false

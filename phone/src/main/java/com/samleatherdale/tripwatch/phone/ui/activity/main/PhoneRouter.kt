@@ -97,7 +97,7 @@ fun PhoneRouter(
                     trip?.let {
                         PhoneStopSelectionScreen(
                             model = model,
-                            placeholder = it.getStopLabel(stopType, stopIdx),
+                            placeholder = it.getStopLabel(stopIdx),
                             onChange = { stop ->
                                 goBack()
                                 model.updateTrip(

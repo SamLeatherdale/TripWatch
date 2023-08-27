@@ -34,21 +34,22 @@ val stopHaymarket = GenericStopFinderLocation(
     )
 )
 val mockSavedTrip = SavedTrip(
-    origin = stopParramatta,
-    destination = stopCentral,
     stops = listOf(
+        stopParramatta,
         stopStrathfield,
+        stopCentral,
     )
 )
 val mockPayload = WearHelloPayload(
     currentTrip = mockSavedTrip,
     savedTrips = listOf(
         SavedTrip(
-            origin = stopParramatta,
-            destination = stopCentral.copy(
-                transportModes = listOf()
-            ),
-            stops = listOf()
+            stops = listOf(
+                stopParramatta,
+                stopCentral.copy(
+                    transportModes = listOf()
+                ),
+            )
         ),
     ),
     recentStops = listOf(stopParramatta, stopStrathfield, stopCentral)

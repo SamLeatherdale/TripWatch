@@ -20,8 +20,10 @@ import androidx.wear.compose.material.*
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.samleatherdale.tripwatch.common.icons.*
 import com.samleatherdale.tripwatch.common.model.MockSavedTripPlannerJourney
+import com.samleatherdale.tripwatch.common.model.SavedTrip
 import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
 import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseLateExample
+import com.samleatherdale.tripwatch.common.model.mocks.stopParramatta
 import com.samleatherdale.tripwatch.common.theme.Green500
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
@@ -140,7 +142,7 @@ fun MainTripViewScreen(model: TripViewModelInterface, navHostController: NavHost
                         text = stringResource(R.string.loading),
                         color = if (model.isAmbient()) Color.Unspecified else MaterialTheme.colors.secondary
                     )
-                    StopName(name = formatStationName(model.currentTrip.destination.name))
+                    StopName(name = model.currentTrip.destination?.shortName() ?: "All departures")
                 }
             } else {
                 Column {
@@ -337,6 +339,9 @@ private fun ErrorPreview() {
         MainTripViewScreen(
             model = MockTripViewModel(
                 tripListState = TripUiState.Success(getTripPlannerResponseExample()),
+                currentTrip = SavedTrip(
+                    stops = listOf(stopParramatta)
+                ),
                 error = Exception("Test")
             ),
             navHostController = rememberSwipeDismissableNavController()

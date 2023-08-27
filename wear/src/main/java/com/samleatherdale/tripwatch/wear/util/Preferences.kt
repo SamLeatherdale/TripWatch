@@ -16,14 +16,30 @@ import java.time.DateTimeException
 import java.time.LocalDateTime
 
 enum class PrefKey(val key: String) {
-    LAST_EDIT_TIMESTAMP("lastEditTimestamp"),
+    // Legacy keys
+    @Deprecated("Use CURRENT_TRIP")
     ORIGIN_ID("originId"),
+
+    @Deprecated("Use CURRENT_TRIP")
     ORIGIN_NAME("originName"),
+
+    @Deprecated("Use CURRENT_TRIP")
     ORIGIN_STOP("originStop"),
+
+    @Deprecated("Use CURRENT_TRIP")
     DESTINATION_ID("destinationId"),
+
+    @Deprecated("Use CURRENT_TRIP")
     DESTINATION_NAME("destinationName"),
+
+    @Deprecated("Use CURRENT_TRIP")
     DESTINATION_STOP("destinationStop"),
+
+    @Deprecated("Use CURRENT_TRIP")
     STOP_LIST("stopList"),
+
+    // Modern keys
+    CURRENT_TRIP("currentTrip"),
     RECENT_STOPS("recentStops"),
     SAVED_TRIPS("savedTrips"),
     TRIP_MODES("tripModes"),
@@ -32,6 +48,7 @@ enum class PrefKey(val key: String) {
     IS_NAVIGATION("isNavigation"),
     SCHEDULED_ALARMS("scheduledAlarms"),
     LAST_ALARM("lastAlarm"),
+    LAST_EDIT_TIMESTAMP("lastEditTimestamp"),
 }
 
 private const val DEFAULT_ORIGIN_ID = "215020"
@@ -58,17 +75,19 @@ interface PreferencesInterface {
 
 class Preferences : PreferencesInterface {
     private val prefName: String = WearApp.getInstance().packageName
-    val sharedPref: SharedPreferences =
+    private val sharedPref: SharedPreferences =
         WearApp.getInstance().getSharedPreferences(prefName, Context.MODE_PRIVATE)
     private val dataStore = WearApp.getInstance().dataStore
 
     fun getLastEdited() = sharedPref.getString(PrefKey.LAST_EDIT_TIMESTAMP.key, "") ?: ""
 
-    fun getStops(): List<GenericStopFinderLocation> {
+    @Deprecated("Use getCurrentTrip()")
+    private fun getStops(): List<GenericStopFinderLocation> {
         return tryGetJson(PrefKey.STOP_LIST, listOf())
     }
 
-    fun getOrigin(): GenericStopFinderLocation {
+    @Deprecated("Use getCurrentTrip()")
+    private fun getOrigin(): GenericStopFinderLocation {
         val stop = getStop(PrefKey.ORIGIN_STOP)
         if (stop != null) {
             return stop
@@ -81,7 +100,8 @@ class Preferences : PreferencesInterface {
         return DEFAULT_ORIGIN
     }
 
-    fun getDestination(): GenericStopFinderLocation {
+    @Deprecated("Use getCurrentTrip()")
+    private fun getDestination(): GenericStopFinderLocation {
         val stop = getStop(PrefKey.DESTINATION_STOP)
         if (stop != null) {
             return stop
@@ -95,18 +115,18 @@ class Preferences : PreferencesInterface {
     }
 
     fun getCurrentTrip(): SavedTrip {
+        val trip: SavedTrip? = tryGetJson(PrefKey.CURRENT_TRIP, null)
+        if (trip != null) {
+            return trip
+        }
         return SavedTrip(
-            origin = getOrigin(),
-            destination = getDestination(),
-            stops = getStops()
+            stops = listOf(getOrigin()) + getStops() + listOf(getDestination())
         )
     }
 
     fun setCurrentTrip(trip: SavedTrip) {
         getEditor()
-            .setOrigin(trip.origin)
-            .setDestination(trip.destination)
-            .setStops(trip.stops)
+            .saveCurrentTrip(trip)
             .resetSelectedTrip()
             .apply()
         resetSelectedTrips()
@@ -114,54 +134,17 @@ class Preferences : PreferencesInterface {
 
     private fun getStop(key: PrefKey): GenericStopFinderLocation? = tryGetJson(key, null)
 
+    @Deprecated("Use getCurrentTrip()")
     private fun getOriginId() = sharedPref.getString(PrefKey.ORIGIN_ID.key, null)
 
+    @Deprecated("Use getCurrentTrip()")
     private fun getOriginName() = sharedPref.getString(PrefKey.ORIGIN_NAME.key, null)
 
+    @Deprecated("Use getCurrentTrip()")
     private fun getDestinationId() = sharedPref.getString(PrefKey.DESTINATION_ID.key, null)
 
+    @Deprecated("Use getCurrentTrip()")
     private fun getDestinationName() = sharedPref.getString(PrefKey.DESTINATION_NAME.key, null)
-
-    fun setStop(
-        stopType: StopSelectType,
-        stopId: Int,
-        stop: GenericStopFinderLocation,
-    ) {
-        val editor = getEditor()
-        when (stopType) {
-            StopSelectType.ORIGIN -> {
-                editor.setOrigin(stop)
-            }
-
-            StopSelectType.DESTINATION -> {
-                editor.setDestination(stop)
-            }
-
-            StopSelectType.NEW_STOP -> {
-                val stops = getStops().toMutableList()
-                stops.add(stop)
-                editor.setStops(stops)
-            }
-
-            else -> {
-                val stops = getStops().toMutableList()
-                stops[stopId] = stop
-                editor.setStops(stops)
-            }
-        }
-
-        editor
-            .resetSelectedTrip()
-            .apply()
-        resetSelectedTrips()
-    }
-
-    fun setStops(stops: List<GenericStopFinderLocation>) {
-        getEditor()
-            .setStops(stops)
-            .apply()
-        resetSelectedTrips()
-    }
 
     fun getExcludedModes(): Set<String> = sharedPref.getStringSet(
         PrefKey.TRIP_MODES.key, setOf()
@@ -307,9 +290,7 @@ class Preferences : PreferencesInterface {
     // We commit so that we can then fetch with the stations reversed
     fun reverseTrip() {
         getEditor()
-            .setOrigin(getDestination())
-            .setStops(getStops().reversed())
-            .setDestination(getOrigin())
+            .saveCurrentTrip(getCurrentTrip().reverseStops())
             .resetSelectedTrip()
             .commit()
         resetSelectedTrips()
@@ -361,14 +342,8 @@ private fun Editor.resetSelectedTrip(): Editor =
 private fun Editor.setIsNavigation(isNavigation: Boolean): Editor =
     this.putBoolean(PrefKey.IS_NAVIGATION.key, isNavigation)
 
-private fun Editor.setOrigin(stop: GenericStopFinderLocation) =
-    this.putString(PrefKey.ORIGIN_STOP.key, decoder.encodeToString(stop))
-
-private fun Editor.setDestination(stop: GenericStopFinderLocation) =
-    this.putString(PrefKey.DESTINATION_STOP.key, decoder.encodeToString(stop))
-
-private fun Editor.setStops(stops: List<GenericStopFinderLocation>) =
-    this.putString(PrefKey.STOP_LIST.key, decoder.encodeToString(stops))
+private fun Editor.saveCurrentTrip(trip: SavedTrip) =
+    this.putString(PrefKey.CURRENT_TRIP.key, decoder.encodeToString(trip))
 
 private fun Editor.saveTrips(trips: List<SavedTrip>) =
     this.putString(PrefKey.SAVED_TRIPS.key, decoder.encodeToString(trips))

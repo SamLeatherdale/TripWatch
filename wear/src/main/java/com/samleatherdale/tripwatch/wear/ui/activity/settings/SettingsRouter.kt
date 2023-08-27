@@ -10,6 +10,7 @@ import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.compose.navscaffold.WearNavScaffold
 import com.google.android.horologist.compose.navscaffold.scrollable
 import com.samleatherdale.tripwatch.common.model.StopSelectType
+import com.samleatherdale.tripwatch.common.model.TripStopType
 import com.samleatherdale.tripwatch.wear.ui.components.columnStartCentered
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 
@@ -50,20 +51,22 @@ fun SettingsRouter(
             }
 
             scrollable(
-                route = "${SettingsScreenRoute.SelectStop.route}/{stopType}/{stopId}",
+                route = "${SettingsScreenRoute.SelectStop.route}/{selectType}/{stopIdx}/{stopType}",
                 columnStateFactory = columnStartCentered
             ) { context ->
+                val selectTypeStr = context.arguments?.getString("selectType")
                 val stopTypeStr = context.arguments?.getString("stopType")
-                val stopId = context.arguments?.getString("stopId", "0")?.toIntOrNull() ?: 0
-                val stopType = StopSelectType.valueOf(stopTypeStr ?: "")
+                val stopIdx = context.arguments?.getString("stopIdx", "0")?.toIntOrNull() ?: 0
+                val selectType = StopSelectType.valueOf(selectTypeStr ?: "")
+                val stopType = TripStopType.valueOf(stopTypeStr ?: "")
                 StopSelectionScreen(
                     state = context.scrollableState,
-                    label = stopType.getLabel(stopId),
+                    label = stopType.getLabel(stopIdx),
                     onValueEnter = {
                         model.getStops(it)
                     },
                     onSelect = {
-                        model.selectStop(stopType, stopId, it)
+                        model.selectStop(selectType, stopIdx, it)
                         navController.popBackStack(
                             route = SettingsScreenRoute.ManageTrips.route,
                             inclusive = false

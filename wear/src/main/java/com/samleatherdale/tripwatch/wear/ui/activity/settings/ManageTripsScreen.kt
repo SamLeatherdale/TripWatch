@@ -22,15 +22,14 @@ import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
 import androidx.wear.compose.material.dialog.Dialog
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
-import com.samleatherdale.tripwatch.common.icons.Change
 import com.samleatherdale.tripwatch.common.icons.CompareArrowsVert
-import com.samleatherdale.tripwatch.common.icons.LineEnd
-import com.samleatherdale.tripwatch.common.icons.LineStart
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.SavedTrip
 import com.samleatherdale.tripwatch.common.model.StopSelectType
 import com.samleatherdale.tripwatch.common.model.TransportMode
+import com.samleatherdale.tripwatch.common.model.mocks.mockSavedTrip
 import com.samleatherdale.tripwatch.common.theme.Red500
+import com.samleatherdale.tripwatch.common.util.firstToLower
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
@@ -46,6 +45,8 @@ fun ManageTripsScreen(
 ) {
     TrackedScreen(name = "ManageTripsScreen")
 
+    val currentTrip = model.currentTrip
+    val stops = currentTrip.stops
     val menuItemModifier = Modifier.fillMaxWidth()
     var staticItemCount = 0
     fun addStaticItem(label: String): String {
@@ -54,7 +55,7 @@ fun ManageTripsScreen(
     }
 
     var pendingClearTrip: SavedTrip? by remember { mutableStateOf(null) }
-    var pendingClearStop: SelectStopChipItem? by remember { mutableStateOf(null) }
+    var pendingClearStop: DeleteStopRequest? by remember { mutableStateOf(null) }
 
     var scrollCount: Int by remember { mutableIntStateOf(0) }
     var scrollTo: Int by remember { mutableIntStateOf(0) }
@@ -64,42 +65,6 @@ fun ManageTripsScreen(
         }
     }
 
-    val stops = listOf(
-        SelectStopChipItem(
-            StopSelectType.ORIGIN,
-            model.currentTrip.origin,
-            SettingsMenuItem.create(
-                navController = navController,
-                name = StopSelectType.ORIGIN.getLabel(0),
-                route = "${SettingsScreenRoute.SelectStop.route}/${StopSelectType.ORIGIN.name}/0",
-                icon = LineStart
-            ),
-        ),
-    ) + model.currentTrip.stops.mapIndexed { index, it ->
-        SelectStopChipItem(
-            StopSelectType.EDIT_STOP,
-            it,
-            SettingsMenuItem.create(
-                navController = navController,
-                name = StopSelectType.EDIT_STOP.getLabel(index),
-                route =
-                "${SettingsScreenRoute.SelectStop.route}/${StopSelectType.EDIT_STOP.name}/$index",
-                icon = Change
-            ),
-            index
-        )
-    } + listOf(
-        SelectStopChipItem(
-            StopSelectType.DESTINATION,
-            model.currentTrip.destination,
-            SettingsMenuItem.create(
-                navController = navController,
-                name = "Dest",
-                route = "${SettingsScreenRoute.SelectStop.route}/${StopSelectType.DESTINATION.name}/0",
-                icon = LineEnd
-            ),
-        ),
-    )
     ScalingLazyColumnWithRotary(
         modifier = Modifier
             .fillMaxSize()
@@ -110,15 +75,30 @@ fun ManageTripsScreen(
         item(key = addStaticItem("labelManageTrips")) {
             Text(text = stringResource(R.string.label_manage_trips))
         }
-        items(stops.size) {
-            val item = stops[it]
+        items(stops.size) { stopIdx ->
+            val stop = stops[stopIdx]
             SelectStopChip(
-                type = item.stopSelectType,
+                isDeletable = stops.size > 1,
                 modifier = menuItemModifier,
-                stop = item.stop,
-                menuItem = item.menuItem,
+                stop = stop,
+                menuItem = SettingsMenuItem.create(
+                    navController = navController,
+                    name = currentTrip.getStopLabel(stopIdx),
+                    route = SettingsScreenRoute.SelectStop.buildRoute(
+                        StopSelectType.EDIT_STOP,
+                        stopIdx,
+                        currentTrip.getStopType(
+                            stopIdx
+                        )
+                    ),
+                    icon = currentTrip.getStopIcon(stopIdx)
+                ),
                 onDelete = {
-                    pendingClearStop = item
+                    pendingClearStop = DeleteStopRequest(
+                        stop = stop,
+                        label = currentTrip.getStopLabel(stopIdx),
+                        stopIdx = stopIdx
+                    )
                 },
             )
         }
@@ -134,7 +114,13 @@ fun ManageTripsScreen(
                     )
                 },
                 onClick = {
-                    navController.navigate("${SettingsScreenRoute.SelectStop.route}/${StopSelectType.NEW_STOP}/${model.currentTrip.stops.size}")
+                    navController.navigate(SettingsScreenRoute.SelectStop.buildRoute(
+                        StopSelectType.NEW_STOP,
+                        stops.lastIndex,
+                        currentTrip.getStopType(
+                            currentTrip.stops.lastIndex + 1
+                        )
+                    ))
                 }
             )
         }
@@ -216,7 +202,7 @@ fun ManageTripsScreen(
                 onClose = { delete ->
                     pendingClearStop = null
                     if (delete) {
-                        model.deleteStop(it.index)
+                        model.deleteStop(it.stopIdx)
                     }
                 }
             )
@@ -224,25 +210,23 @@ fun ManageTripsScreen(
     }
 }
 
-private data class SelectStopChipItem(
-    val stopSelectType: StopSelectType,
+private data class DeleteStopRequest(
     val stop: GenericStopFinderLocation,
-    val menuItem: SettingsMenuItem,
-    val index: Int = 0
+    val label: String,
+    val stopIdx: Int = 0
 )
 
 
 @Composable
 private fun SelectStopChip(
-    type: StopSelectType,
     modifier: Modifier,
     stop: GenericStopFinderLocation,
     menuItem: SettingsMenuItem,
+    isDeletable: Boolean,
     onDelete: () -> Unit
 ) {
     val transportMode = stop.getTransportMode()
     val color = transportMode?.color ?: MaterialTheme.colors.surface
-    val isDeletable = type == StopSelectType.EDIT_STOP
     SplitChip(
         modifier = modifier,
         label = {
@@ -298,9 +282,10 @@ private fun SavedTripChip(
         .padding(end = 4.dp)
         .size(12.dp)
     SplitChip(
+        shape = MaterialTheme.shapes.large,
         modifier = Modifier
             .fillMaxWidth()
-            .height(SplitChipDefaults.height + trip.stops.size * 18.dp),
+            .height(SplitChipDefaults.height / 2 + (trip.stops.size) * 14.dp),
         contentPadding = PaddingValues(start = 12.dp, bottom = 6.dp, top = 6.dp, end = 0.dp),
         colors = ToggleChipDefaults.splitToggleChipColors(
             splitBackgroundOverlayColor = Red500
@@ -315,44 +300,20 @@ private fun SavedTripChip(
             CompositionLocalProvider(
                 LocalTextStyle provides MaterialTheme.typography.caption2
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        modifier = iconModifier,
-                        imageVector = LineStart,
-                        contentDescription = "Origin",
-                    )
-                    AutoscrollText(text = trip.origin.shortName())
-                }
-            }
-        },
-        secondaryLabel = {
-            Column {
-                trip.stops.map {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            modifier = iconModifier,
-                            imageVector = Change,
-                            contentDescription = "Stop",
-                        )
-                        AutoscrollText(text = it.shortName())
+                Column {
+                    trip.stops.mapIndexed { stopIdx, it ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                modifier = iconModifier,
+                                imageVector = trip.getStopIcon(stopIdx),
+                                contentDescription = "Stop",
+                            )
+                            AutoscrollText(text = it.shortName())
+                        }
                     }
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        modifier = iconModifier,
-                        imageVector = LineEnd,
-                        contentDescription = "Destination",
-                    )
-                    AutoscrollText(text = trip.destination.shortName())
                 }
             }
         },
@@ -381,7 +342,7 @@ private fun ConfirmDeleteTripDialog(
         title = { Text(text = "Delete this trip?", textAlign = TextAlign.Center) },
         message = {
             Text(
-                text = trip.print(), textAlign = TextAlign.Center
+                text = trip.toLabel(), textAlign = TextAlign.Center
             )
         },
         onClose = onClose
@@ -390,12 +351,12 @@ private fun ConfirmDeleteTripDialog(
 
 @Composable
 private fun ConfirmDeleteStopDialog(
-    item: SelectStopChipItem,
+    item: DeleteStopRequest,
     onClose: (result: Boolean) -> Unit
 ) {
     ConfirmationDialog(title = {
         Text(
-            text = "Delete stop ${item.index + 1}?",
+            text = "Delete ${item.label.firstToLower()}?",
             textAlign = TextAlign.Center
         )
     }, message = {
@@ -415,23 +376,22 @@ private fun ManageTripsPreview() {
             state = rememberScalingLazyListState(),
             model = MockSettingsViewModel(
                 currentTrip = SavedTrip(
-                    origin = GenericStopFinderLocation(
-                        id = "",
-                        name = "M2 Motorway, Cropley Dr, Baulkham Hills",
-                        transportModes = listOf(TransportMode.BUS.value)
-                    ),
                     stops = listOf(
+                        GenericStopFinderLocation(
+                            id = "",
+                            name = "M2 Motorway, Cropley Dr, Baulkham Hills",
+                            transportModes = listOf(TransportMode.BUS.value)
+                        ),
                         GenericStopFinderLocation(
                             id = "",
                             name = "The Crescent at M2 Motorway, Seven Hills",
                             transportModes = listOf(TransportMode.BUS.value)
+                        ), GenericStopFinderLocation(
+                            id = "",
+                            name = "Wynyard Station, Carrington St, Sydney",
+                            transportModes = listOf(TransportMode.BUS.value)
                         )
                     ),
-                    destination = GenericStopFinderLocation(
-                        id = "",
-                        name = "Wynyard Station, Carrington St, Sydney",
-                        transportModes = listOf(TransportMode.BUS.value)
-                    )
                 ),
             ),
         )
@@ -446,18 +406,38 @@ private fun PreviewSavedTripChip() {
         CenterColumn(
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            SavedTripChip(
-                trip = trip,
-                selected = true,
-                onSelect = {},
-                onDelete = {}
-            )
-            SavedTripChip(
-                trip = trip,
-                selected = false,
-                onSelect = {},
-                onDelete = {}
-            )
+            for (i in 1..3) {
+                SavedTripChip(
+                    trip = SavedTrip(
+                        stops = List(i) { trip.stops.first() }
+                    ),
+                    selected = false,
+                    onSelect = {},
+                    onDelete = {}
+                )
+            }
+        }
+    }
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND)
+@Composable
+private fun PreviewSavedTripChipBig() {
+    val trip = MockSettingsViewModel.SavedTrip
+    AppTheme {
+        CenterColumn(
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            for (i in 4..5) {
+                SavedTripChip(
+                    trip = SavedTrip(
+                        stops = List(i) { trip.stops.first() }
+                    ),
+                    selected = false,
+                    onSelect = {},
+                    onDelete = {}
+                )
+            }
         }
     }
 }
@@ -468,5 +448,18 @@ private fun ConfirmDeleteTripPreview() {
     val trip = MockSettingsViewModel.SavedTrip
     AppTheme {
         ConfirmDeleteTripDialog(trip = trip, onClose = {})
+    }
+}
+
+@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@Composable
+private fun ConfirmDeleteStopPreview() {
+    AppTheme {
+        ConfirmDeleteStopDialog(
+            item = DeleteStopRequest(
+                stop = mockSavedTrip.origin,
+                label = mockSavedTrip.getStopLabel(0),
+                stopIdx = 0
+            ), onClose = {})
     }
 }

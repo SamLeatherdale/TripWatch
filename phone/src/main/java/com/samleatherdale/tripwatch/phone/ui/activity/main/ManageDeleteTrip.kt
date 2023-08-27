@@ -12,8 +12,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.SavedTrip
-import com.samleatherdale.tripwatch.common.model.StopSelectType
 import com.samleatherdale.tripwatch.common.model.mocks.mockPayload
+import com.samleatherdale.tripwatch.common.util.firstToLower
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
 
 internal sealed class TripDeleteRequest(
@@ -25,7 +25,7 @@ internal sealed class TripDeleteRequest(
         body = buildAnnotatedString {
             append("Are you sure you want to delete trip ")
             withStyle(SpanStyle(fontStyle = FontStyle.Italic)) {
-                append(trip.print())
+                append(trip.toLabel())
             }
             append("?")
         }
@@ -34,11 +34,10 @@ internal sealed class TripDeleteRequest(
     class Stop(
         val trip: SavedTrip,
         val tripId: String?,
-        val stopType: StopSelectType,
         val stopIdx: Int,
         stop: GenericStopFinderLocation
     ) : TripDeleteRequest(
-        title = "Delete stop ${stopIdx + 1}?",
+        title = "Delete ${trip.getStopLabel(stopIdx).firstToLower()}?",
         body = buildAnnotatedString {
             append("Are you sure you want to delete stop ")
             withStyle(SpanStyle(fontStyle = FontStyle.Italic)) {
@@ -117,7 +116,6 @@ private fun DeleteStopDialog() {
         val request = TripDeleteRequest.Stop(
             trip = mockPayload.currentTrip,
             tripId = null,
-            stopType = StopSelectType.EDIT_STOP,
             stopIdx = 0,
             stop = mockPayload.currentTrip.stops[0]
         )

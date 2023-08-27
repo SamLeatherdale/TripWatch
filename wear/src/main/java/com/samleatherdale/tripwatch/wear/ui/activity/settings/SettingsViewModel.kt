@@ -53,7 +53,7 @@ interface SettingsViewModelInterface {
     val checkGps: () -> Boolean
     fun addRecentStop(stop: GenericStopFinderLocation)
     fun clearRecentStops()
-    fun deleteStop(stopId: Int)
+    fun deleteStop(stopIdx: Int)
     fun getSelectedTripId(): String {
         return currentTrip.getId()
     }
@@ -199,20 +199,23 @@ class SettingsViewModel(
 
     fun selectStop(
         stopType: StopSelectType,
-        stopId: Int,
-        stop: GenericStopFinderLocation,
-        addRecent: Boolean = true
+        stopIdx: Int,
+        stop: GenericStopFinderLocation
     ) {
-        preferences.setStop(stopType, stopId, stop)
-        if (addRecent) {
-            recentStops = preferences.addRecentStop(stop)
-            clearSearchedStops()
-        }
+        currentTrip = preferences.getCurrentTrip().applyStopUpdate(
+            stopType,
+            stopIdx,
+            stop
+        )
+        preferences.setCurrentTrip(currentTrip)
+        recentStops = preferences.addRecentStop(stop)
+        clearSearchedStops()
         refreshPreferences()
     }
 
-    override fun deleteStop(stopId: Int) {
-        preferences.setStops(preferences.getStops().filterIndexed { index, _ -> index != stopId })
+    override fun deleteStop(stopIdx: Int) {
+        currentTrip = preferences.getCurrentTrip().removeStop(stopIdx)
+        preferences.setCurrentTrip(currentTrip)
         refreshPreferences()
     }
 
@@ -227,9 +230,8 @@ class SettingsViewModel(
     override fun selectTrip(trip: SavedTrip) {
         // Resort list but don't apply it immediately so items don't jump
         preferences.addTrip(trip.copy(modified = LocalDateTime.now()))
-        selectStop(StopSelectType.ORIGIN, 0, trip.origin, false)
-        preferences.setStops(trip.stops)
-        selectStop(StopSelectType.DESTINATION, 0, trip.destination, false)
+        currentTrip = trip
+        preferences.setCurrentTrip(trip)
     }
 
     override fun addTrip() {
@@ -334,9 +336,10 @@ class SettingsViewModel(
 class MockSettingsViewModel(
     override var stopFinderState: StopFinderState = StopFinderState.Initial,
     override var currentTrip: SavedTrip = SavedTrip(
-        origin = DEFAULT_ORIGIN,
-        destination = DEFAULT_DESTINATION,
-        stops = listOf()
+        stops = listOf(
+            DEFAULT_ORIGIN,
+            DEFAULT_DESTINATION
+        )
     ),
     override var excludedModes: Set<String> = setOf(),
     override var scheduledTrip: ScheduledTripSettings? = null,
@@ -365,7 +368,12 @@ class MockSettingsViewModel(
             "Parramatta",
             listOf(TransportMode.TRAIN.value)
         )
-        val SavedTrip = SavedTrip(origin = Parramatta, destination = Central)
+        val SavedTrip = SavedTrip(
+            stops = listOf(
+                Parramatta,
+                Central,
+            )
+        )
     }
 
     override fun addRecentStop(stop: GenericStopFinderLocation) {
@@ -376,7 +384,7 @@ class MockSettingsViewModel(
         TODO("Not yet implemented")
     }
 
-    override fun deleteStop(stopId: Int) {
+    override fun deleteStop(stopIdx: Int) {
         TODO("Not yet implemented")
     }
 
