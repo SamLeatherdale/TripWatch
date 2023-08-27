@@ -43,7 +43,7 @@ fun getHoursMinutesDiff(
     val sign = if (allowNegative && diff.isNegative) "-" else ""
     builder.append(sign)
     if (hours > 0) {
-        builder.append("${hours}h${if (minutes > 0) " ${minutes}m" else ""}")
+        builder.append("${hours}${if (minutes > 0) ":${"%02d".format(minutes)}" else ""}h")
     } else {
         builder.append("${minutes}m")
     }

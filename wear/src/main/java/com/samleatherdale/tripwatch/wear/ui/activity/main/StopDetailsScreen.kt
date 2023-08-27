@@ -75,10 +75,10 @@ fun StopDetailsScreen(
             )
 
             val items = mutableListOf(
-                StopItem(StopSelectType.ORIGIN, model.origin),
-            ) + model.changeoverStops.mapIndexed { index, stop ->
+                StopItem(StopSelectType.ORIGIN, model.currentTrip.origin),
+            ) + model.currentTrip.stops.mapIndexed { index, stop ->
                 StopItem(StopSelectType.EDIT_STOP, stop, index)
-            } + StopItem(StopSelectType.DESTINATION, model.destination)
+            } + StopItem(StopSelectType.DESTINATION, model.currentTrip.destination)
             items(items.size) {
                 val item = items[it]
                 Chip(
@@ -105,7 +105,7 @@ fun StopDetailsScreen(
                     onClick = {
                         onSelect(
                             StopSelectType.NEW_STOP,
-                            model.changeoverStops.size,
+                            model.currentTrip.stops.size,
                             location
                         )
                     },
@@ -117,7 +117,7 @@ fun StopDetailsScreen(
                     },
                     label = {
                         Text(
-                            text = "Add as stop ${model.changeoverStops.size + 1}",
+                            text = "Add as stop ${model.currentTrip.stops.size + 1}",
                             maxLines = 1
                         )
                     },

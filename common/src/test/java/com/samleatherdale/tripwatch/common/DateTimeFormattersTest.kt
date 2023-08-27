@@ -13,15 +13,22 @@ class DateTimeFormattersTest {
     fun testHoursMinutesDiff() {
         val fromDate = ZonedDateTime.of(2023, 1, 1, 0, 0, 0, 0, zoneId)
         val toDate = ZonedDateTime.of(2023, 1, 1, 1, 30, 0, 0, zoneId)
-        assertEquals("1h 30m", getHoursMinutesDiff(fromDate, toDate))
-        assertEquals("1h 30m", getHoursMinutesDiff(toDate, fromDate))
+        assertEquals("1:30h", getHoursMinutesDiff(fromDate, toDate))
+        assertEquals("1:30h", getHoursMinutesDiff(toDate, fromDate))
     }
 
     @Test
     fun testHoursMinutesDiff60m() {
         val fromDate = ZonedDateTime.of(2023, 1, 1, 2, 0, 0, 0, zoneId)
         val toDate = ZonedDateTime.of(2023, 1, 1, 0, 0, 59, 0, zoneId)
-        assertEquals("1h 59m", getHoursMinutesDiff(fromDate, toDate))
+        assertEquals("1:59h", getHoursMinutesDiff(fromDate, toDate))
+    }
+
+    @Test
+    fun testHoursMinutesDiffHourSingleDigitMinute() {
+        val fromDate = ZonedDateTime.of(2023, 1, 1, 0, 0, 0, 0, zoneId)
+        val toDate = ZonedDateTime.of(2023, 1, 1, 1, 1, 59, 0, zoneId)
+        assertEquals("1:01h", getHoursMinutesDiff(fromDate, toDate))
     }
 
     @Test
@@ -35,8 +42,8 @@ class DateTimeFormattersTest {
     fun testHoursMinutesDiffAbsolute() {
         val fromDate = ZonedDateTime.of(2023, 1, 1, 0, 0, 0, 0, zoneId)
         val toDate = ZonedDateTime.of(2023, 1, 1, 1, 30, 0, 0, zoneId)
-        assertEquals("1h 30m", getHoursMinutesDiff(fromDate, toDate, allowNegative = true))
-        assertEquals("-1h 30m", getHoursMinutesDiff(toDate, fromDate, allowNegative = true))
+        assertEquals("1:30h", getHoursMinutesDiff(fromDate, toDate, allowNegative = true))
+        assertEquals("-1:30h", getHoursMinutesDiff(toDate, fromDate, allowNegative = true))
     }
 
     @Test

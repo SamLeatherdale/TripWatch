@@ -155,14 +155,12 @@ fun TransportIconRow(
 
 @Composable
 fun AnnotatedTransportIcon(transport: TripPlannerTransportation, text: String, maxLines: Int = 1) {
-    val annotated = AnnotatedString.Builder()
-    annotated.appendInlineContent("[icon]")
-    annotated.append(
-        text
-    )
     Text(
         modifier = Modifier,
-        text = annotated.toAnnotatedString(),
+        text = buildAnnotatedString {
+            appendInlineContent("[icon]")
+            append(text)
+        },
         textAlign = TextAlign.Center,
         maxLines = maxLines,
         inlineContent = mapOf(
@@ -248,12 +246,11 @@ private fun TransportIconPreview() {
 private fun AnnotatedStringPreview() {
     CenterColumn {
         for (i in 1..5) {
-            val annotatedString = AnnotatedString.Builder()
-            annotatedString.appendInlineContent("[icon]")
             val text = "M".repeat(i)
-
             Text(
-                text = annotatedString.toAnnotatedString(),
+                text = buildAnnotatedString {
+                    appendInlineContent("[icon]")
+                },
                 inlineContent = mapOf(
                     "[icon]" to InlineTextContent(placeholder = getTransportIconPlaceholder(text)) {
                         TransportIcon(color = trainColor, text = text)

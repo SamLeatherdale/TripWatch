@@ -1,5 +1,6 @@
 package com.samleatherdale.tripwatch.wear.ui.complication
 
+import android.os.Build
 import android.util.Log
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -13,6 +14,27 @@ import java.time.ZonedDateTime
 
 class TripProgressComplicationService : TripWatchComplicationService() {
     override fun getPreviewData(type: ComplicationType): ComplicationData {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && type == ComplicationType.WEIGHTED_ELEMENTS) {
+            return WeightedElementsComplicationData.Builder(
+                elements = listOf(
+                    TransportMode.TRAIN,
+                    TransportMode.BUS,
+                    TransportMode.LIGHT_RAIL
+                ).map {
+                    WeightedElementsComplicationData.Element(
+                        weight = 1 / 3f,
+                        color = it.color.toArgb()
+                    )
+                },
+                contentDescription = PlainComplicationText.Builder(DESCRIPTION)
+                    .build()
+            )
+                .setText(PlainComplicationText.Builder("25m").build())
+                .setTitle(PlainComplicationText.Builder("Remain").build())
+                .setSmallImage(getPreviewIcon())
+                .setMonochromaticImage(getMonoPreviewIcon())
+                .build()
+        }
         return when (type) {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(
                 text = PlainComplicationText.Builder("25m")
@@ -40,26 +62,6 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                 min = 0f,
                 value = 25f,
                 max = 45f,
-                contentDescription = PlainComplicationText.Builder(DESCRIPTION)
-                    .build()
-            )
-                .setText(PlainComplicationText.Builder("25m").build())
-                .setTitle(PlainComplicationText.Builder("Remain").build())
-                .setSmallImage(getPreviewIcon())
-                .setMonochromaticImage(getMonoPreviewIcon())
-                .build()
-
-            ComplicationType.WEIGHTED_ELEMENTS -> WeightedElementsComplicationData.Builder(
-                elements = listOf(
-                    TransportMode.TRAIN,
-                    TransportMode.BUS,
-                    TransportMode.LIGHT_RAIL
-                ).map {
-                    WeightedElementsComplicationData.Element(
-                        weight = 1 / 3f,
-                        color = it.color.toArgb()
-                    )
-                },
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION)
                     .build()
             )
@@ -102,6 +104,33 @@ class TripProgressComplicationService : TripWatchComplicationService() {
             countDownTimeReference = CountDownTimeReference(end.toInstant())
         ).setDisplayAsNow(false)
 
+
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            request.complicationType == ComplicationType.WEIGHTED_ELEMENTS
+        ) {
+            return WeightedElementsComplicationData.Builder(
+                elements = trip.legs.map { leg ->
+                    val legLength =
+                        Duration.between(leg.getDepartureEst(), leg.getArrivalEst()).toMinutes()
+                            .toFloat()
+                    val fraction = legLength / minsTotal
+                    val color = leg.transportation.getTransportMode()?.color ?: Color.Unspecified
+                    WeightedElementsComplicationData.Element(
+                        fraction,
+                        color.toArgb()
+                    )
+                },
+                contentDescription = PlainComplicationText.Builder(DESCRIPTION).build()
+            )
+                .setText(tripRemainText.build())
+                .setTitle(PlainComplicationText.Builder(remainArrived).build())
+                .setTapAction(getIntent())
+                .setSmallImage(getIcon())
+                .setMonochromaticImage(getMonoIcon())
+                .build()
+        }
+
         return when (request.complicationType) {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(
                 text = tripRemainText.build(),
@@ -130,6 +159,11 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                 .build()
 
             ComplicationType.RANGED_VALUE -> {
+                if (minsTotal < 0 || minsElapsed < 0) {
+                    // Validate to prevent IllegalArgumentException: min must be lower than or equal to max
+                    Log.e(TAG, "Trip duration is negative")
+                    return getMissingDataComplication(request, "Error")
+                }
                 val colors =
                     trip.legs.mapNotNull { it.transportation.getTransportMode()?.color?.toArgb() }
                         .toIntArray()
@@ -150,27 +184,6 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                 }
                 builder.build()
             }
-
-            ComplicationType.WEIGHTED_ELEMENTS -> WeightedElementsComplicationData.Builder(
-                elements = trip.legs.map { leg ->
-                    val legLength =
-                        Duration.between(leg.getDepartureEst(), leg.getArrivalEst()).toMinutes()
-                            .toFloat()
-                    val fraction = legLength / minsTotal
-                    val color = leg.transportation.getTransportMode()?.color ?: Color.Unspecified
-                    WeightedElementsComplicationData.Element(
-                        fraction,
-                        color.toArgb()
-                    )
-                },
-                contentDescription = PlainComplicationText.Builder(DESCRIPTION).build()
-            )
-                .setText(tripRemainText.build())
-                .setTitle(PlainComplicationText.Builder(remainArrived).build())
-                .setTapAction(getIntent())
-                .setSmallImage(getIcon())
-                .setMonochromaticImage(getMonoIcon())
-                .build()
 
             else -> {
                 if (Log.isLoggable(TAG, Log.WARN)) {

@@ -26,6 +26,7 @@ import com.samleatherdale.tripwatch.common.theme.busColor
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
+import org.openapitools.client.models.TripRequestResponseJourneyLegStopInfoLink
 
 @Composable
 fun AlertListScreen(
@@ -230,7 +231,7 @@ private fun getAlertLeg(priority: AlertPriority) = getT1Leg().copy(
             priority = priority.value,
             id = "preview-alert",
             infoLinks = listOf(
-                TripPlannerAlertLink(
+                TripRequestResponseJourneyLegStopInfoLink(
                     subtitle = "This is a sample ${priority.value} priority alert",
                     content = "This is a sample ${priority.value} priority alert"
                 )

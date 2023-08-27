@@ -32,6 +32,7 @@ import com.samleatherdale.tripwatch.wear.ui.components.BottomTimeText
 import com.samleatherdale.tripwatch.wear.ui.components.CenterRow
 import com.samleatherdale.tripwatch.wear.ui.components.RefreshButton
 import com.samleatherdale.tripwatch.wear.ui.components.burnInTranslation
+import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getChangeoverColor
 
 @Composable
@@ -134,12 +135,12 @@ fun MainTripViewScreen(model: TripViewModelInterface, navHostController: NavHost
                         .padding(horizontal = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    StopName(name = formatStationName(model.origin.name))
+                    StopName(name = formatStationName(model.currentTrip.origin.name))
                     Text(
                         text = stringResource(R.string.loading),
                         color = if (model.isAmbient()) Color.Unspecified else MaterialTheme.colors.secondary
                     )
-                    StopName(name = formatStationName(model.destination.name))
+                    StopName(name = formatStationName(model.currentTrip.destination.name))
                 }
             } else {
                 Column {
@@ -206,7 +207,7 @@ fun MainTripViewScreen(model: TripViewModelInterface, navHostController: NavHost
                         )
                     }
                     CompactButton(
-                        enabled = journey != null,
+                        enabled = journey?.isDepartureOnly == false,
                         onClick = {
                             model.toggleIsNavigation()
                         },
@@ -237,92 +238,108 @@ fun MainTripViewScreen(model: TripViewModelInterface, navHostController: NavHost
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 private fun DefaultPreview() {
-    MainTripViewScreen(
-        model = MockTripViewModel(),
-        navHostController = rememberSwipeDismissableNavController()
-    )
+    AppTheme {
+        MainTripViewScreen(
+            model = MockTripViewModel(),
+            navHostController = rememberSwipeDismissableNavController()
+        )
+    }
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 private fun AmbientPreview() {
-    MainTripViewScreen(
-        model = MockTripViewModel(
-            tripListState = TripUiState.Success(getTripPlannerResponseExample()),
-            mockIsAmbient = true
-        ),
-        navHostController = rememberSwipeDismissableNavController()
-    )
+    AppTheme {
+        MainTripViewScreen(
+            model = MockTripViewModel(
+                mockIsAmbient = true
+            ),
+            navHostController = rememberSwipeDismissableNavController()
+        )
+    }
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 private fun EmptyPreview() {
-    MainTripViewScreen(
-        model = MockTripViewModel(
-            tripListState = TripUiState.Success(listOf())
-        ),
-        navHostController = rememberSwipeDismissableNavController()
-    )
+    AppTheme {
+        MainTripViewScreen(
+            model = MockTripViewModel(
+                tripListState = TripUiState.Success(listOf())
+            ),
+            navHostController = rememberSwipeDismissableNavController()
+        )
+    }
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 private fun EmptyWithSelectedPreview() {
-    MainTripViewScreen(
-        model = MockTripViewModel(
-            tripListState = TripUiState.Success(listOf()),
-            savedTrip = MockSavedTripPlannerJourney()
-        ),
-        navHostController = rememberSwipeDismissableNavController()
-    )
+    AppTheme {
+        MainTripViewScreen(
+            model = MockTripViewModel(
+                tripListState = TripUiState.Success(listOf()),
+                savedTrip = MockSavedTripPlannerJourney()
+            ),
+            navHostController = rememberSwipeDismissableNavController()
+        )
+    }
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 private fun NoSelectedTrip() {
-    MainTripViewScreen(
-        model = MockTripViewModel(
-            tripListState = TripUiState.Success(getTripPlannerResponseLateExample()),
-            savedTrip = null,
-            isNavigation = true,
-        ),
-        navHostController = rememberSwipeDismissableNavController()
-    )
+    AppTheme {
+        MainTripViewScreen(
+            model = MockTripViewModel(
+                tripListState = TripUiState.Success(getTripPlannerResponseLateExample()),
+                savedTrip = null,
+                isNavigation = true,
+            ),
+            navHostController = rememberSwipeDismissableNavController()
+        )
+    }
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 private fun LoadingPreview() {
-    MainTripViewScreen(
-        model = MockTripViewModel(
-            tripListState = TripUiState.Initial
-        ),
-        navHostController = rememberSwipeDismissableNavController()
-    )
+    AppTheme {
+        MainTripViewScreen(
+            model = MockTripViewModel(
+                tripListState = TripUiState.Initial,
+                isLoading = true
+            ),
+            navHostController = rememberSwipeDismissableNavController()
+        )
+    }
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 private fun LoadingErrorPreview() {
-    MainTripViewScreen(
-        model = MockTripViewModel(
-            tripListState = TripUiState.Initial,
-            isLoading = false,
-            error = Exception("Test")
-        ),
-        navHostController = rememberSwipeDismissableNavController()
-    )
+    AppTheme {
+        MainTripViewScreen(
+            model = MockTripViewModel(
+                tripListState = TripUiState.Initial,
+                isLoading = false,
+                error = Exception("Test")
+            ),
+            navHostController = rememberSwipeDismissableNavController()
+        )
+    }
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
 @Composable
 private fun ErrorPreview() {
-    MainTripViewScreen(
-        model = MockTripViewModel(
-            tripListState = TripUiState.Success(getTripPlannerResponseExample()),
-            error = Exception("Test")
-        ),
-        navHostController = rememberSwipeDismissableNavController()
-    )
+    AppTheme {
+        MainTripViewScreen(
+            model = MockTripViewModel(
+                tripListState = TripUiState.Success(getTripPlannerResponseExample()),
+                error = Exception("Test")
+            ),
+            navHostController = rememberSwipeDismissableNavController()
+        )
+    }
 }

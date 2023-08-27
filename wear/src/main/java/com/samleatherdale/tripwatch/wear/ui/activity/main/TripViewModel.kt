@@ -23,6 +23,7 @@ import com.samleatherdale.tripwatch.common.icons.Change
 import com.samleatherdale.tripwatch.common.icons.LineEnd
 import com.samleatherdale.tripwatch.common.icons.LineStart
 import com.samleatherdale.tripwatch.common.model.*
+import com.samleatherdale.tripwatch.common.model.mocks.mockSavedTrip
 import com.samleatherdale.tripwatch.common.network.TFNSWApiRepository
 import com.samleatherdale.tripwatch.common.util.ZonedDateTimeSerializer
 import com.samleatherdale.tripwatch.common.util.parseApiDateTime
@@ -32,13 +33,11 @@ import com.samleatherdale.tripwatch.wear.ui.activity.AmbientCallbackState
 import com.samleatherdale.tripwatch.wear.ui.activity.AmbientState
 import com.samleatherdale.tripwatch.wear.ui.complication.helper.ComplicationTapBroadcastReceiver
 import com.samleatherdale.tripwatch.wear.util.*
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.*
 import kotlinx.serialization.Serializable
 import retrofit2.HttpException
 import java.io.IOException
+import java.lang.Runnable
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.ZonedDateTime
@@ -82,9 +81,7 @@ interface TripViewModelInterface {
     var error: Throwable?
     var lastRefresh: LocalDateTime?
     var prefsLastEdited: String
-    var origin: GenericStopFinderLocation
-    var destination: GenericStopFinderLocation
-    var changeoverStops: List<GenericStopFinderLocation>
+    var currentTrip: SavedTrip
     var scheduledTrip: ScheduledTripSettings?
     var savedTrip: SavedTripPlannerJourney?
     var isNavigation: Boolean
@@ -278,10 +275,7 @@ class TripViewModel(
     override var error: Throwable? by mutableStateOf(null)
     override var lastRefresh: LocalDateTime? by mutableStateOf(null)
 
-    override var origin: GenericStopFinderLocation by mutableStateOf(preferences.getOrigin())
-    override var destination: GenericStopFinderLocation by mutableStateOf(preferences.getDestination())
-    override var changeoverStops: List<GenericStopFinderLocation> by mutableStateOf(preferences.getStops())
-
+    override var currentTrip: SavedTrip by mutableStateOf(preferences.getCurrentTrip())
     override var scheduledTrip: ScheduledTripSettings? by mutableStateOf(preferences.getScheduledTrip())
     override var savedTrip: SavedTripPlannerJourney? by mutableStateOf(preferences.getSelectedTrip())
     override var isNavigation: Boolean by mutableStateOf(preferences.getIsNavigation())
@@ -349,16 +343,8 @@ class TripViewModel(
         }
     }
 
-    private fun getStops(): List<GenericStopFinderLocation> {
-        val stops = mutableListOf<GenericStopFinderLocation>()
-        stops.add(origin)
-        stops.addAll(changeoverStops)
-        stops.add(destination)
-        return stops
-    }
-
     private fun getStopGroups(): List<Pair<GenericStopFinderLocation, GenericStopFinderLocation>> {
-        val stops = getStops()
+        val stops = currentTrip.stops
         val groups = mutableListOf<Pair<GenericStopFinderLocation, GenericStopFinderLocation>>()
         for (i in 1 until stops.size) {
             groups.add(Pair(stops[i - 1], stops[i]))
@@ -375,30 +361,46 @@ class TripViewModel(
         tripsJob?.cancel()
         // Use async instead of launch because it doesn't propagate exceptions
         // See https://kotlinlang.org/docs/exception-handling.html#exception-propagation
-        tripsJob = viewModelScope.async {
+        tripsJob = viewModelScope.launch {
             var tempState: TripUiState? = null
+            val localSavedTrip = savedTrip
+            val scheduleSettings = preferences.getScheduledTrip()?.takeIf { it.isActive }
+                ?: localSavedTrip?.scheduleSettings?.takeIf { isNavigation }
             try {
-                val localSavedTrip = savedTrip
-                val tripLists = getStopGroups().map { it ->
-                    async {
-                        repo.getTrips(
-                            tripCount = MAX_TRIP_COUNT,
-                            fromStop = it.first.id,
-                            toStop = it.second.id,
+                val tripLists = if (currentTrip.stops.isEmpty()) {
+                    listOf(
+                        repo.getStopDepartures(
+                            stopId = currentTrip.origin.id,
                             excludedModes = preferences.getExcludedModes(),
-                            savedTrip = if (isNavigation) localSavedTrip else null,
-                            scheduledTrip = preferences.getScheduledTrip(),
+                            scheduleSettings = scheduleSettings,
                             getMore = getMore
-                        ).sortedBy { it.getDepartureEst() }
-                    }
-                }.awaitAll()
+                        )
+                    )
+                } else {
+                    getStopGroups().map { it ->
+                        async {
+                            try {
+                                repo.getTrips(
+                                    tripCount = MAX_TRIP_COUNT,
+                                    fromStop = it.first.id,
+                                    toStop = it.second.id,
+                                    excludedModes = preferences.getExcludedModes(),
+                                    scheduleSettings = scheduleSettings,
+                                    getMore = getMore
+                                ).sortedBy { it.getDepartureEst() }
+                            } catch (e: Exception) {
+                                // Rethrow so we can catch it in the outer try/catch
+                                Log.e(TAG, e.toString())
+                                throw e
+                            }
+
+                        }
+                    }.awaitAll()
+                }
                 var journeys = linkTrips(tripLists)
                 if (getMore != null) {
                     journeys = journeys.concat(getTripList())
                 }
-                journeys = journeys.sorted(
-                    scheduledTrip.isScheduleActive() && scheduledTrip?.isDeparture == false
-                )
                 if (localSavedTrip != null && journeys.findTrackedTrip(localSavedTrip) == null) {
                     journeys = listOf(localSavedTrip.journey) + journeys
                 }
@@ -434,6 +436,8 @@ class TripViewModel(
                 } else {
                     if (e is CancellationException) {
                         Log.v(TAG, "getTrips cancelled")
+                    } else {
+                        Log.e(TAG, ex.toString())
                     }
                     throw e
                 }
@@ -443,10 +447,16 @@ class TripViewModel(
                     getNextCount = 0
                 }
                 if (tempState != null) {
-                    tripListState = tempState
-                    if (tripListState is TripUiState.Success) {
-                        WearApp.getInstance().dataStore.setCachedTrips((tripListState as TripUiState.Success))
+                    if (tempState is TripUiState.Success) {
+                        tripListState = tempState.copy(
+                            journeys = tempState.journeys.sorted(
+                                scheduledTrip.isScheduleActive() && scheduledTrip?.isDeparture == false,
+                            )
+                        )
+                        WearApp.getInstance().dataStore.setCachedTrips(tempState)
                         ComplicationTapBroadcastReceiver.updateAll()
+                    } else {
+                        tripListState = tempState
                     }
                 }
 
@@ -718,9 +728,7 @@ class TripViewModel(
             tripListState = TripUiState.Initial
         }
 
-        origin = preferences.getOrigin()
-        destination = preferences.getDestination()
-        changeoverStops = preferences.getStops()
+        currentTrip = preferences.getCurrentTrip()
         scheduledTrip = preferences.getScheduledTrip()
         savedTrip = preferences.getSelectedTrip()
         isNavigation = preferences.getIsNavigation()
@@ -766,8 +774,6 @@ class TripViewModel(
             val useTime = (if (hasDeparted) departTime else ZonedDateTime.now()).minusMinutes(2)
             savedTrip = SavedTripPlannerJourney(
                 journey = trip,
-                originId = preferences.getOrigin().id,
-                destinationId = preferences.getDestination().id,
                 excludedModes = preferences.getExcludedModes(),
                 scheduleSettings = preferences.getScheduledTripIfActive()
                     ?: ScheduledTripSettings(
@@ -803,9 +809,7 @@ class MockTripViewModel(
     override var error: Throwable? = null,
     override var lastRefresh: LocalDateTime? = LocalDateTime.now(),
     override var prefsLastEdited: String = "",
-    override var origin: GenericStopFinderLocation = DEFAULT_ORIGIN,
-    override var destination: GenericStopFinderLocation = DEFAULT_DESTINATION,
-    override var changeoverStops: List<GenericStopFinderLocation> = listOf(),
+    override var currentTrip: SavedTrip = mockSavedTrip,
     override var scheduledTrip: ScheduledTripSettings? = null,
     override var savedTrip: SavedTripPlannerJourney? = null,
     override var isNavigation: Boolean = false,

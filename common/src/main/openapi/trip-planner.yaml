@@ -1,4 +1,5 @@
 # https://opendata.transport.nsw.gov.au/dataset/72715aef-c79c-463c-9207-4a2d010aff40/resource/917c66c3-8123-4a0f-b1b1-b4220f32585d/download/tripplanner_swag_202306273_0.yaml
+# Swagger API 2.0
 basePath: /v1/tp
 definitions:
   AdditionalInfoResponse:
@@ -733,6 +734,21 @@ definitions:
                     used for this stop time.
 
                     '
+      properties:
+        description: "CUSTOM object added to match real response. This is not part  of the official API."
+        type: object
+        properties:
+          WheelchairAccess:
+            description: 'Indicates if there is wheelchair access available
+                            at this stop.'
+            enum:
+              - 'true'
+              - 'false'
+            type: string
+          RealtimeTripId:
+            description: 'The realtime trip id for this trip. This is used
+                            to identify the trip in realtime updates. '
+            type: string
     type: object
   HttpErrorResponse:
     description: 'This element contains information about a HTTP error that occurred.
@@ -2131,12 +2147,6 @@ definitions:
 
             '
     properties:
-      content:
-        description: 'This is the descriptive alert content. It may contain
-                    HTML tags and/or HTML entities.
-
-                    '
-        type: string
       id:
         description: 'This is a unique identifier for this particular service
                     alert. Note that this same ID is used in
@@ -2162,12 +2172,6 @@ definitions:
           - high
           - veryHigh
         type: string
-      subtitle:
-        description: 'This is short summary that can be used as a heading
-                    for the alert content. It may contain HTML tags and/or HTML entities.
-
-                    '
-        type: string
       timestamps:
         $ref: '#/definitions/AdditionalInfoResponseTimestamps'
         description: 'This contains a number of timestamps that describe when
@@ -2176,22 +2180,6 @@ definitions:
                     takes place and/or is relevant.
 
                     '
-      url:
-        description: 'This field contains a URL that contains additional information
-                    about the alert. This value is equivalent to
-
-                    the `infoLinkURL` value in `add_info`.
-
-                    '
-        type: string
-      urlText:
-        description: 'This field contains a title that can be used when displaying
-                    the `url` URL. This value is equivalent to
-
-                    the `infoLinkText` value in `add_info`.
-
-                    '
-        type: string
       version:
         description: 'This number indicates the version of this alert. Initially
                     when it is created it has version `1`, but if it is then
@@ -2201,7 +2189,44 @@ definitions:
 
                     '
         type: integer
+      infoLinks:
+        description: 'CUSTOM object added to match real response. This is not part of the official API.'
+        type: array
+        items:
+          $ref: '#/definitions/TripRequestResponseJourneyLegStopInfoLink'
     type: object
+  TripRequestResponseJourneyLegStopInfoLink:
+    description: 'CUSTOM object added to match real response. This is not part of the official API.'
+    type: object
+    properties:
+      url:
+        description: 'This field contains a URL that contains additional information
+                      about the alert. This value is equivalent to
+
+                      the `infoLinkURL` value in `add_info`.
+
+                      '
+        type: string
+      urlText:
+        description: 'This field contains a title that can be used when displaying
+                      the `url` URL. This value is equivalent to
+
+                      the `infoLinkText` value in `add_info`.
+
+                      '
+        type: string
+      subtitle:
+        description: 'This is short summary that can be used as a heading
+                    for the alert content. It may contain HTML tags and/or HTML entities.
+
+                    '
+        type: string
+      content:
+        description: 'This is the descriptive alert content. It may contain
+                    HTML tags and/or HTML entities.
+
+                    '
+        type: string
   TripRequestResponseMessage:
     description: This element describes a single message that may be included
       with an `trip` request.

@@ -13,6 +13,8 @@ import okhttp3.OkHttpClient
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import okhttp3.logging.HttpLoggingInterceptor
+import org.openapitools.client.apis.DefaultTripPlannerApi
+import org.openapitools.client.infrastructure.ApiClient
 import retrofit2.Converter
 import retrofit2.Retrofit
 import retrofit2.converter.protobuf.ProtoConverterFactory
@@ -45,6 +47,9 @@ class DefaultAppContainer(apiKey: String) : AppContainer {
                         .header("Authorization", "apikey $apiKey").build()
                 )
             }
+    }
+    private val openApiClient by lazy {
+        ApiClient(okHttpClientBuilder = httpClient)
     }
 
     private val jsonDecoder = Json {
@@ -109,6 +114,10 @@ class DefaultAppContainer(apiKey: String) : AppContainer {
     }
 
     override val apiRepository: TFNSWApiRepository by lazy {
-        NetworkTFNSWApiRepository(apiService, realtimeService)
+        NetworkTFNSWApiRepository(
+            apiService,
+            realtimeService,
+            openApiClient.createService(DefaultTripPlannerApi::class.java)
+        )
     }
 }

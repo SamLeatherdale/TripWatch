@@ -96,6 +96,7 @@ fun WatchStartNavigationChip(
     modifier: Modifier = Modifier,
     isSelected: Boolean,
     isNavigation: Boolean,
+    secondaryEnabled: Boolean,
     onSelect: () -> Unit,
     onStart: () -> Unit
 ) {
@@ -116,6 +117,7 @@ fun WatchStartNavigationChip(
                 )
             }
         },
+        secondaryEnabled = secondaryEnabled,
         secondaryControl = {
             CenterColumn {
                 Icon(
@@ -204,6 +206,7 @@ private fun WatchStartNavigationChipPreviewSelected() {
     WatchStartNavigationChip(
         isSelected = true,
         isNavigation = true,
+        secondaryEnabled = true,
         onSelect = {},
         onStart = {}
     )
@@ -215,6 +218,7 @@ private fun WatchStartNavigationChipPreview() {
     WatchStartNavigationChip(
         isSelected = false,
         isNavigation = false,
+        secondaryEnabled = true,
         onSelect = {},
         onStart = {}
     )
@@ -226,6 +230,19 @@ private fun WatchStartNavigationChipPreviewSplit() {
     WatchStartNavigationChip(
         isSelected = true,
         isNavigation = false,
+        secondaryEnabled = true,
+        onSelect = {},
+        onStart = {}
+    )
+}
+
+@Preview
+@Composable
+private fun WatchStartNavigationChipPreviewDisabled() {
+    WatchStartNavigationChip(
+        isSelected = true,
+        isNavigation = false,
+        secondaryEnabled = false,
         onSelect = {},
         onStart = {}
     )

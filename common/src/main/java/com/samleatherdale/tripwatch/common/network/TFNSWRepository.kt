@@ -5,9 +5,14 @@ import com.google.transit.realtime.GtfsRealtimeTrains.*
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
 import com.samleatherdale.tripwatch.common.model.*
 import kotlinx.coroutines.coroutineScope
+import org.openapitools.client.apis.DefaultTripPlannerApi
+import org.openapitools.client.models.DepartureMonitorResponseStopEventProperties
+import retrofit2.HttpException
+import java.io.IOException
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+import java.util.UUID
 
 interface TFNSWApiRepository {
     suspend fun getTrips(
@@ -15,8 +20,14 @@ interface TFNSWApiRepository {
         fromStop: String,
         toStop: String,
         excludedModes: Set<String>,
-        savedTrip: SavedTripPlannerJourney? = null,
-        scheduledTrip: ScheduledTripSettings? = null,
+        scheduleSettings: ScheduledTripSettings?,
+        getMore: Int?
+    ): List<TripPlannerJourney>
+
+    suspend fun getStopDepartures(
+        stopId: String,
+        excludedModes: Set<String>,
+        scheduleSettings: ScheduledTripSettings?,
         getMore: Int?
     ): List<TripPlannerJourney>
 
@@ -37,6 +48,7 @@ const val TFNSWApiVersion = "10.5.17.3"
 class NetworkTFNSWApiRepository(
     private val apiService: TFNSWApiService,
     private val realtimeService: TFNSWRealtimeService,
+    private val openApiClient: DefaultTripPlannerApi
 ) : TFNSWApiRepository {
     companion object {
         const val TAG = "NetworkTFNSWApi"
@@ -47,8 +59,7 @@ class NetworkTFNSWApiRepository(
         fromStop: String,
         toStop: String,
         excludedModes: Set<String>,
-        savedTrip: SavedTripPlannerJourney?,
-        scheduledTrip: ScheduledTripSettings?,
+        scheduleSettings: ScheduledTripSettings?,
         getMore: Int?
     ): List<TripPlannerJourney> {
         Log.v("$TAG getTrips", "$fromStop -> $toStop")
@@ -65,20 +76,138 @@ class NetworkTFNSWApiRepository(
 
         options += getExcludedModesOptions(excludedModes)
 
-        if (scheduledTrip?.isActive == true) {
-            options += getDateTimeOptions(settings = scheduledTrip, getMore = getMore)
-        } else if (savedTrip?.scheduleSettings?.isActive == true) {
-            options += getDateTimeOptions(settings = savedTrip.scheduleSettings, getMore = getMore)
+        val dateTimeOptions = if (scheduleSettings?.isActive == true) {
+            getDateTimeOptions(settings = scheduleSettings, getMore = getMore)
         } else if (getMore != null) {
-            options += getDateTimeOptions(
+            getDateTimeOptions(
                 ScheduledTripSettings(time = LocalTime.now()),
                 getMore = getMore
             )
-        }
+        } else null
+        dateTimeOptions?.let { options += it }
 
         val response = apiService.getTrips(options)
         response.init()
         return response.journeys
+    }
+
+    override suspend fun getStopDepartures(
+        stopId: String,
+        excludedModes: Set<String>,
+        scheduleSettings: ScheduledTripSettings?,
+        getMore: Int?
+    ): List<TripPlannerJourney> {
+        val dateTimeOptions =
+            if (scheduleSettings?.isActive == true && scheduleSettings.isDeparture) {
+                getDateTimeOptions(settings = scheduleSettings, getMore = getMore)
+            } else if (getMore != null) {
+                getDateTimeOptions(
+                    ScheduledTripSettings(time = LocalTime.now()),
+                    getMore = getMore
+                )
+            } else null
+
+        val response = openApiClient.tfnswDmRequest(
+            outputFormat = DefaultTripPlannerApi.OutputFormatTfnswDmRequest.rapidJSON,
+            coordOutputFormat = DefaultTripPlannerApi.CoordOutputFormatTfnswDmRequest.ePSGColon4326,
+            typeDm = DefaultTripPlannerApi.TypeDmTfnswDmRequest.stop,
+            nameDm = stopId,
+            mode = DefaultTripPlannerApi.ModeTfnswDmRequest.direct,
+            itdDate = dateTimeOptions?.get("itdDate"),
+            itdTime = dateTimeOptions?.get("itdTime"),
+            excludedMeans = DefaultTripPlannerApi.ExcludedMeansTfnswDmRequest.checkbox.takeIf { excludedModes.isNotEmpty() },
+            exclMOT1 = DefaultTripPlannerApi.ExclMOT1TfnswDmRequest._1.takeIf {
+                excludedModes.contains(TransportMode.TRAIN.value.toString())
+            },
+            exclMOT4 = DefaultTripPlannerApi.ExclMOT4TfnswDmRequest._1.takeIf {
+                excludedModes.contains(TransportMode.LIGHT_RAIL.value.toString())
+            },
+            exclMOT5 = DefaultTripPlannerApi.ExclMOT5TfnswDmRequest._1.takeIf {
+                excludedModes.contains(TransportMode.BUS.value.toString())
+            },
+            exclMOT7 = DefaultTripPlannerApi.ExclMOT7TfnswDmRequest._1.takeIf {
+                excludedModes.contains(TransportMode.COACH.value.toString())
+            },
+            exclMOT9 = DefaultTripPlannerApi.ExclMOT9TfnswDmRequest._1.takeIf {
+                excludedModes.contains(TransportMode.FERRY.value.toString())
+            },
+            exclMOT11 = DefaultTripPlannerApi.ExclMOT11TfnswDmRequest._1.takeIf {
+                excludedModes.contains(TransportMode.SCHOOL_BUS.value.toString())
+            },
+            tfNSWDM = null,
+            version = TFNSWApiVersion
+        )
+        if (!response.isSuccessful) {
+            throw HttpException(response)
+        }
+        return response.body()?.stopEvents?.let { events ->
+            events.mapNotNull { event ->
+                val location = event.location ?: return@mapNotNull null
+                val transportation = event.transportation ?: return@mapNotNull null
+                val destination = transportation.destination ?: return@mapNotNull null
+                if (location.id.isNullOrEmpty()
+                    || location.name.isNullOrEmpty()
+                    || destination.id.isNullOrEmpty()
+                    || destination.name.isNullOrEmpty()
+                ) {
+                    return@mapNotNull null
+                }
+                val origin = TripPlannerOrigin(
+                    id = location.id,
+                    name = location.name,
+                    disassembledName = location.disassembledName
+                        ?: location.parent?.disassembledName,
+                    productClasses = location.modes ?: listOf(),
+                    departureTimePlanned = event.departureTimePlanned!!,
+                    departureTimeEstimated = event.departureTimePlanned,
+                )
+                val dest = TripPlannerDestination(
+                    id = destination.id,
+                    name = destination.name,
+                    disassembledName = destination.name,
+                    productClasses = location.modes ?: listOf(),
+                    arrivalTimePlanned = event.departureTimePlanned,
+                    arrivalTimeEstimated = event.departureTimePlanned
+                )
+                TripPlannerJourney(
+                    isDepartureOnly = true,
+                    interchanges = 0,
+                    legs = listOf(
+                        TripPlannerLeg(
+                            isDepartureOnly = true,
+                            legIndex = 0,
+                            isFirst = true,
+                            isLast = true,
+                            origin = origin,
+                            destination = dest,
+                            transportation = TripPlannerTransportation(
+                                transportation,
+                                event.properties?.realtimeTripId
+                            ),
+                            stopSequence = listOf(
+                                origin.asTripPlannerStop(),
+                                dest.asTripPlannerStop()
+                            ),
+                            infos = event.infos?.map { info ->
+                                info.infoLinks
+                                TripPlannerAlert(
+                                    id = info.id ?: UUID.randomUUID().toString(),
+                                    priority = info.priority.toString(),
+                                    infoLinks = info.infoLinks ?: listOf(),
+                                )
+                            } ?: listOf(),
+                            properties = event.properties?.let { props ->
+                                TripPlannerLegProperties(
+                                    PlanWheelChairAccess = props.wheelchairAccess?.let {
+                                        if (it == DepartureMonitorResponseStopEventProperties.WheelchairAccess.`true`) "1" else "0"
+                                    },
+                                )
+                            }
+                        )
+                    )
+                )
+            }
+        } ?: throw IOException("Missing stopEvents in response")
     }
 
     private fun getExcludedModesOptions(excludedModes: Set<String>): Map<String, String> {
@@ -221,7 +350,7 @@ class NetworkTFNSWApiRepository(
         coroutineScope {
             val requests = journeys.flatMap { journey ->
                 journey.getLegsWithIds().mapNotNull {
-                    val mode = it.transportation.product?.`class`?.toString()
+                    val mode = it.transportation.product?.propertyClass?.toString()
                     val id = it.getId()
                     val operator = it.transportation.operator?.id
                     if (mode == null || id == null || operator == null) {
@@ -286,20 +415,31 @@ class NetworkTFNSWApiRepository(
             ).applyScheduleRelationship(stopUpdate.scheduleRelationship)
         }
 
+        val origin = if (originStop == null) {
+            leg.origin
+        } else leg.origin
+            .applyStopTimeUpdate(departureDelay = originStop.departure?.delay)
+            .applyScheduleRelationship(originStop.scheduleRelationship)
+
+        val destination = if (leg.isDepartureOnly) {
+            leg.destination.copy(
+                arrivalTimePlanned = origin.departureTimePlanned,
+                arrivalTimeEstimated = origin.departureTimeEstimated,
+                hasRealtime = origin.hasRealtime,
+                isSkipped = origin.isSkipped,
+            )
+        } else if (destStop == null) {
+            leg.destination
+        } else leg.destination
+            .applyStopTimeUpdate(arrivalDelay = destStop.arrival?.delay)
+            .applyScheduleRelationship(destStop.scheduleRelationship)
+
         return leg.copy(
             occupancy = occupancy,
             carriages = carriages.sortedBy { it.positionInConsist }
                 .map { it.departureOccupancyStatus },
-            origin = if (originStop == null) {
-                leg.origin
-            } else leg.origin
-                .applyStopTimeUpdate(departureDelay = originStop.departure?.delay)
-                .applyScheduleRelationship(originStop.scheduleRelationship),
-            destination = if (destStop == null) {
-                leg.destination
-            } else leg.destination
-                .applyStopTimeUpdate(arrivalDelay = destStop.arrival?.delay)
-                .applyScheduleRelationship(destStop.scheduleRelationship),
+            origin = origin,
+            destination = destination,
             stopSequence = stopSequence
         )
             .applyHasRealtime()

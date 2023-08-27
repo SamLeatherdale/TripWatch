@@ -82,6 +82,7 @@ fun TripDetailsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     isSelected = isSelected,
                     isNavigation = isNavigation,
+                    secondaryEnabled = !trip.isDepartureOnly,
                     onSelect = {
                         onSelectTrip(trip.takeUnless { isSelected })
                     },
@@ -108,7 +109,7 @@ fun TripDetailsScreen(
                     )
                 }
             }
-            if (trip.hasRealtimeId() && !trip.getHasArrived()) {
+            if (trip.canSetAlarm()) {
                 item {
                     SetAlarmChip(alarm = alarm, onClick = onScheduleAlarm)
                 }
@@ -116,16 +117,33 @@ fun TripDetailsScreen(
             item {
                 Text(text = "Info")
             }
-            val infoItems = mutableListOf(
-                InfoItem(
-                    title = "Trip duration",
-                    body = getHoursMinutesDiff(
-                        trip.getDepartureEst(),
-                        trip.getArrivalEst(),
-                    ),
-                    icon = TripTime
+            if (trip.isDepartureOnly) {
+                item {
+                    TitleCard(
+                        onClick = {},
+                        title = { Text(text = "Departure only") }
+                    ) {
+                        Text(
+                            text = "This trip does not have any arrival info. " +
+                                    "Some features are not available."
+                        )
+                    }
+                }
+            }
+            val infoItems = mutableListOf<InfoItem>()
+            if (!trip.isDepartureOnly) {
+                infoItems.add(
+                    InfoItem(
+                        title = "Trip duration",
+                        body = getHoursMinutesDiff(
+                            trip.getDepartureEst(),
+                            trip.getArrivalEst(),
+                        ),
+                        icon = TripTime
+                    )
                 )
-            )
+            }
+
             val ticket = trip.fare?.tickets?.firstOrNull()
             if (ticket?.id?.isNotEmpty() == true) {
                 ticket.priceBrutto?.let {
@@ -301,7 +319,10 @@ private fun RealtimeRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "${formatTime(leg.getDepartureEst())} - ${formatTime(leg.getArrivalEst())}",
+            text = listOfNotNull(
+                formatTime(leg.getDepartureEst()),
+                formatTime(leg.getArrivalEst()).takeUnless { leg.isDepartureOnly }
+            ).joinToString(" - "),
             fontSize = MaterialTheme.typography.caption1.fontSize
         )
     }

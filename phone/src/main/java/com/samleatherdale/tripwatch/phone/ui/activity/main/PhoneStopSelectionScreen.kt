@@ -30,6 +30,10 @@ import com.samleatherdale.tripwatch.common.icons.QrCodeScanner
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
 import com.samleatherdale.tripwatch.common.model.getTransportMode
+import com.samleatherdale.tripwatch.common.model.mocks.stopCentral
+import com.samleatherdale.tripwatch.common.model.mocks.stopHaymarket
+import com.samleatherdale.tripwatch.common.model.mocks.stopParramatta
+import com.samleatherdale.tripwatch.common.model.mocks.stopStrathfield
 import com.samleatherdale.tripwatch.common.util.firstToLower
 import com.samleatherdale.tripwatch.phone.ui.components.CenterRow
 import com.samleatherdale.tripwatch.phone.ui.components.TransportIcon
@@ -37,6 +41,7 @@ import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
 import com.samleatherdale.tripwatch.phone.ui.theme.previewDevice
 
 private val buttonIconModifier = Modifier.size(24.dp)
+
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun PhoneStopSelectionScreen(
@@ -211,7 +216,7 @@ private fun StopSelectionResult(
             onClick = { onSelect(item) }
         ),
         headlineContent = { Text(headline) },
-        supportingContent = subhead?.let{ { Text(it) } },
+        supportingContent = subhead?.let { { Text(it) } },
         leadingContent = {
             val mode = getTransportMode(item.transportModes)
             if (mode != null) {

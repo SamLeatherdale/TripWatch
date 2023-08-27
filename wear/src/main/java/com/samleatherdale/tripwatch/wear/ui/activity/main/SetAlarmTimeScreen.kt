@@ -17,6 +17,11 @@ import java.time.temporal.ChronoUnit
 
 val allOptions = ((0..20).toList() + (25..60 step 5).toList())
 
+enum class AlarmType(val displayName: String) {
+    DEPART("depart"),
+    ARRIVE("arrive")
+}
+
 @Composable
 fun SetAlarmTimeScreen(
     alarm: AlarmSettings,
@@ -30,13 +35,17 @@ fun SetAlarmTimeScreen(
     }
     val segment = leg ?: trip
     val isDepartAllowed = now.isBefore(segment.getDepartureEst())
-    val offsetTypes = if (isDepartAllowed) listOf("depart", "arrive") else listOf("arrive")
-    val selectedType = if (alarm.isDeparture && isDepartAllowed) 0 else offsetTypes.lastIndex
+    val isArriveAllowed = !trip.isDepartureOnly
+    val offsetTypes = if (!isArriveAllowed) listOf(AlarmType.DEPART)
+        else if (!isDepartAllowed) listOf(AlarmType.ARRIVE)
+        else listOf(AlarmType.DEPART, AlarmType.ARRIVE)
+    val selectedType = if (alarm.isDeparture && isDepartAllowed) {
+        offsetTypes.indexOf(AlarmType.DEPART)
+    } else offsetTypes.lastIndex
 
-    val tripTimes = if (isDepartAllowed) listOf(
-        segment.getDepartureEst(),
-        segment.getArrivalEst()
-    ) else listOf(segment.getArrivalEst())
+    val tripTimes = offsetTypes.map {
+        if (it == AlarmType.DEPART) segment.getDepartureEst() else segment.getArrivalEst()
+    }
     val validMins = tripTimes.map { compare ->
         // Get mins between now and event time
         val maxMinutes = now.until(compare, ChronoUnit.MINUTES)
@@ -52,7 +61,7 @@ fun SetAlarmTimeScreen(
     }
 
     val availableMins = validMins[selectedType]
-    val minsIndex = availableMins.indexOf(alarm.offsetMinutes).takeIf { it >= 0 }
+    val currentMinsIndex = availableMins.indexOf(alarm.offsetMinutes).takeIf { it >= 0 }
     // Default to the last item in the list
         ?: (availableMins.size - 1)
 
@@ -64,12 +73,12 @@ fun SetAlarmTimeScreen(
                 modifier = Modifier.width(100.dp),
                 selectedItem = selectedType,
                 count = { offsetTypes.size }) {
-                offsetTypes.getOrElse(it) { offsetTypes.last() }
+                offsetTypes.getOrElse(it) { offsetTypes.last() }.displayName
             },
             PickerColumn(
                 description = "Minutes",
                 modifier = Modifier.width(40.dp),
-                selectedItem = minsIndex,
+                selectedItem = currentMinsIndex,
                 count = {
                     val typeIndex = it[0]
                     val minutes = validMins[typeIndex]
@@ -78,9 +87,11 @@ fun SetAlarmTimeScreen(
                 "%02d".format(allOptions[it])
             }
         ),
-        onSelect = { indexes ->
-            val isDeparture = offsetTypes[indexes[0]] == "depart"
-            val offsetMinutes = allOptions[indexes[1]]
+        onSelect = {
+            val typeIndex = it[0]
+            val minsIndex = it[1]
+            val isDeparture = offsetTypes[typeIndex] == AlarmType.DEPART
+            val offsetMinutes = allOptions[minsIndex]
             onChange(alarm.create(offsetMinutes, isDeparture, trip, leg))
         }
     )

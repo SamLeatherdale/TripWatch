@@ -97,14 +97,13 @@ fun LegDetailsScreen(
                     )
                 }
             }
-            if (!leg.transportation.isWalk()) {
+            if (leg.canSetAlarm()) {
                 item {
                     SetAlarmChip(alarm = alarm, onClick = onScheduleAlarm)
                 }
             }
-            item {
-                Text(text = "Info")
-            }
+
+            // Info items
             val infoItems = mutableListOf<InfoItem>()
             if (leg.carriages.isNotEmpty()) {
                 infoItems.add(
@@ -116,16 +115,19 @@ fun LegDetailsScreen(
                     }
                 )
             }
-            infoItems.add(
-                InfoItem(
-                    title = "Duration",
-                    body = getHoursMinutesDiff(
-                        leg.getDepartureEst(),
-                        leg.getArrivalEst()
-                    ),
-                    icon = TripTime
+            if (!leg.isDepartureOnly) {
+                infoItems.add(
+                    InfoItem(
+                        title = "Duration",
+                        body = getHoursMinutesDiff(
+                            leg.getDepartureEst(),
+                            leg.getArrivalEst()
+                        ),
+                        icon = TripTime
+                    )
                 )
-            )
+            }
+
             val parsedTripId = leg.transportation.parseTripId()
             val setType = parsedTripId?.setType
             if (setType != null) {
@@ -155,9 +157,14 @@ fun LegDetailsScreen(
                     )
                 )
             }
-            items(infoItems.size) {
-                val item = infoItems[it]
-                InfoItemChip(item = item)
+            if (infoItems.isNotEmpty()) {
+                item {
+                    Text(text = "Info")
+                }
+                items(infoItems.size) {
+                    val item = infoItems[it]
+                    InfoItemChip(item = item)
+                }
             }
         }
     }

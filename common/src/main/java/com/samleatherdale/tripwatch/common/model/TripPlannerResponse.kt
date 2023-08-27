@@ -4,6 +4,10 @@ import com.google.transit.realtime.GtfsRealtimeTrains.CarriageDescriptor.Occupan
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
 import com.samleatherdale.tripwatch.common.util.*
 import kotlinx.serialization.Serializable
+import org.openapitools.client.models.RouteProduct
+import org.openapitools.client.models.TripRequestResponseJourneyLegStopInfoLink
+import org.openapitools.client.models.TripTransportation
+import org.openapitools.client.models.TripTransportationOperator
 import java.time.Duration
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -38,6 +42,7 @@ data class TripPlannerJourney(
     val legs: List<TripPlannerLeg>,
     val fare: TripPlannerFare? = null,
     // Custom fields
+    val isDepartureOnly: Boolean = false,
     val fromApi: Boolean = true,
     var hasRealtime: Boolean? = null,
     var isCancelled: TripStatus = TripStatus.None,
@@ -211,6 +216,12 @@ data class TripPlannerJourney(
             isLast = false
         )
     }
+
+    fun canSetAlarm(): Boolean {
+        return hasRealtimeId() && !getHasArrived() && (
+                !isDepartureOnly || isDepartureInFuture()
+                )
+    }
 }
 
 data class LiveLegInfo(
@@ -237,6 +248,7 @@ data class TripPlannerLeg(
     val infos: List<TripPlannerAlert> = listOf(),
     val properties: TripPlannerLegProperties? = null,
     // Custom fields
+    val isDepartureOnly: Boolean = false,
     /** Denotes this trip as a custom changeover */
     val isChangeover: Boolean = false,
     var legIndex: Int = -1,
@@ -272,6 +284,7 @@ data class TripPlannerLeg(
     fun getAlerts() = infos.filter { it.isNotEmpty() }
         .sortedByDescending { it.getPriorityClass()?.ordinal ?: Int.MAX_VALUE }
 
+    fun hasDeparted() = getDepartureEst() < ZonedDateTime.now()
     fun isCurrentOrFuture() = ZonedDateTime.now() < getArrivalEst()
     fun isWheelchairAccessible(): Boolean? {
         return if (properties?.isWheelchairAccessible() == true && origin.properties?.WheelchairAccess == "true" && destination.properties?.WheelchairAccess == "true") {
@@ -326,6 +339,11 @@ data class TripPlannerLeg(
         )
     }
 
+    fun canSetAlarm(): Boolean {
+        return !transportation.isWalk() && isCurrentOrFuture() && (
+                !isDepartureOnly || !hasDeparted()
+                )
+    }
 }
 
 enum class ChangeoverStatus {
@@ -394,6 +412,24 @@ data class TripPlannerOrigin(
     override val hasRealtime: Boolean? = null,
     override val isSkipped: TripStatus = TripStatus.None
 ) : TripPlannerLocation {
+    fun asTripPlannerStop(): TripPlannerStop {
+        return TripPlannerStop(
+            id = id,
+            name = name,
+            disassembledName = disassembledName,
+            parent = parent,
+            productClasses = productClasses,
+            departureTimePlanned = departureTimePlanned,
+            departureTimeEstimated = departureTimeEstimated,
+            properties = properties?.let {
+                TripPlannerStopProperties(
+                    WheelchairAccess = it.WheelchairAccess,
+                )
+            },
+            hasRealtime = hasRealtime,
+            isSkipped = isSkipped
+        )
+    }
 
     fun isDepartureInFuture(): Boolean {
         return ZonedDateTime.now() < parseApiDateTime(this.departureTimeEstimated)
@@ -428,6 +464,21 @@ data class TripPlannerDestination(
     override val hasRealtime: Boolean? = null,
     override val isSkipped: TripStatus = TripStatus.None,
 ) : TripPlannerLocation {
+    fun asTripPlannerStop(): TripPlannerStop {
+        return TripPlannerStop(
+            id = id,
+            name = name,
+            disassembledName = disassembledName,
+            parent = parent,
+            productClasses = productClasses,
+            arrivalTimePlanned = arrivalTimePlanned,
+            arrivalTimeEstimated = arrivalTimeEstimated,
+            properties = properties,
+            hasRealtime = hasRealtime,
+            isSkipped = isSkipped
+        )
+    }
+
     fun applyStopTimeUpdate(arrivalDelay: Int?) = this.copy(
         arrivalTimeEstimated = if (arrivalDelay != null && arrivalDelay != 0) applyDateTimeUpdate(
             arrivalTimePlanned,
@@ -517,13 +568,27 @@ data class TripPlannerTransportation(
     /** Shorter than the verbose name, eg T1 North Shore & Western Line */
     val number: String? = null,
     val description: String? = null,
-    val product: TripPlannerTransportationProduct? = null,
-    val operator: TripPlannerOperator? = null,
+    val product: RouteProduct? = null,
+    val operator: TripTransportationOperator? = null,
     val properties: TripPlannerTransportationProperties? = null,
     // Custom fields
     /** Allows us to set custom modes */
     val mode: TransportMode? = null
 ) {
+    constructor(transport: TripTransportation, realtimeTripId: String?) : this(
+        name = transport.name,
+        disassembledName = transport.disassembledName,
+        number = transport.number,
+        description = transport.description,
+        product = transport.product,
+        operator = transport.operator,
+        properties = realtimeTripId?.let {
+            TripPlannerTransportationProperties(
+                RealtimeTripId = realtimeTripId
+            )
+        }
+    )
+
     fun getLongName(): List<String> {
         val result = mutableListOf<String>()
         if (!number.isNullOrEmpty()) {
@@ -556,12 +621,6 @@ data class TripPlannerTransportation(
 
     fun parseTripId() = properties?.RealtimeTripId?.let { parseTripId(it) }
 }
-
-@Serializable
-data class TripPlannerTransportationProduct(
-    val `class`: Int? = null,
-    val name: String
-)
 
 @Serializable
 data class TripPlannerTransportationProperties(
@@ -597,18 +656,19 @@ data class TripPlannerOriginProperties(
 }
 
 @Serializable
-data class TripPlannerOperator(
-    val id: String? = null,
-    val name: String? = null,
-)
-
-@Serializable
 data class TripPlannerAlert(
     val priority: String,
     val id: String,
-    private val infoLinks: List<TripPlannerAlertLink> = listOf(),
+    private val infoLinks: List<TripRequestResponseJourneyLegStopInfoLink> = listOf(),
     // Custom fields
-    private val filteredInfos: List<TripPlannerAlertLink> = infoLinks.filter { it.subtitle.isNotEmpty() && it.content.isNotEmpty() }
+    private val filteredInfos: List<TripPlannerAlertLink> = infoLinks.mapNotNull {
+        if (!it.subtitle.isNullOrEmpty() && !it.content.isNullOrEmpty()) {
+            TripPlannerAlertLink(
+                subtitle = it.subtitle,
+                content = it.content
+            )
+        } else null
+    }
 ) {
     fun getInfo() = filteredInfos.first()
     fun isNotEmpty() = filteredInfos.isNotEmpty()
@@ -639,5 +699,6 @@ fun List<TripPlannerJourney>.findTrackedTrip(savedTrip: SavedTripPlannerJourney)
 fun List<TripPlannerJourney>.concat(trips: List<TripPlannerJourney>) =
     (this + trips).groupBy { it.getId() }.values.map { it.first() }
 
-fun List<TripPlannerJourney>.sorted(isArrival: Boolean) = this.sortedBy { it.getDepartureEst() }
+fun List<TripPlannerJourney>.sorted(isArrival: Boolean) = this
+    .sortedBy { it.getDepartureEst() }
     .let { if (isArrival) it.reversed() else it }

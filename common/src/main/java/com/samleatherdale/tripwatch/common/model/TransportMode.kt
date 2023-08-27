@@ -57,7 +57,7 @@ fun getTransportMode(transport: TripPlannerTransportation): TransportMode? {
     if (transport.getLineName() == TransportMode.WALK.niceName) {
         return TransportMode.WALK
     }
-    transport.product?.`class`?.let {
+    transport.product?.propertyClass?.let {
         val mode = TransportMode.values().firstOrNull { mode -> mode.value == it }
         if (mode != null) {
             return mode

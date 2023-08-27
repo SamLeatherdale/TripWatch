@@ -1,6 +1,9 @@
 package com.samleatherdale.tripwatch.common.network
 
-import com.samleatherdale.tripwatch.common.model.*
+import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
+import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
+import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
+import com.samleatherdale.tripwatch.common.model.getTripWithLateChangeover
 
 class MockTFNSWApiRepository : TFNSWApiRepository {
     private fun getTrips(): List<TripPlannerJourney> {
@@ -14,8 +17,16 @@ class MockTFNSWApiRepository : TFNSWApiRepository {
         fromStop: String,
         toStop: String,
         excludedModes: Set<String>,
-        savedTrip: SavedTripPlannerJourney?,
-        scheduledTrip: ScheduledTripSettings?,
+        scheduleSettings: ScheduledTripSettings?,
+        getMore: Int?
+    ): List<TripPlannerJourney> {
+        return getTrips()
+    }
+
+    override suspend fun getStopDepartures(
+        stopId: String,
+        excludedModes: Set<String>,
+        scheduleSettings: ScheduledTripSettings?,
         getMore: Int?
     ): List<TripPlannerJourney> {
         return getTrips()

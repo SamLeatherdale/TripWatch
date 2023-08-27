@@ -15,7 +15,11 @@ import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.Priority
 import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.MessageEvent
-import com.samleatherdale.tripwatch.common.model.*
+import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
+import com.samleatherdale.tripwatch.common.model.MessagePayload
+import com.samleatherdale.tripwatch.common.model.SavedTrip
+import com.samleatherdale.tripwatch.common.model.WearHelloPayload
+import com.samleatherdale.tripwatch.common.model.mocks.mockPayload
 import com.samleatherdale.tripwatch.common.network.TFNSWApiRepository
 import com.samleatherdale.tripwatch.phone.PhoneApp
 import kotlinx.coroutines.launch
@@ -234,54 +238,6 @@ class PhoneSettingsModel(
         }
     }
 }
-
-const val DEFAULT_ORIGIN_ID = "215020"
-const val DEFAULT_ORIGIN_NAME = "Parramatta"
-const val DEFAULT_DESTINATION_ID = "200060"
-const val DEFAULT_DESTINATION_NAME = "Central"
-val stopParramatta = GenericStopFinderLocation(
-    id = DEFAULT_ORIGIN_ID,
-    name = DEFAULT_ORIGIN_NAME,
-    transportModes = listOf(TransportMode.TRAIN.value, TransportMode.BUS.value)
-)
-val stopStrathfield = GenericStopFinderLocation(
-    id = "200010",
-    name = "Strathfield",
-    transportModes = listOf(TransportMode.BUS.value)
-)
-val stopCentral = GenericStopFinderLocation(
-    id = DEFAULT_DESTINATION_ID,
-    name = DEFAULT_DESTINATION_NAME,
-    transportModes = listOf(
-        TransportMode.LIGHT_RAIL.value
-    )
-)
-val stopHaymarket = GenericStopFinderLocation(
-    id = "200011",
-    name = "Haymarket",
-    transportModes = listOf(
-        TransportMode.LIGHT_RAIL.value
-    )
-)
-val mockPayload = WearHelloPayload(
-    currentTrip = SavedTrip(
-        origin = stopParramatta,
-        destination = stopCentral,
-        stops = listOf(
-            stopStrathfield
-        )
-    ),
-    savedTrips = listOf(
-        SavedTrip(
-            origin = stopParramatta,
-            destination = stopCentral.copy(
-                transportModes = listOf()
-            ),
-            stops = listOf()
-        ),
-    ),
-    recentStops = listOf(stopParramatta, stopStrathfield, stopCentral)
-)
 
 class MockPhoneSettingsModel(
     override var payload: WearHelloPayload = mockPayload,

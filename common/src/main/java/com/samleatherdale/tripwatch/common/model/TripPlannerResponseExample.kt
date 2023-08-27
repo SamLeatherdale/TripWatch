@@ -1,6 +1,7 @@
 package com.samleatherdale.tripwatch.common.model
 
 import kotlinx.serialization.json.Json
+import org.openapitools.client.models.TripRequestResponseJourneyLegStopInfoLink
 import java.time.ZonedDateTime
 
 private val decoder = Json {
@@ -52,7 +53,7 @@ fun mockJourneys(
                         priority = priority.value,
                         id = priority.value,
                         infoLinks = listOf(
-                            TripPlannerAlertLink(
+                            TripRequestResponseJourneyLegStopInfoLink(
                                 content = "https://www.transportnsw.info/alerts#/trip",
                                 subtitle = "Alert $priority",
                             )

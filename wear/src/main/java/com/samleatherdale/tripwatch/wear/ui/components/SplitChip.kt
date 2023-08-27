@@ -37,6 +37,7 @@ fun SplitChip(
     secondaryWidth: Dp = Dp.Unspecified,
     colors: SplitToggleChipColors = ToggleChipDefaults.splitToggleChipColors(),
     enabled: Boolean = true,
+    secondaryEnabled: Boolean = enabled,
     contentPadding: PaddingValues = SplitChipDefaults.contentPadding,
     shape: Shape = MaterialTheme.shapes.small,
     border: ChipBorder = ChipDefaults.chipBorder(),
@@ -93,16 +94,16 @@ fun SplitChip(
                 )
             }
             var secondaryModifier = Modifier.clickable(
-                enabled = enabled,
+                enabled = secondaryEnabled,
                 onClick = onClickSecondary,
             )
             val splitBackgroundOverlayColor = colors.splitBackgroundOverlay(
-                enabled = enabled,
+                enabled = secondaryEnabled,
                 checked = checkedAppearance,
             ).value
             secondaryModifier = secondaryModifier
                 .fillMaxHeight()
-                .background(splitBackgroundOverlayColor)
+                .background(splitBackgroundOverlayColor.takeIf { secondaryEnabled } ?: MaterialTheme.colors.surface)
                 .drawWithContent {
                     drawContent()
 //                    drawRect(color = splitBackgroundOverlayColor)
@@ -137,12 +138,12 @@ fun SplitChip(
                 CompositionLocalProvider(
                     LocalContentColor provides
                             colors.toggleControlColor(
-                                enabled = enabled,
+                                enabled = secondaryEnabled,
                                 checked = checkedAppearance
                             ).value,
                     LocalContentAlpha provides
                             colors.toggleControlColor(
-                                enabled = enabled,
+                                enabled = secondaryEnabled,
                                 checked = checkedAppearance
                             ).value.alpha,
                 ) {
