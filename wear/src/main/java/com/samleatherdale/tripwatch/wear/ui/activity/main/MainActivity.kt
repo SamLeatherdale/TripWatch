@@ -18,10 +18,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavHostController
 import androidx.wear.ambient.AmbientLifecycleObserver
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
-import com.google.android.gms.wearable.Wearable
 import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.data.WearDataLayerRegistry
-import com.google.android.horologist.data.apphelper.DataLayerAppHelper
 import com.google.android.horologist.datalayer.watch.WearDataLayerAppHelper
 import com.samleatherdale.tripwatch.common.data.AppContainer
 import com.samleatherdale.tripwatch.common.util.getPermissionStatus
@@ -48,7 +46,6 @@ class MainActivity : FragmentActivity() {
     private lateinit var container: AppContainer
     private lateinit var navController: NavHostController
     private lateinit var model: TripViewModel
-    private val capabilityClient by lazy { Wearable.getCapabilityClient(this) }
 
     @OptIn(ExperimentalHorologistApi::class)
     private val wearAppHelper by lazy {
@@ -73,7 +70,6 @@ class MainActivity : FragmentActivity() {
         AlarmBroadcastReceiver.createAlarmChannel(this)
         lifecycleScope.launch {
             wearAppHelper.markActivityLaunchedOnce()
-            capabilityClient.addLocalCapability(DataLayerAppHelper.WATCH_CAPABILITY)
         }
 
         // Local activity init

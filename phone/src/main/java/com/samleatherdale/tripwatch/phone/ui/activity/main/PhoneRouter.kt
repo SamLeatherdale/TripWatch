@@ -1,12 +1,8 @@
 package com.samleatherdale.tripwatch.phone.ui.activity.main
 
 import android.util.Log
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -35,84 +31,78 @@ fun PhoneRouter(
             byteArrayOf()
         )
     }
-    // A surface container using the 'background' color from the theme
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
-    ) {
-        if (model.wearableConnected !is ConnectedState.Connected) {
-            LandingScreen(
-                model = model,
-                onConnect = onConnect,
-                onRemoteInstall = onRemoteInstall,
-                isInstalled = isInstalled
-            )
-        } else {
-            NavHost(
-                navController = navController,
-                startDestination = PhoneRoute.ManageTrips.route
-            ) {
-                composable(PhoneRoute.ManageTrips.route) {
-                    PhoneManageTripScreen(
+    if (model.wearableConnected !is ConnectedState.Connected) {
+        LandingScreen(
+            model = model,
+            onConnect = onConnect,
+            onRemoteInstall = onRemoteInstall,
+            isInstalled = isInstalled
+        )
+    } else {
+        NavHost(
+            navController = navController,
+            startDestination = PhoneRoute.ManageTrips.route
+        ) {
+            composable(PhoneRoute.ManageTrips.route) {
+                PhoneManageTripScreen(
+                    model = model,
+                    wearableName = nodes.firstOrNull()?.displayName ?: "Watch",
+                    onEditStop = {
+                        navController.navigate(it)
+                    }
+                )
+            }
+            composable(
+                "${PhoneRoute.SelectStop.route}/{stopType}/{stopIdx}?tripId={tripId}",
+                arguments = listOf(
+                    navArgument("stopType") { type = NavType.StringType },
+                    navArgument("stopIdx") { type = NavType.IntType },
+                    navArgument("tripId") {
+                        type = NavType.StringType
+                        nullable = true
+                    },
+                )
+            ) { backStackEntry ->
+                val goBack = {
+                    navController.popBackStack(
+                        route = PhoneRoute.ManageTrips.route,
+                        inclusive = false
+                    )
+                }
+                val arguments = requireNotNull(backStackEntry.arguments)
+                val tripId = arguments.getString("tripId")
+                val stopType =
+                    StopSelectType.valueOf(requireNotNull(arguments.getString("stopType")))
+                val stopIdx = requireNotNull(arguments.getInt("stopIdx"))
+                val trip = if (tripId != null) {
+                    model.payload.savedTrips.firstOrNull { trip -> trip.getId() == tripId }
+                } else {
+                    model.payload.currentTrip
+                }
+
+                if (trip == null) {
+                    Log.w("PhoneRouter", "Trip or stop was null, returning to manage trips")
+                    goBack()
+                }
+
+                trip?.let {
+                    PhoneStopSelectionScreen(
                         model = model,
-                        wearableName = nodes.firstOrNull()?.displayName ?: "Watch",
-                        onEditStop = {
-                            navController.navigate(it)
-                        }
-                    )
-                }
-                composable(
-                    "${PhoneRoute.SelectStop.route}/{stopType}/{stopIdx}?tripId={tripId}",
-                    arguments = listOf(
-                        navArgument("stopType") { type = NavType.StringType },
-                        navArgument("stopIdx") { type = NavType.IntType },
-                        navArgument("tripId") {
-                            type = NavType.StringType
-                            nullable = true
+                        placeholder = it.getStopLabel(stopIdx),
+                        onChange = { stop ->
+                            goBack()
+                            model.updateTrip(
+                                it.applyStopUpdate(stopType, stopIdx, stop),
+                                tripId
+                            )
                         },
+                        onClose = {
+                            goBack()
+                        },
+                        recentStops = model.payload.recentStops
                     )
-                ) { backStackEntry ->
-                    val goBack = {
-                        navController.popBackStack(
-                            route = PhoneRoute.ManageTrips.route,
-                            inclusive = false
-                        )
-                    }
-                    val arguments = requireNotNull(backStackEntry.arguments)
-                    val tripId = arguments.getString("tripId")
-                    val stopType =
-                        StopSelectType.valueOf(requireNotNull(arguments.getString("stopType")))
-                    val stopIdx = requireNotNull(arguments.getInt("stopIdx"))
-                    val trip = if (tripId != null) {
-                        model.payload.savedTrips.firstOrNull { trip -> trip.getId() == tripId }
-                    } else {
-                        model.payload.currentTrip
-                    }
-
-                    if (trip == null) {
-                        Log.w("PhoneRouter", "Trip or stop was null, returning to manage trips")
-                        goBack()
-                    }
-
-                    trip?.let {
-                        PhoneStopSelectionScreen(
-                            model = model,
-                            placeholder = it.getStopLabel(stopIdx),
-                            onChange = { stop ->
-                                goBack()
-                                model.updateTrip(
-                                    it.applyStopUpdate(stopType, stopIdx, stop),
-                                    tripId
-                                )
-                            },
-                            onClose = {
-                                goBack()
-                            },
-                            recentStops = model.payload.recentStops
-                        )
-                    }
-
                 }
+
             }
         }
     }

@@ -14,5 +14,5 @@
         <item name="postSplashScreenTheme">@style/Theme.App</item>
     </style>
 
-    <style name="Theme.App" parent="@android:style/Theme.DeviceDefault"></style>
+    <style name="Theme.App" parent="@android:style/Theme.DeviceDefault" />
 </resources>

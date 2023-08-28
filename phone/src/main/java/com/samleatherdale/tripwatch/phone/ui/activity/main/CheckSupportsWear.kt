@@ -1,0 +1,87 @@
+package com.samleatherdale.tripwatch.phone.ui.activity.main
+
+import android.util.Log
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.samleatherdale.tripwatch.phone.ui.components.CenterColumn
+
+@Composable
+fun CheckSupportsWear(
+    doCheck: suspend () -> Any,
+    onExit: () -> Unit,
+
+    content: @Composable () -> Unit,
+) {
+    var supportsWear by remember { mutableStateOf<Boolean?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        supportsWear = try {
+            doCheck()
+            true
+        } catch (e: Exception) {
+            error = e.localizedMessage
+            Log.e(MainActivity.TAG, "Error getting capabilities: $e")
+            false
+        }
+    }
+
+    when (supportsWear) {
+        null -> {
+            CenterColumn {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(48.dp)
+                )
+            }
+        }
+
+        true -> {
+            content()
+        }
+
+        else -> {
+            AlertDialog(
+                onDismissRequest = {},
+                title = { Text("WearOS not supported") },
+                text = {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text("This app requires a WearOS device to function.")
+                        Text("This device does not have the necessary services installed to connect to a WearOS device.")
+                        Text("Try ensuring Google Play Services is installed and up to date.")
+                        error?.let {
+                            Text(
+                                "The specific error was:\n$it",
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                        Text("This app will now exit.")
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = onExit) {
+                        Text("Exit")
+                    }
+                }
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun CheckSupportWearPreview() {
+    CheckSupportsWear(
+        doCheck = {
+            throw Exception("Test")
+        },
+        onExit = { },
+        content = { }
+    )
+}

@@ -19,7 +19,7 @@
         <activity
             android:name=".ui.activity.main.MainActivity"
             android:exported="true"
-            android:theme="@style/Theme.TripWatch">
+            android:theme="@style/Theme.App.Starting">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

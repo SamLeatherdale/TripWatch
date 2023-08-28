@@ -9,13 +9,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.samleatherdale.tripwatch.common.icons.AppIcon
 import com.samleatherdale.tripwatch.common.icons.Download
 import com.samleatherdale.tripwatch.common.icons.Watch
 import com.samleatherdale.tripwatch.common.icons.WatchOff
-import com.samleatherdale.tripwatch.common.theme.Orange850
+import com.samleatherdale.tripwatch.phone.R
 import com.samleatherdale.tripwatch.phone.ui.components.CenterRow
 import com.samleatherdale.tripwatch.phone.ui.components.MaybeOutlinedButton
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
@@ -44,7 +45,7 @@ fun LandingScreen(
             Icon(
                 imageVector = AppIcon,
                 contentDescription = "App icon",
-                tint = Orange850,
+                tint = colorResource(id = R.color.icon_primary),
                 modifier = Modifier.size(72.dp)
             )
         }

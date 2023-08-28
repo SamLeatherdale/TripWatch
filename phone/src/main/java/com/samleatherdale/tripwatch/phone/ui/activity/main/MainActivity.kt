@@ -7,6 +7,11 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.location.FusedLocationProviderClient
@@ -59,6 +64,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        this.installSplashScreen()
         super.onCreate(savedInstanceState)
         container = AppContainer(BuildConfig.API_KEY)
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
@@ -101,12 +107,26 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             TripWatchTheme {
-                PhoneRouter(
-                    model = model,
-                    sendRequest = ::sendRequest,
-                    onRemoteInstall = ::openPlayStoreOnWearable,
-                    appHelper = appHelper,
-                )
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    CheckSupportsWear(
+                        doCheck = suspend {
+                            capabilityClient.getAllCapabilities(
+                                CapabilityClient.FILTER_REACHABLE
+                            ).await()
+                        },
+                        onExit = { this@MainActivity.finish() }
+                    ) {
+                        PhoneRouter(
+                            model = model,
+                            sendRequest = ::sendRequest,
+                            onRemoteInstall = ::openPlayStoreOnWearable,
+                            appHelper = appHelper,
+                        )
+                    }
+                }
             }
         }
     }
