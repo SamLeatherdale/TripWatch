@@ -252,7 +252,7 @@ private fun TripCard(
                             containerColor = transportMode?.color
                                 ?: MaterialTheme.colorScheme.primaryContainer,
                             contentColor = transportMode?.color?.let { Color.Black }
-                                ?: MaterialTheme.colorScheme.onPrimary
+                                ?: MaterialTheme.colorScheme.onPrimaryContainer
                         ),
                         contentPadding = PaddingValues(0.dp)
                     ) {

@@ -1,6 +1,7 @@
 package com.samleatherdale.tripwatch.phone.ui.activity.main
 
 import android.Manifest
+import android.content.Context
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
@@ -15,6 +16,9 @@ import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.Priority
 import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.MessageEvent
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
 import com.samleatherdale.tripwatch.common.model.MessagePayload
 import com.samleatherdale.tripwatch.common.model.SavedTrip
@@ -35,7 +39,7 @@ sealed interface StopFinderState {
         val timestamp: String = Date().time.toString()
     ) : StopFinderState
 
-    data class Error(val e: Exception) : StopFinderState
+    data class Error(val e: Exception, val message: String? = null) : StopFinderState
     object Loading : StopFinderState
     object Initial : StopFinderState
 }
@@ -58,6 +62,7 @@ interface PhoneSettingsModelInterface {
     fun addTrip(trip: SavedTrip)
     fun updateTrip(trip: SavedTrip, id: String?)
     fun deleteTrip(trip: SavedTrip)
+    fun scanQrCode(context: Context)
     fun initGetStopsByLocation() {}
 }
 
@@ -237,6 +242,37 @@ class PhoneSettingsModel(
             }
         }
     }
+
+    override fun scanQrCode(context: Context) {
+        val options = GmsBarcodeScannerOptions.Builder()
+            .setBarcodeFormats(
+                Barcode.FORMAT_QR_CODE
+            )
+            .enableAutoZoom()
+            .build()
+        val scanner = GmsBarcodeScanning.getClient(context, options)
+        scanner.startScan()
+            .addOnSuccessListener { barcode ->
+                val didMatch = barcode?.url?.url?.let { url ->
+                    val regex = Regex("(\\d+)").find(url)
+                    val match = regex?.groups?.get(1)?.value
+                    match?.let {
+                        getStops(it)
+                        true
+                    } ?: false
+                } ?: false
+                if (!didMatch) {
+                    stopFinderState =
+                        StopFinderState.Error(
+                            Exception(),
+                            "Invalid TfNSW bus stop QR code"
+                        )
+                }
+            }
+            .addOnFailureListener {
+                stopFinderState = StopFinderState.Error(it, "Failed to scan QR code")
+            }
+    }
 }
 
 class MockPhoneSettingsModel(
@@ -264,6 +300,10 @@ class MockPhoneSettingsModel(
     }
 
     override fun deleteTrip(trip: SavedTrip) {
+        TODO("Not yet implemented")
+    }
+
+    override fun scanQrCode(context: Context) {
         TODO("Not yet implemented")
     }
 

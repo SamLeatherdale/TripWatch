@@ -20,20 +20,20 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.samleatherdale.tripwatch.common.icons.History
 import com.samleatherdale.tripwatch.common.icons.LocationOff
 import com.samleatherdale.tripwatch.common.icons.PinLocation
 import com.samleatherdale.tripwatch.common.icons.QrCodeScanner
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
 import com.samleatherdale.tripwatch.common.model.getTransportMode
-import com.samleatherdale.tripwatch.common.model.mocks.stopCentral
-import com.samleatherdale.tripwatch.common.model.mocks.stopHaymarket
-import com.samleatherdale.tripwatch.common.model.mocks.stopParramatta
-import com.samleatherdale.tripwatch.common.model.mocks.stopStrathfield
+import com.samleatherdale.tripwatch.common.model.mocks.*
 import com.samleatherdale.tripwatch.common.util.firstToLower
 import com.samleatherdale.tripwatch.phone.ui.components.CenterRow
 import com.samleatherdale.tripwatch.phone.ui.components.TransportIcon
@@ -51,6 +51,7 @@ fun PhoneStopSelectionScreen(
     onClose: () -> Unit,
     recentStops: List<GenericStopFinderLocation>
 ) {
+    val context = LocalContext.current
     val (searchFieldFocus) = remember { FocusRequester.createRefs() }
     var value by remember { mutableStateOf(TextFieldValue("")) }
 
@@ -118,7 +119,9 @@ fun PhoneStopSelectionScreen(
                                 )
                             }
                         }
-                        FilledIconButton(onClick = { /* TODO QR Code */ }) {
+                        FilledIconButton(onClick = {
+                            model.scanQrCode(context)
+                        }) {
                             Icon(
                                 modifier = buttonIconModifier,
                                 imageVector = QrCodeScanner,
@@ -182,12 +185,14 @@ private fun StopSelectionResults(
                 item {
                     ListItem(
                         headlineContent = {
-                            Text(text = "Loading failed.")
+                            Text(text = state.message ?: "Loading failed.")
                         },
                         leadingContent = {
                             Icon(
+                                modifier = Modifier.size(18.dp),
                                 imageVector = Icons.Default.Warning,
-                                contentDescription = "Loading failed"
+                                contentDescription = "Loading failed",
+                                tint = MaterialTheme.colorScheme.error
                             )
                         }
                     )
@@ -195,6 +200,37 @@ private fun StopSelectionResults(
             }
 
             else -> {
+            }
+        }
+        if (recentStops.isNotEmpty()) {
+            item {
+                CenterRow(
+                    modifier = Modifier.fillMaxWidth()
+                        .padding(top = 8.dp.takeIf { state is StopFinderState.Initial } ?: 0.dp)
+                ) {
+                    HorizontalDivider(
+                        modifier = Modifier
+                            .weight(1f)
+                    )
+                    CenterRow(
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            modifier = Modifier.size(14.dp),
+                            imageVector = History,
+                            contentDescription = "Recents"
+                        )
+                        Text(
+                            text = "Recents",
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                    HorizontalDivider(
+                        modifier = Modifier
+                            .weight(1f)
+                    )
+                }
             }
         }
         items(recentStops.size) {
@@ -243,7 +279,10 @@ private fun StopSelectionPreview() {
                         listOf(
                             stopParramatta,
                             stopStrathfield,
-                            stopCentral
+                            stopCentral,
+                            stopCentral.copy(
+                                transportModes = listOf()
+                            )
                         ),
                         3
                     )
@@ -264,16 +303,17 @@ private fun StopSelectionExpandedPreview() {
         PhoneStopSelectionScreen(
             model = MockPhoneSettingsModel(
                 permissionDenied = true,
-                stopFinderState = StopFinderState.Success(
-                    response = GenericStopFinderResponse(
-                        listOf(
-                            stopParramatta,
-                            stopStrathfield,
-                            stopCentral
-                        ),
-                        3
-                    )
+                stopFinderState = StopFinderState.Error(
+                    Exception(),
+                    "Failed to scan QR code"
                 ),
+                payload = mockPayload.copy(
+                    recentStops = listOf(
+                        stopParramatta,
+                        stopStrathfield,
+                        stopCentral
+                    )
+                )
             ),
             onChange = {},
             onClose = {},
