@@ -1,10 +1,7 @@
 package com.samleatherdale.tripwatch.common.network
 
 import android.util.Log
-import com.google.transit.realtime.GtfsRealtimeTrains.*
-import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
 import com.samleatherdale.tripwatch.common.model.*
-import kotlinx.coroutines.coroutineScope
 import org.openapitools.client.apis.DefaultTripPlannerApi
 import org.openapitools.client.models.DepartureMonitorResponseStopEventProperties
 import retrofit2.HttpException
@@ -14,7 +11,7 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 
-interface TFNSWApiRepository {
+interface TripPlannerRepository {
     suspend fun getTrips(
         tripCount: Int,
         fromStop: String,
@@ -37,21 +34,15 @@ interface TFNSWApiRepository {
         longitude: String,
         excludedModes: Set<String>
     ): GenericStopFinderResponse
-
-    suspend fun getRealtimeForTrips(
-        journeys: List<TripPlannerJourney>,
-    ): List<TripPlannerJourney>
 }
 
-const val TFNSWApiVersion = "10.5.17.3"
-
-class NetworkTFNSWApiRepository(
-    private val apiService: TFNSWApiService,
-    private val realtimeService: TFNSWRealtimeService,
+class NetworkTripPlannerRepository(
+    private val apiService: TFNSWTripPlannerService,
     private val openApiClient: DefaultTripPlannerApi
-) : TFNSWApiRepository {
+) : TripPlannerRepository {
     companion object {
-        const val TAG = "NetworkTFNSWApi"
+        private const val TAG = "NetworkTFNSWApi"
+        private const val TFNSWApiVersion = "10.5.17.3"
     }
 
     override suspend fun getTrips(
@@ -344,162 +335,5 @@ class NetworkTFNSWApiRepository(
             locations = locationsList,
             initialLength = response.locations.size,
         )
-    }
-
-    override suspend fun getRealtimeForTrips(journeys: List<TripPlannerJourney>): List<TripPlannerJourney> =
-        coroutineScope {
-            val requests = journeys.flatMap { journey ->
-                journey.getLegsWithIds().mapNotNull {
-                    val mode = it.transportation.product?.propertyClass?.toString()
-                    val id = it.getId()
-                    val operator = it.transportation.operator?.id
-                    if (mode == null || id == null || operator == null) {
-                        null
-                    } else {
-                        RealtimeRequest(
-                            mode = mode,
-                            id = id,
-                            operator = operator
-                        )
-                    }
-                }
-            }
-
-            val itemsList: List<ResponseItem> = realtimeService.getRealtime(
-                mapOf("mode" to requests.map { it.mode }.toSet().sorted().joinToString("-")),
-                RealtimeProxyBody(requests = requests)
-            ).itemsList
-
-            journeys.map { journey ->
-                val legs = journey.legs.map { leg ->
-                    val response = itemsList.firstOrNull { it.id == leg.getId() }
-                    if (response?.hasMessage() == true) {
-                        addRealtimeToLeg(leg = leg, message = response.message)
-                    } else {
-                        leg
-                    }
-                }
-                journey.copy(
-                    legs = legs
-                )
-                    .applyHasRealtime()
-                    .applyIsCancelled()
-            }
-        }
-
-    private fun addRealtimeToLeg(
-        leg: TripPlannerLeg,
-        message: FeedMessage
-    ): TripPlannerLeg {
-        val legs = message.entityList
-        val originStop = findRealtimeStopInLegs(stopId = leg.origin.id, legs = legs)
-        val destStop = findRealtimeStopInLegs(stopId = leg.destination.id, legs = legs)
-        val exactLeg = message.entityList.firstOrNull { isExactMatch(it, leg.getId()) }
-        val isCancelled =
-            exactLeg?.tripUpdate?.trip?.scheduleRelationship == TripDescriptor.ScheduleRelationship.CANCELED
-        var occupancy: StopTimeUpdate.OccupancyStatus? = null
-        var carriages: List<CarriageDescriptor> = listOf()
-
-        val stopSequence = leg.stopSequence.map { stop ->
-            val stopUpdate =
-                findRealtimeStopInLegs(stopId = stop.id, legs = legs) ?: return@map stop
-            if (occupancy == null) {
-                occupancy = stopUpdate.departureOccupancyStatus
-            }
-            if (carriages.isEmpty()) {
-                carriages = stopUpdate.getExtension(carriageSeqPredictiveOccupancy)
-            }
-            stop.applyStopTimeUpdate(
-                departureDelay = stopUpdate.departure?.delay,
-                arrivalDelay = stopUpdate.arrival?.delay
-            ).applyScheduleRelationship(stopUpdate.scheduleRelationship)
-        }
-
-        val origin = if (originStop == null) {
-            leg.origin
-        } else leg.origin
-            .applyStopTimeUpdate(departureDelay = originStop.departure?.delay)
-            .applyScheduleRelationship(originStop.scheduleRelationship)
-
-        val destination = if (leg.isDepartureOnly) {
-            leg.destination.copy(
-                arrivalTimePlanned = origin.departureTimePlanned,
-                arrivalTimeEstimated = origin.departureTimeEstimated,
-                hasRealtime = origin.hasRealtime,
-                isSkipped = origin.isSkipped,
-            )
-        } else if (destStop == null) {
-            leg.destination
-        } else leg.destination
-            .applyStopTimeUpdate(arrivalDelay = destStop.arrival?.delay)
-            .applyScheduleRelationship(destStop.scheduleRelationship)
-
-        return leg.copy(
-            occupancy = occupancy,
-            carriages = carriages.sortedBy { it.positionInConsist }
-                .map { it.departureOccupancyStatus },
-            origin = origin,
-            destination = destination,
-            stopSequence = stopSequence
-        )
-            .applyHasRealtime()
-            .applyIsCancelled(isCancelled)
-    }
-
-    private fun isExactMatch(entity: FeedEntity, realtimeId: String?): Boolean {
-        if (realtimeId == null) {
-            return false
-        }
-        val entityTripId = entity.tripUpdate.trip.tripId
-        if (entityTripId == realtimeId) {
-            // For non-rail exact matches
-            return true
-        }
-        val parsedTripId = parseTripId(realtimeId)
-        val parsedEntityId = parseTripId(entityTripId)
-        return if (parsedEntityId == null || parsedTripId == null) {
-            false
-        } else parsedEntityId.tripName == parsedTripId.tripName
-    }
-
-    private fun findRealtimeLegs(messages: List<FeedMessage>, id: String?): List<FeedEntity> {
-        if (id.isNullOrEmpty()) return listOf()
-        val parsedTripId = parseTripId(id)
-        var exactMatch: FeedEntity? = null
-        val partialMatches = mutableListOf<FeedEntity>()
-        for (message in messages) {
-            for (entity in message.entityList) {
-                val entityTripId = entity.tripUpdate.trip.tripId
-                if (id == entityTripId) {
-                    exactMatch = entity
-                    continue
-                }
-                val parsedEntityId = parseTripId(entityTripId)
-                if (parsedEntityId == null || parsedTripId == null) {
-                    continue
-                }
-                if (parsedEntityId.tripName == parsedTripId.tripName) {
-                    exactMatch = entity
-                } else if (parsedEntityId.tripNameShared == parsedTripId.tripNameShared) {
-                    partialMatches.add(entity)
-                }
-            }
-        }
-        if (exactMatch != null) {
-            partialMatches.add(0, exactMatch)
-        }
-
-        return partialMatches
-    }
-
-    private fun findRealtimeStopInLegs(stopId: String, legs: List<FeedEntity>): StopTimeUpdate? {
-        for (leg in legs) {
-            for (stop in leg.tripUpdate.stopTimeUpdateList) {
-                if (stop.stopId == stopId) {
-                    return stop
-                }
-            }
-        }
-        return null
     }
 }

@@ -3,10 +3,7 @@ package com.samleatherdale.tripwatch.common.data
 import com.google.protobuf.ExtensionRegistryLite
 import com.google.transit.realtime.GtfsRealtimeTrains
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
-import com.samleatherdale.tripwatch.common.network.NetworkTFNSWApiRepository
-import com.samleatherdale.tripwatch.common.network.TFNSWApiRepository
-import com.samleatherdale.tripwatch.common.network.TFNSWApiService
-import com.samleatherdale.tripwatch.common.network.TFNSWRealtimeService
+import com.samleatherdale.tripwatch.common.network.*
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -20,22 +17,12 @@ import retrofit2.Retrofit
 import retrofit2.converter.protobuf.ProtoConverterFactory
 import java.lang.reflect.Type
 
-/**
- * Dependency Injection container at the application level.
- */
-interface AppContainer {
-    val apiRepository: TFNSWApiRepository
-}
+class AppContainer(apiKey: String) {
+    companion object {
+        private const val BASE_URL = "https://api.transport.nsw.gov.au"
+        private const val PROXY_BASE_URL = "https://tripwatch-proxy.samleatherdale.com"
+    }
 
-const val BASE_URL = "https://api.transport.nsw.gov.au"
-const val PROXY_BASE_URL = "https://tripwatch-proxy.samleatherdale.com"
-
-/**
- * Implementation for the Dependency Injection container at the application level.
- *
- * Variables are initialized lazily and the same instance is shared across the whole app.
- */
-class DefaultAppContainer(apiKey: String) : AppContainer {
     private val httpClient: OkHttpClient.Builder by lazy {
         val logger = HttpLoggingInterceptor()
         logger.setLevel(HttpLoggingInterceptor.Level.BASIC)
@@ -105,19 +92,22 @@ class DefaultAppContainer(apiKey: String) : AppContainer {
             .build()
     }
 
-    private val apiService: TFNSWApiService by lazy {
-        retrofitJson.create(TFNSWApiService::class.java)
+    private val apiService: TFNSWTripPlannerService by lazy {
+        retrofitJson.create(TFNSWTripPlannerService::class.java)
     }
 
     private val realtimeService: TFNSWRealtimeService by lazy {
         retrofitProtobuf.create(TFNSWRealtimeService::class.java)
     }
 
-    override val apiRepository: TFNSWApiRepository by lazy {
-        NetworkTFNSWApiRepository(
+    val tripPlanner: TripPlannerRepository by lazy {
+        NetworkTripPlannerRepository(
             apiService,
-            realtimeService,
             openApiClient.createService(DefaultTripPlannerApi::class.java)
         )
+    }
+
+    val realtime: TFNSWRealtimeRepository by lazy {
+        TFNSWRealtimeRepository(realtimeService)
     }
 }

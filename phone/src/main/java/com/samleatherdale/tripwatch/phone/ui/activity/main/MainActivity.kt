@@ -17,7 +17,6 @@ import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.data.WearDataLayerRegistry
 import com.google.android.horologist.datalayer.phone.PhoneDataLayerAppHelper
 import com.samleatherdale.tripwatch.common.data.AppContainer
-import com.samleatherdale.tripwatch.common.data.DefaultAppContainer
 import com.samleatherdale.tripwatch.common.model.MessagePayload
 import com.samleatherdale.tripwatch.common.util.getPermissionStatus
 import com.samleatherdale.tripwatch.phone.BuildConfig
@@ -61,7 +60,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        container = DefaultAppContainer(BuildConfig.API_KEY)
+        container = AppContainer(BuildConfig.API_KEY)
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
 
         val locationPermissionRequest = registerForActivityResult(
@@ -92,7 +91,7 @@ class MainActivity : ComponentActivity() {
         }
 
         model = PhoneSettingsModel(
-            repo = container.apiRepository,
+            container = container,
             sendRequest = ::sendRequest,
             checkGps = checkGps,
             checkLocationPermission = checkLocationPermission,

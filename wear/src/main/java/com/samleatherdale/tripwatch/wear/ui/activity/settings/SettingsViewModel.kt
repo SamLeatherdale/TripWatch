@@ -14,8 +14,8 @@ import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.Task
 import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.MessageClient
+import com.samleatherdale.tripwatch.common.data.AppContainer
 import com.samleatherdale.tripwatch.common.model.*
-import com.samleatherdale.tripwatch.common.network.TFNSWApiRepository
 import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.util.DEFAULT_DESTINATION
 import com.samleatherdale.tripwatch.wear.util.DEFAULT_ORIGIN
@@ -78,7 +78,7 @@ interface SettingsViewModelInterface {
 
 class SettingsViewModel(
     val startRoute: String,
-    private val repo: TFNSWApiRepository,
+    private val container: AppContainer,
     private val preferences: Preferences,
     private val multiPermissionRequest: ActivityResultLauncher<Array<String>>,
     private val checkLocationPermission: () -> Int,
@@ -104,7 +104,7 @@ class SettingsViewModel(
         viewModelScope.launch {
             stopFinderState = try {
                 StopFinderState.Success(
-                    response = repo.getStops(search, excludedModes),
+                    response = container.tripPlanner.getStops(search, excludedModes),
                     isLocation = false
                 )
             } catch (e: IOException) {
@@ -125,7 +125,7 @@ class SettingsViewModel(
         viewModelScope.launch {
             stopFinderState = try {
                 StopFinderState.Success(
-                    response = repo.getStopsByLocation(
+                    response = container.tripPlanner.getStopsByLocation(
                         latitude = latitude,
                         longitude = longitude,
                         excludedModes = excludedModes

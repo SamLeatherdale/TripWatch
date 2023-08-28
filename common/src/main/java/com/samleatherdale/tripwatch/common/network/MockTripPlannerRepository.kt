@@ -5,7 +5,7 @@ import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.getTripWithLateChangeover
 
-class MockTFNSWApiRepository : TFNSWApiRepository {
+class MockTripPlannerRepository : TripPlannerRepository {
     private fun getTrips(): List<TripPlannerJourney> {
         return listOf(
             getTripWithLateChangeover()
@@ -45,9 +45,5 @@ class MockTFNSWApiRepository : TFNSWApiRepository {
         excludedModes: Set<String>
     ): GenericStopFinderResponse {
         return GenericStopFinderResponse(listOf(), 0)
-    }
-
-    override suspend fun getRealtimeForTrips(journeys: List<TripPlannerJourney>): List<TripPlannerJourney> {
-        return getTrips()
     }
 }

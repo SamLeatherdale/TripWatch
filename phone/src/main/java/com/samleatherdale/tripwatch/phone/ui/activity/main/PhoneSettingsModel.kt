@@ -19,12 +19,12 @@ import com.google.android.gms.wearable.MessageEvent
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import com.samleatherdale.tripwatch.common.data.AppContainer
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
 import com.samleatherdale.tripwatch.common.model.MessagePayload
 import com.samleatherdale.tripwatch.common.model.SavedTrip
 import com.samleatherdale.tripwatch.common.model.WearHelloPayload
 import com.samleatherdale.tripwatch.common.model.mocks.mockPayload
-import com.samleatherdale.tripwatch.common.network.TFNSWApiRepository
 import com.samleatherdale.tripwatch.phone.PhoneApp
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
@@ -67,7 +67,7 @@ interface PhoneSettingsModelInterface {
 }
 
 class PhoneSettingsModel(
-    private val repo: TFNSWApiRepository,
+    private val container: AppContainer,
     private val sendRequest: (path: String, byteArray: ByteArray, callback: (response: ByteArray) -> Unit) -> Unit,
     private val locationPermissionRequest: ActivityResultLauncher<Array<String>>,
     private val checkLocationPermission: () -> Int,
@@ -91,7 +91,7 @@ class PhoneSettingsModel(
         stopFinderState = StopFinderState.Loading
         viewModelScope.launch {
             stopFinderState = try {
-                StopFinderState.Success(repo.getStops(search, setOf()))
+                StopFinderState.Success(container.tripPlanner.getStops(search, setOf()))
             } catch (e: IOException) {
                 Log.e(TAG, e.toString())
                 StopFinderState.Error(e)
@@ -227,7 +227,7 @@ class PhoneSettingsModel(
         viewModelScope.launch {
             stopFinderState = try {
                 StopFinderState.Success(
-                    repo.getStopsByLocation(
+                    container.tripPlanner.getStopsByLocation(
                         latitude = latitude,
                         longitude = longitude,
                         excludedModes = excludedModes

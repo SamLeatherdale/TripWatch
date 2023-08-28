@@ -19,11 +19,10 @@ import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.Wearable
 import com.samleatherdale.tripwatch.common.data.AppContainer
-import com.samleatherdale.tripwatch.common.data.DefaultAppContainer
 import com.samleatherdale.tripwatch.common.model.MessagePayload
 import com.samleatherdale.tripwatch.common.util.getPermissionStatus
-import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.BuildConfig
+import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.ui.components.LocalRoute
 import com.samleatherdale.tripwatch.wear.util.Preferences
 import kotlinx.coroutines.async
@@ -72,7 +71,7 @@ class SettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val startRoute = navigateFromIntent(intent)
-        container = DefaultAppContainer(BuildConfig.API_KEY)
+        container = AppContainer(BuildConfig.API_KEY)
         preferences = Preferences()
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         messageClient = Wearable.getMessageClient(this)
@@ -105,7 +104,7 @@ class SettingsActivity : ComponentActivity() {
 
         model = SettingsViewModel(
             startRoute = startRoute,
-            repo = container.apiRepository,
+            container = container,
             preferences = preferences,
             multiPermissionRequest = multiPermissionRequest,
             checkGps = { WearApp.getInstance().supportsGps() },

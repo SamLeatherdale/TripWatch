@@ -24,7 +24,6 @@ import com.google.android.horologist.data.WearDataLayerRegistry
 import com.google.android.horologist.data.apphelper.DataLayerAppHelper
 import com.google.android.horologist.datalayer.watch.WearDataLayerAppHelper
 import com.samleatherdale.tripwatch.common.data.AppContainer
-import com.samleatherdale.tripwatch.common.data.DefaultAppContainer
 import com.samleatherdale.tripwatch.common.util.getPermissionStatus
 import com.samleatherdale.tripwatch.wear.AlarmBroadcastReceiver
 import com.samleatherdale.tripwatch.wear.BuildConfig
@@ -86,7 +85,7 @@ class MainActivity : FragmentActivity() {
             }
 
         lifecycle.addObserver(ambientObserver)
-        container = DefaultAppContainer(BuildConfig.API_KEY)
+        container = AppContainer(BuildConfig.API_KEY)
 
         val preferences = Preferences()
         val checkPermission = { permission: String ->
@@ -96,7 +95,7 @@ class MainActivity : FragmentActivity() {
             )
         }
         model = TripViewModel(
-            repo = container.apiRepository,
+            container = container,
             preferences = preferences,
             ambientCallbackState = ambientCallbackState,
             singlePermissionRequest = singlePermissionRequest,

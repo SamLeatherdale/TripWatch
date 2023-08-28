@@ -19,12 +19,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.core.content.PermissionChecker
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.samleatherdale.tripwatch.common.data.AppContainer
 import com.samleatherdale.tripwatch.common.icons.Change
 import com.samleatherdale.tripwatch.common.icons.LineEnd
 import com.samleatherdale.tripwatch.common.icons.LineStart
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.model.mocks.mockSavedTrip
-import com.samleatherdale.tripwatch.common.network.TFNSWApiRepository
 import com.samleatherdale.tripwatch.common.util.ZonedDateTimeSerializer
 import com.samleatherdale.tripwatch.common.util.parseApiDateTime
 import com.samleatherdale.tripwatch.wear.AlarmBroadcastReceiver
@@ -251,7 +251,7 @@ fun getJourneyDetails(
 }
 
 class TripViewModel(
-    private val repo: TFNSWApiRepository,
+    private val container: AppContainer,
     private val preferences: Preferences,
     private val ambientCallbackState: AmbientCallbackState,
     private val singlePermissionRequest: ActivityResultLauncher<String>,
@@ -369,7 +369,7 @@ class TripViewModel(
             try {
                 val tripLists = if (currentTrip.isDepartureOnly()) {
                     listOf(
-                        repo.getStopDepartures(
+                        container.tripPlanner.getStopDepartures(
                             stopId = currentTrip.origin.id,
                             excludedModes = preferences.getExcludedModes(),
                             scheduleSettings = scheduleSettings,
@@ -380,7 +380,7 @@ class TripViewModel(
                     getStopGroups().map { it ->
                         async {
                             try {
-                                repo.getTrips(
+                                container.tripPlanner.getTrips(
                                     tripCount = MAX_TRIP_COUNT,
                                     fromStop = it.first.id,
                                     toStop = it.second.id,
@@ -413,7 +413,7 @@ class TripViewModel(
 
                 // Now start realtime augmentation
                 val tripsToFetch = successTrips.journeys
-                val realtimeJourneys = repo.getRealtimeForTrips(
+                val realtimeJourneys = container.realtime.getRealtimeForTrips(
                     journeys = tripsToFetch
                 )
                 successTrips = successTrips.copy(

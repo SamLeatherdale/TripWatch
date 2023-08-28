@@ -1,16 +1,12 @@
 package com.samleatherdale.tripwatch.common.network
 
-import com.google.transit.realtime.GtfsRealtimeTrains.ApiResponse
 import com.samleatherdale.tripwatch.common.model.CoordResponse
-import com.samleatherdale.tripwatch.common.model.RealtimeProxyBody
 import com.samleatherdale.tripwatch.common.model.StopFinderResponse
 import com.samleatherdale.tripwatch.common.model.TripPlannerResponse
-import retrofit2.http.Body
 import retrofit2.http.GET
-import retrofit2.http.POST
 import retrofit2.http.QueryMap
 
-interface TFNSWApiService {
+interface TFNSWTripPlannerService {
     @GET("/v1/tp/trip")
     suspend fun getTrips(@QueryMap options: Map<String, String>): TripPlannerResponse
 
@@ -19,12 +15,4 @@ interface TFNSWApiService {
 
     @GET("/v1/tp/coord")
     suspend fun getStopsByLocation(@QueryMap options: Map<String, String>): CoordResponse
-}
-
-interface TFNSWRealtimeService {
-    @POST("/api")
-    suspend fun getRealtime(
-        @QueryMap options: Map<String, String>,
-        @Body body: RealtimeProxyBody
-    ): ApiResponse
 }
