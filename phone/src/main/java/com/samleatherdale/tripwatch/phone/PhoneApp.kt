@@ -16,10 +16,6 @@ class PhoneApp : Application() {
         fun getInstance(): PhoneApp {
             return instance
         }
-
-        fun isDebug(): Boolean {
-            return BuildConfig.DEBUG
-        }
     }
 
     override fun onCreate() {

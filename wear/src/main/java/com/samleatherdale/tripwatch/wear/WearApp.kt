@@ -16,10 +16,6 @@ class WearApp : Application() {
         fun getInstance(): WearApp {
             return instance
         }
-
-        fun isDebug(): Boolean {
-            return BuildConfig.DEBUG
-        }
     }
 
     override fun onCreate() {

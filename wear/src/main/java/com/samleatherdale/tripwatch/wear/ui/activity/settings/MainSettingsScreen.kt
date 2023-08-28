@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +28,7 @@ import com.samleatherdale.tripwatch.common.icons.Schedule
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.getIncludedModes
 import com.samleatherdale.tripwatch.common.model.isScheduleActive
+import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.components.AutoscrollText
 import com.samleatherdale.tripwatch.wear.ui.components.ChevronLabel
@@ -77,7 +79,7 @@ fun MainSettingsScreen(
             Chip(
                 modifier = menuItemModifier,
                 label = { Text(text = "Back to home", maxLines = 1) },
-                colors = surfaceBg,
+                colors = primaryBg,
                 icon = {
                     Icon(
                         imageVector = Icons.Default.ArrowBack,
@@ -100,7 +102,7 @@ fun MainSettingsScreen(
                 secondaryLabel = {
                     Text(text = stringResource(R.string.label_subtitle_manage_trips), maxLines = 1)
                 },
-                colors = surfaceBg,
+                colors = primaryBg,
                 icon = {
                     Icon(
                         imageVector = itemManageTrips.icon,
@@ -127,7 +129,7 @@ fun MainSettingsScreen(
                             )
                         }
                 },
-                colors = surfaceBg,
+                colors = primaryBg,
                 icon = {
                     Icon(
                         imageVector = itemModes.icon,
@@ -154,7 +156,7 @@ fun MainSettingsScreen(
                         )
                     }
                 } else null,
-                colors = if (scheduleIsActive) primaryBg else surfaceBg,
+                colors = primaryBg,
                 icon = {
                     Icon(
                         imageVector = itemScheduleTrip.icon,
@@ -162,6 +164,31 @@ fun MainSettingsScreen(
                         modifier = iconModifier
                     )
                 }
+            )
+        }
+        item(key = "appVersionInfo") {
+            Chip(
+                modifier = menuItemModifier,
+                icon = {
+                    Icon(
+                        imageVector = Icons.Default.Info,
+                        contentDescription = "Info",
+                        modifier = iconModifier
+                    )
+                },
+                label = {
+                    Text("About app")
+                },
+                secondaryLabel = {
+                    Text(
+                        text = "v${BuildConfig.VERSION_NAME} - ${
+                            "Release".takeUnless { BuildConfig.DEBUG } ?: "Debug"
+                        }",
+                        maxLines = 1
+                    )
+                },
+                colors = surfaceBg,
+                onClick = { }
             )
         }
     }

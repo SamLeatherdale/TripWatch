@@ -10,7 +10,7 @@ import java.time.LocalDateTime
 
 @Serializable
 data class SavedTrip(
-    val stops: List<GenericStopFinderLocation> = listOf(),
+    val stops: List<GenericStopFinderLocation>,
     /** When the trip was created */
     @Serializable(with = LocalDateTimeSerializer::class)
     val added: LocalDateTime = LocalDateTime.now(),
@@ -111,5 +111,25 @@ enum class TripStopType(val icon: ImageVector) {
             DESTINATION -> "Destination"
             STOP -> "Stop $stopIdx"
         }
+    }
+}
+
+@Deprecated("Use SavedTrip instead")
+@Serializable
+data class LegacySavedTrip(
+    val origin: GenericStopFinderLocation,
+    val stops: List<GenericStopFinderLocation> = listOf(),
+    val destination: GenericStopFinderLocation,
+    @Serializable(with = LocalDateTimeSerializer::class)
+    val added: LocalDateTime = LocalDateTime.now(),
+    @Serializable(with = LocalDateTimeSerializer::class)
+    val modified: LocalDateTime = LocalDateTime.now(),
+) {
+    fun toSavedTrip(): SavedTrip {
+        return SavedTrip(
+            stops = listOf(origin) + stops + destination,
+            added = added,
+            modified = modified
+        )
     }
 }

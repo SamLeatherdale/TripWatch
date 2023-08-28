@@ -238,8 +238,11 @@ class Preferences : PreferencesInterface {
         return stops
     }
 
-    fun getSavedTrips(): MutableList<SavedTrip> {
-        return tryGetJson(PrefKey.SAVED_TRIPS, mutableListOf())
+    fun getSavedTrips(): List<SavedTrip> {
+        val trips: List<SavedTrip>? = tryGetJson(PrefKey.SAVED_TRIPS, null)
+        return trips ?: tryGetJson<List<LegacySavedTrip>>(PrefKey.SAVED_TRIPS, listOf()).map {
+            it.toSavedTrip()
+        }
     }
 
     fun addTrip(trip: SavedTrip): List<SavedTrip> {
