@@ -27,7 +27,7 @@ fun ScheduleAlarmScreen(
     isLeg: Boolean,
     onChange: (settings: AlarmSettings) -> Unit,
     onSetTime: () -> Unit,
-    supportsExactAlarm: Boolean = false,
+    supportsExactAlarm: Boolean,
 ) {
     TrackedScreen(name = "ScheduleAlarmScreen")
 
@@ -75,7 +75,7 @@ fun ScheduleAlarmScreen(
         if (!supportsExactAlarm) {
             item(key = "settings_schedule_exact") {
                 Text(
-                    text = "Warning: Exact alarms are not supported on this device. Alarms may be delivered late.",
+                    text = "Warning: Exact alarms are not enabled on this device. Alarms may be delivered late.",
                     textAlign = TextAlign.Center
                 )
             }
@@ -94,6 +94,7 @@ private fun ScheduleTripScreenActivePreview() {
             isLeg = false,
             onChange = {},
             onSetTime = {},
+            supportsExactAlarm = true
         )
     }
 }
@@ -107,7 +108,8 @@ private fun ScheduleTripScreenInactivePreview() {
             alarm = null,
             isLeg = true,
             onChange = {},
-            onSetTime = {}
+            onSetTime = {},
+            supportsExactAlarm = false
         )
     }
 }

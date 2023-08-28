@@ -359,9 +359,18 @@ class TripViewModel(
         unscheduleTimer()
         isLoading = true
         tripsJob?.cancel()
-        // Use async instead of launch because it doesn't propagate exceptions
+        // Be careful with launch propagating exceptions
         // See https://kotlinlang.org/docs/exception-handling.html#exception-propagation
-        tripsJob = viewModelScope.launch {
+        val exceptionHandler = CoroutineExceptionHandler { _, e ->
+            val ex = e.cause?.takeIf { e is CancellationException } ?: e
+            if (ex is IOException || ex is HttpException) {
+                Log.d(TAG, "Dropping already handled error ${ex.javaClass.name}")
+                error = ex
+            } else {
+                throw ex
+            }
+        }
+        tripsJob = viewModelScope.launch(exceptionHandler) {
             var tempState: TripUiState? = null
             val localSavedTrip = savedTrip
             val scheduleSettings = preferences.getScheduledTrip()?.takeIf { it.isActive }
@@ -379,21 +388,14 @@ class TripViewModel(
                 } else {
                     getStopGroups().map { it ->
                         async {
-                            try {
-                                container.tripPlanner.getTrips(
-                                    tripCount = MAX_TRIP_COUNT,
-                                    fromStop = it.first.id,
-                                    toStop = it.second.id,
-                                    excludedModes = preferences.getExcludedModes(),
-                                    scheduleSettings = scheduleSettings,
-                                    getMore = getMore
-                                ).sortedBy { it.getDepartureEst() }
-                            } catch (e: Exception) {
-                                // Rethrow so we can catch it in the outer try/catch
-                                Log.e(TAG, e.toString())
-                                throw e
-                            }
-
+                            container.tripPlanner.getTrips(
+                                tripCount = MAX_TRIP_COUNT,
+                                fromStop = it.first.id,
+                                toStop = it.second.id,
+                                excludedModes = preferences.getExcludedModes(),
+                                scheduleSettings = scheduleSettings,
+                                getMore = getMore
+                            ).sortedBy { it.getDepartureEst() }
                         }
                     }.awaitAll()
                 }
@@ -436,8 +438,6 @@ class TripViewModel(
                 } else {
                     if (e is CancellationException) {
                         Log.v(TAG, "getTrips cancelled")
-                    } else {
-                        Log.e(TAG, ex.toString())
                     }
                     throw e
                 }

@@ -36,9 +36,17 @@ import com.samleatherdale.tripwatch.wear.ui.components.RefreshButton
 import com.samleatherdale.tripwatch.wear.ui.components.burnInTranslation
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getChangeoverColor
+import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 
 @Composable
-fun MainTripViewScreen(model: TripViewModelInterface, navHostController: NavHostController) {
+fun MainTripViewScreen(
+    model: TripViewModelInterface,
+    navHostController: NavHostController
+) {
+    TrackedScreen(name = "MainTripViewScreen".takeUnless {
+        model.isAmbient()
+    } ?: "MainTripViewScreenAmbient")
+
     val context = LocalContext.current
     val iconModifier = Modifier.size(24.dp)
     val buttonRowHeight = 36.dp

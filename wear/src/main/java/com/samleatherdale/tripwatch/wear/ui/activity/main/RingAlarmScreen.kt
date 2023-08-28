@@ -29,6 +29,7 @@ fun RingAlarmScreen(
     onDismiss: () -> Unit,
     isAmbient: Boolean,
 ) {
+    TrackedScreen(name = "RingAlarmScreen")
     val context = LocalContext.current
     DisposableEffect(alarm.tripId) {
         val cancelVibration = infiniteVibrate(context)
@@ -36,7 +37,6 @@ fun RingAlarmScreen(
             cancelVibration()
         }
     }
-    TrackedScreen(name = "RingAlarmScreen")
     ConfirmationDialog(
         showDismiss = false,
         showConfirm = !isAmbient,

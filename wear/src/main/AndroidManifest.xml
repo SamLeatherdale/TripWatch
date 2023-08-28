@@ -35,12 +35,14 @@
             android:launchMode="singleTop"
             android:exported="false"
             android:label="@string/title_activity_settings"
-            android:theme="@android:style/Theme.DeviceDefault" />
+            android:theme="@android:style/Theme.DeviceDefault"
+            android:taskAffinity=".ui.activity.main.MainActivity" />
         <activity
             android:name=".ui.activity.main.MainActivity"
             android:launchMode="singleTop"
             android:exported="true"
-            android:theme="@style/Theme.App.Starting">
+            android:theme="@style/Theme.App.Starting"
+            android:taskAffinity=".ui.activity.main.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

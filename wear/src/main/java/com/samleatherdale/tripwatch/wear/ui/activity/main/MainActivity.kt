@@ -31,7 +31,7 @@ import com.samleatherdale.tripwatch.wear.ui.activity.AmbientCallbackState
 import com.samleatherdale.tripwatch.wear.ui.components.LocalRoute
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.util.Preferences
-import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 
 class MainActivity : FragmentActivity() {
     private val ambientCallbackState = AmbientCallbackState(
@@ -71,7 +71,7 @@ class MainActivity : FragmentActivity() {
 
         // Global app init
         AlarmBroadcastReceiver.createAlarmChannel(this)
-        lifecycleScope.async {
+        lifecycleScope.launch {
             wearAppHelper.markActivityLaunchedOnce()
             capabilityClient.addLocalCapability(DataLayerAppHelper.WATCH_CAPABILITY)
         }
