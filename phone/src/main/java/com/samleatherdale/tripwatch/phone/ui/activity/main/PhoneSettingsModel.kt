@@ -36,6 +36,7 @@ import java.util.Date
 sealed interface StopFinderState {
     data class Success(
         val response: GenericStopFinderResponse,
+        val search: String,
         val timestamp: String = Date().time.toString()
     ) : StopFinderState
 
@@ -57,7 +58,7 @@ interface PhoneSettingsModelInterface {
     var wearableConnected: ConnectedState
     var permissionDenied: Boolean
     val checkGps: () -> Boolean
-    fun getStops(search: String)
+    suspend fun getStops(search: String)
     fun selectTrip(trip: SavedTrip)
     fun addTrip(trip: SavedTrip)
     fun updateTrip(trip: SavedTrip, id: String?)
@@ -87,18 +88,21 @@ class PhoneSettingsModel(
         const val TAG = "PhoneSettingsModel"
     }
 
-    override fun getStops(search: String) {
-        stopFinderState = StopFinderState.Loading
-        viewModelScope.launch {
-            stopFinderState = try {
-                StopFinderState.Success(container.tripPlanner.getStops(search, setOf()))
-            } catch (e: IOException) {
-                Log.e(TAG, e.toString())
-                StopFinderState.Error(e)
-            } catch (e: HttpException) {
-                Log.e(TAG, e.toString())
-                StopFinderState.Error(e)
+    override suspend fun getStops(search: String) {
+        stopFinderState.let { state ->
+            if (state is StopFinderState.Success && state.search == search) {
+                return@getStops
             }
+        }
+        stopFinderState = StopFinderState.Loading
+        stopFinderState = try {
+            StopFinderState.Success(container.tripPlanner.getStops(search, setOf()), search)
+        } catch (e: IOException) {
+            Log.e(TAG, e.toString())
+            StopFinderState.Error(e)
+        } catch (e: HttpException) {
+            Log.e(TAG, e.toString())
+            StopFinderState.Error(e)
         }
     }
 
@@ -231,7 +235,8 @@ class PhoneSettingsModel(
                         latitude = latitude,
                         longitude = longitude,
                         excludedModes = excludedModes
-                    )
+                    ),
+                    "$latitude:$longitude"
                 )
             } catch (e: IOException) {
                 Log.e(TAG, e.toString())
@@ -257,7 +262,9 @@ class PhoneSettingsModel(
                     val regex = Regex("(\\d+)").find(url)
                     val match = regex?.groups?.get(1)?.value
                     match?.let {
-                        getStops(it)
+                        viewModelScope.launch {
+                            getStops(it)
+                        }
                         true
                     } ?: false
                 } ?: false
@@ -283,7 +290,7 @@ class MockPhoneSettingsModel(
     override var permissionDenied: Boolean = false,
     override val checkGps: () -> Boolean = { true },
 ) : PhoneSettingsModelInterface {
-    override fun getStops(search: String) {
+    override suspend fun getStops(search: String) {
         TODO("Not yet implemented")
     }
 

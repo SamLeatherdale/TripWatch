@@ -39,6 +39,9 @@ import com.samleatherdale.tripwatch.phone.ui.components.CenterRow
 import com.samleatherdale.tripwatch.phone.ui.components.TransportIcon
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
 import com.samleatherdale.tripwatch.phone.ui.theme.previewDevice
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private val buttonIconModifier = Modifier.size(24.dp)
 
@@ -53,15 +56,29 @@ fun PhoneStopSelectionScreen(
 ) {
     val context = LocalContext.current
     val (searchFieldFocus) = remember { FocusRequester.createRefs() }
+    val scope = rememberCoroutineScope()
+    var pendingSearch by remember { mutableStateOf<Job?>(null) }
     var value by remember { mutableStateOf(TextFieldValue("")) }
+    val doSearch = {
+        pendingSearch?.cancel()
+        pendingSearch = scope.launch {
+            model.getStops(value.text)
+        }
+    }
 
     LaunchedEffect(Unit) {
         searchFieldFocus.requestFocus()
     }
-
-    val doSearch = {
-        model.getStops(value.text)
+    LaunchedEffect(key1 = value) {
+        if (value.text.isNotBlank()) {
+            pendingSearch?.cancel()
+            pendingSearch = launch {
+                delay(300)
+                model.getStops(value.text)
+            }
+        }
     }
+
     Column {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -71,15 +88,7 @@ fun PhoneStopSelectionScreen(
             TextField(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .focusRequester(searchFieldFocus)
-                    .onKeyEvent {
-                        if (it.key == Key.Enter) {
-                            doSearch()
-                            true
-                        } else {
-                            false
-                        }
-                    },
+                    .focusRequester(searchFieldFocus),
                 placeholder = { Text(text = "Select ${placeholder.firstToLower()}") },
                 value = value,
                 onValueChange = {
@@ -88,9 +97,11 @@ fun PhoneStopSelectionScreen(
                 keyboardOptions = KeyboardOptions(
                     imeAction = ImeAction.Search
                 ),
-                keyboardActions = KeyboardActions {
-                    doSearch()
-                },
+                keyboardActions = KeyboardActions(
+                    onSearch = {
+                        doSearch()
+                    }
+                ),
                 singleLine = true,
                 leadingIcon = {
                     IconButton(onClick = onClose) {
@@ -205,7 +216,8 @@ private fun StopSelectionResults(
         if (recentStops.isNotEmpty()) {
             item {
                 CenterRow(
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
                         .padding(top = 8.dp.takeIf { state is StopFinderState.Initial } ?: 0.dp)
                 ) {
                     HorizontalDivider(
@@ -285,7 +297,8 @@ private fun StopSelectionPreview() {
                             )
                         ),
                         3
-                    )
+                    ),
+                    search = ""
                 ),
             ),
             onChange = {},

@@ -96,6 +96,10 @@ class AppContainer(apiKey: String) {
         retrofitJson.create(TFNSWTripPlannerService::class.java)
     }
 
+    private val openApiService: DefaultTripPlannerApi by lazy {
+        openApiClient.createService(DefaultTripPlannerApi::class.java)
+    }
+
     private val realtimeService: TFNSWRealtimeService by lazy {
         retrofitProtobuf.create(TFNSWRealtimeService::class.java)
     }
@@ -103,7 +107,7 @@ class AppContainer(apiKey: String) {
     val tripPlanner: TripPlannerRepository by lazy {
         NetworkTripPlannerRepository(
             apiService,
-            openApiClient.createService(DefaultTripPlannerApi::class.java)
+            openApiService
         )
     }
 
