@@ -11,9 +11,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.Priority
-import com.google.android.gms.tasks.Task
-import com.google.android.gms.tasks.Tasks
-import com.google.android.gms.wearable.MessageClient
 import com.samleatherdale.tripwatch.common.data.AppContainer
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.wear.WearApp
@@ -21,8 +18,6 @@ import com.samleatherdale.tripwatch.wear.util.DEFAULT_DESTINATION
 import com.samleatherdale.tripwatch.wear.util.DEFAULT_ORIGIN
 import com.samleatherdale.tripwatch.wear.util.Preferences
 import kotlinx.coroutines.launch
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import retrofit2.HttpException
 import java.io.IOException
 import java.time.LocalDate
@@ -82,11 +77,10 @@ class SettingsViewModel(
     private val preferences: Preferences,
     private val multiPermissionRequest: ActivityResultLauncher<Array<String>>,
     private val checkLocationPermission: () -> Int,
-    private val sendMessage: (path: String, byteArray: ByteArray, nodeId: String?) -> Unit,
+    private val notifyRpcUpdate: () -> Unit,
     override val checkGps: () -> Boolean,
     private val locationProvider: FusedLocationProviderClient
 ) : ViewModel(),
-    MessageClient.RpcService,
     SettingsViewModelInterface {
     private val logTag = "StopFinderModel"
 
@@ -194,6 +188,7 @@ class SettingsViewModel(
 
     override fun reverseTrip() {
         preferences.reverseTrip()
+        notifyRpcUpdate()
         refreshPreferences()
     }
 
@@ -208,23 +203,27 @@ class SettingsViewModel(
             stop
         )
         preferences.setCurrentTrip(currentTrip)
-        recentStops = preferences.addRecentStop(stop)
+        recentStops = preferences.addRecentStops(listOf(stop))
         clearSearchedStops()
+        notifyRpcUpdate()
         refreshPreferences()
     }
 
     override fun deleteStop(stopIdx: Int) {
         currentTrip = preferences.getCurrentTrip().removeStop(stopIdx)
         preferences.setCurrentTrip(currentTrip)
+        notifyRpcUpdate()
         refreshPreferences()
     }
 
     override fun addRecentStop(stop: GenericStopFinderLocation) {
-        recentStops = preferences.addRecentStop(stop)
+        recentStops = preferences.addRecentStops(listOf(stop))
+        notifyRpcUpdate()
     }
 
     override fun clearRecentStops() {
         recentStops = preferences.clearRecentStops()
+        notifyRpcUpdate()
     }
 
     override fun selectTrip(trip: SavedTrip) {
@@ -232,14 +231,17 @@ class SettingsViewModel(
         preferences.addTrip(trip.copy(modified = LocalDateTime.now()))
         currentTrip = trip
         preferences.setCurrentTrip(trip)
+        notifyRpcUpdate()
     }
 
     override fun addTrip() {
         savedTrips = preferences.addTrip(currentTrip)
+        notifyRpcUpdate()
     }
 
     override fun clearTrip(trip: SavedTrip) {
         savedTrips = preferences.clearTrip(trip)
+        notifyRpcUpdate()
     }
 
     fun setTripMode(mode: TransportMode, on: Boolean) {
@@ -251,86 +253,15 @@ class SettingsViewModel(
         preferences.setScheduledTrip(settings)
     }
 
-    private fun refreshPreferences() {
+    fun refreshPreferences() {
         currentTrip = preferences.getCurrentTrip()
         savedTrips = preferences.getSavedTrips()
+        recentStops = preferences.getRecentStops()
     }
 
     fun clearSearchedStops() {
         stopFinderState = StopFinderState.Initial
     }
-
-    override fun onRequest(nodeId: String, path: String, bytes: ByteArray): Task<ByteArray> {
-        val data = String(bytes)
-        Log.d("WearMsgRecv", path)
-        if (path == MessagePayload.START_ACTIVITY_PATH) {
-            sendWearHello(nodeId)
-        } else if (path.startsWith(MessagePayload.PATH_ADD_TRIP)
-            || path.startsWith(MessagePayload.PATH_UPDATE_TRIP)
-        ) {
-            val trip = Json.decodeFromString<SavedTrip>(data)
-            val parts = path.split("/")
-            val tripId = parts.getOrNull(2)
-
-            if (path.startsWith(MessagePayload.PATH_ADD_TRIP)) {
-                savedTrips = preferences.addTrip(trip)
-            } else {
-                tripId?.let {
-                    savedTrips = preferences.updateTrip(trip, tripId)
-                } ?: run {
-                    currentTrip = trip
-                    preferences.setCurrentTrip(
-                        trip
-                    )
-                }
-            }
-            refreshPreferences()
-            return Tasks.forResult(getWearHelloPayload())
-        } else if (path.startsWith(MessagePayload.PATH_SELECT_TRIP)
-            || path.startsWith(MessagePayload.PATH_DELETE_TRIP)
-        ) {
-            val parts = path.split("/")
-            val tripId = parts.getOrNull(2)
-            val trip = savedTrips.firstOrNull { it.getId() == tripId }
-
-            if (trip == null) {
-                Log.e("WearMsgRecv", "Unknown trip: $tripId")
-            }
-            trip?.let {
-                if (path.startsWith(MessagePayload.PATH_SELECT_TRIP)) {
-                    currentTrip = trip
-                    preferences.setCurrentTrip(trip)
-                } else {
-                    savedTrips = preferences.clearTrip(trip)
-                }
-            }
-            refreshPreferences()
-            return Tasks.forResult(getWearHelloPayload())
-        } else {
-            Log.e("WearMsgRecv", "Unknown path: $path")
-        }
-
-        return Tasks.forResult(byteArrayOf())
-    }
-
-    fun sendWearHello(nodeId: String?) {
-        sendMessage(
-            MessagePayload.PATH_WEAR_HELLO,
-            getWearHelloPayload(),
-            nodeId
-        )
-    }
-
-    private fun getWearHelloPayload(): ByteArray {
-        return Json.encodeToString(
-            WearHelloPayload(
-                currentTrip = currentTrip,
-                savedTrips = savedTrips,
-                recentStops = recentStops
-            )
-        ).toByteArray()
-    }
-
 }
 
 class MockSettingsViewModel(

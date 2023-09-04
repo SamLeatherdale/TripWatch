@@ -98,12 +98,15 @@ fun StopDetailsScreen(
                 )
             }
             item {
+                val newStopIdx = stops.lastIndex.takeIf {
+                    stops.size == 1
+                } ?: (stops.lastIndex - 1)
                 Chip(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
                         onSelect(
                             StopSelectType.NEW_STOP,
-                            stops.lastIndex,
+                            newStopIdx,
                             location
                         )
                     },
@@ -114,8 +117,15 @@ fun StopDetailsScreen(
                         )
                     },
                     label = {
-                        Text(text = "Add as stop")
+                        Text(
+                            text = "Add new stop"
+                        )
                     },
+                    secondaryLabel = {
+                        Text(
+                            text = currentTrip.getNewStopLabel(newStopIdx + 1)
+                        )
+                    }
                 )
             }
         }

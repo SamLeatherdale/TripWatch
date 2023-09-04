@@ -7,6 +7,7 @@ class MessagePayload {
         const val START_ACTIVITY_PATH = "/start-activity"
         const val PATH_WEAR_HELLO = "/wear-hello"
         const val PATH_WEAR_CLOSE = "/wear-close"
+        const val PATH_PHONE_PING = "/phone-ping"
         const val PATH_SELECT_TRIP = "/select-trip"
         const val PATH_ADD_TRIP = "/add-trip"
         const val PATH_UPDATE_TRIP = "/update-trip"

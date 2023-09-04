@@ -253,6 +253,7 @@ fun WearAppRouter(startRoute: String?, navHostController: NavHostController, mod
                                 selectedStop
                             )
                         )
+                        model.addRecentStops(listOf(selectedStop))
                         navHostController.popBackStack(
                             route = MainActivityRoute.Main.route,
                             inclusive = false

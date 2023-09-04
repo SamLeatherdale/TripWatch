@@ -18,6 +18,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavHostController
 import androidx.wear.ambient.AmbientLifecycleObserver
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
+import com.google.android.gms.wearable.MessageClient
+import com.google.android.gms.wearable.Wearable
 import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.data.WearDataLayerRegistry
 import com.google.android.horologist.datalayer.watch.WearDataLayerAppHelper
@@ -25,6 +27,7 @@ import com.samleatherdale.tripwatch.common.data.AppContainer
 import com.samleatherdale.tripwatch.common.util.getPermissionStatus
 import com.samleatherdale.tripwatch.wear.AlarmBroadcastReceiver
 import com.samleatherdale.tripwatch.wear.BuildConfig
+import com.samleatherdale.tripwatch.wear.RpcService
 import com.samleatherdale.tripwatch.wear.ui.activity.AmbientCallbackState
 import com.samleatherdale.tripwatch.wear.ui.components.LocalRoute
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
@@ -42,10 +45,13 @@ class MainActivity : FragmentActivity() {
     )
     private val ambientObserver = AmbientLifecycleObserver(this, ambientCallbackState)
 
-
+    private val preferences: Preferences by lazy { Preferences() }
     private lateinit var container: AppContainer
     private lateinit var navController: NavHostController
     private lateinit var model: TripViewModel
+
+    private val messageClient: MessageClient by lazy { Wearable.getMessageClient(this) }
+    private val capabilityClient by lazy { Wearable.getCapabilityClient(this) }
 
     @OptIn(ExperimentalHorologistApi::class)
     private val wearAppHelper by lazy {
@@ -54,6 +60,18 @@ class MainActivity : FragmentActivity() {
             WearDataLayerRegistry.fromContext(this, lifecycleScope),
             lifecycleScope
         )
+    }
+    private val rpcService by lazy {
+        RpcService(
+            capabilityClient,
+            messageClient,
+            preferences,
+            lifecycleScope
+        ) {
+            if (model.refreshPreferences()) {
+                model.getTrips()
+            }
+        }
     }
 
     companion object {
@@ -80,10 +98,12 @@ class MainActivity : FragmentActivity() {
                 model.permissionResult(isGranted)
             }
 
+        messageClient.addRpcService(rpcService, "/")
+        rpcService.sendWearHello(null)
+
         lifecycle.addObserver(ambientObserver)
         container = AppContainer(BuildConfig.API_KEY)
 
-        val preferences = Preferences()
         val checkPermission = { permission: String ->
             getPermissionStatus(
                 this,
@@ -144,6 +164,13 @@ class MainActivity : FragmentActivity() {
         super.onPause()
         Log.v(TAG, "onPause")
         model.disableTimer()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        Log.v(TAG, "onDestroy")
+        messageClient.removeRpcService(rpcService)
+        rpcService.sendCloseMessage()
     }
 }
 

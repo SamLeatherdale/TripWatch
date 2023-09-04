@@ -48,9 +48,9 @@ fun ManageTripsScreen(
     val currentTrip = model.currentTrip
     val stops = currentTrip.stops
     val menuItemModifier = Modifier.fillMaxWidth()
-    var staticItemCount = 0
+    var listItemCount = 0
     fun addStaticItem(label: String): String {
-        staticItemCount++
+        listItemCount++
         return label
     }
 
@@ -75,6 +75,7 @@ fun ManageTripsScreen(
         item(key = addStaticItem("labelManageTrips")) {
             Text(text = stringResource(R.string.label_manage_trips))
         }
+        listItemCount += stops.size
         items(stops.size) { stopIdx ->
             val stop = stops[stopIdx]
             SelectStopChip(
@@ -103,9 +104,13 @@ fun ManageTripsScreen(
             )
         }
         item(key = addStaticItem("settingsAddStop")) {
+            val newStopIdx = stops.lastIndex + 1
             Chip(
                 modifier = menuItemModifier,
                 label = { Text(text = "Add stop") },
+                secondaryLabel = {
+                    Text(text = currentTrip.getNewStopLabel(newStopIdx))
+                },
                 icon = {
                     Icon(
                         imageVector = Icons.Default.Add,
@@ -114,13 +119,15 @@ fun ManageTripsScreen(
                     )
                 },
                 onClick = {
-                    navController.navigate(SettingsScreenRoute.SelectStop.buildRoute(
-                        StopSelectType.NEW_STOP,
-                        stops.lastIndex,
-                        currentTrip.getStopType(
-                            currentTrip.stops.lastIndex + 1
+                    navController.navigate(
+                        SettingsScreenRoute.SelectStop.buildRoute(
+                            StopSelectType.NEW_STOP,
+                            stops.lastIndex,
+                            currentTrip.getNewStopType(
+                                newStopIdx
+                            )
                         )
-                    ))
+                    )
                 }
             )
         }
@@ -149,7 +156,9 @@ fun ManageTripsScreen(
                 onClick = {
                     model.addTrip()
                     scrollCount++
-                    scrollTo = staticItemCount
+                    scrollTo = listItemCount + model.savedTrips.indexOfFirst {
+                        it.getId() == currentTrip.getId()
+                    }
                 },
                 label = {
                     Text(text = "Save as trip")

@@ -536,6 +536,10 @@ class TripViewModel(
         getTrips()
     }
 
+    fun addRecentStops(stops: List<GenericStopFinderLocation>) {
+        preferences.addRecentStops(stops)
+    }
+
     override fun reverseTrip() {
         tripsJob?.cancel()
         preferences.reverseTrip()

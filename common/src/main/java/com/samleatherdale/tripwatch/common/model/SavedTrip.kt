@@ -78,12 +78,18 @@ data class SavedTrip(
         return stops.joinToString(separator = ",") { it.id }
     }
 
-    fun getStopType(stopIdx: Int): TripStopType {
+    fun getStopType(stopIdx: Int, stops: List<*> = this.stops): TripStopType {
         return when {
             stopIdx == 0 -> TripStopType.ORIGIN
             stopIdx < stops.lastIndex -> TripStopType.STOP
             else -> TripStopType.DESTINATION
         }
+    }
+
+    fun getNewStopType(stopIdx: Int): TripStopType {
+        return getStopType(stopIdx, stops.toMutableList()
+            .apply { add(stopIdx, GenericStopFinderLocation("", "", listOf())) }
+        )
     }
 
     fun getStopIcon(stopIdx: Int): ImageVector {
@@ -92,6 +98,10 @@ data class SavedTrip(
 
     fun getStopLabel(stopIdx: Int): String {
         return getStopType(stopIdx).getLabel(stopIdx)
+    }
+
+    fun getNewStopLabel(stopIdx: Int): String {
+        return getNewStopType(stopIdx).getLabel(stopIdx)
     }
 }
 

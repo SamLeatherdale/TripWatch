@@ -27,11 +27,8 @@ import com.samleatherdale.tripwatch.common.util.getPermissionStatus
 import com.samleatherdale.tripwatch.phone.BuildConfig
 import com.samleatherdale.tripwatch.phone.PhoneApp
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import kotlinx.coroutines.tasks.await
-import kotlinx.coroutines.withTimeout
 import kotlin.coroutines.cancellation.CancellationException
 
 @OptIn(ExperimentalHorologistApi::class)
@@ -41,6 +38,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private val messageClient by lazy { Wearable.getMessageClient(this) }
     private val capabilityClient by lazy { Wearable.getCapabilityClient(this) }
+    private var pingWatchJob: Job? = null
 
     @OptIn(ExperimentalHorologistApi::class)
     private val appHelper by lazy {
@@ -50,17 +48,29 @@ class MainActivity : ComponentActivity() {
         )
     }
 
-
     override fun onResume() {
         super.onResume()
         Log.d(TAG, "Resuming...")
         messageClient.addListener(model)
+        schedulePingWatch()
+    }
+
+    private fun schedulePingWatch() {
+        pingWatchJob?.cancel()
+        pingWatchJob = lifecycleScope.launch {
+            delay(5000)
+            if (model.wearableConnected is ConnectedState.Connected) {
+                sendRequest(MessagePayload.PATH_PHONE_PING, byteArrayOf(), false)
+            }
+            schedulePingWatch()
+        }
     }
 
     override fun onPause() {
         super.onPause()
         Log.d(TAG, "Pausing...")
         messageClient.removeListener(model)
+        pingWatchJob?.cancel()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -98,7 +108,9 @@ class MainActivity : ComponentActivity() {
 
         model = PhoneSettingsModel(
             container = container,
-            sendRequest = ::sendRequest,
+            sendRequest = { path, byteArray, callback ->
+                sendRequest(path, byteArray, true, callback)
+            },
             checkGps = checkGps,
             checkLocationPermission = checkLocationPermission,
             locationProvider = fusedLocationClient,
@@ -134,11 +146,14 @@ class MainActivity : ComponentActivity() {
     private fun sendRequest(
         path: String,
         byteArray: ByteArray,
+        showSyncInProgress: Boolean = true,
         callback: ((bytes: ByteArray) -> Unit)? = null
     ) {
         lifecycleScope.launch {
             try {
-                model.syncsInProgress++
+                if (showSyncInProgress) {
+                    model.syncsInProgress++
+                }
                 val nodes = capabilityClient
                     .getCapability(
                         MessagePayload.CAPABILITY_WEAR,
@@ -171,10 +186,12 @@ class MainActivity : ComponentActivity() {
                 }
 
             } catch (cancellationException: CancellationException) {
-                if (model.wearableConnected is ConnectedState.Initial) {
+                if (model.wearableConnected !is ConnectedState.Disconnected) {
                     Toast.makeText(
                         applicationContext,
-                        "Unable to connect to watch, check app is installed",
+                        "Unable to connect to watch, check app is installed".takeIf {
+                            model.wearableConnected is ConnectedState.Initial
+                        } ?: "App disconnected from watch",
                         Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -185,7 +202,9 @@ class MainActivity : ComponentActivity() {
             } catch (exception: Exception) {
                 Log.e(TAG, "Sending RPC request to watch failed: $exception")
             } finally {
-                model.syncsInProgress--
+                if (showSyncInProgress) {
+                    model.syncsInProgress--
+                }
             }
         }
     }

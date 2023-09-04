@@ -15,30 +15,34 @@ import androidx.navigation.NavHostController
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
-import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.Wearable
 import com.samleatherdale.tripwatch.common.data.AppContainer
-import com.samleatherdale.tripwatch.common.model.MessagePayload
 import com.samleatherdale.tripwatch.common.util.getPermissionStatus
 import com.samleatherdale.tripwatch.wear.BuildConfig
+import com.samleatherdale.tripwatch.wear.RpcService
 import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.ui.components.LocalRoute
 import com.samleatherdale.tripwatch.wear.util.Preferences
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.tasks.await
-import kotlin.coroutines.cancellation.CancellationException
 
 class SettingsActivity : ComponentActivity() {
-    private lateinit var preferences: Preferences
+    private val preferences: Preferences by lazy { Preferences() }
     private lateinit var navController: NavHostController
     private lateinit var container: AppContainer
     private lateinit var model: SettingsViewModel
-    private lateinit var fusedLocationClient: FusedLocationProviderClient
-    private lateinit var messageClient: MessageClient
+    private val fusedLocationClient: FusedLocationProviderClient by lazy {
+        LocationServices.getFusedLocationProviderClient(this)
+    }
+    private val messageClient: MessageClient by lazy { Wearable.getMessageClient(this) }
     private val capabilityClient by lazy { Wearable.getCapabilityClient(this) }
+    private val rpcService by lazy {
+        RpcService(
+            capabilityClient,
+            messageClient,
+            preferences,
+            lifecycleScope
+        ) { model.refreshPreferences() }
+    }
 
     companion object {
         const val TAG = "WearSettingsActivity"
@@ -52,9 +56,9 @@ class SettingsActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        messageClient.removeRpcService(model)
         Log.v(TAG, "onDestroy")
-        sendMessage(MessagePayload.PATH_WEAR_CLOSE, byteArrayOf(), null)
+        messageClient.removeRpcService(rpcService)
+        rpcService.sendCloseMessage()
     }
 
     private fun navigateFromIntent(intent: Intent, navigate: Boolean = false): String {
@@ -72,9 +76,9 @@ class SettingsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val startRoute = navigateFromIntent(intent)
         container = AppContainer(BuildConfig.API_KEY)
-        preferences = Preferences()
-        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
-        messageClient = Wearable.getMessageClient(this)
+
+        messageClient.addRpcService(rpcService, "/")
+        rpcService.sendWearHello(null)
 
         val multiPermissionRequest = registerForActivityResult(
             ActivityResultContracts.RequestMultiplePermissions()
@@ -109,11 +113,9 @@ class SettingsActivity : ComponentActivity() {
             multiPermissionRequest = multiPermissionRequest,
             checkGps = { WearApp.getInstance().supportsGps() },
             checkLocationPermission = checkLocationPermission,
-            sendMessage = ::sendMessage,
+            notifyRpcUpdate = { rpcService.sendWearHello(null) },
             locationProvider = fusedLocationClient
         )
-        messageClient.addRpcService(model, "/")
-        model.sendWearHello(null)
 
 
         setContent {
@@ -134,39 +136,6 @@ class SettingsActivity : ComponentActivity() {
                         finish()
                     }
                 )
-            }
-        }
-    }
-
-    private fun sendMessage(path: String, byteArray: ByteArray, nodeId: String?) {
-        lifecycleScope.launch {
-            try {
-                val nodeIds = if (nodeId != null) listOf(nodeId) else {
-                    capabilityClient
-                        .getCapability(
-                            MessagePayload.CAPABILITY_MOBILE,
-                            CapabilityClient.FILTER_REACHABLE
-                        )
-                        .await()
-                        .nodes.map { node -> node.id }
-                }
-                Log.d(TAG, nodeIds.toString())
-
-                if (nodeIds.isNotEmpty()) {
-                    // Send a message to all nodes in parallel
-                    nodeIds.map { id ->
-                        async {
-                            messageClient.sendMessage(id, path, byteArray)
-                                .await()
-                        }
-                    }.awaitAll()
-
-                    Log.d(TAG, "Watch hello requests sent successfully")
-                }
-            } catch (cancellationException: CancellationException) {
-                throw cancellationException
-            } catch (exception: Exception) {
-                Log.d(TAG, "Starting activity failed: $exception")
             }
         }
     }
