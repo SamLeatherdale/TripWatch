@@ -76,6 +76,7 @@ fun TripDetailsScreen(
                 alignment = Alignment.CenterVertically
             ),
             state = state,
+            snap = false,
         ) {
             item(key = keyBtnSelect) {
                 WatchStartNavigationChip(

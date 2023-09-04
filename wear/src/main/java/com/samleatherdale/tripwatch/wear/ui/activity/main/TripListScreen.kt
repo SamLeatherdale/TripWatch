@@ -230,8 +230,7 @@ fun TripListChip(
                     color = departTimeInfo.color.bg,
                     isError = model.hasError(),
                     isRealtime = journey.hasRealtime,
-                    isCancelled = journey.isCancelled,
-                    paddingValues = PaddingValues(end = 2.dp)
+                    isCancelled = journey.isCancelled
                 )
             }
         },

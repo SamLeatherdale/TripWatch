@@ -3,7 +3,6 @@ package com.samleatherdale.tripwatch.wear.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -22,8 +21,7 @@ fun RealtimeStatusIndicator(
     color: Color,
     isError: Boolean,
     isRealtime: Boolean?,
-    isCancelled: TripStatus,
-    paddingValues: PaddingValues = PaddingValues(end = 4.dp)
+    isCancelled: TripStatus
 ) {
     val modifier = Modifier
         .padding(paddingValues)

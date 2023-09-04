@@ -73,6 +73,7 @@ fun StopListScreen(
                 alignment = Alignment.CenterVertically
             ),
             state = state,
+            snap = false,
         ) {
             item(key = keyLabel) {
                 Text(text = "Stops")

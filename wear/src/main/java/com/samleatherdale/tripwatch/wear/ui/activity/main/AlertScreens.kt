@@ -48,6 +48,7 @@ fun AlertListScreen(
                 alignment = Alignment.CenterVertically
             ),
             state = state,
+            snap = false
         ) {
             item {
                 Text(text = "Alerts")
