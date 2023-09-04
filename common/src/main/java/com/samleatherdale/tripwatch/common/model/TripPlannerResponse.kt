@@ -66,7 +66,7 @@ data class TripPlannerJourney(
         return if (idx >= 0 && idx <= legs.lastIndex) legs[idx] else null
     }
 
-    fun getLegsWithChangeovers(includeWaitSamePlatform: Boolean): List<TripPlannerLeg> {
+    fun getLegsWithChangeovers(): List<TripPlannerLeg> {
         if (legs.size == 1) {
             return legs
         }
@@ -80,14 +80,9 @@ data class TripPlannerJourney(
             if (leg.transportation.isWalk() || next.transportation.isWalk()) {
                 return@forEachIndexed
             }
-            var legMode = TransportMode.CHANGE
-            if (leg.destination.name == next.origin.name) {
-                if (!includeWaitSamePlatform) {
-                    return@forEachIndexed
-                } else {
-                    legMode = TransportMode.WAIT
-                }
-            }
+            val legMode = TransportMode.CHANGE.takeUnless {
+                leg.destination.name == next.origin.name
+            } ?: TransportMode.WAIT
             newLegs.add(
                 TripPlannerLeg(
                     isChangeover = true,
@@ -114,7 +109,7 @@ data class TripPlannerJourney(
     }
 
     fun getChangeoverStatus(): ChangeoverStatus? {
-        val legs = getLegsWithChangeovers(false)
+        val legs = getLegsWithChangeovers()
         if (legs.any { it.getChangeoverStatus() == ChangeoverStatus.Impossible && it.isCurrentOrFuture() }) {
             return ChangeoverStatus.Impossible
         }
@@ -182,7 +177,7 @@ data class TripPlannerJourney(
         time: ZonedDateTime = ZonedDateTime.now(),
     ): LiveLegInfo {
         val legs =
-            if (includeChangeover) getLegsWithChangeovers(includeWaitSamePlatform = false) else legs
+            if (includeChangeover) getLegsWithChangeovers() else legs
         val nextIdx = legs.indexOfFirst {
             val departureEst = it.getDepartureEst()
             time.isBefore(departureEst)

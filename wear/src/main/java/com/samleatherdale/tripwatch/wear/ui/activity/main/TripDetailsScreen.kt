@@ -47,7 +47,7 @@ fun TripDetailsScreen(
     val staticListItemCount = 2
     val keySegmentsLabel = "tripSegmentsLabel"
     val keyBtnSelect = "tripSelect"
-    val legs = trip.getLegsWithChangeovers(includeWaitSamePlatform = true)
+    val legs = trip.getLegsWithChangeovers()
 
     fun getCurrentLegIndex() = legs.indexOfFirst { it.isCurrentOrFuture() }
 
