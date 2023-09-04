@@ -25,7 +25,7 @@ import com.samleatherdale.tripwatch.phone.ui.theme.getLineColor
 @Composable
 fun TransportIcon(transport: TripPlannerTransportation, letterOnly: Boolean = false) {
     val mode = getTransportMode(transport)
-    val text = if (letterOnly && mode != null) mode.letter else transport.getLineName()
+    val text = transport.getTransportText(letterOnly)
     TransportIcon(
         color = getLineColor(transport),
         text = if (letterOnly) text.substring(0, 1) else text,

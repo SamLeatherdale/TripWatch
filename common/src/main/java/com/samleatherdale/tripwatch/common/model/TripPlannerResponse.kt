@@ -595,6 +595,12 @@ data class TripPlannerTransportation(
         )
     }
 
+    fun getTransportText(
+        letterOnly: Boolean
+    ): String {
+        return getTransportMode()?.letter.takeIf { letterOnly } ?: getLineName()
+    }
+
     fun getHeadsign() = description
 
     fun getOperatorName() = (operator?.name ?: number ?: getLineName()).firstToUpper()

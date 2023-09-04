@@ -156,10 +156,10 @@
 
         <!-- Tiles -->
         <service
-            android:name="com.example.wear.tiles.messaging.MessagingTileService"
+            android:name=".ui.tile.TripTileService"
             android:exported="true"
-            android:label="@string/tile_messaging_label"
-            android:description="@string/tile_messaging_description"
+            android:label="@string/tile_trip_list_label"
+            android:description="@string/tile_trip_list_description"
             android:icon="@drawable/ic_launcher_foreground"
             android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
             <intent-filter>

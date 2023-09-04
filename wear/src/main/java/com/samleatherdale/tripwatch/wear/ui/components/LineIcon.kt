@@ -47,7 +47,7 @@ fun TransportIcon(
     isAmbient: Boolean = false
 ) {
     val mode = getTransportMode(transport)
-    val text = getTransportText(transport = transport, mode = mode, letterOnly = letterOnly)
+    val text = transport.getTransportText(letterOnly = letterOnly)
     TransportIcon(
         color = if (isAmbient) MaterialTheme.colors.background else getLineColor(transport),
         text = if (letterOnly) text.substring(0, 1) else text,
@@ -182,7 +182,7 @@ fun getTransportIconPlaceholder(
     letterOnly: Boolean = false,
     padding: Int = 0
 ): Placeholder {
-    val text = getTransportText(transport, getTransportMode(transport), letterOnly)
+    val text = transport.getTransportText(letterOnly)
     return getTransportIconPlaceholder(text = text, padding = padding)
 }
 
@@ -215,14 +215,6 @@ private fun getTransportIconPlaceholder(text: String, padding: Int = 0): Placeho
         height = 18.sp,
         placeholderVerticalAlign = PlaceholderVerticalAlign.Center
     )
-}
-
-private fun getTransportText(
-    transport: TripPlannerTransportation,
-    mode: TransportMode?,
-    letterOnly: Boolean
-): String {
-    return if (letterOnly && mode != null) mode.letter else transport.getLineName()
 }
 
 @Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)

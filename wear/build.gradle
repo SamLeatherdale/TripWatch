@@ -91,13 +91,16 @@ dependencies {
     implementation "androidx.wear.compose:compose-material:$wear_compose_version"
     implementation "androidx.wear.compose:compose-foundation:$wear_compose_version"
     implementation "androidx.wear.compose:compose-navigation:$wear_compose_version"
-    implementation "androidx.wear.protolayout:protolayout-material:1.0.0-alpha08"
-    implementation 'androidx.wear.tiles:tiles-material:1.2.0-alpha04'
+    implementation 'androidx.wear.protolayout:protolayout:1.0.0'
+    implementation 'androidx.wear.protolayout:protolayout-expression:1.0.0'
+    implementation 'androidx.wear.protolayout:protolayout-material:1.0.0'
+    implementation 'androidx.wear.tiles:tiles-material:1.2.0'
     implementation 'androidx.wear:wear:1.3.0'
     implementation 'androidx.wear.watchface:watchface-complications-data-source-ktx:1.2.0-alpha09'
     implementation 'com.google.android.gms:play-services-location:21.0.1'
     implementation "com.google.android.horologist:horologist-composables:$horologist_version"
     implementation "com.google.android.horologist:horologist-compose-layout:$horologist_version"
+    implementation "com.google.android.horologist:horologist-compose-tools:$horologist_version"
     implementation "com.google.android.horologist:horologist-datalayer-watch:$horologist_version"
     implementation "com.google.android.horologist:horologist-tiles:$horologist_version"
     implementation platform('com.google.firebase:firebase-bom:32.2.3')

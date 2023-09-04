@@ -15,4 +15,6 @@
     <string name="complication_transport_type">Transport type</string>
     <string name="complication_platform">Trip platform</string>
     <string name="complication_trip_progress">Trip progress</string>
+    <string name="tile_trip_list_label">Trip list</string>
+    <string name="tile_trip_list_description">A list of upcoming trips.</string>
 </resources>
