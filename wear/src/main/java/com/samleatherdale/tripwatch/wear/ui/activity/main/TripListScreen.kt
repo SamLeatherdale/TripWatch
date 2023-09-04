@@ -202,12 +202,6 @@ fun TripListChip(
                 Row(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    RealtimeStatusIndicator(
-                        color = departTimeInfo.color.bg,
-                        isError = model.hasError(),
-                        isRealtime = journey.hasRealtime,
-                        isCancelled = journey.isCancelled,
-                    )
                     CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.button) {
                         Text(
                             text = if (journey.isCancelled != TripStatus.None) journey.isCancelled.name else {
@@ -231,7 +225,15 @@ fun TripListChip(
             }
         },
         secondaryLabel = {
-            TripTimeRow(journey = journey)
+            TripTimeRow(journey = journey) {
+                RealtimeStatusIndicator(
+                    color = departTimeInfo.color.bg,
+                    isError = model.hasError(),
+                    isRealtime = journey.hasRealtime,
+                    isCancelled = journey.isCancelled,
+                    paddingValues = PaddingValues(end = 2.dp)
+                )
+            }
         },
     )
 }
@@ -273,22 +275,28 @@ private fun TripIconStack(legs: List<TripPlannerLeg>) {
 
 @Composable
 private fun TripTimeRow(
-    journey: TripPlannerJourney
+    journey: TripPlannerJourney,
+    realtimeIndicator: @Composable () -> Unit,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        val timeFormat = @Composable { time: Temporal ->
-            formatUserTime(LocalContext.current, time, false)
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            realtimeIndicator()
+            val timeFormat = @Composable { time: Temporal ->
+                formatUserTime(LocalContext.current, time, false)
+            }
+            Text(
+                text = listOfNotNull(
+                    timeFormat(journey.getDepartureEst()),
+                    timeFormat(journey.getArrivalEst()).takeUnless { journey.isDepartureOnly }
+                ).joinToString(" - ")
+            )
         }
-        Text(
-            text = listOfNotNull(
-                timeFormat(journey.getDepartureEst()),
-                timeFormat(journey.getArrivalEst()).takeUnless { journey.isDepartureOnly }
-            ).joinToString(" - ")
-        )
         if (journey.isDepartureOnly) {
             Text(
                 modifier = Modifier

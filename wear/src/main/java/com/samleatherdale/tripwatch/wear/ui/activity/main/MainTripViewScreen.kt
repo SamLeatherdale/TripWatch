@@ -131,13 +131,11 @@ fun MainTripViewScreen(
                 }
             }
             if (journey != null && journeyDetails != null) {
-                Column {
-                    MainTripDetails(
-                        model = model,
-                        journey = journey,
-                        journeyDetails = journeyDetails
-                    )
-                }
+                MainTripDetails(
+                    model = model,
+                    journey = journey,
+                    journeyDetails = journeyDetails
+                )
             } else if (model.isLoading) {
                 Column(
                     modifier = Modifier
