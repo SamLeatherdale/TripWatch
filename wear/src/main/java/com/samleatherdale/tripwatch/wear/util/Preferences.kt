@@ -7,6 +7,7 @@ import android.util.Log
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.ui.complication.helper.ComplicationTapBroadcastReceiver
+import com.samleatherdale.tripwatch.wear.ui.tile.CurrentTripTileService
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.SerializationException
@@ -177,6 +178,7 @@ class Preferences : PreferencesInterface {
         runBlocking {
             setDataStoreSelectedTripAsync(savedTripPlannerJourney?.journey)
         }
+        CurrentTripTileService.updateTiles()
         ComplicationTapBroadcastReceiver.updateAll()
     }
 
@@ -208,6 +210,7 @@ class Preferences : PreferencesInterface {
         runBlocking {
             dataStore.setSelectedTrip(null)
             dataStore.setCachedTrips(null)
+            CurrentTripTileService.updateTiles()
             ComplicationTapBroadcastReceiver.updateAll()
         }
     }
@@ -215,6 +218,7 @@ class Preferences : PreferencesInterface {
     private suspend fun setDataStoreSelectedTripAsync(journey: TripPlannerJourney?) =
         coroutineScope {
             dataStore.setSelectedTrip(journey)
+            CurrentTripTileService.updateTiles()
             ComplicationTapBroadcastReceiver.updateAll()
         }
 
@@ -303,6 +307,7 @@ class Preferences : PreferencesInterface {
     fun setIsNavigation(nav: Boolean) {
         getEditor(invalidate = false).setIsNavigation(nav).commit()
         // Need to also notify complications
+        CurrentTripTileService.updateTiles()
         ComplicationTapBroadcastReceiver.updateAll()
     }
 

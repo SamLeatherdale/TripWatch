@@ -16,6 +16,7 @@ enum class TransportMode(
     val drawableAmbient: Int,
     val icon: ImageVector? = null,
     val letter: String = niceName.substring(0, 1),
+    val isSelectable: Boolean = true,
 ) {
     // Ordering here is used for select modes screen
     METRO(2, "Metro", metroColor, R.drawable.metro, R.drawable.ambient_metro),
@@ -25,30 +26,43 @@ enum class TransportMode(
     FERRY(9, "Ferry", ferryColor, R.drawable.ferry, R.drawable.ambient_ferry),
     COACH(7, "Coach", coachColor, R.drawable.coach, R.drawable.ambient_coach),
     SCHOOL_BUS(11, "School Bus", schoolBusColor, R.drawable.schoolbus, R.drawable.ambient_bus),
-    WALK(98, "Walk", Color.DarkGray, R.drawable.walk, R.drawable.ambient_walk, Walk),
+    WALK(
+        98,
+        "Walk",
+        Color.DarkGray,
+        R.drawable.walk,
+        R.drawable.ambient_walk,
+        Walk,
+        isSelectable = false
+    ),
     CHANGE(
         99,
         "Change",
         Color.DarkGray,
         R.drawable.transfer,
         R.drawable.ambient_transfer,
-        Transfer
+        Transfer,
+        isSelectable = false
     ),
-    WAIT(100, "Wait", Color.DarkGray, R.drawable.wait, R.drawable.wait, Schedule);
+    WAIT(
+        100,
+        "Wait",
+        Color.DarkGray,
+        R.drawable.wait,
+        R.drawable.wait,
+        Schedule,
+        isSelectable = false
+    );
 
     fun isChangeover(): Boolean {
         return this == CHANGE || this == WAIT
     }
 }
 
-val nonStandardTransportModes = listOf(TransportMode.WALK, TransportMode.CHANGE, TransportMode.WAIT)
-
-fun getStandardTransportModes() = TransportMode.values().filter {
-    !nonStandardTransportModes.contains(it)
-}
+fun getSelectableModes() = TransportMode.values().filter { it.isSelectable }
 
 fun getIncludedModes(excludedModes: Set<String>) =
-    getStandardTransportModes().filter { !excludedModes.contains(it.value.toString()) }
+    getSelectableModes().filter { !excludedModes.contains(it.value.toString()) }
 
 fun getTransportMode(transport: TripPlannerTransportation): TransportMode? {
     if (transport.mode != null) {

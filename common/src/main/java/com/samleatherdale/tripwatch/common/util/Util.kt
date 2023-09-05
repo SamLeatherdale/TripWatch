@@ -1,6 +1,7 @@
 package com.samleatherdale.tripwatch.common.util
 
 import android.content.Context
+import android.util.TypedValue
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import java.util.Locale
 
@@ -93,3 +94,13 @@ fun String.firstToLower(): String {
 /** @see <a href="https://stackoverflow.com/questions/6263250/convert-pixels-to-sp">Pixels to SP</a> */
 fun Float.pixelsToSp(context: Context) =
     this / context.resources.displayMetrics.scaledDensity
+
+/** @see <a href="https://stackoverflow.com/questions/29664993/how-to-convert-dp-px-sp-among-each-other-especially-dp-and-sp">DP to SP</a> */
+fun Float.dpToPx(context: Context) =
+    TypedValue.applyDimension(
+        TypedValue.COMPLEX_UNIT_DIP,
+        this,
+        context.resources.displayMetrics
+    )
+
+fun Float.dpToSp(context: Context) = this.dpToPx(context).pixelsToSp(context)

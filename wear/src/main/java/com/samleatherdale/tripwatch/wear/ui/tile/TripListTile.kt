@@ -1,23 +1,17 @@
 package com.samleatherdale.tripwatch.wear.ui.tile
 
-import android.content.ComponentName
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import androidx.wear.protolayout.ActionBuilders
 import androidx.wear.protolayout.ColorBuilders.ColorProp
 import androidx.wear.protolayout.DeviceParametersBuilders.DeviceParameters
 import androidx.wear.protolayout.DimensionBuilders
+import androidx.wear.protolayout.LayoutElementBuilders
 import androidx.wear.protolayout.LayoutElementBuilders.Column
 import androidx.wear.protolayout.LayoutElementBuilders.Row
 import androidx.wear.protolayout.LayoutElementBuilders.Spacer
-import androidx.wear.protolayout.LayoutElementBuilders.TEXT_ALIGN_START
 import androidx.wear.protolayout.ModifiersBuilders
-import androidx.wear.protolayout.TypeBuilders
-import androidx.wear.protolayout.TypeBuilders.StringLayoutConstraint
-import androidx.wear.protolayout.expression.DynamicBuilders
-import androidx.wear.protolayout.expression.DynamicBuilders.DynamicInstant
 import androidx.wear.protolayout.material.Chip
 import androidx.wear.protolayout.material.ChipColors
 import androidx.wear.protolayout.material.Text
@@ -32,7 +26,6 @@ import com.samleatherdale.tripwatch.common.theme.maybeGetLineColor
 import com.samleatherdale.tripwatch.common.util.formatUserTime
 import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
 import com.samleatherdale.tripwatch.common.util.getPlatformName
-import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivity
 import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivityRoute
 import com.samleatherdale.tripwatch.wear.ui.activity.main.TripUiState
 import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
@@ -86,24 +79,6 @@ private fun tileChip(
     deviceParameters: DeviceParameters,
     trip: TripPlannerJourney
 ): Chip {
-    val mainActivityComponent = ComponentName(
-        context,
-        MainActivity::class.java
-    )
-    val intentExtras = mapOf(
-        Pair(
-            MainActivity.EXTRA_START_DESTINATION,
-            ActionBuilders.stringExtra(MainActivityRoute.TripDetails.buildRoute(trip.getId()))
-        )
-    )
-    val clickable = ModifiersBuilders.Clickable.Builder()
-        .setOnClick(
-            ActionBuilders.launchAction(
-                mainActivityComponent,
-                intentExtras
-            )
-        ).build()
-
     fun firstRow(): Row {
         val row = Row.Builder()
             .setWidth(
@@ -113,7 +88,16 @@ private fun tileChip(
                     .setWidth(
                         DimensionBuilders.ExpandedDimensionProp.Builder().build()
                     ).addContent(
-                        getDynamicDepartText(context, trip)
+                        Text.Builder(
+                            context,
+                            getDynamicDepartString(context, trip.getDepartureEst()),
+                            getDynamicDepartConstraint()
+                                .setAlignment(LayoutElementBuilders.TEXT_ALIGN_START)
+                                .build()
+                        )
+                            .setColor(onSurfaceProp)
+                            .setTypography(Typography.TYPOGRAPHY_CAPTION1)
+                            .build()
                     )
                     .build()
             )
@@ -200,7 +184,7 @@ private fun tileChip(
 
     return Chip.Builder(
         context,
-        clickable,
+        getLaunchActivityClickable(context, MainActivityRoute.TripDetails.buildRoute(trip.getId())),
         deviceParameters,
     )
         .setWidth(DimensionBuilders.ExpandedDimensionProp.Builder().build())
@@ -218,36 +202,6 @@ private fun tileChip(
                 .addContent(secondRow())
                 .build()
         ).build()
-}
-
-fun getDynamicDepartText(
-    context: Context,
-    trip: TripPlannerJourney
-): Text {
-    val departureTime = DynamicInstant.withSecondsPrecision(trip.getDepartureEst().toInstant())
-    val duration = DynamicInstant.platformTimeWithSecondsPrecision().durationUntil(departureTime)
-    val dynamicString = TypeBuilders.StringProp.Builder(
-        formatUserTime(context, trip.getDepartureEst(), true)
-    )
-        .setDynamicValue(
-            DynamicBuilders.DynamicString
-                .constant("in ")
-                .concat(
-                    duration.toIntMinutes().format()
-                ).concat(
-                    DynamicBuilders.DynamicString.constant("m")
-                )
-        ).build()
-    return Text.Builder(
-        context,
-        dynamicString,
-        StringLayoutConstraint.Builder("in 9999m")
-            .setAlignment(TEXT_ALIGN_START)
-            .build()
-    )
-        .setColor(onSurfaceProp)
-        .setTypography(Typography.TYPOGRAPHY_CAPTION1)
-        .build()
 }
 
 @WearPreview

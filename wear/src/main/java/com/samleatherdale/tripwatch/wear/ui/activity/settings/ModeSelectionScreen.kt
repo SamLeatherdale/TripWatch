@@ -14,7 +14,7 @@ import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
 import com.samleatherdale.tripwatch.common.model.TransportMode
-import com.samleatherdale.tripwatch.common.model.getStandardTransportModes
+import com.samleatherdale.tripwatch.common.model.getSelectableModes
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.components.TransportIcon
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
@@ -28,7 +28,7 @@ fun ModeSelectionScreen(
     onChange: (value: TransportMode, on: Boolean) -> Unit,
 ) {
     TrackedScreen(name = "ModeSelectionScreen")
-    val modes = getStandardTransportModes()
+    val modes = getSelectableModes()
     ScalingLazyColumnWithRotary(
         modifier = Modifier
             .fillMaxSize()
