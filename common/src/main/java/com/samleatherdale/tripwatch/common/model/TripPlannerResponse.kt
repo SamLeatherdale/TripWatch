@@ -1,5 +1,6 @@
 package com.samleatherdale.tripwatch.common.model
 
+import android.content.Context
 import com.google.transit.realtime.GtfsRealtimeTrains.CarriageDescriptor.OccupancyStatus
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
 import com.samleatherdale.tripwatch.common.util.*
@@ -52,6 +53,11 @@ data class TripPlannerJourney(
             )
         } (${getHoursMinutesDiff(getDepartureEst(), getArrivalEst())})"
     }
+
+    fun getDepartureArrivalString(context: Context) = listOfNotNull(
+        formatUserTime(context, getDepartureEst(), false),
+        formatUserTime(context, getArrivalEst(), false).takeUnless { isDepartureOnly }
+    ).joinToString(" - ")
 
     fun init(): TripPlannerJourney {
         legs.forEachIndexed { index, leg -> leg.init(this, index) }
@@ -285,6 +291,11 @@ data class TripPlannerLeg(
             false
         } else null
     }
+
+    fun getDepartureArrivalString(context: Context) = listOfNotNull(
+        formatUserTime(context, getDepartureEst(), true),
+        formatUserTime(context, getArrivalEst(), true).takeUnless { isDepartureOnly }
+    ).joinToString(" - ")
 
     fun getChangeoverStatus(): ChangeoverStatus? {
         if (!isChangeover) {

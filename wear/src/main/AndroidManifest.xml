@@ -156,7 +156,7 @@
 
         <!-- Tiles -->
         <service
-            android:name=".ui.tile.TripTileService"
+            android:name=".ui.tile.TripListTileService"
             android:exported="true"
             android:label="@string/tile_trip_list_label"
             android:description="@string/tile_trip_list_description"
@@ -168,7 +168,7 @@
 
             <meta-data
                 android:name="androidx.wear.tiles.PREVIEW"
-                android:resource="@drawable/tripwatch" />
+                android:resource="@drawable/tile_trip_list_preview" />
         </service>
     </application>
 

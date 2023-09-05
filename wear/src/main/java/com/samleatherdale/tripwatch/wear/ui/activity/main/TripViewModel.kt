@@ -32,6 +32,7 @@ import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.ui.activity.AmbientCallbackState
 import com.samleatherdale.tripwatch.wear.ui.activity.AmbientState
 import com.samleatherdale.tripwatch.wear.ui.complication.helper.ComplicationTapBroadcastReceiver
+import com.samleatherdale.tripwatch.wear.ui.tile.TripListTileService
 import com.samleatherdale.tripwatch.wear.util.*
 import kotlinx.coroutines.*
 import kotlinx.serialization.Serializable
@@ -454,6 +455,7 @@ class TripViewModel(
                             )
                         )
                         WearApp.getInstance().dataStore.setCachedTrips(tempState)
+                        TripListTileService.updateTiles()
                         ComplicationTapBroadcastReceiver.updateAll()
                     } else {
                         tripListState = tempState

@@ -30,9 +30,7 @@ fun SetAlarmChip(
             )
         },
         label = {
-            ChevronLabel {
-                Text(text = alarm?.primaryLabel() ?: "Set alarm")
-            }
+            Text(text = alarm?.primaryLabel() ?: "Set alarm")
         },
         secondaryLabel = alarm?.let {
             {

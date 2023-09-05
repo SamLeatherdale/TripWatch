@@ -10,6 +10,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
+import androidx.wear.compose.material.Chip
 import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
@@ -53,7 +54,7 @@ fun LegDetailsScreen(
                 AnnotatedTransportIcon(transport = transport, text = transport.getOperatorName())
             }
             item {
-                ChevronChip(
+                Chip(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = onViewStops,
                     label = { Text(text = "View ${if (isWalk) "route" else "stops"}") },
@@ -63,7 +64,7 @@ fun LegDetailsScreen(
             }
             if (alerts.isNotEmpty()) {
                 item {
-                    ChevronChip(
+                    Chip(
                         modifier = Modifier.fillMaxWidth(),
                         onClick = onViewAlerts,
                         label = {

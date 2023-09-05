@@ -3,6 +3,7 @@ package com.samleatherdale.tripwatch.wear.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -21,16 +22,15 @@ fun RealtimeStatusIndicator(
     color: Color,
     isError: Boolean,
     isRealtime: Boolean?,
-    isCancelled: TripStatus
+    isCancelled: TripStatus,
+    paddingValues: PaddingValues = PaddingValues(top = 2.dp, bottom = 2.dp)
 ) {
     val modifier = Modifier
         .padding(paddingValues)
         .size(8.dp)
     if (isError || isRealtime == false || isCancelled != TripStatus.None) {
         Icon(
-            modifier = Modifier
-                .padding(top = 2.dp, end = 2.dp)
-                .size(14.dp),
+            modifier = Modifier.size(12.dp),
             imageVector = if (isError) NoSignal else if (isCancelled != TripStatus.None) Block else NoRealtime,
             contentDescription = "Realtime status indicator"
         )

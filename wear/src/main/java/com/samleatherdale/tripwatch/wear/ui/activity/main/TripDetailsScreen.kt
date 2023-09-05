@@ -19,7 +19,10 @@ import androidx.wear.compose.material.*
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
 import com.samleatherdale.tripwatch.common.icons.*
 import com.samleatherdale.tripwatch.common.model.*
-import com.samleatherdale.tripwatch.common.util.*
+import com.samleatherdale.tripwatch.common.util.formatStationName
+import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
+import com.samleatherdale.tripwatch.common.util.getPlatformName
+import com.samleatherdale.tripwatch.common.util.getRunningRelativeText
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getChangeoverColor
@@ -28,7 +31,6 @@ import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 import com.samleatherdale.tripwatch.wear.ui.util.getDepartureTimeInfo
 import kotlinx.coroutines.delay
 import java.text.DecimalFormat
-import java.time.temporal.Temporal
 import java.util.Locale
 
 @Composable
@@ -311,26 +313,20 @@ private fun RealtimeRow(
     val (est, planned) = leg.getCurrentEstPlannedTimes()
     val departTimeInfo = getDepartureTimeInfo(est, planned)
     val hasRealtime = leg.hasRealtime
-    val formatTime = @Composable { time: Temporal ->
-        formatUserTime(LocalContext.current, time, true)
-    }
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = listOfNotNull(
-                formatTime(leg.getDepartureEst()),
-                formatTime(leg.getArrivalEst()).takeUnless { leg.isDepartureOnly }
-            ).joinToString(" - "),
+            text = leg.getDepartureArrivalString(LocalContext.current),
             fontSize = MaterialTheme.typography.caption1.fontSize
         )
     }
     if (hasRealtime != null && !leg.transportation.isWalk()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             RealtimeStatusIndicator(

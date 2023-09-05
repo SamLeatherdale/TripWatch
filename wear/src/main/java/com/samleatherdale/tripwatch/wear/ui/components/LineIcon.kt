@@ -35,10 +35,10 @@ import com.samleatherdale.tripwatch.common.theme.trainColor
 import com.samleatherdale.tripwatch.common.util.pixelsToSp
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
 
-val fontSize = 10.sp
-val lineHeight = 10.sp
-val fontWeight = FontWeight.Bold
-val paddingValues = PaddingValues(horizontal = 4.dp, vertical = 2.dp)
+private val fontSize = 10.sp
+private val lineHeight = 10.sp
+private val fontWeight = FontWeight.Bold
+private val paddingValues = PaddingValues(horizontal = 4.dp, vertical = 2.dp)
 
 @Composable
 fun TransportIcon(

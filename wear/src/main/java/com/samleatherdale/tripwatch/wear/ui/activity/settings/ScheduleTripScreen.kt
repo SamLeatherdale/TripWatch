@@ -24,7 +24,6 @@ import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
 import com.samleatherdale.tripwatch.common.model.isScheduleActive
 import com.samleatherdale.tripwatch.common.theme.Red500
 import com.samleatherdale.tripwatch.common.util.formatUserTime
-import com.samleatherdale.tripwatch.wear.ui.components.ChevronLabel
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
@@ -92,9 +91,7 @@ fun ScheduleTripScreen(
                 onClick = { navController.navigate(route = SettingsScreenRoute.ScheduleTime.route) },
                 enabled = isActive,
                 label = {
-                    ChevronLabel {
-                        Text(text = "Set time")
-                    }
+                    Text(text = "Set time")
                 },
                 secondaryLabel = if (scheduledTrip?.time != null) {
                     {
@@ -119,9 +116,7 @@ fun ScheduleTripScreen(
                 onClick = { navController.navigate(route = SettingsScreenRoute.ScheduleDate.route) },
                 enabled = isActive,
                 label = {
-                    ChevronLabel {
-                        Text(text = "Set date")
-                    }
+                    Text(text = "Set date")
                 },
                 secondaryLabel = if (scheduledTrip?.date != null) {
                     {

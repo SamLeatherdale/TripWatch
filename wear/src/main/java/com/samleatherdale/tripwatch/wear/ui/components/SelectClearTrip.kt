@@ -190,9 +190,7 @@ fun SetScheduleChip(
             )
         },
         label = {
-            ChevronLabel {
-                Text(text = scheduledTrip.getDepartLabelLong())
-            }
+            Text(text = scheduledTrip.getDepartLabelLong())
         },
         secondaryLabel = {
             Text(text = getScheduledText(scheduledTrip))

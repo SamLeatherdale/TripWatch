@@ -31,7 +31,6 @@ import com.samleatherdale.tripwatch.common.model.isScheduleActive
 import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.components.AutoscrollText
-import com.samleatherdale.tripwatch.wear.ui.components.ChevronLabel
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.components.TransportIcon
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
@@ -95,9 +94,7 @@ fun MainSettingsScreen(
                 modifier = menuItemModifier,
                 onClick = itemManageTrips.clickHandler,
                 label = {
-                    ChevronLabel {
-                        Text(text = itemManageTrips.name, maxLines = 1)
-                    }
+                    Text(text = itemManageTrips.name, maxLines = 1)
                 },
                 secondaryLabel = {
                     Text(text = stringResource(R.string.label_subtitle_manage_trips), maxLines = 1)
@@ -117,9 +114,7 @@ fun MainSettingsScreen(
                 modifier = menuItemModifier,
                 onClick = itemModes.clickHandler,
                 label = {
-                    ChevronLabel {
-                        Text(text = itemModes.name, maxLines = 1)
-                    }
+                    Text(text = itemModes.name, maxLines = 1)
                 },
                 secondaryLabel = {
                     getIncludedModes(model.excludedModes).filterNot { it == TransportMode.SCHOOL_BUS }
@@ -145,9 +140,7 @@ fun MainSettingsScreen(
                 modifier = menuItemModifier,
                 onClick = itemScheduleTrip.clickHandler,
                 label = {
-                    ChevronLabel {
-                        Text(text = itemScheduleTrip.name, maxLines = 1)
-                    }
+                    Text(text = itemScheduleTrip.name, maxLines = 1)
                 },
                 secondaryLabel = if (scheduleIsActive) {
                     {
