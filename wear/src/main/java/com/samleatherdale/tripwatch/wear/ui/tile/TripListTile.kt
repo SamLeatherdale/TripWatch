@@ -5,12 +5,14 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.wear.protolayout.ActionBuilders
 import androidx.wear.protolayout.ColorBuilders.ColorProp
 import androidx.wear.protolayout.DeviceParametersBuilders.DeviceParameters
 import androidx.wear.protolayout.DimensionBuilders
-import androidx.wear.protolayout.LayoutElementBuilders.*
+import androidx.wear.protolayout.LayoutElementBuilders.Column
+import androidx.wear.protolayout.LayoutElementBuilders.Row
+import androidx.wear.protolayout.LayoutElementBuilders.Spacer
+import androidx.wear.protolayout.LayoutElementBuilders.TEXT_ALIGN_START
 import androidx.wear.protolayout.ModifiersBuilders
 import androidx.wear.protolayout.TypeBuilders
 import androidx.wear.protolayout.TypeBuilders.StringLayoutConstraint
@@ -21,10 +23,11 @@ import androidx.wear.protolayout.material.ChipColors
 import androidx.wear.protolayout.material.Text
 import androidx.wear.protolayout.material.Typography
 import androidx.wear.protolayout.material.layouts.PrimaryLayout
-import androidx.wear.tooling.preview.devices.WearDevices
 import com.google.android.horologist.compose.tools.LayoutRootPreview
+import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
+import com.samleatherdale.tripwatch.common.model.walkTransportation
 import com.samleatherdale.tripwatch.common.theme.maybeGetLineColor
 import com.samleatherdale.tripwatch.common.util.formatUserTime
 import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
@@ -34,34 +37,6 @@ import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivityRoute
 import com.samleatherdale.tripwatch.wear.ui.activity.main.TripUiState
 import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 import java.time.temporal.Temporal
-
-fun emptyTripList(
-    context: Context,
-    deviceParameters: DeviceParameters
-): PrimaryLayout {
-    return PrimaryLayout.Builder(deviceParameters)
-        .setContent(
-            Column.Builder()
-                .setWidth(DimensionBuilders.ExpandedDimensionProp.Builder().build())
-                .addContent(
-                    Text.Builder(context, "No trips loaded")
-                        .setTypography(Typography.TYPOGRAPHY_BODY1)
-                        .setColor(onSurfaceProp)
-                        .setModifiers(
-                            ModifiersBuilders.Modifiers.Builder()
-                                .setPadding(
-                                    ModifiersBuilders.Padding.Builder()
-                                        .setAll(DimensionBuilders.dp(8f))
-                                        .build()
-                                )
-                                .build()
-                        )
-                        .build()
-                )
-                .build()
-        )
-        .build()
-}
 
 fun tripListLayout(
     context: Context,
@@ -171,6 +146,10 @@ private fun tileChip(
                         "+${trip.legs.size - icons.size + 1}"
                     )
                 )
+            } else if (it.transportation.isWalk()) {
+                row.addContent(
+                    modeIcon(TransportMode.WALK)
+                )
             } else {
                 row.addContent(
                     tileTransportIcon(
@@ -271,103 +250,35 @@ fun getDynamicDepartText(
         .build()
 }
 
-private fun platformIcon(
-    context: Context,
-    platformName: String
-): LayoutElement {
-    return Box.Builder()
-        .setModifiers(
-            ModifiersBuilders.Modifiers.Builder()
-                .setBorder(
-                    ModifiersBuilders.Border.Builder()
-                        .setWidth(DimensionBuilders.dp(1f))
-                        .setColor(onSurfaceProp)
-                        .build()
-                ).setPadding(
-                    ModifiersBuilders.Padding.Builder()
-                        .setStart(DimensionBuilders.dp(4f))
-                        .setEnd(DimensionBuilders.dp(4f))
-                        .setBottom(DimensionBuilders.dp(2f))
-                        .setTop(DimensionBuilders.dp(2f))
-                        .build()
-                ).build()
-        ).addContent(
-            Text.Builder(
-                context,
-                platformName
-            )
-                .setColor(onSurfaceProp)
-                .setTypography(Typography.TYPOGRAPHY_CAPTION3)
-                .build()
-        ).build()
-}
-
-private fun tileTransportIcon(
-    context: Context,
-    backgroundColor: ColorProp,
-    text: String
-): LayoutElement {
-    return Box.Builder()
-        .setModifiers(
-            ModifiersBuilders.Modifiers.Builder()
-                .setBorder(
-                    ModifiersBuilders.Border.Builder()
-                        .setWidth(DimensionBuilders.dp(1f))
-                        .setColor(onSurfaceProp)
-                        .build()
-                )
-                .setPadding(
-                    ModifiersBuilders.Padding.Builder()
-                        .setStart(DimensionBuilders.dp(4f))
-                        .setEnd(DimensionBuilders.dp(4f))
-                        .setBottom(DimensionBuilders.dp(2f))
-                        .setTop(DimensionBuilders.dp(2f))
-                        .build()
-                )
-                .setBackground(
-                    ModifiersBuilders.Background.Builder()
-                        .setColor(backgroundColor)
-                        .setCorner(
-                            ModifiersBuilders.Corner.Builder()
-                                .setRadius(
-                                    DimensionBuilders.dp(20f)
-                                ).build()
-                        ).build()
-                ).build()
-        ).addContent(
-            Text.Builder(
-                context,
-                text
-            )
-                .setColor(onSurfaceProp)
-                .setTypography(Typography.TYPOGRAPHY_CAPTION3)
-                .build()
-        ).build()
-}
-
 @WearPreview
 @Composable
 private fun TripListTilePreview() {
     val context = LocalContext.current
     LayoutRootPreview(
-        tripListLayout(
+        tileResourcesFn = getResources,
+        root = tripListLayout(
             context,
             context.deviceParams(),
-            getTripPlannerResponseExample(),
+            getTripPlannerResponseExample().mapIndexed { index, trip ->
+                if (index == 1) {
+                    trip.copy(
+                        legs = trip.legs.mapIndexed { legIdx, leg ->
+                            if (legIdx == 1) {
+                                leg.copy(
+                                    transportation = walkTransportation
+                                )
+                            } else {
+                                leg
+                            }
+                        }
+                    )
+                } else {
+                    trip
+                }
+            },
             TripUiState.Success(listOf()).fetchTime
         )
     )
 }
 
 
-@WearPreview
-@Composable
-private fun EmptyListTilePreview() {
-    val context = LocalContext.current
-    LayoutRootPreview(
-        emptyTripList(
-            context,
-            context.deviceParams()
-        )
-    )
-}

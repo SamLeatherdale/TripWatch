@@ -13,11 +13,10 @@ import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.util.dataStore
 import com.samleatherdale.tripwatch.wear.util.getCachedTrips
 
-private const val RESOURCES_VERSION = "0"
-
 @OptIn(ExperimentalHorologistApi::class)
 class TripListTileService : SuspendingTileService() {
     companion object {
+        private const val RESOURCES_VERSION = "1"
         private const val TAG = "TripListTileService"
         fun updateTiles() {
             Log.v(TAG, "Update all tiles")
@@ -34,14 +33,20 @@ class TripListTileService : SuspendingTileService() {
             it.journeys.forEachIndexed { index, journey ->
                 // Grab this and the following trip, if available
                 val trips = it.journeys.subList(index, it.journeys.size)
+                val validity = TimelineBuilders.TimeInterval.Builder()
+                    .setEndMillis(
+                        journey.getDepartureEst().toInstant().toEpochMilli()
+                    )
+                if (index > 0) {
+                    // If this is not the first trip, set the start time to the previous trip's departure
+                    validity.setStartMillis(
+                        it.journeys[index - 1].getDepartureEst().toInstant().toEpochMilli()
+                    )
+                }
                 timeline.addTimelineEntry(
                     TimelineBuilders.TimelineEntry.Builder()
                         .setValidity(
-                            TimelineBuilders.TimeInterval.Builder()
-                                .setEndMillis(
-                                    journey.getDepartureEst().toInstant().toEpochMilli()
-                                )
-                                .build()
+                            validity.build()
                         ).setLayout(
                             Layout.Builder()
                                 .setRoot(
@@ -62,7 +67,7 @@ class TripListTileService : SuspendingTileService() {
                 .setLayout(
                     Layout.Builder()
                         .setRoot(
-                            emptyTripList(
+                            emptyTileLayout(
                                 WearApp.getInstance(),
                                 requestParams.deviceConfiguration
                             )
@@ -78,6 +83,7 @@ class TripListTileService : SuspendingTileService() {
 
     override suspend fun resourcesRequest(requestParams: RequestBuilders.ResourcesRequest): ResourceBuilders.Resources {
         return ResourceBuilders.Resources.Builder()
+            .apply(getResources)
             .setVersion(RESOURCES_VERSION)
             .build()
     }

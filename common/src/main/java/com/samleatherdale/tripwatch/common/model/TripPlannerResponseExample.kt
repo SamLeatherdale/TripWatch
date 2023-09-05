@@ -128,6 +128,10 @@ fun getT1Leg(trips: List<TripPlannerJourney> = getTripPlannerResponseExample()):
 
 fun getCentral() = getT1Leg().stopSequence.last()
 
+val walkTransportation = TripPlannerTransportation(
+    name = "footpath"
+)
+
 private val lines = listOf("T1", "T2", "T3")
 private val estModifier = listOf(0, -2, 2)
 
