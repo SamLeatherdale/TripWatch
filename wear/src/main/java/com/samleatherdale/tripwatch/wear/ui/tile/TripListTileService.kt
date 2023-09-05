@@ -32,7 +32,7 @@ class TripListTileService : SuspendingTileService() {
         tripState?.let {
             it.journeys.forEachIndexed { index, journey ->
                 // Grab this and the following trip, if available
-                val trips = it.journeys.subList(index, it.journeys.size)
+                val trips = it.journeys.subList(index, it.journeys.size).take(3)
                 val validity = TimelineBuilders.TimeInterval.Builder()
                     .setEndMillis(
                         journey.getDepartureEst().toInstant().toEpochMilli()
@@ -53,8 +53,7 @@ class TripListTileService : SuspendingTileService() {
                                     tripListLayout(
                                         WearApp.getInstance(),
                                         requestParams.deviceConfiguration,
-                                        trips,
-                                        it.fetchTime
+                                        trips
                                     )
                                 ).build()
                         ).build()

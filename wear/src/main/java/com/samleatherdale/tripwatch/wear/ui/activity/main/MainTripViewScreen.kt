@@ -34,6 +34,7 @@ import com.samleatherdale.tripwatch.wear.ui.components.RefreshButton
 import com.samleatherdale.tripwatch.wear.ui.components.burnInTranslation
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
+import com.samleatherdale.tripwatch.wear.ui.theme.WearPreviewLarge
 import com.samleatherdale.tripwatch.wear.ui.theme.getChangeoverColor
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 
@@ -293,7 +294,7 @@ private fun EmptyWithSelectedPreview() {
     }
 }
 
-@WearPreview
+@WearPreviewLarge
 @Composable
 private fun NoSelectedTrip() {
     AppTheme {

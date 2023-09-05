@@ -38,11 +38,12 @@ fun getDynamicDepartString(
 
 fun getLaunchActivityClickable(
     context: Context,
-    startDestination: String? = null
+    startDestination: String? = null,
+    activity: Class<*> = MainActivity::class.java
 ): ModifiersBuilders.Clickable {
     val mainActivityComponent = ComponentName(
         context,
-        MainActivity::class.java
+        activity
     )
     val intentExtras = startDestination?.let {
         mapOf(

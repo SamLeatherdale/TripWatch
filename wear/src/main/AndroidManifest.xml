@@ -33,7 +33,7 @@
         <activity
             android:name=".ui.activity.settings.SettingsActivity"
             android:launchMode="singleTop"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/title_activity_settings"
             android:theme="@android:style/Theme.DeviceDefault"
             android:taskAffinity=".ui.activity.main.MainActivity" />

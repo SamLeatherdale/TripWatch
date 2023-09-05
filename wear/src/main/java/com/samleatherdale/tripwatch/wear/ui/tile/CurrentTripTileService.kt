@@ -60,8 +60,7 @@ class CurrentTripTileService : SuspendingTileService() {
                                 currentTripLayout(
                                     WearApp.getInstance(),
                                     requestParams.deviceConfiguration,
-                                    trip,
-                                    tripState?.fetchTime
+                                    trip
                                 )
                             ).build()
                     ).build()

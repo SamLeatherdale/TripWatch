@@ -9,6 +9,7 @@ import androidx.wear.protolayout.DeviceParametersBuilders.DeviceParameters
 import androidx.wear.protolayout.DimensionBuilders
 import androidx.wear.protolayout.LayoutElementBuilders
 import androidx.wear.protolayout.LayoutElementBuilders.Column
+import androidx.wear.protolayout.LayoutElementBuilders.LayoutElement
 import androidx.wear.protolayout.LayoutElementBuilders.Row
 import androidx.wear.protolayout.LayoutElementBuilders.Spacer
 import androidx.wear.protolayout.ModifiersBuilders
@@ -16,51 +17,40 @@ import androidx.wear.protolayout.material.Chip
 import androidx.wear.protolayout.material.ChipColors
 import androidx.wear.protolayout.material.Text
 import androidx.wear.protolayout.material.Typography
-import androidx.wear.protolayout.material.layouts.PrimaryLayout
+import androidx.wear.protolayout.material.layouts.EdgeContentLayout
 import com.google.android.horologist.compose.tools.LayoutRootPreview
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
 import com.samleatherdale.tripwatch.common.model.walkTransportation
 import com.samleatherdale.tripwatch.common.theme.maybeGetLineColor
-import com.samleatherdale.tripwatch.common.util.formatUserTime
 import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
 import com.samleatherdale.tripwatch.common.util.getPlatformName
 import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivityRoute
-import com.samleatherdale.tripwatch.wear.ui.activity.main.TripUiState
 import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
-import java.time.temporal.Temporal
 
 fun tripListLayout(
     context: Context,
     deviceParameters: DeviceParameters,
-    trips: List<TripPlannerJourney>,
-    updateTime: Temporal
-): PrimaryLayout {
+    trips: List<TripPlannerJourney>
+): LayoutElement {
     val column =
         Column.Builder()
             .setWidth(DimensionBuilders.ExpandedDimensionProp.Builder().build())
-            .addContent(
-                Text.Builder(
-                    context,
-                    "Last refreshed ${formatUserTime(context, updateTime, true)}"
-                )
-                    .setTypography(Typography.TYPOGRAPHY_CAPTION3)
-                    .setColor(onSurfaceProp)
-                    .setModifiers(
-                        ModifiersBuilders.Modifiers.Builder()
-                            .setPadding(
-                                ModifiersBuilders.Padding.Builder()
-                                    .setAll(DimensionBuilders.dp(4f))
-                                    .build()
-                            ).build()
+            .setModifiers(
+                ModifiersBuilders.Modifiers.Builder()
+                    .setPadding(
+                        ModifiersBuilders.Padding.Builder()
+                            .setStart(DimensionBuilders.dp(16f))
+                            .setEnd(DimensionBuilders.dp(16f))
+                            .build()
                     ).build()
             )
     trips.forEachIndexed { index, it ->
         column.addContent(
             tileChip(context, deviceParameters, it)
         )
-        if (index == 0) {
+        if (index < trips.lastIndex) {
             column.addContent(
                 Spacer.Builder()
                     .setHeight(DimensionBuilders.dp(2f))
@@ -68,8 +58,8 @@ fun tripListLayout(
             )
         }
     }
-    return PrimaryLayout.Builder(deviceParameters)
-        .setContent(
+    return EdgeContentLayout.Builder(deviceParameters)
+        .setEdgeContent(
             column.build()
         ).build()
 }
@@ -78,7 +68,7 @@ private fun tileChip(
     context: Context,
     deviceParameters: DeviceParameters,
     trip: TripPlannerJourney
-): Chip {
+): LayoutElement {
     fun firstRow(): Row {
         val row = Row.Builder()
             .setWidth(
@@ -229,8 +219,7 @@ private fun TripListTilePreview() {
                 } else {
                     trip
                 }
-            },
-            TripUiState.Success(listOf()).fetchTime
+            }
         )
     )
 }
