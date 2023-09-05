@@ -8,8 +8,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Devices
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material.Icon
@@ -25,6 +23,7 @@ import com.samleatherdale.tripwatch.wear.ui.components.CenterRow
 import com.samleatherdale.tripwatch.wear.ui.components.PlatformIcon
 import com.samleatherdale.tripwatch.wear.ui.components.TransportIcon
 import com.samleatherdale.tripwatch.wear.ui.theme.AppThemeBg
+import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 import com.samleatherdale.tripwatch.wear.ui.util.getDepartureTimeInfo
 import java.time.Duration
 import java.time.ZonedDateTime
@@ -154,7 +153,7 @@ fun StopName(name: String, modifier: Modifier = Modifier) {
 }
 
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun CancelledPreview() {
     val journey = getParraTrip().copy(isCancelled = TripStatus.Cancelled)

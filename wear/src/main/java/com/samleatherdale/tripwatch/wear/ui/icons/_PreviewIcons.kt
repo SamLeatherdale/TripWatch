@@ -10,13 +10,12 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Devices
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.Text
 import com.samleatherdale.tripwatch.common.icons.*
+import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 
 private val allIcons = listOf(
     Accessible,
@@ -71,7 +70,7 @@ private val allIcons = listOf(
     WatchOff
 )
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun Icons() {
     val size = 12

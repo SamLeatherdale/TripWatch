@@ -8,8 +8,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Devices
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
@@ -20,6 +18,7 @@ import com.samleatherdale.tripwatch.common.util.formatUserTime
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.AppThemeBg
+import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 import java.time.LocalDate
 import java.time.LocalTime
@@ -134,7 +133,7 @@ fun getScheduledText(scheduledTripSettings: ScheduledTripSettings): String {
     return listOf(date, time).filter { !it.isNullOrEmpty() }.joinToString(" ")
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun TripListPreview() {
     val trips = getTripPlannerResponseExample().map {
@@ -163,7 +162,7 @@ private fun TripListPreview() {
     )
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun TripListNoLivePreview() {
     TripListScreen(
@@ -182,7 +181,7 @@ private fun TripListNoLivePreview() {
     )
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun LoadingPreview() {
     AppThemeBg {
@@ -197,7 +196,7 @@ private fun LoadingPreview() {
     }
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun ErrorPreview() {
     AppThemeBg {

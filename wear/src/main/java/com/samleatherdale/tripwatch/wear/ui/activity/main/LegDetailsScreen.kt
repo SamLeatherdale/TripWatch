@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Devices
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
@@ -22,6 +20,7 @@ import com.samleatherdale.tripwatch.common.model.getT1Leg
 import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
+import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 
 @Composable
@@ -171,7 +170,7 @@ fun LegDetailsScreen(
     }
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun LegDetailsPreview() {
     val leg = getT1Leg()
@@ -185,7 +184,7 @@ private fun LegDetailsPreview() {
     )
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun LegDetailsLongNamePreview() {
     val leg = getT1Leg()

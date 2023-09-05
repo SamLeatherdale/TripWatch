@@ -6,8 +6,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Devices
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
@@ -22,6 +20,7 @@ import com.samleatherdale.tripwatch.wear.ui.components.HorizontalDivider
 import com.samleatherdale.tripwatch.wear.ui.components.RealtimeStatusIndicator
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
+import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 import com.samleatherdale.tripwatch.wear.ui.util.getDepartureTimeInfo
@@ -229,7 +228,7 @@ private fun StopChip(
     )
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun StopListPreview() {
     val model = MockTripViewModel(
@@ -244,7 +243,7 @@ private fun StopListPreview() {
     )
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun StopChipRealtimePreview() {
     val model = MockTripViewModel(
@@ -262,7 +261,7 @@ private fun StopChipRealtimePreview() {
     }
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun StopChipNoRealtimePreview() {
     val model = MockTripViewModel(
@@ -286,7 +285,7 @@ private fun StopChipNoRealtimePreview() {
     }
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun StopChipLoadingRealtimePreview() {
     val model = MockTripViewModel(
@@ -308,7 +307,7 @@ private fun StopChipLoadingRealtimePreview() {
     }
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun StopChipErrorPreview() {
     val model = MockTripViewModel(
@@ -327,7 +326,7 @@ private fun StopChipErrorPreview() {
     }
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun StopChipSkippedPreview() {
     val model = MockTripViewModel(

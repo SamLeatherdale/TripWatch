@@ -10,8 +10,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Devices
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
@@ -25,6 +23,7 @@ import com.samleatherdale.tripwatch.common.util.getPlatformName
 import com.samleatherdale.tripwatch.common.util.getRunningRelativeText
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
+import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 import com.samleatherdale.tripwatch.wear.ui.theme.getChangeoverColor
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
@@ -349,7 +348,7 @@ private fun RealtimeRow(
 
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun TripDetailsScreenPreview() {
     val model = MockTripViewModel(
@@ -367,7 +366,7 @@ private fun TripDetailsScreenPreview() {
     )
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun TripSegmentRealtimePreview() {
     val model = MockTripViewModel(
@@ -388,7 +387,7 @@ private fun TripSegmentRealtimePreview() {
     }
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun TripSegmentNoRealtimePreview() {
     val model = MockTripViewModel(
@@ -409,7 +408,7 @@ private fun TripSegmentNoRealtimePreview() {
     }
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun TripSegmentLoadingRealtimePreview() {
     val model = MockTripViewModel(
@@ -430,7 +429,7 @@ private fun TripSegmentLoadingRealtimePreview() {
     }
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun TripSegmentCancelledPreview() {
     val model = MockTripViewModel(

@@ -32,6 +32,7 @@ import com.samleatherdale.tripwatch.common.util.getPlatformName
 import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivity
 import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivityRoute
 import com.samleatherdale.tripwatch.wear.ui.activity.main.TripUiState
+import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 import java.time.temporal.Temporal
 
 fun emptyTripList(
@@ -344,7 +345,7 @@ private fun tileTransportIcon(
         ).build()
 }
 
-@Preview(device = WearDevices.SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun TripListTilePreview() {
     val context = LocalContext.current
@@ -359,7 +360,7 @@ private fun TripListTilePreview() {
 }
 
 
-@Preview(device = WearDevices.SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun EmptyListTilePreview() {
     val context = LocalContext.current

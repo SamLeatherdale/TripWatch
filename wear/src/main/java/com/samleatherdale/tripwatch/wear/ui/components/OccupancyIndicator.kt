@@ -7,8 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.tooling.preview.Devices
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.Icon
 import com.google.transit.realtime.GtfsRealtimeTrains.CarriageDescriptor.OccupancyStatus
@@ -16,6 +14,7 @@ import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
 import com.samleatherdale.tripwatch.common.icons.Group
 import com.samleatherdale.tripwatch.common.icons.GroupOff
 import com.samleatherdale.tripwatch.common.theme.*
+import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 
 @Composable
 fun OccupancyIndicatorRow(
@@ -43,18 +42,23 @@ fun OccupancyIndicator(
         OccupancyStatus.EMPTY -> {
             Green500
         }
+
         OccupancyStatus.MANY_SEATS_AVAILABLE -> {
             Green500
         }
+
         OccupancyStatus.FEW_SEATS_AVAILABLE -> {
             Yellow400
         }
+
         OccupancyStatus.STANDING_ROOM_ONLY -> {
             Orange600
         }
+
         OccupancyStatus.CRUSHED_STANDING_ROOM_ONLY -> {
             Red500
         }
+
         OccupancyStatus.FULL -> {
             Red500
         }
@@ -76,21 +80,27 @@ fun OccupancyIndicatorSingle(
         StopTimeUpdate.OccupancyStatus.EMPTY -> {
             Green500
         }
+
         StopTimeUpdate.OccupancyStatus.MANY_SEATS_AVAILABLE -> {
             Green500
         }
+
         StopTimeUpdate.OccupancyStatus.FEW_SEATS_AVAILABLE -> {
             Yellow400
         }
+
         StopTimeUpdate.OccupancyStatus.STANDING_ROOM_ONLY -> {
             Orange600
         }
+
         StopTimeUpdate.OccupancyStatus.CRUSHED_STANDING_ROOM_ONLY -> {
             Red500
         }
+
         StopTimeUpdate.OccupancyStatus.FULL -> {
             Red500
         }
+
         StopTimeUpdate.OccupancyStatus.NOT_ACCEPTING_PASSENGERS -> {
             Red500
         }
@@ -105,7 +115,7 @@ fun OccupancyIndicatorSingle(
     )
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun OccupancyIndicatorStates() {
     CenterColumn {
@@ -113,7 +123,7 @@ private fun OccupancyIndicatorStates() {
     }
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun OccupancyIndicatorSingleStates() {
     CenterColumn {

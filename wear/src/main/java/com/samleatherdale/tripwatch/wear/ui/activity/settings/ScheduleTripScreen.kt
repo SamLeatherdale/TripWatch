@@ -9,8 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Devices
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
@@ -26,6 +24,7 @@ import com.samleatherdale.tripwatch.common.theme.Red500
 import com.samleatherdale.tripwatch.common.util.formatUserTime
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
+import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -234,7 +233,7 @@ fun ScheduleTimeScreen(
     )
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun ScheduleTripScreenActivePreview() {
     AppTheme {
@@ -250,7 +249,7 @@ private fun ScheduleTripScreenActivePreview() {
     }
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun ScheduleTripScreenInactivePreview() {
     AppTheme {
@@ -263,7 +262,7 @@ private fun ScheduleTripScreenInactivePreview() {
     }
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun ScheduleDatePreview() {
     AppTheme {
@@ -274,7 +273,7 @@ private fun ScheduleDatePreview() {
     }
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun ScheduleTimePreview() {
     AppTheme {

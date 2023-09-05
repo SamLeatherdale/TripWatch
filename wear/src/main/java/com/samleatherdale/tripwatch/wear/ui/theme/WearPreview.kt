@@ -1,0 +1,13 @@
+package com.samleatherdale.tripwatch.wear.ui.theme
+
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.wear.tooling.preview.devices.WearDevices
+
+@Preview(
+    device = WearDevices.SMALL_ROUND,
+    backgroundColor = 0xff000000,
+    showBackground = true,
+    group = "Devices - Small Round",
+    showSystemUi = true
+)
+annotation class WearPreview()

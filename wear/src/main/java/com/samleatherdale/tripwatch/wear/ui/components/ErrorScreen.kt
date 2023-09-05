@@ -3,13 +3,12 @@ package com.samleatherdale.tripwatch.wear.ui.components
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Devices
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.wear.compose.material.CompactChip
 import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
 import com.samleatherdale.tripwatch.wear.ui.theme.AppThemeBg
+import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 
 /**
  * The home screen displaying the loading message.
@@ -38,7 +37,7 @@ fun ErrorStack(
     }
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun ErrorPreview() {
     AppThemeBg {

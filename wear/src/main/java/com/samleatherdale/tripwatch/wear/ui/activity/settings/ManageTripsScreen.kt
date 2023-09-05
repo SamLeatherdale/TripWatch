@@ -12,8 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Devices
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.times
 import androidx.navigation.NavHostController
@@ -33,6 +31,7 @@ import com.samleatherdale.tripwatch.common.util.firstToLower
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
+import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 
 private val iconModifier = Modifier.size(24.dp)
@@ -376,7 +375,7 @@ private fun ConfirmDeleteStopDialog(
     }, onClose = onClose)
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun ManageTripsPreview() {
     AppTheme {
@@ -407,7 +406,7 @@ private fun ManageTripsPreview() {
     }
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND)
+@WearPreview
 @Composable
 private fun PreviewSavedTripChip() {
     val trip = MockSettingsViewModel.SavedTrip
@@ -429,7 +428,7 @@ private fun PreviewSavedTripChip() {
     }
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND)
+@WearPreview
 @Composable
 private fun PreviewSavedTripChipBig() {
     val trip = MockSettingsViewModel.SavedTrip
@@ -451,7 +450,7 @@ private fun PreviewSavedTripChipBig() {
     }
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun ConfirmDeleteTripPreview() {
     val trip = MockSettingsViewModel.SavedTrip
@@ -460,7 +459,7 @@ private fun ConfirmDeleteTripPreview() {
     }
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun ConfirmDeleteStopPreview() {
     AppTheme {

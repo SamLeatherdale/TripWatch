@@ -22,8 +22,6 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Devices
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.foundation.ExperimentalWearFoundationApi
@@ -40,6 +38,7 @@ import com.samleatherdale.tripwatch.common.model.getStopFinderResponseExample
 import com.samleatherdale.tripwatch.common.util.firstToLower
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
+import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 import com.samleatherdale.tripwatch.wear.ui.theme.getStationColor
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 
@@ -298,7 +297,7 @@ fun ClearRecentStops(
     )
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun StopSelectionPreviewEmpty() {
     AppTheme {
@@ -315,7 +314,7 @@ private fun StopSelectionPreviewEmpty() {
 
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun StopSelectionPreviewResults() {
     AppTheme {
@@ -336,7 +335,7 @@ private fun StopSelectionPreviewResults() {
     }
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun StopSelectionPreviewLoading() {
     AppTheme {
@@ -354,7 +353,7 @@ private fun StopSelectionPreviewLoading() {
     }
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun StopSelectionPreviewError() {
     AppTheme {

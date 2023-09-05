@@ -9,8 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Devices
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
@@ -25,6 +23,7 @@ import com.samleatherdale.tripwatch.common.theme.Red500
 import com.samleatherdale.tripwatch.common.theme.busColor
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
+import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 import org.openapitools.client.models.TripRequestResponseJourneyLegStopInfoLink
 
@@ -215,7 +214,7 @@ fun getAlertPriorityIcon(priority: AlertPriority?) = when (priority) {
     }
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun AlertListPreview() {
     val leg = getT1Leg()
@@ -241,7 +240,7 @@ private fun getAlertLeg(priority: AlertPriority) = getT1Leg().copy(
     )
 )
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun AlertListInfoPreview() {
     val leg = getAlertLeg(AlertPriority.Low)
@@ -252,7 +251,7 @@ private fun AlertListInfoPreview() {
     )
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun AlertListErrorPreview() {
     val leg = getAlertLeg(AlertPriority.High)
@@ -263,7 +262,7 @@ private fun AlertListErrorPreview() {
     )
 }
 
-@Preview(device = Devices.WEAR_OS_SMALL_ROUND, showSystemUi = true)
+@WearPreview
 @Composable
 private fun AlertDetailsPreview() {
     val leg = getT1Leg()
