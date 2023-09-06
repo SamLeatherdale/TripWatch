@@ -181,38 +181,35 @@ data class TripPlannerJourney(
     fun getLiveLegInfo(
         includeChangeover: Boolean,
         time: ZonedDateTime = ZonedDateTime.now(),
-    ): LiveLegInfo {
-        val legs =
-            if (includeChangeover) getLegsWithChangeovers() else legs
+    ): NextLegInfo {
+        val legs = if (includeChangeover) getLegsWithChangeovers() else legs
         val nextIdx = legs.indexOfFirst {
             val departureEst = it.getDepartureEst()
             time.isBefore(departureEst)
         }
-        if (nextIdx == -1) {
-            // We are on the last leg of the trip
-            return LiveLegInfo(
-                next = legs[legs.lastIndex],
-                future = null,
-                index = legs.lastIndex,
-                isLast = true,
+        val allLegInfo = getAllLegInfo(legs)
+        //  We are on the last leg of the trip
+        return allLegInfo.getOrElse(nextIdx) { allLegInfo.last() }
+    }
+
+    /**
+     * Resulting list will be 1 longer than legs.
+     */
+    fun getAllLegInfo(
+        legs: List<TripPlannerLeg>,
+    ): List<NextLegInfo> {
+        return legs.mapIndexed { index, leg ->
+            NextLegInfo(
+                next = leg,
+                future = legs.getOrNull(index + 1),
+                index = index,
+                isLast = index == legs.lastIndex
+            )
+        }.let {
+            it + it.last().copy(
                 onFinalLeg = true
             )
         }
-        if (nextIdx >= legs.lastIndex) {
-            // The next leg is the final leg of the trip
-            return LiveLegInfo(
-                next = legs[legs.lastIndex],
-                future = null,
-                index = nextIdx,
-                isLast = true
-            )
-        }
-        return LiveLegInfo(
-            next = legs[nextIdx],
-            future = legs[nextIdx + 1],
-            index = nextIdx,
-            isLast = false
-        )
     }
 
     fun canSetAlarm(): Boolean {
@@ -222,7 +219,7 @@ data class TripPlannerJourney(
     }
 }
 
-data class LiveLegInfo(
+data class NextLegInfo(
     val next: TripPlannerLeg,
     val future: TripPlannerLeg?,
     val index: Int,

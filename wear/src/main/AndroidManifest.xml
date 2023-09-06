@@ -183,7 +183,7 @@
 
             <meta-data
                 android:name="androidx.wear.tiles.PREVIEW"
-                android:resource="@drawable/tile_trip_list_preview" />
+                android:resource="@drawable/tile_current_trip_preview" />
         </service>
     </application>
 

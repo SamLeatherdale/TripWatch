@@ -15,14 +15,10 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.core.content.PermissionChecker
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.samleatherdale.tripwatch.common.data.AppContainer
-import com.samleatherdale.tripwatch.common.icons.Change
-import com.samleatherdale.tripwatch.common.icons.LineEnd
-import com.samleatherdale.tripwatch.common.icons.LineStart
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.model.mocks.mockSavedTrip
 import com.samleatherdale.tripwatch.common.util.ZonedDateTimeSerializer
@@ -181,73 +177,83 @@ fun getJourneyDetails(
     isNavigation: Boolean,
     includeChangeover: Boolean = true
 ): JourneyDetails {
-    // Default to trip overview mode
-    val currentLeg = journey.legs.first()
-    val lastLeg = journey.legs.last()
-    var onFinalLeg = false
-
-    val fromInfo = LegInfo(
-        name = journey.getFromName(),
-        transport = currentLeg.transportation,
-        icon = LineStart
-    )
-    val toInfo = LegInfo(
-        name = journey.getToName(),
-        transport = if (journey.legs.size > 1) lastLeg.transportation else null,
-        icon = LineEnd
-    )
-    var timeEst = journey.getDepartureEst()
-    var timePlan = journey.getDeparturePlanned()
-
-    var tripDurationStart = journey.getDepartureEst()
-    var verb = "Depart"
-
-    // If navigation is on, use turn by turn navigation mode
-    if (isNavigation) {
-        val currentLegInfo =
+    return if (isNavigation) {
+        getNavigationJourneyDetails(
             journey.getLiveLegInfo(
                 includeChangeover = includeChangeover,
                 time = ZonedDateTime.now()
-            )
-        val nextLeg = currentLegInfo.next
-        val futureLeg = currentLegInfo.future
-
-        val now = ZonedDateTime.now()
-        if (now.isAfter(tripDurationStart)) {
-            tripDurationStart = ZonedDateTime.now()
-        }
-        fromInfo.name = nextLeg.origin.resolveName()
-        fromInfo.transport = nextLeg.transportation
-        toInfo.name = nextLeg.destination.resolveName()
-        toInfo.transport = futureLeg?.transportation
-        timeEst = parseApiDateTime(nextLeg.origin.departureTimeEstimated)
-        timePlan = parseApiDateTime(nextLeg.origin.departureTimePlanned)
-
-        if (nextLeg.transportation.getTransportMode()?.isChangeover() == true) {
-            verb = "Change"
-        }
-
-        if (!currentLegInfo.isFirst) {
-            fromInfo.icon = Change
-        }
-        if (!currentLegInfo.isLast) {
-            toInfo.icon = Change
-        }
-        if (currentLegInfo.onFinalLeg) {
-            onFinalLeg = true
-            timeEst = parseApiDateTime(nextLeg.destination.arrivalTimeEstimated)
-            timePlan = parseApiDateTime(nextLeg.destination.arrivalTimePlanned)
-            verb = if (timeEst.isAfter(ZonedDateTime.now())) "Arrive" else "Arrived"
-        }
+            ),
+            compareTime = ZonedDateTime.now()
+        )
+    } else {
+        getOverallJourneyDetails(journey)
     }
+}
+
+fun getOverallJourneyDetails(
+    journey: TripPlannerJourney
+): JourneyDetails {
+    // Default to trip overview mode
+    val currentLeg = journey.legs.first()
+    val lastLeg = journey.legs.last()
+
+    val fromInfo = NavigationInfo(
+        name = journey.getFromName(),
+        transport = currentLeg.transportation,
+        navType = NavigationType.START
+    )
+    val toInfo = NavigationInfo(
+        name = journey.getToName(),
+        transport = if (journey.legs.size > 1) lastLeg.transportation else null,
+        navType = NavigationType.END
+    )
+
+    return JourneyDetails(
+        fromInfo = fromInfo,
+        toInfo = toInfo,
+        timeEst = journey.getDepartureEst(),
+        timePlan = journey.getDeparturePlanned(),
+        onFinalLeg = false,
+        verb = "Depart"
+    )
+}
+
+fun getNavigationJourneyDetails(
+    currentLegInfo: NextLegInfo,
+    compareTime: ZonedDateTime? = null
+): JourneyDetails {
+    val nextLeg = currentLegInfo.next
+    val futureLeg = currentLegInfo.future
+
+    val fromInfo = NavigationInfo(
+        name = nextLeg.origin.resolveName(),
+        transport = nextLeg.transportation,
+        navType = NavigationType.START.takeIf { currentLegInfo.isFirst } ?: NavigationType.CHANGE
+    )
+    val toInfo = NavigationInfo(
+        name = nextLeg.destination.resolveName(),
+        transport = futureLeg?.transportation,
+        navType = NavigationType.END.takeIf { currentLegInfo.isLast } ?: NavigationType.CHANGE
+    )
+    val timeEst = parseApiDateTime(nextLeg.origin.departureTimeEstimated)
+        .takeUnless { currentLegInfo.onFinalLeg }
+        ?: parseApiDateTime(nextLeg.destination.arrivalTimeEstimated)
+    val timePlan = parseApiDateTime(nextLeg.origin.departureTimePlanned)
+        .takeUnless { currentLegInfo.onFinalLeg }
+        ?: parseApiDateTime(nextLeg.destination.arrivalTimePlanned)
+
+    val verb = if (nextLeg.transportation.getTransportMode()?.isChangeover() == true) {
+        "Change"
+    } else if (currentLegInfo.onFinalLeg) {
+        if (compareTime?.isAfter(timeEst) == true) "Arrived" else "Arrive"
+    } else "Depart"
 
     return JourneyDetails(
         fromInfo = fromInfo,
         toInfo = toInfo,
         timeEst = timeEst,
         timePlan = timePlan,
-        tripDurationStart = tripDurationStart,
-        onFinalLeg = onFinalLeg,
+        onFinalLeg = currentLegInfo.onFinalLeg,
         verb = verb
     )
 }
@@ -800,11 +806,10 @@ class TripViewModel(
 }
 
 data class JourneyDetails(
-    val fromInfo: LegInfo,
-    val toInfo: LegInfo,
+    val fromInfo: NavigationInfo,
+    val toInfo: NavigationInfo,
     val timeEst: ZonedDateTime,
     val timePlan: ZonedDateTime,
-    val tripDurationStart: ZonedDateTime,
     val onFinalLeg: Boolean,
     val verb: String
 )
@@ -852,8 +857,14 @@ class MockTripViewModel(
         ) else AmbientState.Interactive
 }
 
-data class LegInfo(
-    var name: String,
-    var transport: TripPlannerTransportation?,
-    var icon: ImageVector
+data class NavigationInfo(
+    val name: String,
+    val transport: TripPlannerTransportation?,
+    val navType: NavigationType
 )
+
+enum class NavigationType {
+    START,
+    END,
+    CHANGE
+}

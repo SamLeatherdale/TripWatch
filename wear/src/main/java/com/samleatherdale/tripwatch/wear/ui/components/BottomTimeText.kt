@@ -19,8 +19,11 @@ import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
 import java.time.ZonedDateTime
 
 @Composable
-fun BottomTimeText(depart: ZonedDateTime, arrive: ZonedDateTime) {
-    val departString = getHoursMinutesDiff(arrive, depart)
+fun BottomTimeText(
+    depart: ZonedDateTime?,
+    arrive: ZonedDateTime
+) {
+    val departString = getHoursMinutesDiff(arrive, depart ?: ZonedDateTime.now())
     val arriveString = formatUserTime(LocalContext.current, arrive, true)
     if (LocalContext.current.resources.configuration.isScreenRound) {
         BottomTimeTextCurved(

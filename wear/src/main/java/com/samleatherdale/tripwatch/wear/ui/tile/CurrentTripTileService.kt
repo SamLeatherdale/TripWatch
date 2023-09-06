@@ -2,6 +2,7 @@ package com.samleatherdale.tripwatch.wear.ui.tile
 
 import android.util.Log
 import androidx.wear.protolayout.LayoutElementBuilders.Layout
+import androidx.wear.protolayout.LayoutElementBuilders.LayoutElement
 import androidx.wear.protolayout.ResourceBuilders
 import androidx.wear.protolayout.TimelineBuilders
 import androidx.wear.tiles.RequestBuilders
@@ -10,6 +11,8 @@ import androidx.wear.tiles.TileBuilders
 import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.tiles.SuspendingTileService
 import com.samleatherdale.tripwatch.wear.WearApp
+import com.samleatherdale.tripwatch.wear.ui.activity.main.getNavigationJourneyDetails
+import com.samleatherdale.tripwatch.wear.ui.activity.main.getOverallJourneyDetails
 import com.samleatherdale.tripwatch.wear.util.dataStore
 import com.samleatherdale.tripwatch.wear.util.getCachedTrips
 import com.samleatherdale.tripwatch.wear.util.getSelectedTrip
@@ -26,24 +29,54 @@ class CurrentTripTileService : SuspendingTileService() {
     }
 
     override suspend fun tileRequest(requestParams: TileRequest): TileBuilders.Tile {
+        val deviceParameters = requestParams.deviceConfiguration
         val dataStore = WearApp.getInstance().dataStore
         val tripState = dataStore.getCachedTrips()
         val selectedTrip = dataStore.getSelectedTrip()
 
         val timeline = TimelineBuilders.Timeline.Builder()
-        val journeyList = selectedTrip?.let { listOf(it) } ?: tripState?.journeys ?: listOf()
+
+        if (selectedTrip != null) {
+            // Add all legs of current trip
+            // Repeat the first item to be the "pre-departure" stage
+            val allDetails =
+                selectedTrip.getAllLegInfo(selectedTrip.getLegsWithChangeovers()).map {
+                    getNavigationJourneyDetails(currentLegInfo = it)
+                }
+            allDetails.forEachIndexed { index, journeyDetails ->
+                val validity = TimelineBuilders.TimeInterval.Builder()
+                validity.setEndMillis(
+                    journeyDetails.timeEst.toInstant().toEpochMilli()
+                )
+
+                timeline.addTimelineEntry(
+                    createTimelineEntry(
+                        validity.build(),
+                        currentTripLayout(
+                            context = WearApp.getInstance(),
+                            deviceParameters = deviceParameters,
+                            trip = selectedTrip,
+                            journeyDetails = journeyDetails,
+                            isSelected = true,
+                            isNavigating = index > 0
+                        )
+                    )
+                )
+            }
+        }
+
+        val journeyList = (tripState?.journeys ?: listOf()).filter { trip ->
+            // Only get trips starting after selected has ended
+            selectedTrip?.let {
+                trip.getDepartureEst() >= selectedTrip.getArrivalEst()
+            } ?: true
+        }
         journeyList.forEachIndexed { index, trip ->
             // If a trip is selected, it is valid until the end of the trip
             val validity = TimelineBuilders.TimeInterval.Builder()
-            if (selectedTrip != null) {
-                validity.setEndMillis(
-                    selectedTrip.getArrivalEst().toInstant().toEpochMilli()
-                )
-            } else {
-                validity.setEndMillis(
-                    trip.getDepartureEst().toInstant().toEpochMilli()
-                )
-            }
+            validity.setEndMillis(
+                trip.getDepartureEst().toInstant().toEpochMilli()
+            )
             if (index > 0) {
                 // If this is not the first trip, set the start time to the previous trip's departure
                 validity.setStartMillis(
@@ -51,19 +84,17 @@ class CurrentTripTileService : SuspendingTileService() {
                 )
             }
             timeline.addTimelineEntry(
-                TimelineBuilders.TimelineEntry.Builder()
-                    .setValidity(
-                        validity.build()
-                    ).setLayout(
-                        Layout.Builder()
-                            .setRoot(
-                                currentTripLayout(
-                                    WearApp.getInstance(),
-                                    requestParams.deviceConfiguration,
-                                    trip
-                                )
-                            ).build()
-                    ).build()
+                createTimelineEntry(
+                    validity.build(),
+                    currentTripLayout(
+                        context = WearApp.getInstance(),
+                        deviceParameters = deviceParameters,
+                        trip = trip,
+                        journeyDetails = getOverallJourneyDetails(trip),
+                        isSelected = false,
+                        isNavigating = false
+                    )
+                )
             )
         }
         // Add fallback empty list tile, which has infinite validity
@@ -84,6 +115,21 @@ class CurrentTripTileService : SuspendingTileService() {
             .setResourcesVersion(RESOURCES_VERSION)
             .setTileTimeline(timeline.build())
             .build()
+    }
+
+    private fun createTimelineEntry(
+        validity: TimelineBuilders.TimeInterval,
+        layoutElement: LayoutElement
+    ): TimelineBuilders.TimelineEntry {
+        return TimelineBuilders.TimelineEntry.Builder()
+            .setValidity(
+                validity
+            ).setLayout(
+                Layout.Builder()
+                    .setRoot(
+                        layoutElement
+                    ).build()
+            ).build()
     }
 
     override suspend fun resourcesRequest(requestParams: RequestBuilders.ResourcesRequest): ResourceBuilders.Resources {

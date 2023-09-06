@@ -6,6 +6,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -13,9 +14,14 @@ import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
+import com.samleatherdale.tripwatch.common.icons.Block
+import com.samleatherdale.tripwatch.common.icons.Change
+import com.samleatherdale.tripwatch.common.icons.LineEnd
+import com.samleatherdale.tripwatch.common.icons.LineStart
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.TripStatus
 import com.samleatherdale.tripwatch.common.model.getParraTrip
+import com.samleatherdale.tripwatch.common.util.firstToLower
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.getPlatformName
 import com.samleatherdale.tripwatch.wear.ui.components.CenterColumn
@@ -26,7 +32,6 @@ import com.samleatherdale.tripwatch.wear.ui.theme.AppThemeBg
 import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 import com.samleatherdale.tripwatch.wear.ui.util.getDepartureTimeInfo
 import java.time.Duration
-import java.time.ZonedDateTime
 
 @Composable
 fun MainTripDetails(
@@ -40,14 +45,12 @@ fun MainTripDetails(
         isAmbient = model.isAmbient()
     )
     NextEventTime(
+        journeyDetails,
         isError = model.hasError() || journey.hasRealtime != true || !model.isFresh(
             Duration.ofSeconds(5)
         ),
         isAmbient = model.isAmbient(),
-        isArrival = journeyDetails.onFinalLeg,
-        isCancelled = journey.isCancelled,
-        timeEst = journeyDetails.timeEst,
-        timePlanned = journeyDetails.timePlan
+        isCancelled = journey.isCancelled
     )
     StopInfo(
         info = journeyDetails.toInfo,
@@ -58,14 +61,12 @@ fun MainTripDetails(
 
 @Composable
 private fun NextEventTime(
-    timeEst: ZonedDateTime,
-    timePlanned: ZonedDateTime,
+    journeyDetails: JourneyDetails,
     isError: Boolean,
     isAmbient: Boolean,
-    isArrival: Boolean,
     isCancelled: TripStatus,
 ) {
-    val info = getDepartureTimeInfo(timeEst, timePlanned)
+    val info = getDepartureTimeInfo(journeyDetails.timeEst, journeyDetails.timePlan)
     val fontSize = if (LocalConfiguration.current.screenHeightDp >= 200) 18.sp else 16.sp
     if (isCancelled != TripStatus.None) {
         CenterRow {
@@ -73,7 +74,7 @@ private fun NextEventTime(
                 modifier = Modifier
                     .size(24.dp)
                     .padding(end = 4.dp),
-                imageVector = com.samleatherdale.tripwatch.common.icons.Block,
+                imageVector = Block,
                 contentDescription = "Cancelled",
                 tint = MaterialTheme.colors.error
             )
@@ -81,27 +82,18 @@ private fun NextEventTime(
         }
         return
     }
-    val text = when {
-        isArrival -> {
-            val arrivalText = if (info.isUpcoming) "arriving" else "arrived"
-            "$arrivalText ${info.relTime}"
-        }
-
-        else -> {
-            "${info.relTime} / ${info.absTime}"
-        }
-    }
     Text(
         modifier = Modifier.fillMaxWidth(),
         textAlign = TextAlign.Center,
-        color = if (isError || isAmbient || (isArrival && !info.isUpcoming)) Color.Unspecified else info.color.fg,
-        text = text,
-        fontSize = fontSize
+        color = if (isError || isAmbient || (journeyDetails.onFinalLeg && !info.isUpcoming)) Color.Unspecified else info.color.fg,
+        text = "${journeyDetails.verb.firstToLower()} ${info.relTime}",
+        fontSize = fontSize,
+        fontWeight = FontWeight.SemiBold
     )
 }
 
 @Composable
-fun StopInfo(info: LegInfo, isNavigation: Boolean, isAmbient: Boolean) {
+fun StopInfo(info: NavigationInfo, isNavigation: Boolean, isAmbient: Boolean) {
     val platform = getPlatformName(info.name)
     val name = formatStationName(info.name, platform.isNotEmpty())
     BoxWithConstraints(
@@ -113,10 +105,15 @@ fun StopInfo(info: LegInfo, isNavigation: Boolean, isAmbient: Boolean) {
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val icon = when (info.navType) {
+                NavigationType.START -> LineStart
+                NavigationType.CHANGE -> Change
+                NavigationType.END -> LineEnd
+            }
             if (isNavigation) {
                 Icon(
-                    imageVector = info.icon,
-                    contentDescription = info.icon.name,
+                    imageVector = icon,
+                    contentDescription = info.navType.name,
                     modifier = Modifier
                         .padding(end = 4.dp)
                         .size(18.dp),

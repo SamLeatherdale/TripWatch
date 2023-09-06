@@ -235,9 +235,9 @@ fun MainTripViewScreen(
     }
 
 
-    if (journey != null && journeyDetails != null) {
+    if (journey != null) {
         BottomTimeText(
-            depart = journeyDetails.tripDurationStart,
+            depart = journey.getDepartureEst().takeIf { journey.isDepartureInFuture() },
             arrive = journey.getArrivalEst()
         )
     }

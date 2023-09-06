@@ -8,6 +8,7 @@ import androidx.wear.protolayout.material.Colors
 import com.google.android.horologist.compose.tools.buildDeviceParameters
 import com.samleatherdale.tripwatch.common.R
 import com.samleatherdale.tripwatch.common.model.TransportMode
+import com.samleatherdale.tripwatch.common.theme.Green500
 import com.samleatherdale.tripwatch.common.theme.trainColor
 
 internal val primary = trainColor.toArgb()
@@ -20,6 +21,12 @@ internal val onSurfaceProp = ColorBuilders.ColorProp.Builder(onSurface).build()
 internal val buttonColors: Colors = Colors(
     primary,
     onPrimary,
+    surface,
+    onSurface
+)
+internal val selectedButtonColors: Colors = Colors(
+    Green500.toArgb(),
+    onSurface,
     surface,
     onSurface
 )
