@@ -23,7 +23,6 @@ import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
 import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseLateExample
 import com.samleatherdale.tripwatch.common.model.mocks.stopParramatta
 import com.samleatherdale.tripwatch.common.theme.Green500
-import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
 import com.samleatherdale.tripwatch.common.util.getRunningRelativeText
 import com.samleatherdale.tripwatch.wear.R
@@ -84,6 +83,7 @@ fun MainTripViewScreen(
         Column(
             modifier = Modifier.fillMaxHeight(if (LocalConfiguration.current.screenHeightDp >= 200) .8f else .9f),
             verticalArrangement = Arrangement.SpaceEvenly,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(
                 modifier = Modifier
@@ -137,19 +137,16 @@ fun MainTripViewScreen(
                     journeyDetails = journeyDetails
                 )
             } else if (model.isLoading) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 4.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    StopName(name = formatStationName(model.currentTrip.origin.name))
-                    Text(
-                        text = stringResource(R.string.loading),
-                        color = if (model.isAmbient()) Color.Unspecified else MaterialTheme.colors.secondary
-                    )
-                    StopName(name = model.currentTrip.destination?.shortName() ?: "All departures")
-                }
+                StopName(
+                    name = model.currentTrip.origin.shortName()
+                )
+                Text(
+                    text = stringResource(R.string.loading),
+                    color = if (model.isAmbient()) Color.Unspecified else MaterialTheme.colors.secondary,
+                )
+                StopName(
+                    name = model.currentTrip.destination?.shortName() ?: "All departures",
+                )
             } else {
                 Column {
                     CenterRow {

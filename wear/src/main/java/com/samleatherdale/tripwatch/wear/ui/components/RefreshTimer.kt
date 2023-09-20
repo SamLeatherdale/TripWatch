@@ -3,6 +3,7 @@ package com.samleatherdale.tripwatch.wear.ui.components
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -48,7 +49,7 @@ fun RefreshTimer(
         )
     }
 
-    BoxWithConstraints(
+    Box(
         modifier = (modifier ?: Modifier.fillMaxSize())
     ) {
         if (content != null) {

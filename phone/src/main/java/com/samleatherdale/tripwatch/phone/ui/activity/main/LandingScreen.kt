@@ -17,6 +17,7 @@ import com.samleatherdale.tripwatch.common.icons.Download
 import com.samleatherdale.tripwatch.common.icons.Watch
 import com.samleatherdale.tripwatch.common.icons.WatchOff
 import com.samleatherdale.tripwatch.phone.R
+import com.samleatherdale.tripwatch.phone.ui.TrackedScreen
 import com.samleatherdale.tripwatch.phone.ui.components.CenterRow
 import com.samleatherdale.tripwatch.phone.ui.components.MaybeOutlinedButton
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
@@ -31,6 +32,8 @@ fun LandingScreen(
     onRemoteInstall: () -> Unit,
     isInstalled: Boolean
 ) {
+    TrackedScreen(name = "LandingScreen")
+
     val disconnected = model.wearableConnected is ConnectedState.Disconnected
     val isStep1Active = !isInstalled
     val isStep2Active = isInstalled

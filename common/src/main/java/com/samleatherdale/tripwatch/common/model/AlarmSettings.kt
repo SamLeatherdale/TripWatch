@@ -106,7 +106,7 @@ data class AlarmSettings(
 
     private fun getDepartLabelPlural() = if (isDeparture) "departs" else "arrives"
     fun getNotificationMessage(context: Context) =
-        "Your ${if (legIdx != null) "segment" else "trip"} " +
+        "Your ${if (legIdx != null) "trip leg" else "trip"} " +
                 "from $fromName to $toName ${getDepartLabelPlural()} " +
                 "in $offsetMinutes minute${if (offsetMinutes != 1) "s" else ""} " +
                 "(${getEventTime(context)})"

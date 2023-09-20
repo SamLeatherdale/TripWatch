@@ -6,6 +6,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.Icon
@@ -48,11 +49,11 @@ fun OccupancyIndicator(
         }
 
         OccupancyStatus.FEW_SEATS_AVAILABLE -> {
-            Yellow400
+            Orange600
         }
 
         OccupancyStatus.STANDING_ROOM_ONLY -> {
-            Orange600
+            Red500
         }
 
         OccupancyStatus.CRUSHED_STANDING_ROOM_ONLY -> {
@@ -60,7 +61,7 @@ fun OccupancyIndicator(
         }
 
         OccupancyStatus.FULL -> {
-            Red500
+            lightRailColor
         }
     }
     Box(
@@ -68,7 +69,16 @@ fun OccupancyIndicator(
             .size(height = 8.dp, width = 10.dp)
             .clip(if (clip) RoundedCornerShape(topEnd = 16.dp) else RectangleShape)
             .background(color)
-    )
+    ) {
+        if (status == OccupancyStatus.FULL) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(1.dp)
+                    .background(Color.Black, crossShape(2f))
+            )
+        }
+    }
 }
 
 @Composable
@@ -86,11 +96,11 @@ fun OccupancyIndicatorSingle(
         }
 
         StopTimeUpdate.OccupancyStatus.FEW_SEATS_AVAILABLE -> {
-            Yellow400
+            Orange600
         }
 
         StopTimeUpdate.OccupancyStatus.STANDING_ROOM_ONLY -> {
-            Orange600
+            Red500
         }
 
         StopTimeUpdate.OccupancyStatus.CRUSHED_STANDING_ROOM_ONLY -> {
@@ -98,11 +108,11 @@ fun OccupancyIndicatorSingle(
         }
 
         StopTimeUpdate.OccupancyStatus.FULL -> {
-            Red500
+            lightRailColor
         }
 
         StopTimeUpdate.OccupancyStatus.NOT_ACCEPTING_PASSENGERS -> {
-            Red500
+            lightRailColor
         }
     }
     Icon(

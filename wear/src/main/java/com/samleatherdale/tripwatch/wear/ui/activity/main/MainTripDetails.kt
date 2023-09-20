@@ -140,12 +140,13 @@ fun StopInfo(info: NavigationInfo, isNavigation: Boolean, isAmbient: Boolean) {
 }
 
 @Composable
-fun StopName(name: String, modifier: Modifier = Modifier) {
+fun StopName(name: String, modifier: Modifier = Modifier, textAlign: TextAlign? = null) {
     Text(
         modifier = modifier,
         text = name,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
+        textAlign = textAlign
     )
 }
 

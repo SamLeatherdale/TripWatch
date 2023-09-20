@@ -35,6 +35,7 @@ import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
 import com.samleatherdale.tripwatch.common.model.getTransportMode
 import com.samleatherdale.tripwatch.common.model.mocks.*
 import com.samleatherdale.tripwatch.common.util.firstToLower
+import com.samleatherdale.tripwatch.phone.ui.TrackedScreen
 import com.samleatherdale.tripwatch.phone.ui.components.CenterRow
 import com.samleatherdale.tripwatch.phone.ui.components.TransportIcon
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
@@ -54,6 +55,8 @@ fun PhoneStopSelectionScreen(
     onClose: () -> Unit,
     recentStops: List<GenericStopFinderLocation>
 ) {
+    TrackedScreen(name = "StopSelectionScreen")
+
     val context = LocalContext.current
     val (searchFieldFocus) = remember { FocusRequester.createRefs() }
     val scope = rememberCoroutineScope()

@@ -23,6 +23,7 @@ fun TrackedScreen(
             val observer = LifecycleEventObserver { _, event ->
                 if (event == Lifecycle.Event.ON_START) {
                     Firebase.analytics.logEvent(FirebaseAnalytics.Event.SCREEN_VIEW) {
+                        param(FirebaseAnalytics.Param.SCREEN_CLASS, name)
                         param(FirebaseAnalytics.Param.SCREEN_NAME, name)
                     }
                 }

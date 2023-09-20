@@ -21,6 +21,7 @@ import com.samleatherdale.tripwatch.common.model.SavedTrip
 import com.samleatherdale.tripwatch.common.model.StopSelectType
 import com.samleatherdale.tripwatch.common.model.getTransportMode
 import com.samleatherdale.tripwatch.common.model.mocks.mockPayload
+import com.samleatherdale.tripwatch.phone.ui.TrackedScreen
 import com.samleatherdale.tripwatch.phone.ui.components.AlignButton
 import com.samleatherdale.tripwatch.phone.ui.components.CenterRow
 import com.samleatherdale.tripwatch.phone.ui.components.TransportIcon
@@ -34,9 +35,10 @@ private val buttonIconModifier = Modifier.size(24.dp)
 @Composable
 fun PhoneManageTripScreen(
     model: PhoneSettingsModelInterface,
-    wearableName: String,
     onEditStop: (route: String) -> Unit
 ) {
+    TrackedScreen(name = "ManageTripScreen")
+
     var tripDeleteRequest: TripDeleteRequest? by remember { mutableStateOf(null) }
     LazyColumn(
         modifier = Modifier.padding(8.dp),
@@ -49,7 +51,11 @@ fun PhoneManageTripScreen(
             CompositionLocalProvider(
                 LocalTextStyle provides MaterialTheme.typography.headlineMedium
             ) {
-                Text(text = "$wearableName settings")
+                Text(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = "Manage trip settings",
+                    textAlign = TextAlign.Center
+                )
             }
         }
         item {
@@ -340,7 +346,6 @@ private fun ConnectedPreview() {
     TripWatchTheme(darkTheme = true) {
         PhoneManageTripScreen(
             model = MockPhoneSettingsModel(wearableConnected = ConnectedState.Connected()),
-            wearableName = "Sam's Galaxy Watch",
             onEditStop = {}
         )
     }
@@ -360,7 +365,6 @@ private fun SyncingPreview() {
                 wearableConnected = ConnectedState.Connected(),
                 syncsInProgress = 1
             ),
-            wearableName = "Sam's Galaxy Watch",
             onEditStop = {}
         )
     }

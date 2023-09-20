@@ -46,7 +46,6 @@ fun PhoneRouter(
             composable(PhoneRoute.ManageTrips.route) {
                 PhoneManageTripScreen(
                     model = model,
-                    wearableName = nodes.firstOrNull()?.displayName ?: "Watch",
                     onEditStop = {
                         navController.navigate(it)
                     }

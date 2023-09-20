@@ -44,7 +44,7 @@ fun ScheduleAlarmScreen(
         state = state
     ) {
         item(key = "settings_schedule_label") {
-            Text(text = "Set ${if (isLeg) "segment" else "trip"} alarm")
+            Text(text = "Set ${if (isLeg) "trip leg" else "trip"} alarm")
         }
         item(key = "settings_schedule_enabled") {
             ToggleChip(

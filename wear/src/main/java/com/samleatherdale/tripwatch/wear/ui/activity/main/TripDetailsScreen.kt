@@ -46,7 +46,7 @@ fun TripDetailsScreen(
 ) {
     TrackedScreen(name = "TripDetailsScreen")
     val staticListItemCount = 2
-    val keySegmentsLabel = "tripSegmentsLabel"
+    val keySegmentsLabel = "tripLegsLabel"
     val keyBtnSelect = "tripSelect"
     val legs = trip.getLegsWithChangeovers()
 
@@ -93,7 +93,7 @@ fun TripDetailsScreen(
                     })
             }
             item(key = keySegmentsLabel) {
-                Text(text = "Segments")
+                Text(text = "Legs")
             }
             items(legs.size) { idx ->
                 val leg = legs[idx]

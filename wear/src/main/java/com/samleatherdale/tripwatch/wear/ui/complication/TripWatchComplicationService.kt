@@ -186,6 +186,6 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
     }
 
     companion object {
-        const val ICON_DESCRIPTION = "Icon of next trip segment transportation"
+        const val ICON_DESCRIPTION = "Icon of next trip leg transportation"
     }
 }
