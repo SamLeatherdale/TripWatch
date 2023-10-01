@@ -1,6 +1,6 @@
 buildscript {
     ext {
-        compose_version = '1.5.1'
+        compose_version = '1.5.2'
         horologist_version = '0.5.7'
         kotlinx_version = '1.7.3'
         retrofit_version = '2.9.0'
