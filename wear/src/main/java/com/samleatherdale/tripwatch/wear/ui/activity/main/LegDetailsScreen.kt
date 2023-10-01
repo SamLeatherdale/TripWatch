@@ -103,60 +103,7 @@ fun LegDetailsScreen(
                 }
             }
 
-            // Info items
-            val infoItems = mutableListOf<InfoItem>()
-            if (leg.carriages.isNotEmpty()) {
-                infoItems.add(
-                    InfoItem(
-                        title = "Occupancy",
-                        icon = Group,
-                    ) {
-                        OccupancyIndicatorRow(cars = leg.carriages)
-                    }
-                )
-            }
-            if (!leg.isDepartureOnly) {
-                infoItems.add(
-                    InfoItem(
-                        title = "Duration",
-                        body = getHoursMinutesDiff(
-                            leg.getDepartureEst(),
-                            leg.getArrivalEst()
-                        ),
-                        icon = TripTime
-                    )
-                )
-            }
-
-            val parsedTripId = leg.transportation.parseTripId()
-            val setType = parsedTripId?.setType
-            if (setType != null) {
-                infoItems.add(
-                    InfoItem(
-                        title = "Train type",
-                        body = "${parsedTripId.countCars} cars - ${setType.fullName}",
-                        icon = Train
-                    )
-                )
-            }
-            leg.origin.properties?.getTravelInCarsBody()?.let {
-                infoItems.add(
-                    InfoItem(
-                        title = "Travel in cars",
-                        body = it,
-                        icon = Train
-                    )
-                )
-            }
-            leg.isWheelchairAccessible()?.let {
-                infoItems.add(
-                    InfoItem(
-                        title = "Accessible",
-                        body = if (it) "Yes" else "No",
-                        icon = if (it) Accessible else NotAccessible
-                    )
-                )
-            }
+            val infoItems = getLegInfoItems(leg)
             if (infoItems.isNotEmpty()) {
                 item {
                     Text(text = "Info")
@@ -168,6 +115,64 @@ fun LegDetailsScreen(
             }
         }
     }
+}
+
+fun getLegInfoItems(leg: TripPlannerLeg): List<InfoItem> {
+    // Info items
+    val infoItems = mutableListOf<InfoItem>()
+    if (leg.carriages.isNotEmpty()) {
+        infoItems.add(
+            InfoItem(
+                title = "Occupancy",
+                icon = Group,
+            ) {
+                OccupancyIndicatorRow(cars = leg.carriages)
+            }
+        )
+    }
+    if (!leg.isDepartureOnly) {
+        infoItems.add(
+            InfoItem(
+                title = "Travel time",
+                body = getHoursMinutesDiff(
+                    leg.getDepartureEst(),
+                    leg.getArrivalEst()
+                ),
+                icon = TripTime
+            )
+        )
+    }
+
+    val parsedTripId = leg.transportation.parseTripId()
+    val setType = parsedTripId?.setType
+    if (setType != null) {
+        infoItems.add(
+            InfoItem(
+                title = "Train type",
+                body = "${parsedTripId.countCars} cars - ${setType.fullName}",
+                icon = Train
+            )
+        )
+    }
+    leg.origin.properties?.getTravelInCarsBody()?.let {
+        infoItems.add(
+            InfoItem(
+                title = "Travel in cars",
+                body = it,
+                icon = Train
+            )
+        )
+    }
+    leg.isWheelchairAccessible()?.let {
+        infoItems.add(
+            InfoItem(
+                title = "Accessible",
+                body = if (it) "Yes" else "No",
+                icon = if (it) Accessible else NotAccessible
+            )
+        )
+    }
+    return infoItems
 }
 
 @WearPreview

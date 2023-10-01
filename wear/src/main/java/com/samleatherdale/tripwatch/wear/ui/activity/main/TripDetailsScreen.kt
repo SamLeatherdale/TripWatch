@@ -132,38 +132,45 @@ fun TripDetailsScreen(
                     }
                 }
             }
-            val infoItems = mutableListOf<InfoItem>()
-            if (!trip.isDepartureOnly) {
-                infoItems.add(
-                    InfoItem(
-                        title = "Trip duration",
-                        body = getHoursMinutesDiff(
-                            trip.getDepartureEst(),
-                            trip.getArrivalEst(),
-                        ),
-                        icon = TripTime
-                    )
-                )
-            }
-
-            val ticket = trip.fare?.tickets?.firstOrNull()
-            if (ticket?.id?.isNotEmpty() == true) {
-                ticket.priceBrutto?.let {
-                    infoItems.add(
-                        InfoItem(
-                            title = "Adult fare",
-                            body = DecimalFormat.getCurrencyInstance(Locale.US).format(it),
-                            icon = Payments
-                        )
-                    )
-                }
-            }
+            val infoItems = getTripInfoItems(trip)
             items(infoItems.size) {
                 val item = infoItems[it]
                 InfoItemChip(item = item)
             }
         }
     }
+}
+
+fun getTripInfoItems(trip: TripPlannerJourney): List<InfoItem> {
+    val infoItems = mutableListOf<InfoItem>()
+    if (trip.legs.size == 1) {
+        infoItems.addAll(getLegInfoItems(trip.legs.first()))
+    } else if (!trip.isDepartureOnly) {
+        infoItems.add(
+            InfoItem(
+                title = "Travel time",
+                body = getHoursMinutesDiff(
+                    trip.getDepartureEst(),
+                    trip.getArrivalEst(),
+                ),
+                icon = TripTime
+            )
+        )
+    }
+
+    val ticket = trip.fare?.tickets?.firstOrNull()
+    if (ticket?.id?.isNotEmpty() == true) {
+        ticket.priceBrutto?.let {
+            infoItems.add(
+                InfoItem(
+                    title = "Adult fare",
+                    body = DecimalFormat.getCurrencyInstance(Locale.US).format(it),
+                    icon = Payments
+                )
+            )
+        }
+    }
+    return infoItems
 }
 
 @Composable
