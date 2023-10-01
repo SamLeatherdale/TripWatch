@@ -75,6 +75,7 @@ fun TripList(
 ) {
     val savedTrip = model.savedTrip
     val scheduledTrip = model.scheduledTrip
+    val isArrival = scheduledTrip?.isScheduleActive() == true && !scheduledTrip.isDeparture
     LaunchedEffect(savedTrip?.journey?.getId()) {
         if (savedTrip != null) {
             val index = journeys.indexOfFirst { it.getId() == savedTrip.journey.getId() }
@@ -103,7 +104,12 @@ fun TripList(
             }
         }
         item {
-            GetMoreChip(isPrev = true, onClick = { model.getMoreTrips(true) })
+            val loadIsPrev = !isArrival
+            GetMoreChip(
+                isTop = true,
+                isPrev = loadIsPrev,
+                onClick = { model.getMoreTrips(loadIsPrev) }
+            )
         }
         items(journeys.size) { idx ->
             val journey = journeys[idx]
@@ -114,7 +120,11 @@ fun TripList(
             )
         }
         item {
-            GetMoreChip(isPrev = false, onClick = { model.getMoreTrips(false) })
+            GetMoreChip(
+                isTop = false,
+                isPrev = isArrival,
+                onClick = { model.getMoreTrips(isArrival) }
+            )
         }
     }
 }

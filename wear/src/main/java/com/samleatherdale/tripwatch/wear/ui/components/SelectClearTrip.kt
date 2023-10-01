@@ -150,6 +150,7 @@ fun WatchStartNavigationChip(
 
 @Composable
 fun GetMoreChip(
+    isTop: Boolean,
     isPrev: Boolean,
     onClick: () -> Unit
 ) {
@@ -159,7 +160,7 @@ fun GetMoreChip(
         label = { Text(text = "Load ${if (isPrev) "Previous" else "Next"}") },
         icon = {
             Icon(
-                imageVector = if (isPrev) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                imageVector = if (isTop) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
                 contentDescription = "Clear"
             )
         }
