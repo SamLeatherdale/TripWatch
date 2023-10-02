@@ -176,14 +176,17 @@ interface TripViewModelInterface {
 fun getJourneyDetails(
     journey: TripPlannerJourney,
     isNavigation: Boolean,
-    includeChangeover: Boolean = true
+    includeChangeover: Boolean = true,
+    forceLegIdx: Int? = null
 ): JourneyDetails {
     return if (isNavigation) {
+        val legInfo = journey.getLiveLegInfo(
+            includeChangeover = includeChangeover,
+            time = ZonedDateTime.now(),
+            forceLegIdx = forceLegIdx
+        )
         getNavigationJourneyDetails(
-            journey.getLiveLegInfo(
-                includeChangeover = includeChangeover,
-                time = ZonedDateTime.now()
-            ),
+            currentLegInfo = legInfo,
             compareTime = ZonedDateTime.now()
         )
     } else {

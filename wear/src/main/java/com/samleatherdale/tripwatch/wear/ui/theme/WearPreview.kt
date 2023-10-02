@@ -10,7 +10,7 @@ import androidx.wear.tooling.preview.devices.WearDevices
     group = "Devices - Small Round",
     showSystemUi = true
 )
-annotation class WearPreview()
+annotation class WearPreview
 
 @Preview(
     device = WearDevices.LARGE_ROUND,
@@ -19,5 +19,13 @@ annotation class WearPreview()
     group = "Devices - Large Round",
     showSystemUi = true
 )
-annotation class WearPreviewLarge()
+annotation class WearPreviewLarge
 
+@Preview(
+    device = WearDevices.SQUARE,
+    backgroundColor = 0xff000000,
+    showBackground = true,
+    group = "Devices - Square",
+    showSystemUi = true
+)
+annotation class WearPreviewSquare

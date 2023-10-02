@@ -181,9 +181,10 @@ data class TripPlannerJourney(
     fun getLiveLegInfo(
         includeChangeover: Boolean,
         time: ZonedDateTime = ZonedDateTime.now(),
+        forceLegIdx: Int? = null
     ): NextLegInfo {
         val legs = if (includeChangeover) getLegsWithChangeovers() else legs
-        val nextIdx = legs.indexOfFirst {
+        val nextIdx = forceLegIdx ?: legs.indexOfFirst {
             val departureEst = it.getDepartureEst()
             time.isBefore(departureEst)
         }

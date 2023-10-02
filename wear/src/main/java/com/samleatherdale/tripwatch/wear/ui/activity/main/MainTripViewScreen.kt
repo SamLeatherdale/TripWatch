@@ -1,21 +1,33 @@
 package com.samleatherdale.tripwatch.wear.ui.activity.main
 
 import android.content.Intent
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.input.rotary.onRotaryScrollEvent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import androidx.wear.compose.foundation.ExperimentalWearFoundationApi
+import androidx.wear.compose.foundation.RequestFocusWhenActive
+import androidx.wear.compose.foundation.rememberActiveFocusRequester
 import androidx.wear.compose.material.*
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
+import com.google.android.horologist.compose.pager.PagerScreen
 import com.samleatherdale.tripwatch.common.icons.*
 import com.samleatherdale.tripwatch.common.model.MockSavedTripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.SavedTrip
@@ -23,20 +35,22 @@ import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
 import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseLateExample
 import com.samleatherdale.tripwatch.common.model.mocks.stopParramatta
 import com.samleatherdale.tripwatch.common.theme.Green500
+import com.samleatherdale.tripwatch.common.util.formatUserTime
+import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
 import com.samleatherdale.tripwatch.common.util.getRunningRelativeText
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.activity.settings.SettingsActivity
-import com.samleatherdale.tripwatch.wear.ui.components.BottomTimeText
 import com.samleatherdale.tripwatch.wear.ui.components.CenterRow
+import com.samleatherdale.tripwatch.wear.ui.components.PagerScrollHandler
 import com.samleatherdale.tripwatch.wear.ui.components.RefreshButton
 import com.samleatherdale.tripwatch.wear.ui.components.burnInTranslation
-import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
-import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
-import com.samleatherdale.tripwatch.wear.ui.theme.WearPreviewLarge
-import com.samleatherdale.tripwatch.wear.ui.theme.getChangeoverColor
+import com.samleatherdale.tripwatch.wear.ui.theme.*
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
+import kotlinx.coroutines.launch
+import java.time.ZonedDateTime
 
+@OptIn(ExperimentalFoundationApi::class, ExperimentalWearFoundationApi::class)
 @Composable
 fun MainTripViewScreen(
     model: TripViewModelInterface,
@@ -46,6 +60,94 @@ fun MainTripViewScreen(
         model.isAmbient()
     } ?: "MainTripViewScreenAmbient")
 
+    val uiState = model.tripListState
+    val tripList = if (uiState is TripUiState.Success) uiState.journeys else listOf()
+    val currentTrip = model.getCurrentTrip()
+    val legs = currentTrip.journey?.let {
+        it.getLegsWithChangeovers()
+            .mapIndexed { idx, leg -> idx to leg }
+            .filter { pair -> !pair.second.hasDeparted() || pair.second.isLast }
+    }
+
+    val pagerState = rememberPagerState(pageCount = {
+        if (model.isNavigation) {
+            legs?.size ?: 1
+        } else if (tripList.isNotEmpty()) {
+            tripList.size
+        } else {
+            1
+        }
+    })
+    val coroutineScope = rememberCoroutineScope()
+    val pagerScrollHandler = remember { PagerScrollHandler(pagerState, coroutineScope) }
+    val focusRequester = rememberActiveFocusRequester()
+    val modifier = Modifier
+        .onRotaryScrollEvent {
+            coroutineScope.launch {
+                pagerScrollHandler.scrollBy(it.verticalScrollPixels)
+            }
+            true
+        }
+        .focusRequester(focusRequester)
+        .focusable()
+
+    PagerScreen(modifier = modifier, state = pagerState) { idx ->
+        val currentJourney = if (idx == 0 || model.isNavigation) {
+            currentTrip
+        } else {
+            JourneyWithSource(source = JourneySource.NoneSelected, tripList.getOrNull(idx))
+        }
+        Box {
+            RequestFocusWhenActive(focusRequester = focusRequester)
+            MainTripViewPage(
+                model = model,
+                isFirstPage = idx == 0,
+                onBackFirstPage = {
+                    coroutineScope.launch {
+                        pagerState.animateScrollToPage(0)
+                    }
+                },
+                onClickTripList = { navHostController.navigate(MainActivityRoute.TripList.route) },
+                onClickRoute = {
+                    currentJourney.journey?.let {
+                        navHostController.navigate(
+                            route = MainActivityRoute.TripDetails.buildRoute(
+                                it.getId()
+                            )
+                        )
+                    }
+                },
+                onClickNavigation = {
+                    model.toggleIsNavigation(trip = currentJourney.journey)
+                    coroutineScope.launch {
+                        pagerState.animateScrollToPage(0)
+                    }
+                },
+                currentJourney = currentJourney,
+                journeyDetails = currentJourney.journey?.let {
+                    getJourneyDetails(
+                        it,
+                        model.isNavigation,
+                        true,
+                        forceLegIdx = legs?.getOrNull(idx)?.first
+                    )
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun MainTripViewPage(
+    model: TripViewModelInterface,
+    isFirstPage: Boolean,
+    onBackFirstPage: () -> Unit = {},
+    onClickTripList: () -> Unit = {},
+    onClickRoute: () -> Unit = {},
+    onClickNavigation: () -> Unit = {},
+    currentJourney: JourneyWithSource,
+    journeyDetails: JourneyDetails?
+) {
     val context = LocalContext.current
     val iconModifier = Modifier.size(24.dp)
     val buttonRowHeight = 36.dp
@@ -55,9 +157,7 @@ fun MainTripViewScreen(
         ButtonDefaults.primaryButtonColors(backgroundColor = color ?: MaterialTheme.colors.primary)
 
     val uiState = model.tripListState
-    val currentJourney = model.getCurrentTrip()
     val journey = currentJourney.journey
-    val journeyDetails: JourneyDetails? = journey?.let { model.getJourneyDetails(it) }
     val tripListIcon = when (currentJourney.source) {
         JourneySource.NoneSelected -> {
             ListGo
@@ -81,7 +181,9 @@ fun MainTripViewScreen(
         verticalArrangement = Arrangement.Center
     ) {
         Column(
-            modifier = Modifier.fillMaxHeight(if (LocalConfiguration.current.screenHeightDp >= 200) .8f else .9f),
+            modifier = Modifier
+                .fillMaxHeight()
+                .padding(top = 8.dp),
             verticalArrangement = Arrangement.SpaceEvenly,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -134,7 +236,8 @@ fun MainTripViewScreen(
                 MainTripDetails(
                     model = model,
                     journey = journey,
-                    journeyDetails = journeyDetails
+                    journeyDetails = journeyDetails,
+                    isFirstPage = isFirstPage,
                 )
             } else if (model.isLoading) {
                 StopName(
@@ -174,15 +277,28 @@ fun MainTripViewScreen(
                     }
 
                 } else {
-                    CompactButton(
-                        onClick = { navHostController.navigate(MainActivityRoute.TripList.route) },
-                        colors = iconButtonColors()
-                    ) {
-                        Icon(
-                            imageVector = tripListIcon,
-                            contentDescription = "Trip list",
-                            modifier = iconModifier
-                        )
+                    if (isFirstPage) {
+                        CompactButton(
+                            onClick = onClickTripList,
+                            colors = iconButtonColors()
+                        ) {
+                            Icon(
+                                imageVector = tripListIcon,
+                                contentDescription = "Trip list",
+                                modifier = iconModifier
+                            )
+                        }
+                    } else {
+                        CompactButton(
+                            onClick = onBackFirstPage,
+                            colors = iconButtonColors()
+                        ) {
+                            Icon(
+                                imageVector = History,
+                                contentDescription = "Back to current",
+                                modifier = iconModifier
+                            )
+                        }
                     }
                     val isChangeoverImpossible = journey?.getChangeoverStatus()
                     CompactButton(
@@ -194,15 +310,7 @@ fun MainTripViewScreen(
                                 Green500
                             } else MaterialTheme.colors.primary
                         ),
-                        onClick = {
-                            if (journey != null) {
-                                navHostController.navigate(
-                                    route = MainActivityRoute.TripDetails.buildRoute(
-                                        journey.getId()
-                                    )
-                                )
-                            }
-                        },
+                        onClick = onClickRoute,
                     ) {
                         Icon(
                             imageVector = Route.takeUnless { isChangeoverImpossible != null }
@@ -213,9 +321,7 @@ fun MainTripViewScreen(
                     }
                     CompactButton(
                         enabled = journey?.isDepartureOnly == false,
-                        onClick = {
-                            model.toggleIsNavigation()
-                        },
+                        onClick = onClickNavigation,
                         colors = iconButtonColors(
                             color = if (model.isNavigation) Green500 else MaterialTheme.colors.primary
                         ),
@@ -228,15 +334,54 @@ fun MainTripViewScreen(
                     }
                 }
             }
+
+            if (journey != null) {
+                BottomTimeText(
+                    departTime = journey.getDepartureEst().takeIf { journey.isDepartureInFuture() },
+                    arriveTime = journey.getArrivalEst()
+                )
+            } else {
+                Spacer(modifier = Modifier.height(14.dp))
+            }
         }
     }
+}
 
+@Composable
+fun BottomTimeText(
+    departTime: ZonedDateTime?,
+    arriveTime: ZonedDateTime
+) {
+    val duration = getHoursMinutesDiff(arriveTime, departTime ?: ZonedDateTime.now())
+    val arrive = formatUserTime(LocalContext.current, arriveTime, true)
 
-    if (journey != null) {
-        BottomTimeText(
-            depart = journey.getDepartureEst().takeIf { journey.isDepartureInFuture() },
-            arrive = journey.getArrivalEst()
-        )
+    val iconModifier = Modifier.size(14.dp)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+    ) {
+        Row {
+            Icon(
+                imageVector = TripTime,
+                contentDescription = "Trip time",
+                modifier = iconModifier
+            )
+            Text(
+                text = duration,
+                fontSize = 10.sp,
+            )
+        }
+        Row {
+            Icon(
+                imageVector = ArriveLocation,
+                contentDescription = "Arrive",
+                modifier = iconModifier
+            )
+            Text(
+                text = arrive,
+                fontSize = 10.sp,
+            )
+        }
     }
 }
 
@@ -291,7 +436,9 @@ private fun EmptyWithSelectedPreview() {
     }
 }
 
+@WearPreview
 @WearPreviewLarge
+@WearPreviewSquare
 @Composable
 private fun NoSelectedTrip() {
     AppTheme {

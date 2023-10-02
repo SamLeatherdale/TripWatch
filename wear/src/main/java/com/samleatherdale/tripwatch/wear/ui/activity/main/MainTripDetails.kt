@@ -24,7 +24,6 @@ import com.samleatherdale.tripwatch.common.model.getParraTrip
 import com.samleatherdale.tripwatch.common.util.firstToLower
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.getPlatformName
-import com.samleatherdale.tripwatch.wear.ui.components.CenterColumn
 import com.samleatherdale.tripwatch.wear.ui.components.CenterRow
 import com.samleatherdale.tripwatch.wear.ui.components.PlatformIcon
 import com.samleatherdale.tripwatch.wear.ui.components.TransportIcon
@@ -36,13 +35,15 @@ import java.time.Duration
 @Composable
 fun MainTripDetails(
     model: TripViewModelInterface,
+    isFirstPage: Boolean,
     journey: TripPlannerJourney,
     journeyDetails: JourneyDetails
 ) {
     StopInfo(
         info = journeyDetails.fromInfo,
         isNavigation = model.isNavigation,
-        isAmbient = model.isAmbient()
+        isAmbient = model.isAmbient(),
+        isFirstPage = isFirstPage
     )
     NextEventTime(
         journeyDetails,
@@ -55,7 +56,8 @@ fun MainTripDetails(
     StopInfo(
         info = journeyDetails.toInfo,
         isNavigation = model.isNavigation,
-        isAmbient = model.isAmbient()
+        isAmbient = model.isAmbient(),
+        isFirstPage = isFirstPage
     )
 }
 
@@ -93,7 +95,12 @@ private fun NextEventTime(
 }
 
 @Composable
-fun StopInfo(info: NavigationInfo, isNavigation: Boolean, isAmbient: Boolean) {
+fun StopInfo(
+    info: NavigationInfo,
+    isNavigation: Boolean,
+    isAmbient: Boolean,
+    isFirstPage: Boolean
+) {
     val platform = getPlatformName(info.name)
     val name = formatStationName(info.name, platform.isNotEmpty())
     BoxWithConstraints(
@@ -122,7 +129,8 @@ fun StopInfo(info: NavigationInfo, isNavigation: Boolean, isAmbient: Boolean) {
             }
             StopName(
                 name = name,
-                modifier = Modifier.widthIn(max = maximumWidth - 80.dp)
+                modifier = Modifier.widthIn(max = maximumWidth - 80.dp),
+                isMuted = !isFirstPage
             )
             if (platform.isNotEmpty()) {
                 Box(modifier = Modifier.padding(start = 4.dp)) {
@@ -140,16 +148,53 @@ fun StopInfo(info: NavigationInfo, isNavigation: Boolean, isAmbient: Boolean) {
 }
 
 @Composable
-fun StopName(name: String, modifier: Modifier = Modifier, textAlign: TextAlign? = null) {
+fun StopName(
+    modifier: Modifier = Modifier,
+    name: String,
+    isMuted: Boolean = false,
+    textAlign: TextAlign? = null
+) {
     Text(
         modifier = modifier,
         text = name,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
+        color = if (isMuted) Color.Gray else Color.White,
         textAlign = textAlign
     )
 }
 
+@Composable
+private fun SpacedColumn(
+    content: @Composable () -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
+    ) {
+        content()
+    }
+}
+
+@WearPreview
+@Composable
+private fun MainPreview() {
+    val journey = getParraTrip()
+    val model = MockTripViewModel(
+        tripListState = TripUiState.Success(listOf(journey)),
+    )
+    val journeyDetails = model.getJourneyDetails(journey)
+    AppThemeBg {
+        SpacedColumn {
+            MainTripDetails(
+                model = model,
+                journey = journey,
+                journeyDetails = journeyDetails,
+                isFirstPage = false
+            )
+        }
+    }
+}
 
 @WearPreview
 @Composable
@@ -160,11 +205,12 @@ private fun CancelledPreview() {
     )
     val journeyDetails = model.getJourneyDetails(journey)
     AppThemeBg {
-        CenterColumn {
+        SpacedColumn {
             MainTripDetails(
                 model = model,
                 journey = journey,
-                journeyDetails = journeyDetails
+                journeyDetails = journeyDetails,
+                isFirstPage = true
             )
         }
     }
