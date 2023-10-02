@@ -132,7 +132,7 @@ fun TripDetailsScreen(
                     }
                 }
             }
-            val infoItems = getTripInfoItems(trip)
+            val infoItems = getTripInfoItems(trip, model.fareType)
             items(infoItems.size) {
                 val item = infoItems[it]
                 InfoItemChip(item = item)
@@ -141,7 +141,7 @@ fun TripDetailsScreen(
     }
 }
 
-fun getTripInfoItems(trip: TripPlannerJourney): List<InfoItem> {
+fun getTripInfoItems(trip: TripPlannerJourney, fareType: FareType): List<InfoItem> {
     val infoItems = mutableListOf<InfoItem>()
     if (trip.legs.size == 1) {
         infoItems.addAll(getLegInfoItems(trip.legs.first()))
@@ -158,17 +158,20 @@ fun getTripInfoItems(trip: TripPlannerJourney): List<InfoItem> {
         )
     }
 
-    val ticket = trip.fare?.tickets?.firstOrNull()
-    if (ticket?.id?.isNotEmpty() == true) {
-        ticket.priceBrutto?.let {
-            infoItems.add(
-                InfoItem(
-                    title = "Adult fare",
-                    body = DecimalFormat.getCurrencyInstance(Locale.US).format(it),
-                    icon = Payments
-                )
+    val ticket = trip.fare?.tickets?.filter {
+        it.person == fareType.person
+    }?.maxByOrNull {
+        // Return the fare spanning the largest number of legs
+        (it.toLeg ?: 0) - (it.fromLeg ?: 0)
+    }
+    ticket?.properties?.priceTotalFare?.let {
+        infoItems.add(
+            InfoItem(
+                title = "${fareType.label} fare",
+                body = "$$it",
+                icon = CreditCard
             )
-        }
+        )
     }
     return infoItems
 }

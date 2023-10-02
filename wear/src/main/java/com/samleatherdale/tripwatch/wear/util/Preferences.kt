@@ -44,6 +44,7 @@ enum class PrefKey(val key: String) {
     RECENT_STOPS("recentStops"),
     SAVED_TRIPS("savedTrips"),
     TRIP_MODES("tripModes"),
+    FARE_TYPE("fareType"),
     SCHEDULED_TRIP("scheduledTrip"),
     SELECTED_TRIP("selectedTrip"),
     IS_NAVIGATION("isNavigation"),
@@ -293,6 +294,21 @@ class Preferences : PreferencesInterface {
         }
         getEditor().putStringSet(PrefKey.TRIP_MODES.key, modes).save()
         return modes
+    }
+
+    fun getFareType(): FareType {
+        return try {
+            sharedPref.getString(PrefKey.FARE_TYPE.key, FareType.ADULT.name)
+                ?.let { FareType.valueOf(it) }
+                ?: FareType.ADULT
+        } catch (e: IllegalArgumentException) {
+            Log.e("Preferences", "Error parsing fare type: $e")
+            FareType.ADULT
+        }
+    }
+
+    fun setFareType(fare: FareType) {
+        getEditor().putString(PrefKey.FARE_TYPE.key, fare.name).save()
     }
 
     // We commit so that we can then fetch with the stations reversed

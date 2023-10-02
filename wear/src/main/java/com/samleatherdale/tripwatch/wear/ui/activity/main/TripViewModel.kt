@@ -84,6 +84,7 @@ interface TripViewModelInterface {
     var savedTrip: SavedTripPlannerJourney?
     var isNavigation: Boolean
     var alarms: List<AlarmSettings>
+    var fareType: FareType
     val testOverrideNavTime: ZonedDateTime?
     fun getMoreTrips(isPrev: Boolean)
     fun getTrips(getMore: Int? = null)
@@ -289,6 +290,7 @@ class TripViewModel(
     override var isNavigation: Boolean by mutableStateOf(preferences.getIsNavigation())
 
     override var alarms: List<AlarmSettings> by mutableStateOf(preferences.getAlarms())
+    override var fareType: FareType by mutableStateOf(preferences.getFareType())
     var lastAlarm: AlarmSettings? by mutableStateOf(preferences.getLastAlarm())
 
     override val testOverrideNavTime: ZonedDateTime? = null
@@ -745,6 +747,7 @@ class TripViewModel(
         savedTrip = preferences.getSelectedTrip()
         isNavigation = preferences.getIsNavigation()
         alarms = preferences.getAlarms()
+        fareType = preferences.getFareType()
         lastAlarm = preferences.getLastAlarm()
 
         return invalidated
@@ -825,6 +828,7 @@ class MockTripViewModel(
     override var savedTrip: SavedTripPlannerJourney? = null,
     override var isNavigation: Boolean = false,
     override var alarms: List<AlarmSettings> = listOf(),
+    override var fareType: FareType = FareType.ADULT,
     override val testOverrideNavTime: ZonedDateTime? = null,
     override var route: String = MainActivityRoute.Main.route,
     val mockIsAmbient: Boolean = false

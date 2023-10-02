@@ -41,6 +41,7 @@ interface SettingsViewModelInterface {
     var stopFinderState: StopFinderState
     var currentTrip: SavedTrip
     var excludedModes: Set<String>
+    var fareType: FareType
     var scheduledTrip: ScheduledTripSettings?
     var recentStops: List<GenericStopFinderLocation>
     var savedTrips: List<SavedTrip>
@@ -88,6 +89,7 @@ class SettingsViewModel(
     override var stopFinderState: StopFinderState by mutableStateOf(StopFinderState.Initial)
     override var currentTrip: SavedTrip by mutableStateOf(preferences.getCurrentTrip())
     override var excludedModes: Set<String> by mutableStateOf(preferences.getExcludedModes())
+    override var fareType: FareType by mutableStateOf(preferences.getFareType())
     override var scheduledTrip: ScheduledTripSettings? by mutableStateOf(preferences.getScheduledTrip())
     override var recentStops: List<GenericStopFinderLocation> by mutableStateOf(preferences.getRecentStops())
     override var savedTrips: List<SavedTrip> by mutableStateOf(preferences.getSavedTrips())
@@ -248,6 +250,11 @@ class SettingsViewModel(
         excludedModes = preferences.setTripMode(mode, on)
     }
 
+    fun setFare(fare: FareType) {
+        fareType = fare
+        preferences.setFareType(fare)
+    }
+
     override fun setScheduledTripSettings(settings: ScheduledTripSettings?) {
         scheduledTrip = settings
         preferences.setScheduledTrip(settings)
@@ -273,6 +280,7 @@ class MockSettingsViewModel(
         )
     ),
     override var excludedModes: Set<String> = setOf(),
+    override var fareType: FareType = FareType.ADULT,
     override var scheduledTrip: ScheduledTripSettings? = null,
     override var recentStops: List<GenericStopFinderLocation> = listOf(
         Central,

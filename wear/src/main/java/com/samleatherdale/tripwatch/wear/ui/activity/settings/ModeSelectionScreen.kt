@@ -54,7 +54,7 @@ fun ModeSelectionScreen(
 }
 
 @Composable
-fun ModeSelectionChip(
+private fun ModeSelectionChip(
     mode: TransportMode,
     checked: Boolean,
     onChange: (value: TransportMode, on: Boolean) -> Unit

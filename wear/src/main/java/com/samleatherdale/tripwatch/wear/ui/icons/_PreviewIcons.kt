@@ -31,6 +31,7 @@ private val allIcons = listOf(
     CloudOff,
     Commute,
     CompareArrowsVert,
+    CreditCard,
     Directions,
     DirectionsOff,
     Download,

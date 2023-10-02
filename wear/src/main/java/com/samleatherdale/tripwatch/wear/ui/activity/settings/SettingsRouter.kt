@@ -90,6 +90,19 @@ fun SettingsRouter(
             }
 
             scrollable(
+                route = SettingsScreenRoute.Fare.route,
+                columnStateFactory = columnStartCentered
+            ) {
+                FareSelectionScreen(
+                    state = it.scrollableState,
+                    fare = model.fareType,
+                    onChange = { fare ->
+                        model.setFare(fare)
+                    }
+                )
+            }
+
+            scrollable(
                 route = SettingsScreenRoute.ScheduleTrip.route,
                 columnStateFactory = columnStartCentered
             ) {

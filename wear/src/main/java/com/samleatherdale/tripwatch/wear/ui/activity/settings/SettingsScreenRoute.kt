@@ -18,6 +18,7 @@ sealed class SettingsScreenRoute(
     }
 
     object Modes : SettingsScreenRoute("modes")
+    object Fare : SettingsScreenRoute("fare")
     object ScheduleTrip : SettingsScreenRoute("scheduleTrip")
     object ScheduleDate : SettingsScreenRoute("scheduleDate")
     object ScheduleTime : SettingsScreenRoute("scheduleTime")

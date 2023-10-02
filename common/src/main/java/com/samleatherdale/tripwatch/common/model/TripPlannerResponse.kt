@@ -374,7 +374,16 @@ data class TripPlannerFare(
 @Serializable
 data class TripPlannerTicket(
     val id: String = "",
-    val priceBrutto: Float? = null
+    /** Corresponds to person field in FareType */
+    val person: String? = null,
+    val fromLeg: Int? = null,
+    val toLeg: Int? = null,
+    val properties: TripPlannerTicketProperties? = null,
+)
+
+@Serializable
+data class TripPlannerTicketProperties(
+    val priceTotalFare: String? = null
 )
 
 interface TripPlannerLocation {

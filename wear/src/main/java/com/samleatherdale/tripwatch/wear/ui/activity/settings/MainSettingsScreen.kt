@@ -22,6 +22,7 @@ import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.samleatherdale.tripwatch.common.icons.Commute
+import com.samleatherdale.tripwatch.common.icons.CreditCard
 import com.samleatherdale.tripwatch.common.icons.PinLocation
 import com.samleatherdale.tripwatch.common.icons.Schedule
 import com.samleatherdale.tripwatch.common.model.TransportMode
@@ -50,17 +51,23 @@ fun MainSettingsScreen(
         SettingsScreenRoute.ManageTrips,
         PinLocation
     )
+    val itemScheduleTrip = SettingsMenuItem.create(
+        navController = navController,
+        R.string.label_schedule_trip,
+        SettingsScreenRoute.ScheduleTrip,
+        Schedule
+    )
     val itemModes = SettingsMenuItem.create(
         navController = navController,
         R.string.label_modes,
         SettingsScreenRoute.Modes,
         Commute
     )
-    val itemScheduleTrip = SettingsMenuItem.create(
+    val itemFares = SettingsMenuItem.create(
         navController = navController,
-        R.string.label_schedule_trip,
-        SettingsScreenRoute.ScheduleTrip,
-        Schedule
+        R.string.label_fares,
+        SettingsScreenRoute.Fare,
+        CreditCard
     )
     val surfaceBg = ChipDefaults.chipColors(backgroundColor = MaterialTheme.colors.surface)
     val primaryBg = ChipDefaults.chipColors(backgroundColor = MaterialTheme.colors.primary)
@@ -109,6 +116,31 @@ fun MainSettingsScreen(
                 }
             )
         }
+        item(key = "settingsScheduleTrip") {
+            val scheduleIsActive = model.scheduledTrip.isScheduleActive()
+            Chip(
+                modifier = menuItemModifier,
+                onClick = itemScheduleTrip.clickHandler,
+                label = {
+                    Text(text = itemScheduleTrip.name, maxLines = 1)
+                },
+                secondaryLabel = if (scheduleIsActive) {
+                    {
+                        AutoscrollText(
+                            text = model.scheduledTrip!!.print(LocalContext.current)
+                        )
+                    }
+                } else null,
+                colors = primaryBg,
+                icon = {
+                    Icon(
+                        imageVector = itemScheduleTrip.icon,
+                        contentDescription = itemScheduleTrip.name,
+                        modifier = iconModifier
+                    )
+                }
+            )
+        }
         item(key = "settingsTransitModes") {
             Chip(
                 modifier = menuItemModifier,
@@ -134,26 +166,21 @@ fun MainSettingsScreen(
                 }
             )
         }
-        item(key = "settingsScheduleTrip") {
-            val scheduleIsActive = model.scheduledTrip.isScheduleActive()
+        item(key = "settingsFares") {
             Chip(
                 modifier = menuItemModifier,
-                onClick = itemScheduleTrip.clickHandler,
+                onClick = itemFares.clickHandler,
                 label = {
-                    Text(text = itemScheduleTrip.name, maxLines = 1)
+                    Text(text = itemFares.name, maxLines = 1)
                 },
-                secondaryLabel = if (scheduleIsActive) {
-                    {
-                        AutoscrollText(
-                            text = model.scheduledTrip!!.print(LocalContext.current)
-                        )
-                    }
-                } else null,
+                secondaryLabel = {
+                    Text(text = model.fareType.label, maxLines = 1)
+                },
                 colors = primaryBg,
                 icon = {
                     Icon(
-                        imageVector = itemScheduleTrip.icon,
-                        contentDescription = itemScheduleTrip.name,
+                        imageVector = itemFares.icon,
+                        contentDescription = itemFares.name,
                         modifier = iconModifier
                     )
                 }

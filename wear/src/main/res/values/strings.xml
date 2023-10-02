@@ -9,6 +9,7 @@
     <string name="label_manage_trips">Manage trips</string>
     <string name="label_subtitle_manage_trips">Origin/destination</string>
     <string name="label_modes">Select modes</string>
+    <string name="label_fares">Select fare</string>
     <string name="label_schedule_trip">Schedule trip</string>
     <string name="complication_departure_time_absolute">Time of departure</string>
     <string name="complication_departure_time_relative">Time until departure</string>
