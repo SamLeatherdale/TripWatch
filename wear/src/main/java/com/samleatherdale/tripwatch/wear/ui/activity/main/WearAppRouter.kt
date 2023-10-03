@@ -2,9 +2,7 @@ package com.samleatherdale.tripwatch.wear.ui.activity.main
 
 import android.os.Bundle
 import android.util.Log
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -130,12 +128,13 @@ fun WearAppRouter(startRoute: String?, navHostController: NavHostController, mod
         }
 
         scrollable(
-            route = "${MainActivityRoute.TripDetails.route}/{tripId}",
+            route = "${MainActivityRoute.TripDetails.route}/{tripId}?legIdx={legIdx}",
             columnStateFactory = columnStartCentered,
             arguments = listOf(MainActivityParams.tripId),
         ) { context ->
             val params = getFromContextArgs(context.arguments)
             val trip = params.trip
+            val legIdx = params.legIdx
             if (trip == null) {
                 goBack()
             } else {
@@ -143,6 +142,7 @@ fun WearAppRouter(startRoute: String?, navHostController: NavHostController, mod
                     state = context.scrollableState,
                     model = model,
                     trip = trip,
+                    scrollToLeg = legIdx,
                     onSelectTrip = { onSelectTrip(it) },
                     onStartTrip = { onStartTrip(it) },
                     onViewLeg = {

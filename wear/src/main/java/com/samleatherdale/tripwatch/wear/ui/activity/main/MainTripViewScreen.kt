@@ -61,21 +61,28 @@ fun MainTripViewScreen(
     } ?: "MainTripViewScreenAmbient")
 
     val uiState = model.tripListState
-    val tripList = if (uiState is TripUiState.Success) uiState.journeys else listOf()
     val currentTrip = model.getCurrentTrip()
-    val legs = currentTrip.journey?.let {
-        it.getLegsWithChangeovers()
+    val journey = currentTrip.journey
+    val tripList = if (uiState is TripUiState.Success) {
+        uiState.journeys.filter {
+            it.getId() != journey?.getId()
+        }
+    } else listOf()
+    val legIndexes = journey?.let { trip ->
+        trip.getLegsWithChangeovers()
             .mapIndexed { idx, leg -> idx to leg }
-            .filter { pair -> !pair.second.hasDeparted() || pair.second.isLast }
-    }
+            .filter { !it.second.hasDeparted() }
+            .map { it.first }
+            .takeIf { it.isNotEmpty() }
+    } ?: listOf(-1)
 
     val pagerState = rememberPagerState(pageCount = {
         if (model.isNavigation) {
-            legs?.size ?: 1
+            legIndexes.size
         } else if (tripList.isNotEmpty()) {
-            tripList.size
+            tripList.size + 1 // Add one for the current trip
         } else {
-            1
+            1 // Trip list is being loaded
         }
     })
     val coroutineScope = rememberCoroutineScope()
@@ -92,10 +99,14 @@ fun MainTripViewScreen(
         .focusable()
 
     PagerScreen(modifier = modifier, state = pagerState) { idx ->
+        val legIdx = legIndexes.getOrNull(idx)
         val currentJourney = if (idx == 0 || model.isNavigation) {
             currentTrip
         } else {
-            JourneyWithSource(source = JourneySource.NoneSelected, tripList.getOrNull(idx))
+            JourneyWithSource(
+                source = JourneySource.NoneSelected,
+                tripList.getOrNull(idx - 1) // Subtract one for the current trip
+            )
         }
         Box {
             RequestFocusWhenActive(focusRequester = focusRequester)
@@ -112,7 +123,8 @@ fun MainTripViewScreen(
                     currentJourney.journey?.let {
                         navHostController.navigate(
                             route = MainActivityRoute.TripDetails.buildRoute(
-                                it.getId()
+                                it.getId(),
+                                legIdx
                             )
                         )
                     }
@@ -129,7 +141,7 @@ fun MainTripViewScreen(
                         it,
                         model.isNavigation,
                         true,
-                        forceLegIdx = legs?.getOrNull(idx)?.first
+                        forceLegIdx = legIdx
                     )
                 }
             )

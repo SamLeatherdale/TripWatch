@@ -29,18 +29,17 @@ import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 import com.samleatherdale.tripwatch.wear.ui.util.getDepartureTimeInfo
 import kotlinx.coroutines.delay
-import java.text.DecimalFormat
-import java.util.Locale
 
 @Composable
 fun TripDetailsScreen(
     modifier: Modifier = Modifier,
     model: TripViewModelInterface,
     trip: TripPlannerJourney,
+    scrollToLeg: Int?,
     onSelectTrip: (trip: TripPlannerJourney?) -> Unit,
     onStartTrip: (trip: TripPlannerJourney?) -> Unit,
     onViewLeg: (leg: TripPlannerLeg) -> Unit,
-    alarm: AlarmSettings? = null,
+    alarm: AlarmSettings?,
     onScheduleAlarm: () -> Unit,
     state: ScalingLazyListState,
 ) {
@@ -52,15 +51,15 @@ fun TripDetailsScreen(
 
     fun getCurrentLegIndex() = legs.indexOfFirst { it.isCurrentOrFuture() }
 
-    LaunchedEffect(key1 = trip.getId()) {
-        val selectedItem =
-            if (trip.getChangeoverStatus() != null) legs.indexOfFirst {
+    LaunchedEffect(key1 = trip.getId(), key2 = scrollToLeg) {
+        val legIdx = scrollToLeg ?: if (trip.getChangeoverStatus() != null) {
+            legs.indexOfFirst {
                 it.getChangeoverStatus() != null && it.isCurrentOrFuture()
             }
-            else getCurrentLegIndex()
-        if (selectedItem > 0) {
+        } else getCurrentLegIndex()
+        if (legIdx > 0) {
             delay(250)
-            state.animateScrollToItem(staticListItemCount + selectedItem)
+            state.animateScrollToItem(staticListItemCount + legIdx)
         }
     }
 
@@ -369,9 +368,11 @@ private fun TripDetailsScreenPreview() {
         state = rememberScalingLazyListState(),
         model = model,
         trip = trip,
+        scrollToLeg = null,
         onSelectTrip = {},
         onStartTrip = {},
         onViewLeg = {},
+        alarm = null,
         onScheduleAlarm = {},
     )
 }
