@@ -1,7 +1,7 @@
 buildscript {
     ext {
-        compose_version = '1.5.2'
-        horologist_version = '0.5.7'
+        compose_version = '1.5.4'
+        horologist_version = '0.5.9'
         kotlinx_version = '1.7.3'
         retrofit_version = '2.9.0'
 
@@ -10,9 +10,9 @@ buildscript {
                 "androidx.compose.ui:ui:$compose_version",
                 'com.google.android.gms:play-services-wearable:18.1.0',
                 "com.google.android.horologist:horologist-datalayer:$horologist_version",
-                'com.google.protobuf:protobuf-javalite:3.24.3',
+                'com.google.protobuf:protobuf-javalite:3.25.0',
                 'com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter:1.0.0',
-                'com.squareup.okhttp3:logging-interceptor:4.11.0',
+                'com.squareup.okhttp3:logging-interceptor:4.12.0',
                 "com.squareup.retrofit2:converter-scalars:$retrofit_version",
                 "com.squareup.retrofit2:retrofit:$retrofit_version",
                 "org.jetbrains.kotlinx:kotlinx-coroutines-android:$kotlinx_version",
