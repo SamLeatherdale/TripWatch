@@ -53,14 +53,6 @@ fun WearAppRouter(startRoute: String?, navHostController: NavHostController, mod
         )
     }
 
-    fun onStartTrip(trip: TripPlannerJourney?) {
-        model.toggleIsNavigation(trip != null, trip)
-        navHostController.popBackStack(
-            route = MainActivityRoute.Main.route,
-            inclusive = false
-        )
-    }
-
     fun goBack() {
         try {
             navHostController.popBackStack()

@@ -345,9 +345,9 @@ data class TripPlannerLeg(
     }
 }
 
-enum class ChangeoverStatus {
-    Warning,
-    Impossible
+enum class ChangeoverStatus(val message: String) {
+    Warning("<1 min"),
+    Impossible("Impossible"),
 }
 
 @Serializable

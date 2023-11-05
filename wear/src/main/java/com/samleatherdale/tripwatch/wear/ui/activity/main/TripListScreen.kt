@@ -111,7 +111,8 @@ fun TripList(
             GetMoreChip(
                 isTop = true,
                 isPrev = loadIsPrev,
-                onClick = { model.getMoreTrips(loadIsPrev) }
+                onClick = { model.getMoreTrips(loadIsPrev) },
+                isLoading = model.isLoading && model.loadingType == if (loadIsPrev) LoadingType.GET_PREVIOUS else LoadingType.GET_NEXT
             )
         }
         items(journeys.size) { idx ->
@@ -126,7 +127,8 @@ fun TripList(
             GetMoreChip(
                 isTop = false,
                 isPrev = isArrival,
-                onClick = { model.getMoreTrips(isArrival) }
+                onClick = { model.getMoreTrips(isArrival) },
+                isLoading = model.isLoading && model.loadingType == if (isArrival) LoadingType.GET_PREVIOUS else LoadingType.GET_NEXT
             )
         }
     }

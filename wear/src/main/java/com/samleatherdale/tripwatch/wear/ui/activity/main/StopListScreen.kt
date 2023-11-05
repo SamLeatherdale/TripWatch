@@ -11,20 +11,19 @@ import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate.ScheduleRelationship
-import com.samleatherdale.tripwatch.common.icons.*
+import com.samleatherdale.tripwatch.common.icons.Change
+import com.samleatherdale.tripwatch.common.icons.ChevronRight
+import com.samleatherdale.tripwatch.common.icons.LineEnd
+import com.samleatherdale.tripwatch.common.icons.LineStart
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.util.getNameParts
 import com.samleatherdale.tripwatch.common.util.getRunningRelativeText
-import com.samleatherdale.tripwatch.wear.ui.components.CenterColumn
-import com.samleatherdale.tripwatch.wear.ui.components.HorizontalDivider
-import com.samleatherdale.tripwatch.wear.ui.components.RealtimeStatusIndicator
-import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
+import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 import com.samleatherdale.tripwatch.wear.ui.theme.getLineColor
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 import com.samleatherdale.tripwatch.wear.ui.util.getDepartureTimeInfo
-import kotlinx.coroutines.delay
 
 @Composable
 fun StopListScreen(
@@ -35,31 +34,35 @@ fun StopListScreen(
     onViewStop: (stop: TripPlannerStop) -> Unit,
 ) {
     TrackedScreen(name = "StopListScreen")
-    val staticListItemCount = 2
     val keyLabel = "stopLabel"
-    val keyBtnJump = "stopBtnJumpCurrent"
+    val keyExpand = "stopExpand"
+
+    var showDeparted by remember { mutableStateOf(false) }
 
     val stops = leg.getStops()
+    val (upcomingStops, departedStops) = stops.partition { it.isTimeInFuture() }
+    val showExpandButton = departedStops.isNotEmpty()
 
-    fun getCurrentStopIndex(): Int {
-        val idx = stops.indexOfFirst { it.isTimeInFuture() }
-        return if (idx >= 0) idx else stops.lastIndex
-    }
-
-    var selectedItem by remember { mutableIntStateOf(getCurrentStopIndex()) }
-    var animationCount by remember { mutableIntStateOf(0) }
-    val iconModifier = Modifier.size(24.dp)
-
-    LaunchedEffect(key1 = animationCount) {
-        if (animationCount == 0) {
-            delay(250)
-        }
-        state.animateScrollToItem(staticListItemCount + selectedItem)
-    }
-
-    fun scrollToCurrentItem() {
-        selectedItem = getCurrentStopIndex()
-        animationCount++
+    @Composable
+    fun renderStop(
+        stopList: List<TripPlannerStop>,
+        idx: Int,
+    ) {
+        val stop = stopList[idx]
+        val isFirst = stop.id == stops.first().id
+        val isLast = stop.id == stops.last().id
+        val stopType =
+            if (isFirst && leg.isFirst) StopType.ORIGIN
+            else if (isLast && leg.isLast) StopType.DESTINATION
+            else if (isFirst || isLast) StopType.CHANGE
+            else StopType.NONE
+        StopChip(
+            model = model,
+            leg = leg,
+            stop = stop,
+            stopType = stopType,
+            onClick = { onViewStop(stop) }
+        )
     }
 
     AppTheme {
@@ -77,35 +80,32 @@ fun StopListScreen(
             item(key = keyLabel) {
                 Text(text = "Stops")
             }
-            item(key = keyBtnJump) {
-                CompactChip(
-                    onClick = { scrollToCurrentItem() },
-                    colors = ChipDefaults.secondaryChipColors(),
-                    icon = {
-                        Icon(
-                            modifier = iconModifier,
-                            imageVector = ArrowDown,
-                            contentDescription = "Jump to current"
-                        )
-                    },
-                    label = { Text(text = "Jump to current") },
-                )
+            if (showExpandButton) {
+                item(key = keyExpand) {
+                    ChevronChip(
+                        isTop = showDeparted,
+                        isLoading = false,
+                        onClick = {
+                            showDeparted = !showDeparted
+                        },
+                        label = "${"Show".takeUnless { showDeparted } ?: "Hide"} departed"
+                    )
+                }
             }
-            items(stops.size) { idx ->
-                val stop = stops[idx]
-                val isFirst = idx == 0
-                val isLast = idx == stops.lastIndex
-                val stopType =
-                    if (isFirst && leg.isFirst) StopType.ORIGIN
-                    else if (isLast && leg.isLast) StopType.DESTINATION
-                    else if (isFirst || isLast) StopType.CHANGE
-                    else StopType.NONE
-                StopChip(
-                    model = model,
-                    leg = leg,
-                    stop = stop,
-                    stopType = stopType,
-                    onClick = { onViewStop(stop) })
+            if (showDeparted) {
+                items(departedStops.size) {
+                    renderStop(departedStops, it)
+                }
+                item {
+                    DashedDivider(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp)
+                    )
+                }
+            }
+            items(upcomingStops.size) {
+                renderStop(upcomingStops, it)
             }
         }
     }

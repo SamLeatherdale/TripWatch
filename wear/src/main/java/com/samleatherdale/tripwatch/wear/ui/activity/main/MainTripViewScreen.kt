@@ -99,7 +99,7 @@ fun MainTripViewScreen(
         .focusable()
 
     PagerScreen(modifier = modifier, state = pagerState) { idx ->
-        val legIdx = legIndexes.getOrNull(idx)
+        val legIdx = legIndexes.getOrNull(idx).takeIf { model.isNavigation }
         val currentJourney = if (idx == 0 || model.isNavigation) {
             currentTrip
         } else {

@@ -2,8 +2,7 @@ package com.samleatherdale.tripwatch.wear.ui.activity.main
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,26 +42,58 @@ fun TripDetailsScreen(
     state: ScalingLazyListState,
 ) {
     TrackedScreen(name = "TripDetailsScreen")
-    val staticListItemCount = 2
-    val keySegmentsLabel = "tripLegsLabel"
+    var showDeparted by remember { mutableStateOf(false) }
+    var scrollToChangeover by remember { mutableIntStateOf(0) }
+
     val keyBtnSelect = "tripSelect"
-    val legs = trip.getLegsWithChangeovers()
+    val keyChangeoverAlert = "tripChangeoverAlert"
+    val keySegmentsLabel = "tripLegsLabel"
+    var staticListItemCount = 3
 
-    fun getCurrentLegIndex() = legs.indexOfFirst { it.isCurrentOrFuture() }
+    val allLegs = trip.getLegsWithChangeovers()
+    val (upcomingLegs, departedLegs) = allLegs.partition { it.isCurrentOrFuture() }
+    val legs = if (showDeparted) allLegs else upcomingLegs
+    val showExpandButton = departedLegs.isNotEmpty()
 
-    LaunchedEffect(key1 = trip.getId(), key2 = scrollToLeg) {
-        val legIdx = scrollToLeg ?: if (trip.getChangeoverStatus() != null) {
+    val keyExpand = "tripExpand"
+    if (showExpandButton) {
+        staticListItemCount++
+    }
+    val keyDivider = "tripDivider"
+    if (showDeparted) {
+        staticListItemCount++
+    }
+
+    val changeoverStatus = trip.getChangeoverStatus()
+    val isSelected = model.savedTrip?.journey?.getId() == trip.getId()
+
+    LaunchedEffect(key1 = scrollToLeg, key2 = scrollToChangeover) {
+        val legIdx = if (scrollToChangeover > 0) {
             legs.indexOfFirst {
                 it.getChangeoverStatus() != null && it.isCurrentOrFuture()
             }
-        } else getCurrentLegIndex()
-        if (legIdx > 0) {
+        } else scrollToLeg
+        if (legIdx != null) {
             delay(250)
             state.animateScrollToItem(staticListItemCount + legIdx)
         }
     }
 
-    val isSelected = model.savedTrip?.journey?.getId() == trip.getId()
+    @Composable
+    fun renderListItem(legList: List<TripPlannerLeg>, idx: Int) {
+        val leg = legList[idx]
+        if (leg.isChangeover) {
+            ChangeoverSegment(leg = leg)
+        } else {
+            TripSegment(
+                model = model,
+                leg = leg,
+                onViewLeg = onViewLeg,
+                isFirst = leg.isFirst,
+                isLast = leg.isLast
+            )
+        }
+    }
 
     AppTheme {
         ScalingLazyColumnWithRotary(
@@ -84,24 +115,42 @@ fun TripDetailsScreen(
                     }
                 )
             }
+            if (changeoverStatus != null) {
+                item(key = keyChangeoverAlert) {
+                    ChangeoverChip(changeoverStatus = changeoverStatus) {
+                        scrollToChangeover++
+                    }
+                }
+            }
             item(key = keySegmentsLabel) {
                 Text(text = "Legs")
             }
-            items(legs.size) { idx ->
-                val leg = legs[idx]
-                if (leg.isChangeover) {
-                    ChangeoverSegment(leg = leg)
-                } else {
-                    val isFirst = idx == 0
-                    val isLast = idx == legs.lastIndex
-                    TripSegment(
-                        model = model,
-                        leg = leg,
-                        onViewLeg = onViewLeg,
-                        isFirst = isFirst,
-                        isLast = isLast
+            if (showExpandButton) {
+                item(keyExpand) {
+                    ChevronChip(
+                        isTop = showDeparted,
+                        isLoading = false,
+                        onClick = {
+                            showDeparted = !showDeparted
+                        },
+                        label = "${"Show".takeUnless { showDeparted } ?: "Hide"} departed"
                     )
                 }
+            }
+            if (showDeparted) {
+                items(departedLegs.size) {
+                    renderListItem(departedLegs, it)
+                }
+                item(key = keyDivider) {
+                    DashedDivider(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp)
+                    )
+                }
+            }
+            items(upcomingLegs.size) {
+                renderListItem(upcomingLegs, it)
             }
             if (trip.canSetAlarm()) {
                 item {

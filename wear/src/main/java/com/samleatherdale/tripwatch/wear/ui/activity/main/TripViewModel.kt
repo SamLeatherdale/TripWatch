@@ -76,6 +76,7 @@ interface TripViewModelInterface {
     var route: String
     var tripListState: TripUiState
     var isLoading: Boolean
+    var loadingType: LoadingType
     var error: Throwable?
     var lastRefresh: LocalDateTime?
     var prefsLastEdited: String
@@ -278,6 +279,12 @@ fun getNavigationJourneyDetails(
     )
 }
 
+enum class LoadingType {
+    REFRESH,
+    GET_PREVIOUS,
+    GET_NEXT
+}
+
 class TripViewModel(
     private val container: AppContainer,
     private val preferences: Preferences,
@@ -300,6 +307,7 @@ class TripViewModel(
     override var route: String by mutableStateOf(MainActivityRoute.Main.route)
     override var tripListState: TripUiState by mutableStateOf(TripUiState.Initial)
     override var isLoading: Boolean by mutableStateOf(true)
+    override var loadingType: LoadingType by mutableStateOf(LoadingType.REFRESH)
     override var error: Throwable? by mutableStateOf(null)
     override var lastRefresh: LocalDateTime? by mutableStateOf(null)
 
@@ -389,6 +397,13 @@ class TripViewModel(
         }
         unscheduleTimer()
         isLoading = true
+        loadingType = if (getMore == null) {
+            LoadingType.REFRESH
+        } else if (getMore < 0) {
+            LoadingType.GET_PREVIOUS
+        } else {
+            LoadingType.GET_NEXT
+        }
         tripsJob?.cancel()
         // Be careful with launch propagating exceptions
         // See https://kotlinlang.org/docs/exception-handling.html#exception-propagation
@@ -836,6 +851,7 @@ data class JourneyDetails(
 class MockTripViewModel(
     override var tripListState: TripUiState = TripUiState.Success(getTripPlannerResponseExample()),
     override var isLoading: Boolean = tripListState is TripUiState.Initial,
+    override var loadingType: LoadingType = LoadingType.REFRESH,
     override var error: Throwable? = null,
     override var lastRefresh: LocalDateTime? = LocalDateTime.now(),
     override var prefsLastEdited: String = "",
