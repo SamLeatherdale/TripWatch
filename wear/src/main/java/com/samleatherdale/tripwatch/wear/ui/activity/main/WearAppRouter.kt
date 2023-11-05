@@ -139,12 +139,10 @@ fun WearAppRouter(startRoute: String?, navHostController: NavHostController, mod
                 goBack()
             } else {
                 TripDetailsScreen(
-                    state = context.scrollableState,
                     model = model,
                     trip = trip,
                     scrollToLeg = legIdx,
                     onSelectTrip = { onSelectTrip(it) },
-                    onStartTrip = { onStartTrip(it) },
                     onViewLeg = {
                         navHostController.navigate(
                             route = MainActivityRoute.LegDetails.buildRoute(
@@ -158,7 +156,8 @@ fun WearAppRouter(startRoute: String?, navHostController: NavHostController, mod
                         navHostController.navigate(
                             route = MainActivityRoute.ScheduleAlarm.buildRoute(trip.getId(), null)
                         )
-                    }
+                    },
+                    state = context.scrollableState
                 )
             }
         }

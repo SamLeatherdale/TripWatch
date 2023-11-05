@@ -32,7 +32,8 @@ import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 fun tripListLayout(
     context: Context,
     deviceParameters: DeviceParameters,
-    trips: List<TripPlannerJourney>
+    trips: List<TripPlannerJourney>,
+    selectedTrip: TripPlannerJourney?
 ): LayoutElement {
     val column =
         Column.Builder()
@@ -47,8 +48,9 @@ fun tripListLayout(
                     ).build()
             )
     trips.forEachIndexed { index, it ->
+        val isSelected = it.getId() == selectedTrip?.getId()
         column.addContent(
-            tileChip(context, deviceParameters, it)
+            tileChip(context, deviceParameters, it, isSelected)
         )
         if (index < trips.lastIndex) {
             column.addContent(
@@ -67,7 +69,8 @@ fun tripListLayout(
 private fun tileChip(
     context: Context,
     deviceParameters: DeviceParameters,
-    trip: TripPlannerJourney
+    trip: TripPlannerJourney,
+    isSelected: Boolean
 ): LayoutElement {
     fun firstRow(): Row {
         val row = Row.Builder()
@@ -87,6 +90,7 @@ private fun tileChip(
                         )
                             .setColor(onSurfaceProp)
                             .setTypography(Typography.TYPOGRAPHY_CAPTION1)
+                            .setItalic(isSelected)
                             .build()
                     )
                     .build()
@@ -156,6 +160,7 @@ private fun tileChip(
                         )
                             .setColor(onSurfaceProp)
                             .setTypography(Typography.TYPOGRAPHY_CAPTION2)
+                            .setItalic(isSelected)
                             .build()
                     ).build()
             ).addContent(
@@ -168,6 +173,7 @@ private fun tileChip(
                 )
                     .setColor(onSurfaceProp)
                     .setTypography(Typography.TYPOGRAPHY_CAPTION2)
+                    .setItalic(isSelected)
                     .build()
             ).build()
     }
@@ -198,28 +204,31 @@ private fun tileChip(
 @Composable
 private fun TripListTilePreview() {
     val context = LocalContext.current
+    val trips = getTripPlannerResponseExample().mapIndexed { index, trip ->
+        if (index == 1) {
+            trip.copy(
+                legs = trip.legs.mapIndexed { legIdx, leg ->
+                    if (legIdx == 1) {
+                        leg.copy(
+                            transportation = walkTransportation
+                        )
+                    } else {
+                        leg
+                    }
+                }
+            )
+        } else {
+            trip
+        }
+    }
+    val selectedTrip = trips.first()
     LayoutRootPreview(
         tileResourcesFn = getResources,
         root = tripListLayout(
-            context,
-            context.deviceParams(),
-            getTripPlannerResponseExample().mapIndexed { index, trip ->
-                if (index == 1) {
-                    trip.copy(
-                        legs = trip.legs.mapIndexed { legIdx, leg ->
-                            if (legIdx == 1) {
-                                leg.copy(
-                                    transportation = walkTransportation
-                                )
-                            } else {
-                                leg
-                            }
-                        }
-                    )
-                } else {
-                    trip
-                }
-            }
+            context = context,
+            deviceParameters = context.deviceParams(),
+            trips = trips,
+            selectedTrip = selectedTrip
         )
     )
 }

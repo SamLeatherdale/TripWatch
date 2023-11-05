@@ -150,12 +150,12 @@ interface TripViewModelInterface {
             if (tripListState is TripUiState.Success) tripListState.journeys else listOf()
         var journey: TripPlannerJourney? = journeys.getFirst(scheduledTrip?.isActive != true)
         var source: JourneySource = JourneySource.NoneSelected
-        val savedTrip = savedTrip
-        if (savedTrip != null) {
+        val localSavedTrip = savedTrip
+        if (localSavedTrip != null) {
             source = JourneySource.NotFound
-            val selectedTrip = journeys.findTrackedTrip(savedTrip)
+            val selectedTrip = journeys.findTrackedTrip(localSavedTrip)
             // We will always find the trip as it's appended to the journeys list
-            if (selectedTrip != null && (selectedTrip.isDepartureInFuture() || isNavigation)) {
+            if (selectedTrip != null) {
                 journey = selectedTrip
                 if (selectedTrip.fromApi) {
                     source = JourneySource.Selected
@@ -190,12 +190,16 @@ fun getJourneyDetails(
             compareTime = ZonedDateTime.now()
         )
     } else {
-        getOverallJourneyDetails(journey)
+        getOverviewJourneyDetails(journey)
     }
 }
 
-fun getOverallJourneyDetails(
-    journey: TripPlannerJourney
+/**
+ * Get the journey details displayed for a trip in overview mode (i.e. not navigation mode)
+ */
+fun getOverviewJourneyDetails(
+    journey: TripPlannerJourney,
+    isDeparture: Boolean = journey.isDepartureInFuture()
 ): JourneyDetails {
     // Default to trip overview mode
     val currentLeg = journey.legs.first()
@@ -212,14 +216,26 @@ fun getOverallJourneyDetails(
         navType = NavigationType.END
     )
 
-    return JourneyDetails(
-        fromInfo = fromInfo,
-        toInfo = toInfo,
-        timeEst = journey.getDepartureEst(),
-        timePlan = journey.getDeparturePlanned(),
-        onFinalLeg = false,
-        verb = "Depart"
-    )
+    return if (isDeparture) {
+        JourneyDetails(
+            fromInfo = fromInfo,
+            toInfo = toInfo,
+            timeEst = journey.getDepartureEst(),
+            timePlan = journey.getDeparturePlanned(),
+            onFinalLeg = false,
+            verb = "Depart"
+        )
+    } else {
+        JourneyDetails(
+            fromInfo = fromInfo,
+            toInfo = toInfo,
+            timeEst = journey.getArrivalEst(),
+            timePlan = journey.getArrivalPlanned(),
+            onFinalLeg = true,
+            verb = "Arrive".takeUnless { journey.getHasArrived() } ?: "Arrived"
+        )
+    }
+
 }
 
 fun getNavigationJourneyDetails(
@@ -289,6 +305,8 @@ class TripViewModel(
 
     override var currentTrip: SavedTrip by mutableStateOf(preferences.getCurrentTrip())
     override var scheduledTrip: ScheduledTripSettings? by mutableStateOf(preferences.getScheduledTrip())
+
+    /** Watched trip */
     override var savedTrip: SavedTripPlannerJourney? by mutableStateOf(preferences.getSelectedTrip())
     override var isNavigation: Boolean by mutableStateOf(preferences.getIsNavigation())
 
@@ -387,7 +405,7 @@ class TripViewModel(
             var tempState: TripUiState? = null
             val localSavedTrip = savedTrip
             val scheduleSettings = preferences.getScheduledTrip()?.takeIf { it.isActive }
-                ?: localSavedTrip?.scheduleSettings?.takeIf { isNavigation }
+                ?: localSavedTrip?.scheduleSettings
             try {
                 val tripLists = if (currentTrip.isDepartureOnly()) {
                     listOf(
@@ -467,6 +485,7 @@ class TripViewModel(
                             )
                         )
                         WearApp.getInstance().dataStore.setCachedTrips(tempState)
+                        // Update all services that depend on the cached trip list
                         TripListTileService.updateTiles()
                         CurrentTripTileService.updateTiles()
                         ComplicationTapBroadcastReceiver.updateAll()
@@ -582,12 +601,9 @@ class TripViewModel(
                         return
                     }
             selectTrip(selectedTrip)
-        } else {
-            tripListState = TripUiState.Initial
         }
         isNavigation = newIsNavigation
         preferences.setIsNavigation(newIsNavigation)
-        getTrips()
     }
 
     fun getPendingAlarm(tripId: String, legIdx: Int?): AlarmSettings? {
@@ -789,6 +805,7 @@ class TripViewModel(
         } else {
             val departTime = trip.getDepartureEst()
             val hasDeparted = departTime < ZonedDateTime.now()
+            // We save the time that the trip was selected, in order to keep it visible after it has departed
             val useTime = (if (hasDeparted) departTime else ZonedDateTime.now()).minusMinutes(2)
             savedTrip = SavedTripPlannerJourney(
                 journey = trip,
@@ -799,10 +816,6 @@ class TripViewModel(
                         time = useTime.toLocalTime()
                     )
             )
-            if (hasDeparted) {
-                // Otherwise the old trip won't be visible on the main screen
-                setIsNavigation(true)
-            }
         }
         preferences.selectTrip(savedTrip)
     }

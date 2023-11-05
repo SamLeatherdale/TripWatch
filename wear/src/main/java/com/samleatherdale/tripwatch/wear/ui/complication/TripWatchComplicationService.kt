@@ -43,12 +43,9 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
         val selectedTrip = dataStore.getSelectedTrip()
         if (selectedTrip != null) {
             tripSource = JourneySource.Selected
-            val isNavigation = Preferences().getIsNavigation()
-            if (isNavigation || selectedTrip.isDepartureInFuture()) {
-                tripTitle = if (isNavigation) "Tracked trip" else "Watched trip"
-                tripTitleShort = if (isNavigation) "Track" else "Watch"
-                return selectedTrip
-            }
+            tripTitle = "Watched trip"
+            tripTitleShort = "Watch"
+            return selectedTrip
         }
         val cachedTrips = dataStore.getCachedTrips()?.journeys ?: listOf()
         val trip = cachedTrips.getFirst(true)

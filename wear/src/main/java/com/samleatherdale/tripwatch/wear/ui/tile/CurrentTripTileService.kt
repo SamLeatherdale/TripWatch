@@ -12,7 +12,8 @@ import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.tiles.SuspendingTileService
 import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.ui.activity.main.getNavigationJourneyDetails
-import com.samleatherdale.tripwatch.wear.ui.activity.main.getOverallJourneyDetails
+import com.samleatherdale.tripwatch.wear.ui.activity.main.getOverviewJourneyDetails
+import com.samleatherdale.tripwatch.wear.util.Preferences
 import com.samleatherdale.tripwatch.wear.util.dataStore
 import com.samleatherdale.tripwatch.wear.util.getCachedTrips
 import com.samleatherdale.tripwatch.wear.util.getSelectedTrip
@@ -37,12 +38,18 @@ class CurrentTripTileService : SuspendingTileService() {
         val timeline = TimelineBuilders.Timeline.Builder()
 
         if (selectedTrip != null) {
-            // Add all legs of current trip
-            // Repeat the first item to be the "pre-departure" stage
-            val allDetails =
+            val allDetails = if (Preferences().getIsNavigation()) {
+                // Add all legs of current trip
+                // Repeat the first item to be the "pre-departure" stage
                 selectedTrip.getAllLegInfo(selectedTrip.getLegsWithChangeovers()).map {
                     getNavigationJourneyDetails(currentLegInfo = it)
                 }
+            } else {
+                listOf(
+                    getOverviewJourneyDetails(selectedTrip, true),
+                    getOverviewJourneyDetails(selectedTrip, false)
+                )
+            }
             allDetails.forEachIndexed { index, journeyDetails ->
                 val validity = TimelineBuilders.TimeInterval.Builder()
                 validity.setEndMillis(
@@ -90,7 +97,7 @@ class CurrentTripTileService : SuspendingTileService() {
                         context = WearApp.getInstance(),
                         deviceParameters = deviceParameters,
                         trip = trip,
-                        journeyDetails = getOverallJourneyDetails(trip),
+                        journeyDetails = getOverviewJourneyDetails(trip),
                         isSelected = false,
                         isNavigating = false
                     )

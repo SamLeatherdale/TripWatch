@@ -37,7 +37,6 @@ fun TripDetailsScreen(
     trip: TripPlannerJourney,
     scrollToLeg: Int?,
     onSelectTrip: (trip: TripPlannerJourney?) -> Unit,
-    onStartTrip: (trip: TripPlannerJourney?) -> Unit,
     onViewLeg: (leg: TripPlannerLeg) -> Unit,
     alarm: AlarmSettings?,
     onScheduleAlarm: () -> Unit,
@@ -64,7 +63,6 @@ fun TripDetailsScreen(
     }
 
     val isSelected = model.savedTrip?.journey?.getId() == trip.getId()
-    val isNavigation = model.isNavigation && isSelected
 
     AppTheme {
         ScalingLazyColumnWithRotary(
@@ -79,17 +77,12 @@ fun TripDetailsScreen(
             snap = false,
         ) {
             item(key = keyBtnSelect) {
-                WatchStartNavigationChip(
-                    modifier = Modifier.fillMaxWidth(),
+                SelectClearTripChip(
                     isSelected = isSelected,
-                    isNavigation = isNavigation,
-                    secondaryEnabled = !trip.isDepartureOnly,
-                    onSelect = {
+                    onClick = {
                         onSelectTrip(trip.takeUnless { isSelected })
-                    },
-                    onStart = {
-                        onStartTrip(trip.takeUnless { isNavigation })
-                    })
+                    }
+                )
             }
             item(key = keySegmentsLabel) {
                 Text(text = "Legs")
@@ -365,15 +358,14 @@ private fun TripDetailsScreenPreview() {
     )
     val trip = getParraTrip()
     TripDetailsScreen(
-        state = rememberScalingLazyListState(),
         model = model,
         trip = trip,
         scrollToLeg = null,
         onSelectTrip = {},
-        onStartTrip = {},
         onViewLeg = {},
         alarm = null,
         onScheduleAlarm = {},
+        state = rememberScalingLazyListState(),
     )
 }
 

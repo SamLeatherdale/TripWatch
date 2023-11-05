@@ -32,6 +32,7 @@ interface TripPlannerSegment {
     fun getDepartureEst(): ZonedDateTime
     fun getDeparturePlanned(): ZonedDateTime
     fun getArrivalEst(): ZonedDateTime
+    fun getArrivalPlanned(): ZonedDateTime
 }
 
 @Serializable
@@ -62,10 +63,6 @@ data class TripPlannerJourney(
     fun init(): TripPlannerJourney {
         legs.forEachIndexed { index, leg -> leg.init(this, index) }
         return this
-    }
-
-    fun getLeg(id: String): TripPlannerLeg? {
-        return legs.firstOrNull { it.getId() == id }
     }
 
     fun getLegByIndex(idx: Int): TripPlannerLeg? {
@@ -144,6 +141,7 @@ data class TripPlannerJourney(
     override fun getDepartureEst() = legs.first().getDepartureEst()
     override fun getDeparturePlanned() = legs.first().getDeparturePlanned()
     override fun getArrivalEst() = legs.last().getArrivalEst()
+    override fun getArrivalPlanned() = legs.last().getArrivalPlanned()
     fun getHasArrived() = ZonedDateTime.now().isAfter(getArrivalEst())
     fun getCurrentEstPlannedTimes(): Pair<ZonedDateTime, ZonedDateTime> {
         val hasDeparted = getDepartureEst() < ZonedDateTime.now()
@@ -267,7 +265,7 @@ data class TripPlannerLeg(
     override fun getDepartureEst() = parseApiDateTime(origin.departureTimeEstimated)
     override fun getDeparturePlanned() = parseApiDateTime(origin.departureTimePlanned)
     override fun getArrivalEst() = parseApiDateTime(destination.arrivalTimeEstimated)
-    private fun getArrivalPlanned() = parseApiDateTime(destination.arrivalTimePlanned)
+    override fun getArrivalPlanned() = parseApiDateTime(destination.arrivalTimePlanned)
     fun getCurrentEstPlannedTimes(): Pair<ZonedDateTime, ZonedDateTime> {
         val hasDeparted = getDepartureEst() < ZonedDateTime.now()
         val est = if (hasDeparted) getArrivalEst() else getDepartureEst()

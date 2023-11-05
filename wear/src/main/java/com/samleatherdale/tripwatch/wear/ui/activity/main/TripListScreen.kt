@@ -98,9 +98,12 @@ fun TripList(
         }
         if (savedTrip != null) {
             item(key = "trip_list_clear") {
-                ClearTripChip {
-                    onSelectTrip(null)
-                }
+                SelectClearTripChip(
+                    isSelected = true,
+                    onClick = {
+                        onSelectTrip(null)
+                    }
+                )
             }
         }
         item {
