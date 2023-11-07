@@ -117,7 +117,6 @@ class MainActivity : FragmentActivity() {
             singlePermissionRequest = singlePermissionRequest,
             checkPermission = checkPermission,
         )
-        model.syncInit()
         setContent {
             navController = rememberSwipeDismissableNavController()
             AppTheme {
@@ -156,8 +155,9 @@ class MainActivity : FragmentActivity() {
     override fun onResume() {
         super.onResume()
         Log.v(TAG, "onResume")
-        val updated = model.refreshPreferences()
-        model.enableTimerAndFetch(force = updated)
+        val refreshed = model.refreshPreferences()
+        val didClearTrip = model.clearStaleTrip()
+        model.enableTimerAndFetch(force = refreshed || didClearTrip)
     }
 
     override fun onPause() {

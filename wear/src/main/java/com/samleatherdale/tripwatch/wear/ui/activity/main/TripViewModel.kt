@@ -87,6 +87,7 @@ interface TripViewModelInterface {
     var alarms: List<AlarmSettings>
     var fareType: FareType
     val testOverrideNavTime: ZonedDateTime?
+    fun getAnyActiveSchedule(): ScheduledTripSettings?
     fun getMoreTrips(isPrev: Boolean)
     fun getTrips(getMore: Int? = null)
     fun reverseTrip()
@@ -331,10 +332,6 @@ class TripViewModel(
     private var isTimerActive = false
     private var tripsJob: Job? = null
 
-    fun syncInit() {
-        clearStaleTrip()
-    }
-
     suspend fun asyncInit() {
         getCachedTrips()
     }
@@ -346,11 +343,18 @@ class TripViewModel(
         }
     }
 
-    private fun clearStaleTrip() {
-        val localSavedTrip = savedTrip ?: return
+    fun clearStaleTrip(): Boolean {
+        val localSavedTrip = savedTrip ?: return false
         if (localSavedTrip.journey.getArrivalEst().plusHours(1).isBefore(ZonedDateTime.now())) {
             selectTrip(null)
+            return true
         }
+        return false
+    }
+
+    override fun getAnyActiveSchedule(): ScheduledTripSettings? {
+        return preferences.getScheduledTrip()?.takeIf { it.isActive }
+            ?: savedTrip?.scheduleSettings
     }
 
     override fun getMoreTrips(isPrev: Boolean) {
@@ -419,8 +423,7 @@ class TripViewModel(
         tripsJob = viewModelScope.launch(exceptionHandler) {
             var tempState: TripUiState? = null
             val localSavedTrip = savedTrip
-            val scheduleSettings = preferences.getScheduledTrip()?.takeIf { it.isActive }
-                ?: localSavedTrip?.scheduleSettings
+            val scheduleSettings = getAnyActiveSchedule()
             try {
                 val tripLists = if (currentTrip.isDepartureOnly()) {
                     listOf(
@@ -819,9 +822,8 @@ class TripViewModel(
             getTrips()
         } else {
             val departTime = trip.getDepartureEst()
-            val hasDeparted = departTime < ZonedDateTime.now()
             // We save the time that the trip was selected, in order to keep it visible after it has departed
-            val useTime = (if (hasDeparted) departTime else ZonedDateTime.now()).minusMinutes(2)
+            val useTime = departTime.minusMinutes(2)
             savedTrip = SavedTripPlannerJourney(
                 journey = trip,
                 excludedModes = preferences.getExcludedModes(),
@@ -863,8 +865,13 @@ class MockTripViewModel(
     override var fareType: FareType = FareType.ADULT,
     override val testOverrideNavTime: ZonedDateTime? = null,
     override var route: String = MainActivityRoute.Main.route,
-    val mockIsAmbient: Boolean = false
+    val mockIsAmbient: Boolean = false,
+    val mockActiveSchedule: ScheduledTripSettings? = null
 ) : TripViewModelInterface {
+    override fun getAnyActiveSchedule(): ScheduledTripSettings? {
+        return mockActiveSchedule
+    }
+
     override fun getMoreTrips(isPrev: Boolean) {
         TODO("Not yet implemented")
     }

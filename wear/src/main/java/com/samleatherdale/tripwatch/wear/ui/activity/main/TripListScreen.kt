@@ -3,8 +3,7 @@ package com.samleatherdale.tripwatch.wear.ui.activity.main
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -13,6 +12,7 @@ import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
+import androidx.wear.compose.material.dialog.Dialog
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.util.formatUserTime
 import com.samleatherdale.tripwatch.wear.ui.components.*
@@ -73,9 +73,12 @@ fun TripList(
     onViewTrip: (trip: TripPlannerJourney) -> Unit,
     state: ScalingLazyListState
 ) {
+    val context = LocalContext.current
     val savedTrip = model.savedTrip
-    val scheduledTrip = model.scheduledTrip
-    val isArrival = scheduledTrip?.isScheduleActive() == true && !scheduledTrip.isDeparture
+    val scheduledTrip = model.getAnyActiveSchedule()
+    val hasExplicitSchedule = model.scheduledTrip?.isScheduleActive() == true
+    val isArrival = hasExplicitSchedule && scheduledTrip?.isDeparture == false
+
     LaunchedEffect(savedTrip?.journey?.getId()) {
         if (savedTrip != null) {
             val index = journeys.indexOfFirst { it.getId() == savedTrip.journey.getId() }
@@ -84,6 +87,25 @@ fun TripList(
             }
         }
     }
+
+    var showScheduleDialog by remember { mutableStateOf(false) }
+    Dialog(
+        showDialog = showScheduleDialog,
+        onDismissRequest = { showScheduleDialog = false }
+    ) {
+        ConfirmationDialog(
+            title = {},
+            message = {
+                Text(
+                    "Watching a trip causes the trip list to display trips starting from that trip's departure time. " +
+                            "Unwatch the trip to see trips departing now."
+                )
+            },
+            showDismiss = false,
+            onClose = { showScheduleDialog = false }
+        )
+    }
+
     ScalingLazyColumnWithRotary(
         modifier = Modifier
             .fillMaxSize()
@@ -91,11 +113,6 @@ fun TripList(
         verticalArrangement = Arrangement.spacedBy(4.dp, alignment = Alignment.CenterVertically),
         state = state,
     ) {
-        if (scheduledTrip?.isActive == true) {
-            item(key = "trip_list_schedule") {
-                SetScheduleChip(scheduledTrip = scheduledTrip)
-            }
-        }
         if (savedTrip != null) {
             item(key = "trip_list_clear") {
                 SelectClearTripChip(
@@ -104,6 +121,20 @@ fun TripList(
                         onSelectTrip(null)
                     }
                 )
+            }
+        }
+        if (scheduledTrip != null) {
+            item(key = "trip_list_schedule") {
+                SetScheduleChip(
+                    scheduledTrip = scheduledTrip,
+                    isSavedTrip = !hasExplicitSchedule
+                ) {
+                    if (hasExplicitSchedule) {
+                        openScheduleScreen(context)
+                    } else {
+                        showScheduleDialog = true
+                    }
+                }
             }
         }
         item {

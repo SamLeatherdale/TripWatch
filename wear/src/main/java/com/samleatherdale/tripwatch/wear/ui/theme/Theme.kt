@@ -22,12 +22,12 @@ fun AppTheme(
 
 @Composable
 fun AppThemeBg(
+    modifier: Modifier = Modifier.fillMaxSize(),
     content: @Composable () -> Unit
 ) {
     AppTheme {
         Box(
-            modifier = Modifier
-                .fillMaxSize()
+            modifier = modifier
                 .background(MaterialTheme.colors.background)
         ) {
             content()
