@@ -1,36 +1,93 @@
 package com.samleatherdale.tripwatch.wear.ui.components
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.wear.compose.material.*
+import androidx.wear.compose.material.Icon
+import androidx.wear.compose.material.MaterialTheme
+import androidx.wear.compose.material.Text
+import androidx.wear.compose.material.ToggleChipDefaults
+import androidx.wear.compose.material.dialog.Dialog
+import com.samleatherdale.tripwatch.common.icons.Help
 import com.samleatherdale.tripwatch.common.icons.Visibility
 import com.samleatherdale.tripwatch.common.icons.VisibilityOff
+import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
 import com.samleatherdale.tripwatch.common.theme.Green500
 import com.samleatherdale.tripwatch.wear.ui.theme.AppThemeBg
+import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
+import java.time.LocalDate
+import java.time.LocalTime
 
 @Composable
 fun SelectClearTripChip(
-    isSelected: Boolean,
-    onClick: () -> Unit
+    scheduledTripSettings: ScheduledTripSettings? = null,
+    isSelected: Boolean = scheduledTripSettings != null,
+    onClick: () -> Unit,
 ) {
+    val context = LocalContext.current
     val text = "Watch trip".takeUnless { isSelected } ?: "Unwatch trip"
-    Chip(
+
+    var showScheduleDialog by remember { mutableStateOf(false) }
+    Dialog(
+        showDialog = showScheduleDialog,
+        onDismissRequest = { showScheduleDialog = false }
+    ) {
+        WatchedTripInfoDialog(
+            onDismissRequest = { showScheduleDialog = false }
+        )
+    }
+    SplitChip(
         modifier = Modifier.fillMaxWidth(),
         onClick = onClick,
-        colors = ChipDefaults.chipColors(
+        colors = ToggleChipDefaults.splitToggleChipColors(
             backgroundColor = Green500.takeUnless { isSelected } ?: MaterialTheme.colors.primary
         ),
         label = { Text(text = text) },
+        secondaryLabel = if (scheduledTripSettings != null) {
+            {
+                Text(
+                    text = scheduledTripSettings.printDateTime(context),
+                )
+            }
+        } else null,
         icon = {
             Icon(
                 modifier = Modifier.size(24.dp),
                 imageVector = Visibility.takeUnless { isSelected } ?: VisibilityOff,
                 contentDescription = text
             )
-        }
+        },
+        onClickSecondary = {
+            showScheduleDialog = true
+        },
+        secondaryControl = if (scheduledTripSettings != null) {
+            {
+                Icon(
+                    modifier = Modifier.size(18.dp),
+                    imageVector = Help,
+                    contentDescription = "Info"
+                )
+            }
+        } else null
+    )
+}
+
+@Composable
+private fun WatchedTripInfoDialog(
+    onDismissRequest: () -> Unit
+) {
+    ConfirmationDialog(
+        title = {},
+        message = {
+            Text("Watching a trip causes the trip list to display trips starting from that trip's departure time.")
+            Spacer(modifier = Modifier.height(4.dp))
+            Text("Unwatch the trip to see trips departing now.")
+        },
+        showDismiss = false,
+        onClose = { onDismissRequest() }
     )
 }
 
@@ -44,9 +101,21 @@ private fun SelectTripPreview() {
         Column(
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            SelectClearTripChip(isSelected = true) {}
-            SelectClearTripChip(isSelected = false) {}
+            SelectClearTripChip(scheduledTripSettings = null) {}
+            SelectClearTripChip(
+                scheduledTripSettings = ScheduledTripSettings(
+                    date = LocalDate.now(),
+                    time = LocalTime.now()
+                )
+            ) {}
         }
     }
 }
 
+@WearPreview
+@Composable
+private fun WatchedTripInfoDialogPreview() {
+    AppThemeBg {
+        WatchedTripInfoDialog(onDismissRequest = {})
+    }
+}

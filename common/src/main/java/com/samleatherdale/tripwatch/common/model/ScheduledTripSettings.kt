@@ -14,6 +14,7 @@ import java.time.format.FormatStyle
 
 @Serializable
 data class ScheduledTripSettings(
+    val isSavedTrip: Boolean = false,
     val isActive: Boolean = true,
     val isDeparture: Boolean = true,
     @Serializable(with = LocalDateTimeSerializer::class)
@@ -27,15 +28,25 @@ data class ScheduledTripSettings(
         return listOfNotNull(
             getDepartLabel(),
             if (time == null && date == null) "now" else null,
-            time?.let { formatUserTime(context, time, true) },
-            date?.let { DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).format(date) },
+            formatTime(context),
+            formatDate()
         ).joinToString(" ")
     }
+
+    fun printDateTime(context: Context): String {
+        return listOfNotNull(formatDate(), formatTime(context))
+            .joinToString(" ")
+    }
+
+    private fun formatDate() =
+        date?.let { DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).format(date) }
+
+    private fun formatTime(context: Context) = time?.let { formatUserTime(context, time, true) }
 
     fun getDateTime(): LocalDateTime = LocalDateTime.of(
         date ?: LocalDate.now(),
         time ?: LocalTime.now()
-    )
+    ).let { if (isSavedTrip) it.minusMinutes(2) else it }
 
     fun getDepartLabel() = if (isDeparture) "Depart" else "Arrive"
     fun getDepartLabelLong() = if (isDeparture) "Departure" else "Arrival"

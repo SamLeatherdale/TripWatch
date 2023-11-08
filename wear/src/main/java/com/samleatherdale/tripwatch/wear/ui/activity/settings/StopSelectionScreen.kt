@@ -250,7 +250,6 @@ fun RecentStopItem(
                     .padding(start = 2.dp)
             )
         },
-        secondaryWidth = SplitChipDefaults.secondaryWidth,
         contentPadding = PaddingValues(start = 14.dp, top = 6.dp, end = 10.dp, bottom = 6.dp),
         onClickSecondary = {
             onStar(stop.toggleStarred())

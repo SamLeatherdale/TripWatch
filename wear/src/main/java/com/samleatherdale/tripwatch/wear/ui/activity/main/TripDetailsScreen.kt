@@ -109,6 +109,7 @@ fun TripDetailsScreen(
         ) {
             item(key = keyBtnSelect) {
                 SelectClearTripChip(
+                    scheduledTripSettings = null,
                     isSelected = isSelected,
                     onClick = {
                         onSelectTrip(trip.takeUnless { isSelected })

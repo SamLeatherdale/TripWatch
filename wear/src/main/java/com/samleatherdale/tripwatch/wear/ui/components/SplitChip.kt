@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.*
 import com.samleatherdale.tripwatch.common.icons.ChevronRight
+import com.samleatherdale.tripwatch.wear.ui.theme.AppThemeBg
 
 object SplitChipDefaults {
     val height = 52.dp
@@ -32,9 +33,9 @@ fun SplitChip(
     icon: @Composable (RowScope.() -> Unit)? = null,
     onClick: () -> Unit,
     onClickSecondary: () -> Unit,
-    secondaryControl: @Composable BoxScope.() -> Unit,
+    secondaryControl: @Composable (RowScope.() -> Unit)?,
     secondaryLabel: @Composable (RowScope.() -> Unit)? = null,
-    secondaryWidth: Dp = Dp.Unspecified,
+    secondaryWidth: Dp = SplitChipDefaults.secondaryWidth,
     colors: SplitToggleChipColors = ToggleChipDefaults.splitToggleChipColors(),
     enabled: Boolean = true,
     secondaryEnabled: Boolean = enabled,
@@ -103,7 +104,8 @@ fun SplitChip(
             ).value
             secondaryModifier = secondaryModifier
                 .fillMaxHeight()
-                .background(splitBackgroundOverlayColor.takeIf { secondaryEnabled } ?: MaterialTheme.colors.surface)
+                .background(splitBackgroundOverlayColor.takeIf { secondaryEnabled }
+                    ?: MaterialTheme.colors.surface)
                 .drawWithContent {
                     drawContent()
 //                    drawRect(color = splitBackgroundOverlayColor)
@@ -131,23 +133,25 @@ fun SplitChip(
                 top = contentPadding.calculateTopPadding(),
                 bottom = contentPadding.calculateBottomPadding()
             )
-            Box(
-                modifier = secondaryModifier,
-                contentAlignment = Alignment.Center
-            ) {
-                CompositionLocalProvider(
-                    LocalContentColor provides
-                            colors.toggleControlColor(
-                                enabled = secondaryEnabled,
-                                checked = checkedAppearance
-                            ).value,
-                    LocalContentAlpha provides
-                            colors.toggleControlColor(
-                                enabled = secondaryEnabled,
-                                checked = checkedAppearance
-                            ).value.alpha,
+            if (secondaryControl != null) {
+                Box(
+                    modifier = secondaryModifier,
+                    contentAlignment = Alignment.Center
                 ) {
-                    secondaryControl()
+                    CompositionLocalProvider(
+                        LocalContentColor provides
+                                colors.toggleControlColor(
+                                    enabled = secondaryEnabled,
+                                    checked = checkedAppearance
+                                ).value,
+                        LocalContentAlpha provides
+                                colors.toggleControlColor(
+                                    enabled = secondaryEnabled,
+                                    checked = checkedAppearance
+                                ).value.alpha,
+                    ) {
+                        this@Row.secondaryControl()
+                    }
                 }
             }
         }
@@ -191,13 +195,17 @@ private fun RowScope.Labels(
 @Preview
 @Composable
 private fun SplitChipPreview() {
-    SplitChip(
-        label = { Text("Preview") },
-        onClick = { },
-        onClickSecondary = { },
-        secondaryWidth = SplitChipDefaults.secondaryWidth,
-        secondaryControl = {
-            Icon(imageVector = ChevronRight, contentDescription = "Details")
-        },
-    )
+    AppThemeBg(
+        modifier = Modifier.width(200.dp)
+    ) {
+        SplitChip(
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Preview") },
+            onClick = { },
+            onClickSecondary = { },
+            secondaryControl = {
+                Icon(imageVector = ChevronRight, contentDescription = "Details")
+            },
+        )
+    }
 }

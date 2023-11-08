@@ -265,9 +265,8 @@ private fun SelectStopChip(
                 onDelete()
             }
         },
-        secondaryWidth = if (isDeletable) SplitChipDefaults.secondaryWidth else 0.dp,
-        secondaryControl = {
-            if (isDeletable) {
+        secondaryControl = if (isDeletable) {
+            {
                 Icon(
                     modifier = Modifier.size(20.dp),
                     imageVector = Icons.Default.Delete,
@@ -275,7 +274,7 @@ private fun SelectStopChip(
                     tint = Color.White
                 )
             }
-        }
+        } else null
     )
 }
 
@@ -331,7 +330,6 @@ private fun SavedTripChip(
         onClickSecondary = {
             onDelete(trip)
         },
-        secondaryWidth = SplitChipDefaults.secondaryWidth,
         secondaryControl = {
             Icon(
                 modifier = Modifier.size(20.dp),

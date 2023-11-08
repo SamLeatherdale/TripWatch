@@ -821,16 +821,17 @@ class TripViewModel(
             setIsNavigation(false)
             getTrips()
         } else {
+            // We save the time that the trip departs, in order to keep it visible
             val departTime = trip.getDepartureEst()
-            // We save the time that the trip was selected, in order to keep it visible after it has departed
-            val useTime = departTime.minusMinutes(2)
             savedTrip = SavedTripPlannerJourney(
                 journey = trip,
                 excludedModes = preferences.getExcludedModes(),
                 scheduleSettings = preferences.getScheduledTripIfActive()
                     ?: ScheduledTripSettings(
-                        date = useTime.toLocalDate(),
-                        time = useTime.toLocalTime()
+                        isSavedTrip = true,
+                        isDeparture = true,
+                        date = departTime.toLocalDate(),
+                        time = departTime.toLocalTime()
                     )
             )
         }
