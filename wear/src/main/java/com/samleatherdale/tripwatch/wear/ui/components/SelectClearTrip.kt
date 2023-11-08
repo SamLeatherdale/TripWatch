@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.Icon
@@ -82,9 +83,9 @@ private fun WatchedTripInfoDialog(
     ConfirmationDialog(
         title = {},
         message = {
-            Text("Watching a trip causes the trip list to display trips starting from that trip's departure time.")
+            Text("Watching a trip causes the trip list to display trips starting from that trip's departure time.", textAlign = TextAlign.Center)
             Spacer(modifier = Modifier.height(4.dp))
-            Text("Unwatch the trip to see trips departing now.")
+            Text("Unwatch the trip to see trips departing now.", textAlign = TextAlign.Center)
         },
         showDismiss = false,
         onClose = { onDismissRequest() }
