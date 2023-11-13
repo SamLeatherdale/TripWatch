@@ -3,6 +3,7 @@ package com.samleatherdale.tripwatch.wear.ui.components
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -44,7 +45,9 @@ fun SelectClearTripChip(
         modifier = Modifier.fillMaxWidth(),
         onClick = onClick,
         colors = ToggleChipDefaults.splitToggleChipColors(
-            backgroundColor = Green500.takeUnless { isSelected } ?: MaterialTheme.colors.primary
+            backgroundColor = Green500.takeUnless { isSelected } ?: MaterialTheme.colors.primary,
+            contentColor = Color.Companion.White.takeUnless { isSelected }
+                ?: MaterialTheme.colors.onPrimary
         ),
         label = { Text(text = text) },
         secondaryLabel = if (scheduledTripSettings != null) {
@@ -83,7 +86,10 @@ private fun WatchedTripInfoDialog(
     ConfirmationDialog(
         title = {},
         message = {
-            Text("Watching a trip causes the trip list to display trips starting from that trip's departure time.", textAlign = TextAlign.Center)
+            Text(
+                "Watching a trip causes the trip list to display trips starting from that trip's departure time.",
+                textAlign = TextAlign.Center
+            )
             Spacer(modifier = Modifier.height(4.dp))
             Text("Unwatch the trip to see trips departing now.", textAlign = TextAlign.Center)
         },
