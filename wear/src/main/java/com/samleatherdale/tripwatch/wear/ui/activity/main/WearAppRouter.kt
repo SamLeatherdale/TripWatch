@@ -120,20 +120,18 @@ fun WearAppRouter(startRoute: String?, navHostController: NavHostController, mod
         }
 
         scrollable(
-            route = "${MainActivityRoute.TripDetails.route}/{tripId}?legIdx={legIdx}",
+            route = "${MainActivityRoute.TripDetails.route}/{tripId}",
             columnStateFactory = columnStartCentered,
             arguments = listOf(MainActivityParams.tripId),
         ) { context ->
             val params = getFromContextArgs(context.arguments)
             val trip = params.trip
-            val legIdx = params.legIdx
             if (trip == null) {
                 goBack()
             } else {
                 TripDetailsScreen(
                     model = model,
                     trip = trip,
-                    scrollToLeg = legIdx,
                     onSelectTrip = { onSelectTrip(it) },
                     onViewLeg = {
                         navHostController.navigate(

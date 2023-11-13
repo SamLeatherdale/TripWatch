@@ -14,8 +14,8 @@ sealed class MainActivityRoute(val route: String) {
     object Main : MainActivityRoute("main")
     object TripList : MainActivityRoute("tripList")
     object TripDetails : MainActivityRoute("tripDetails") {
-        fun buildRoute(tripId: String, legIdx: Int? = null): String {
-            return "$route/$tripId?legIdx=${legIdx ?: ""}"
+        fun buildRoute(tripId: String): String {
+            return "$route/$tripId"
         }
     }
 

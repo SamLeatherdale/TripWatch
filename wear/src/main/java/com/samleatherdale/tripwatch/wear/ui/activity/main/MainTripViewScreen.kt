@@ -123,8 +123,7 @@ fun MainTripViewScreen(
                     currentJourney.journey?.let {
                         navHostController.navigate(
                             route = MainActivityRoute.TripDetails.buildRoute(
-                                it.getId(),
-                                legIdx
+                                it.getId()
                             )
                         )
                     }

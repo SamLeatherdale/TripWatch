@@ -34,7 +34,6 @@ fun TripDetailsScreen(
     modifier: Modifier = Modifier,
     model: TripViewModelInterface,
     trip: TripPlannerJourney,
-    scrollToLeg: Int?,
     onSelectTrip: (trip: TripPlannerJourney?) -> Unit,
     onViewLeg: (leg: TripPlannerLeg) -> Unit,
     alarm: AlarmSettings?,
@@ -67,12 +66,12 @@ fun TripDetailsScreen(
     val changeoverStatus = trip.getChangeoverStatus()
     val isSelected = model.savedTrip?.journey?.getId() == trip.getId()
 
-    LaunchedEffect(key1 = scrollToLeg, key2 = scrollToChangeover) {
+    LaunchedEffect(scrollToChangeover) {
         val legIdx = if (scrollToChangeover > 0) {
             legs.indexOfFirst {
                 it.getChangeoverStatus() != null && it.isCurrentOrFuture()
             }
-        } else scrollToLeg
+        } else null
         if (legIdx != null) {
             delay(250)
             state.animateScrollToItem(staticListItemCount + legIdx)
@@ -410,7 +409,6 @@ private fun TripDetailsScreenPreview() {
     TripDetailsScreen(
         model = model,
         trip = trip,
-        scrollToLeg = null,
         onSelectTrip = {},
         onViewLeg = {},
         alarm = null,
