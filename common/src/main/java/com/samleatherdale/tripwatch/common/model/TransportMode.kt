@@ -27,16 +27,15 @@ enum class TransportMode(
     COACH(7, "Coach", coachColor, R.drawable.coach, R.drawable.ambient_coach),
     SCHOOL_BUS(11, "School Bus", schoolBusColor, R.drawable.schoolbus, R.drawable.ambient_bus),
     WALK(
-        98,
+        100,
         "Walk",
         Color.DarkGray,
         R.drawable.walk,
         R.drawable.ambient_walk,
         Walk,
-        isSelectable = false
     ),
     CHANGE(
-        99,
+        101,
         "Change",
         Color.DarkGray,
         R.drawable.transfer,
@@ -45,7 +44,7 @@ enum class TransportMode(
         isSelectable = false
     ),
     WAIT(
-        100,
+        102,
         "Wait",
         Color.DarkGray,
         R.drawable.wait,

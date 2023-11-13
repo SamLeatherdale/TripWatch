@@ -41,7 +41,7 @@ data class ScheduledTripSettings(
     private fun formatDate() =
         date?.let { DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).format(date) }
 
-    private fun formatTime(context: Context) = time?.let { formatUserTime(context, time, true) }
+    fun formatTime(context: Context) = time?.let { formatUserTime(context, time, true) }
 
     fun getDateTime(): LocalDateTime = LocalDateTime.of(
         date ?: LocalDate.now(),

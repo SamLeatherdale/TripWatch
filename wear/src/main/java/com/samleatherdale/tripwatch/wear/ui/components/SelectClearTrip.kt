@@ -50,10 +50,10 @@ fun SelectClearTripChip(
                 ?: MaterialTheme.colors.onPrimary
         ),
         label = { Text(text = text) },
-        secondaryLabel = if (scheduledTripSettings != null) {
+        secondaryLabel = if (scheduledTripSettings?.time != null) {
             {
                 Text(
-                    text = scheduledTripSettings.printDateTime(context),
+                    text = scheduledTripSettings.formatTime(context) ?: "",
                 )
             }
         } else null,

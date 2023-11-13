@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -25,7 +24,6 @@ import com.samleatherdale.tripwatch.common.icons.Commute
 import com.samleatherdale.tripwatch.common.icons.CreditCard
 import com.samleatherdale.tripwatch.common.icons.PinLocation
 import com.samleatherdale.tripwatch.common.icons.Schedule
-import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.getIncludedModes
 import com.samleatherdale.tripwatch.common.model.isScheduleActive
 import com.samleatherdale.tripwatch.wear.BuildConfig
@@ -149,7 +147,7 @@ fun MainSettingsScreen(
                     Text(text = itemModes.name, maxLines = 1)
                 },
                 secondaryLabel = {
-                    getIncludedModes(model.excludedModes).filterNot { it == TransportMode.SCHOOL_BUS }
+                    getIncludedModes(model.excludedModes).take(6)
                         .forEach {
                             TransportIcon(
                                 mode = it

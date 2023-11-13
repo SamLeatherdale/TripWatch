@@ -79,7 +79,20 @@ class NetworkTripPlannerRepository(
 
         val response = apiService.getTrips(options)
         response.init()
-        return response.journeys
+        return response.journeys.let {
+            if (excludedModes.contains(TransportMode.WALK.value.toString())) {
+                filterWalk(it)
+            } else {
+                it
+            }
+        }
+    }
+
+    private fun filterWalk(journeys: List<TripPlannerJourney>): List<TripPlannerJourney> {
+        return journeys.filterNot {
+            // We have to apply getTrips afterwards since the API doesn't support it
+            it.legs.all { leg -> leg.transportation.isWalk() }
+        }
     }
 
     override suspend fun getStopDepartures(
