@@ -93,6 +93,7 @@ fun TripList(
             item(key = "trip_list_clear") {
                 SelectClearTripChip(
                     scheduledTripSettings = savedTrip.scheduleSettings,
+                    isSelected = true,
                     onClick = {
                         onSelectTrip(null)
                     }

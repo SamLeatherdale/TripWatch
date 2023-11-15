@@ -26,7 +26,7 @@ import java.time.LocalTime
 @Composable
 fun SelectClearTripChip(
     scheduledTripSettings: ScheduledTripSettings? = null,
-    isSelected: Boolean = scheduledTripSettings != null,
+    isSelected: Boolean,
     onClick: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -87,7 +87,7 @@ private fun WatchedTripInfoDialog(
         title = {},
         message = {
             Text(
-                "Watching a trip causes the trip list to display trips starting from that trip's departure time.",
+                "Watching a trip causes the trip list to display trips starting from when the trip was watched, or the trip's departure time.",
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(4.dp))
@@ -108,8 +108,10 @@ private fun SelectTripPreview() {
         Column(
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            SelectClearTripChip(scheduledTripSettings = null) {}
+            SelectClearTripChip(isSelected = false) {}
+            SelectClearTripChip(isSelected = true) {}
             SelectClearTripChip(
+                isSelected = true,
                 scheduledTripSettings = ScheduledTripSettings(
                     date = LocalDate.now(),
                     time = LocalTime.now()

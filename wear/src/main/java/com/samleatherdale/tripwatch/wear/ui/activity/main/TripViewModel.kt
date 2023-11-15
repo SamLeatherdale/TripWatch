@@ -353,8 +353,7 @@ class TripViewModel(
     }
 
     override fun getAnyActiveSchedule(): ScheduledTripSettings? {
-        return preferences.getScheduledTrip()?.takeIf { it.isActive }
-            ?: savedTrip?.scheduleSettings
+        return savedTrip?.scheduleSettings ?: preferences.getScheduledTrip()?.takeIf { it.isActive }
     }
 
     override fun getMoreTrips(isPrev: Boolean) {
@@ -423,7 +422,8 @@ class TripViewModel(
         tripsJob = viewModelScope.launch(exceptionHandler) {
             var tempState: TripUiState? = null
             val localSavedTrip = savedTrip
-            val scheduleSettings = getAnyActiveSchedule()
+            val scheduleSettings =
+                (getAnyActiveSchedule() ?: ScheduledTripSettings.fromNow()).applyGetMore(getMore)
             try {
                 val tripLists = if (currentTrip.isDepartureOnly()) {
                     listOf(
@@ -431,7 +431,6 @@ class TripViewModel(
                             stopId = currentTrip.origin.id,
                             excludedModes = preferences.getExcludedModes(),
                             scheduleSettings = scheduleSettings,
-                            getMore = getMore
                         )
                     )
                 } else {
@@ -443,7 +442,6 @@ class TripViewModel(
                                 toStop = it.second.id,
                                 excludedModes = preferences.getExcludedModes(),
                                 scheduleSettings = scheduleSettings,
-                                getMore = getMore
                             ).sortedBy { it.getDepartureEst() }
                         }
                     }.awaitAll()
@@ -542,7 +540,7 @@ class TripViewModel(
             return@map first.copy(
                 interchanges = legs.size - 1,
                 legs = legs
-            ).init()
+            ).init(first.fetchedWithSchedule)
         }
     }
 
@@ -822,13 +820,12 @@ class TripViewModel(
             getTrips()
         } else {
             // We save the time that the trip departs, in order to keep it visible
-            val departTime = trip.getDepartureEst()
+            val departTime = trip.getDepartureEst().minusMinutes(2)
             savedTrip = SavedTripPlannerJourney(
                 journey = trip,
                 excludedModes = preferences.getExcludedModes(),
-                scheduleSettings = preferences.getScheduledTripIfActive()
+                scheduleSettings = trip.fetchedWithSchedule.takeIf { trip.isDepartureInFuture() }
                     ?: ScheduledTripSettings(
-                        isSavedTrip = true,
                         isDeparture = true,
                         date = departTime.toLocalDate(),
                         time = departTime.toLocalTime()

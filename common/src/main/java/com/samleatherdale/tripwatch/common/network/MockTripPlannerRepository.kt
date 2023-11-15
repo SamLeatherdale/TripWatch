@@ -18,7 +18,6 @@ class MockTripPlannerRepository : TripPlannerRepository {
         toStop: String,
         excludedModes: Set<String>,
         scheduleSettings: ScheduledTripSettings?,
-        getMore: Int?
     ): List<TripPlannerJourney> {
         return getTrips()
     }
@@ -27,7 +26,6 @@ class MockTripPlannerRepository : TripPlannerRepository {
         stopId: String,
         excludedModes: Set<String>,
         scheduleSettings: ScheduledTripSettings?,
-        getMore: Int?
     ): List<TripPlannerJourney> {
         return getTrips()
     }

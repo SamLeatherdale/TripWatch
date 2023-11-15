@@ -7,7 +7,6 @@ import org.openapitools.client.models.DepartureMonitorResponseStopEventPropertie
 import retrofit2.HttpException
 import java.io.IOException
 import java.time.LocalDateTime
-import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 
@@ -17,15 +16,13 @@ interface TripPlannerRepository {
         fromStop: String,
         toStop: String,
         excludedModes: Set<String>,
-        scheduleSettings: ScheduledTripSettings?,
-        getMore: Int?
+        scheduleSettings: ScheduledTripSettings?
     ): List<TripPlannerJourney>
 
     suspend fun getStopDepartures(
         stopId: String,
         excludedModes: Set<String>,
         scheduleSettings: ScheduledTripSettings?,
-        getMore: Int?
     ): List<TripPlannerJourney>
 
     suspend fun getStops(search: String, excludedModes: Set<String>): GenericStopFinderResponse
@@ -51,7 +48,6 @@ class NetworkTripPlannerRepository(
         toStop: String,
         excludedModes: Set<String>,
         scheduleSettings: ScheduledTripSettings?,
-        getMore: Int?
     ): List<TripPlannerJourney> {
         Log.v("$TAG getTrips", "$fromStop -> $toStop")
         val options = mutableMapOf(
@@ -67,25 +63,19 @@ class NetworkTripPlannerRepository(
 
         options += getExcludedModesOptions(excludedModes)
 
-        val dateTimeOptions = if (scheduleSettings?.isActive == true) {
-            getDateTimeOptions(settings = scheduleSettings, getMore = getMore)
-        } else if (getMore != null) {
-            getDateTimeOptions(
-                ScheduledTripSettings(time = LocalTime.now()),
-                getMore = getMore
-            )
-        } else null
+        val dateTimeOptions = scheduleSettings?.let {
+            getDateTimeOptions(it)
+        }
         dateTimeOptions?.let { options += it }
 
         val response = apiService.getTrips(options)
-        response.init()
         return response.journeys.let {
             if (excludedModes.contains(TransportMode.WALK.value.toString())) {
                 filterWalk(it)
             } else {
                 it
             }
-        }
+        }.initJourneys(scheduleSettings)
     }
 
     private fun filterWalk(journeys: List<TripPlannerJourney>): List<TripPlannerJourney> {
@@ -99,17 +89,14 @@ class NetworkTripPlannerRepository(
         stopId: String,
         excludedModes: Set<String>,
         scheduleSettings: ScheduledTripSettings?,
-        getMore: Int?
     ): List<TripPlannerJourney> {
-        val dateTimeOptions =
-            if (scheduleSettings?.isActive == true && scheduleSettings.isDeparture) {
-                getDateTimeOptions(settings = scheduleSettings, getMore = getMore)
-            } else if (getMore != null) {
-                getDateTimeOptions(
-                    ScheduledTripSettings(time = LocalTime.now()),
-                    getMore = getMore
-                )
-            } else null
+        val dateTimeOptions = scheduleSettings?.let {
+            if (it.isDeparture) {
+                getDateTimeOptions(it)
+            } else {
+                null
+            }
+        }
 
         val response = openApiClient.tfnswDmRequest(
             outputFormat = DefaultTripPlannerApi.OutputFormatTfnswDmRequest.rapidJSON,
@@ -144,7 +131,7 @@ class NetworkTripPlannerRepository(
         if (!response.isSuccessful) {
             throw HttpException(response)
         }
-        return response.body()?.stopEvents?.let { events ->
+        val journeys: List<TripPlannerJourney> = response.body()?.stopEvents?.let { events ->
             events.mapNotNull { event ->
                 val location = event.location ?: return@mapNotNull null
                 val transportation = event.transportation ?: return@mapNotNull null
@@ -176,6 +163,7 @@ class NetworkTripPlannerRepository(
                 TripPlannerJourney(
                     isDepartureOnly = true,
                     interchanges = 0,
+                    fetchedWithSchedule = scheduleSettings,
                     legs = listOf(
                         TripPlannerLeg(
                             isDepartureOnly = true,
@@ -212,6 +200,7 @@ class NetworkTripPlannerRepository(
                 )
             }
         } ?: throw IOException("Missing stopEvents in response")
+        return journeys.initJourneys(scheduleSettings)
     }
 
     private fun getExcludedModesOptions(excludedModes: Set<String>): Map<String, String> {
@@ -240,11 +229,10 @@ class NetworkTripPlannerRepository(
 
     private fun getDateTimeOptions(
         settings: ScheduledTripSettings,
-        getMore: Int?
     ): Map<String, String> {
         if (settings.date != null || settings.time != null) {
             return getDateTimeOptions(
-                settings.getDateTime().plusMinutes((getMore ?: 0).toLong()),
+                settings.getDateTime(),
                 settings.isDeparture
             )
         }

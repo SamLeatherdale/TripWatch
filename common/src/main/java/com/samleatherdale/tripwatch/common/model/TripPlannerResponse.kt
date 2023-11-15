@@ -14,11 +14,7 @@ import java.time.format.DateTimeFormatter
 data class TripPlannerResponse(
     val systemMessages: List<TripPlannerSystemMessage> = listOf(),
     val journeys: List<TripPlannerJourney> = listOf()
-) {
-    fun init() {
-        journeys.forEach { it.init() }
-    }
-}
+)
 
 @Serializable
 data class TripPlannerSystemMessage(
@@ -45,6 +41,7 @@ data class TripPlannerJourney(
     val fromApi: Boolean = true,
     var hasRealtime: Boolean? = null,
     var isCancelled: TripStatus = TripStatus.None,
+    var fetchedWithSchedule: ScheduledTripSettings? = null,
 ) : TripPlannerSegment {
     override fun toString(): String {
         val formatter = DateTimeFormatter.ofPattern(TimeFormat12Hours)
@@ -60,9 +57,11 @@ data class TripPlannerJourney(
         formatUserTime(context, getArrivalEst(), false).takeUnless { isDepartureOnly }
     ).joinToString(" - ")
 
-    fun init(): TripPlannerJourney {
+    fun init(fetchedWithSchedule: ScheduledTripSettings?): TripPlannerJourney {
         legs.forEachIndexed { index, leg -> leg.init(this, index) }
-        return this
+        return this.copy(
+            fetchedWithSchedule = fetchedWithSchedule
+        )
     }
 
     fun getLegByIndex(idx: Int): TripPlannerLeg? {
@@ -710,3 +709,7 @@ fun List<TripPlannerJourney>.concat(trips: List<TripPlannerJourney>) =
 fun List<TripPlannerJourney>.sorted(isArrival: Boolean) = this
     .sortedBy { it.getDepartureEst() }
     .let { if (isArrival) it.reversed() else it }
+
+fun List<TripPlannerJourney>.initJourneys(
+    fetchedWithSchedule: ScheduledTripSettings?
+) = this.map { it.init(fetchedWithSchedule) }

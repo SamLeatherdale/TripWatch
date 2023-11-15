@@ -24,6 +24,13 @@ data class ScheduledTripSettings(
     @Serializable(with = LocalTimeSerializer::class)
     val time: LocalTime? = null,
 ) {
+    companion object {
+        fun fromNow() = ScheduledTripSettings(
+            date = LocalDate.now(),
+            time = LocalTime.now()
+        )
+    }
+
     fun print(context: Context): String {
         return listOfNotNull(
             getDepartLabel(),
@@ -46,10 +53,23 @@ data class ScheduledTripSettings(
     fun getDateTime(): LocalDateTime = LocalDateTime.of(
         date ?: LocalDate.now(),
         time ?: LocalTime.now()
-    ).let { if (isSavedTrip) it.minusMinutes(2) else it }
+    )
+
 
     fun getDepartLabel() = if (isDeparture) "Depart" else "Arrive"
     fun getDepartLabelLong() = if (isDeparture) "Departure" else "Arrival"
+    fun applyGetMore(getMore: Int?): ScheduledTripSettings {
+        return if (getMore != null) {
+            val dateTime = getDateTime().plusMinutes(getMore.toLong())
+            copy(
+                time = dateTime.toLocalTime(),
+                date = dateTime.toLocalDate(),
+                modified = LocalDateTime.now()
+            )
+        } else {
+            this
+        }
+    }
 }
 
 fun ScheduledTripSettings?.isScheduleActive(): Boolean {
