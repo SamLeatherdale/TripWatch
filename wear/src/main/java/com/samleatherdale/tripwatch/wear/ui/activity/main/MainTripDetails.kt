@@ -14,13 +14,13 @@ import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
-import com.samleatherdale.tripwatch.common.icons.Block
-import com.samleatherdale.tripwatch.common.icons.Change
-import com.samleatherdale.tripwatch.common.icons.LineEnd
-import com.samleatherdale.tripwatch.common.icons.LineStart
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.TripStatus
 import com.samleatherdale.tripwatch.common.model.getParraTrip
+import com.samleatherdale.tripwatch.common.myiconpack.Block
+import com.samleatherdale.tripwatch.common.myiconpack.Change
+import com.samleatherdale.tripwatch.common.myiconpack.LineEnd
+import com.samleatherdale.tripwatch.common.myiconpack.LineStart
 import com.samleatherdale.tripwatch.common.util.firstToLower
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.getPlatformName

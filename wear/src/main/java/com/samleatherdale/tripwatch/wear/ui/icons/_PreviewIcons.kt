@@ -14,65 +14,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.Text
-import com.samleatherdale.tripwatch.common.icons.*
+import com.samleatherdale.tripwatch.common.AllIcons
+import com.samleatherdale.tripwatch.common.MyIconPack
 import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 
-private val allIcons = listOf(
-    Accessible,
-    Alarm,
-    AlarmOff,
-    AppIcon,
-    ArriveLocation,
-    ArrowDown,
-    Block,
+private val allIcons = MyIconPack.AllIcons + listOf(
     Icons.Default.Clear,
-    Change,
-    ChevronRight,
-    CloudOff,
-    Commute,
-    CompareArrowsVert,
-    CreditCard,
-    Directions,
-    DirectionsOff,
-    Download,
-    Error,
-    Group,
-    GroupOff,
-    Groups,
-    History,
-    HourglassEmpty,
     Icons.Default.Info,
-    Info,
-    LineEnd,
-    LineStart,
-    ListCheck,
-    ListCross,
-    ListGo,
-    LocationOff,
-    NoRealtime,
-    NoSignal,
-    NotAccessible,
-    OutlinedStar,
-    Payments,
-    Person,
-    PinLocation,
-    PlatformSign,
-    QrCodeScanner,
-    Route,
-    Schedule,
-    Shop,
     Icons.Default.Star,
-    Timelapse,
-    Timer,
-    Train,
-    Transfer,
-    TripTime,
-    Visibility,
-    VisibilityOff,
-    Walk,
     Icons.Default.Warning,
-    Watch,
-    WatchOff
 )
 
 @WearPreview

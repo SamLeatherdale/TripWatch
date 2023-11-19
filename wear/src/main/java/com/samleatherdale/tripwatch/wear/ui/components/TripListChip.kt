@@ -21,8 +21,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.wear.compose.material.*
-import com.samleatherdale.tripwatch.common.icons.LineEnd
 import com.samleatherdale.tripwatch.common.model.*
+import com.samleatherdale.tripwatch.common.myiconpack.LineEnd
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
 import com.samleatherdale.tripwatch.common.util.getPlatformName

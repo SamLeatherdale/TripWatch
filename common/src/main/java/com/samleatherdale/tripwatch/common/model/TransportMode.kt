@@ -3,9 +3,9 @@ package com.samleatherdale.tripwatch.common.model
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.samleatherdale.tripwatch.common.R
-import com.samleatherdale.tripwatch.common.icons.Schedule
-import com.samleatherdale.tripwatch.common.icons.Transfer
-import com.samleatherdale.tripwatch.common.icons.Walk
+import com.samleatherdale.tripwatch.common.myiconpack.Schedule
+import com.samleatherdale.tripwatch.common.myiconpack.Transfer
+import com.samleatherdale.tripwatch.common.myiconpack.Walk
 import com.samleatherdale.tripwatch.common.theme.*
 
 enum class TransportMode(

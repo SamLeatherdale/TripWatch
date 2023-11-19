@@ -13,10 +13,10 @@ import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
 import androidx.wear.compose.material.ToggleChipDefaults
 import androidx.wear.compose.material.dialog.Dialog
-import com.samleatherdale.tripwatch.common.icons.Help
-import com.samleatherdale.tripwatch.common.icons.Visibility
-import com.samleatherdale.tripwatch.common.icons.VisibilityOff
 import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
+import com.samleatherdale.tripwatch.common.myiconpack.Help
+import com.samleatherdale.tripwatch.common.myiconpack.Visibility
+import com.samleatherdale.tripwatch.common.myiconpack.VisibilityOff
 import com.samleatherdale.tripwatch.common.theme.Green500
 import com.samleatherdale.tripwatch.wear.ui.theme.AppThemeBg
 import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview

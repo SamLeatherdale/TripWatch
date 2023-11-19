@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.*
-import com.samleatherdale.tripwatch.common.icons.NoSignal
+import com.samleatherdale.tripwatch.common.myiconpack.NoSignal
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 

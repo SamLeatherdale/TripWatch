@@ -12,10 +12,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.samleatherdale.tripwatch.common.icons.AppIcon
-import com.samleatherdale.tripwatch.common.icons.Download
-import com.samleatherdale.tripwatch.common.icons.Watch
-import com.samleatherdale.tripwatch.common.icons.WatchOff
+import com.samleatherdale.tripwatch.common.myiconpack.AppIcon
+import com.samleatherdale.tripwatch.common.myiconpack.Download
+import com.samleatherdale.tripwatch.common.myiconpack.Watch
+import com.samleatherdale.tripwatch.common.myiconpack.WatchOff
 import com.samleatherdale.tripwatch.phone.R
 import com.samleatherdale.tripwatch.phone.ui.TrackedScreen
 import com.samleatherdale.tripwatch.phone.ui.components.CenterRow

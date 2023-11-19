@@ -12,9 +12,12 @@ import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.Icon
 import com.google.transit.realtime.GtfsRealtimeTrains.CarriageDescriptor.OccupancyStatus
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
-import com.samleatherdale.tripwatch.common.icons.Group
-import com.samleatherdale.tripwatch.common.icons.GroupOff
-import com.samleatherdale.tripwatch.common.theme.*
+import com.samleatherdale.tripwatch.common.myiconpack.Group
+import com.samleatherdale.tripwatch.common.myiconpack.GroupOff
+import com.samleatherdale.tripwatch.common.theme.Green500
+import com.samleatherdale.tripwatch.common.theme.Orange600
+import com.samleatherdale.tripwatch.common.theme.Red500
+import com.samleatherdale.tripwatch.common.theme.lightRailColor
 import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 
 @Composable

@@ -9,8 +9,8 @@ import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.Chip
 import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.Text
-import com.samleatherdale.tripwatch.common.icons.Alarm
 import com.samleatherdale.tripwatch.common.model.AlarmSettings
+import com.samleatherdale.tripwatch.common.myiconpack.Alarm
 
 @Composable
 fun SetAlarmChip(

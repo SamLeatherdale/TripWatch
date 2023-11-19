@@ -12,10 +12,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.Icon
-import com.samleatherdale.tripwatch.common.icons.Block
-import com.samleatherdale.tripwatch.common.icons.NoRealtime
-import com.samleatherdale.tripwatch.common.icons.NoSignal
 import com.samleatherdale.tripwatch.common.model.TripStatus
+import com.samleatherdale.tripwatch.common.myiconpack.Block
+import com.samleatherdale.tripwatch.common.myiconpack.NoRealtime
+import com.samleatherdale.tripwatch.common.myiconpack.NoSignal
 
 @Composable
 fun RealtimeStatusIndicator(

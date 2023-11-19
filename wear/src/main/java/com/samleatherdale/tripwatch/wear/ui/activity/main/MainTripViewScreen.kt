@@ -28,12 +28,12 @@ import androidx.wear.compose.foundation.rememberActiveFocusRequester
 import androidx.wear.compose.material.*
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.google.android.horologist.compose.pager.PagerScreen
-import com.samleatherdale.tripwatch.common.icons.*
 import com.samleatherdale.tripwatch.common.model.MockSavedTripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.SavedTrip
 import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
 import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseLateExample
 import com.samleatherdale.tripwatch.common.model.mocks.stopParramatta
+import com.samleatherdale.tripwatch.common.myiconpack.*
 import com.samleatherdale.tripwatch.common.theme.Green500
 import com.samleatherdale.tripwatch.common.util.formatUserTime
 import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff

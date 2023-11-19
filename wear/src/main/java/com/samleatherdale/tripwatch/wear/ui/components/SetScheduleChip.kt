@@ -10,8 +10,8 @@ import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.Chip
 import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.Text
-import com.samleatherdale.tripwatch.common.icons.Schedule
 import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
+import com.samleatherdale.tripwatch.common.myiconpack.Schedule
 import com.samleatherdale.tripwatch.wear.ui.activity.settings.SettingsActivity
 import com.samleatherdale.tripwatch.wear.ui.activity.settings.SettingsScreenRoute
 import com.samleatherdale.tripwatch.wear.ui.theme.AppThemeBg

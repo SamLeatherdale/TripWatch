@@ -15,12 +15,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.samleatherdale.tripwatch.common.icons.CompareArrowsVert
-import com.samleatherdale.tripwatch.common.icons.WatchOff
 import com.samleatherdale.tripwatch.common.model.SavedTrip
 import com.samleatherdale.tripwatch.common.model.StopSelectType
 import com.samleatherdale.tripwatch.common.model.getTransportMode
 import com.samleatherdale.tripwatch.common.model.mocks.mockPayload
+import com.samleatherdale.tripwatch.common.myiconpack.CompareArrowsVert
+import com.samleatherdale.tripwatch.common.myiconpack.WatchOff
 import com.samleatherdale.tripwatch.phone.ui.TrackedScreen
 import com.samleatherdale.tripwatch.phone.ui.components.AlignButton
 import com.samleatherdale.tripwatch.phone.ui.components.CenterRow

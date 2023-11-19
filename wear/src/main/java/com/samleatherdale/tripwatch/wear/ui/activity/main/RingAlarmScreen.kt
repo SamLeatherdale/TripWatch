@@ -11,10 +11,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.Text
-import com.samleatherdale.tripwatch.common.icons.Alarm
 import com.samleatherdale.tripwatch.common.model.AlarmSettings
 import com.samleatherdale.tripwatch.common.model.getParraTrip
 import com.samleatherdale.tripwatch.common.model.getT1Leg
+import com.samleatherdale.tripwatch.common.myiconpack.Alarm
 import com.samleatherdale.tripwatch.wear.ui.components.CenterRow
 import com.samleatherdale.tripwatch.wear.ui.components.ConfirmationDialog
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme

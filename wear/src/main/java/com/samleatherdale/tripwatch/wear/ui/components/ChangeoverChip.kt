@@ -11,9 +11,9 @@ import androidx.wear.compose.material.ChipDefaults
 import androidx.wear.compose.material.CompactChip
 import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.Text
-import com.samleatherdale.tripwatch.common.icons.Error
-import com.samleatherdale.tripwatch.common.icons.Warning
 import com.samleatherdale.tripwatch.common.model.ChangeoverStatus
+import com.samleatherdale.tripwatch.common.myiconpack.Error
+import com.samleatherdale.tripwatch.common.myiconpack.Warning
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.getChangeoverColor
 

@@ -17,9 +17,9 @@ import androidx.wear.compose.material.*
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.google.android.horologist.composables.DatePicker
 import com.google.android.horologist.composables.TimePickerWith12HourClock
-import com.samleatherdale.tripwatch.common.icons.Schedule
 import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
 import com.samleatherdale.tripwatch.common.model.isScheduleActive
+import com.samleatherdale.tripwatch.common.myiconpack.Schedule
 import com.samleatherdale.tripwatch.common.theme.Red500
 import com.samleatherdale.tripwatch.common.util.formatUserTime
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary

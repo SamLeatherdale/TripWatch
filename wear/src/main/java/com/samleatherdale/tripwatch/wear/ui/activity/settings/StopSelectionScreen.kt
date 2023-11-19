@@ -29,12 +29,12 @@ import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.foundation.rememberActiveFocusRequester
 import androidx.wear.compose.material.*
-import com.samleatherdale.tripwatch.common.icons.History
-import com.samleatherdale.tripwatch.common.icons.LocationOff
-import com.samleatherdale.tripwatch.common.icons.OutlinedStar
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
 import com.samleatherdale.tripwatch.common.model.getStopFinderResponseExample
+import com.samleatherdale.tripwatch.common.myiconpack.History
+import com.samleatherdale.tripwatch.common.myiconpack.LocationOff
+import com.samleatherdale.tripwatch.common.myiconpack.OutlinedStar
 import com.samleatherdale.tripwatch.common.util.firstToLower
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme

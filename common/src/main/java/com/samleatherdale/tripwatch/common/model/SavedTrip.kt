@@ -1,9 +1,9 @@
 package com.samleatherdale.tripwatch.common.model
 
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.samleatherdale.tripwatch.common.icons.Change
-import com.samleatherdale.tripwatch.common.icons.LineEnd
-import com.samleatherdale.tripwatch.common.icons.LineStart
+import com.samleatherdale.tripwatch.common.myiconpack.Change
+import com.samleatherdale.tripwatch.common.myiconpack.LineEnd
+import com.samleatherdale.tripwatch.common.myiconpack.LineStart
 import com.samleatherdale.tripwatch.common.util.LocalDateTimeSerializer
 import kotlinx.serialization.Serializable
 import java.time.LocalDateTime

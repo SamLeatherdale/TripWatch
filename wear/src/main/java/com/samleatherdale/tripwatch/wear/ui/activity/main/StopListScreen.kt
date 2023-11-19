@@ -11,11 +11,11 @@ import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate.ScheduleRelationship
-import com.samleatherdale.tripwatch.common.icons.Change
-import com.samleatherdale.tripwatch.common.icons.ChevronRight
-import com.samleatherdale.tripwatch.common.icons.LineEnd
-import com.samleatherdale.tripwatch.common.icons.LineStart
 import com.samleatherdale.tripwatch.common.model.*
+import com.samleatherdale.tripwatch.common.myiconpack.Change
+import com.samleatherdale.tripwatch.common.myiconpack.ChevronRight
+import com.samleatherdale.tripwatch.common.myiconpack.LineEnd
+import com.samleatherdale.tripwatch.common.myiconpack.LineStart
 import com.samleatherdale.tripwatch.common.util.getNameParts
 import com.samleatherdale.tripwatch.common.util.getRunningRelativeText
 import com.samleatherdale.tripwatch.wear.ui.components.*

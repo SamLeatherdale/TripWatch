@@ -20,12 +20,12 @@ import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
-import com.samleatherdale.tripwatch.common.icons.Commute
-import com.samleatherdale.tripwatch.common.icons.CreditCard
-import com.samleatherdale.tripwatch.common.icons.PinLocation
-import com.samleatherdale.tripwatch.common.icons.Schedule
 import com.samleatherdale.tripwatch.common.model.getIncludedModes
 import com.samleatherdale.tripwatch.common.model.isScheduleActive
+import com.samleatherdale.tripwatch.common.myiconpack.Commute
+import com.samleatherdale.tripwatch.common.myiconpack.CreditCard
+import com.samleatherdale.tripwatch.common.myiconpack.PinLocation
+import com.samleatherdale.tripwatch.common.myiconpack.Schedule
 import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.components.AutoscrollText
