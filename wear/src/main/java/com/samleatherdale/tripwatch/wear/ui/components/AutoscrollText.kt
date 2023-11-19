@@ -10,9 +10,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.wear.compose.material.Text
+import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.CustomKeysAndValues
-import com.google.firebase.crashlytics.ktx.crashlytics
-import com.google.firebase.ktx.Firebase
+import com.google.firebase.crashlytics.crashlytics
 import kotlinx.coroutines.delay
 
 @Composable
