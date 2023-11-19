@@ -1,4 +1,4 @@
-package com.samleatherdale.tripwatch.wear.ui.components
+package com.samleatherdale.tripwatch.common.theme
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed

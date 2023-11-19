@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Devices
+import androidx.compose.ui.tooling.preview.Preview
 import com.samleatherdale.tripwatch.common.theme.Orange100
 import com.samleatherdale.tripwatch.common.theme.Teal200
 import com.samleatherdale.tripwatch.common.theme.trainColor
@@ -73,3 +74,10 @@ private fun getColorScheme(
 }
 
 const val previewDevice = Devices.PIXEL_4
+
+@Preview(
+    device = previewDevice,
+    showBackground = true,
+    group = "Devices - Pixel 4",
+)
+annotation class PhonePreview

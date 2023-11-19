@@ -6,7 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Warning
@@ -29,12 +29,11 @@ import com.samleatherdale.tripwatch.common.model.getTransportMode
 import com.samleatherdale.tripwatch.common.model.mocks.*
 import com.samleatherdale.tripwatch.common.myiconpack.History
 import com.samleatherdale.tripwatch.common.myiconpack.LocationOff
-import com.samleatherdale.tripwatch.common.myiconpack.PinLocation
 import com.samleatherdale.tripwatch.common.myiconpack.QrCodeScanner
 import com.samleatherdale.tripwatch.common.util.firstToLower
 import com.samleatherdale.tripwatch.phone.ui.TrackedScreen
 import com.samleatherdale.tripwatch.phone.ui.components.CenterRow
-import com.samleatherdale.tripwatch.phone.ui.components.TransportIcon
+import com.samleatherdale.tripwatch.phone.ui.components.StopIcon
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
 import com.samleatherdale.tripwatch.phone.ui.theme.previewDevice
 import kotlinx.coroutines.Job
@@ -106,7 +105,7 @@ fun PhoneStopSelectionScreen(
                 leadingIcon = {
                     IconButton(onClick = onClose) {
                         Icon(
-                            imageVector = Icons.Default.ArrowBack,
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Stop"
                         )
                     }
@@ -267,15 +266,7 @@ private fun StopSelectionResult(
         supportingContent = subhead?.let { { Text(it) } },
         leadingContent = {
             val mode = getTransportMode(item.transportModes)
-            if (mode != null) {
-                TransportIcon(mode = mode)
-            } else {
-                Icon(
-                    modifier = Modifier.size(18.dp),
-                    imageVector = PinLocation,
-                    contentDescription = "Stop"
-                )
-            }
+            StopIcon(mode)
         }
     )
 }

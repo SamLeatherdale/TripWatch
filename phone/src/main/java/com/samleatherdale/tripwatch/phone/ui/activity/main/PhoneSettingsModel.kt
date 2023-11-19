@@ -26,7 +26,10 @@ import com.samleatherdale.tripwatch.common.model.SavedTrip
 import com.samleatherdale.tripwatch.common.model.WearHelloPayload
 import com.samleatherdale.tripwatch.common.model.mocks.mockPayload
 import com.samleatherdale.tripwatch.phone.PhoneApp
+import com.samleatherdale.tripwatch.phone.model.TripViewImport
+import com.samleatherdale.tripwatch.phone.model.TripViewItem
 import kotlinx.coroutines.launch
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import retrofit2.HttpException
@@ -73,7 +76,8 @@ class PhoneSettingsModel(
     private val locationPermissionRequest: ActivityResultLauncher<Array<String>>,
     private val checkLocationPermission: () -> Int,
     override val checkGps: () -> Boolean,
-    private val locationProvider: FusedLocationProviderClient
+    private val locationProvider: FusedLocationProviderClient,
+    private val onConnectedStateChange: (state: ConnectedState) -> Unit,
 ) :
     ViewModel(),
     MessageClient.OnMessageReceivedListener,
@@ -83,6 +87,22 @@ class PhoneSettingsModel(
     override var syncsInProgress: Int by mutableIntStateOf(0)
     override var wearableConnected: ConnectedState by mutableStateOf(ConnectedState.Initial)
     override var permissionDenied: Boolean by mutableStateOf(false)
+    var tripViewImportTrips: List<TripViewItem.Trip>? by mutableStateOf(null)
+    var tripViewImportError: String? by mutableStateOf(null)
+
+    private val json: Json by lazy {
+        Json { ignoreUnknownKeys = true }
+    }
+
+    private val client by lazy {
+        okhttp3.OkHttpClient.Builder()
+            .addInterceptor(
+                okhttp3.logging.HttpLoggingInterceptor().apply {
+                    level = okhttp3.logging.HttpLoggingInterceptor.Level.BASIC
+                }
+            ).build()
+
+    }
 
     companion object {
         const val TAG = "PhoneSettingsModel"
@@ -106,6 +126,11 @@ class PhoneSettingsModel(
         }
     }
 
+    fun setConnectedState(state: ConnectedState) {
+        wearableConnected = state
+        onConnectedStateChange(state)
+    }
+
     override fun onMessageReceived(messageEvent: MessageEvent) {
         val path = messageEvent.path
         Log.d("PhoneMsgRecv", path)
@@ -115,7 +140,7 @@ class PhoneSettingsModel(
             }
 
             MessagePayload.PATH_WEAR_CLOSE -> {
-                wearableConnected = ConnectedState.Disconnected
+                setConnectedState(ConnectedState.Disconnected)
             }
         }
     }
@@ -125,7 +150,7 @@ class PhoneSettingsModel(
         Log.d(TAG, "Received payload\n$data")
         try {
             payload = Json.decodeFromString<WearHelloPayload>(data)
-            wearableConnected = ConnectedState.Connected()
+            setConnectedState(ConnectedState.Connected())
         } catch (e: IllegalArgumentException) {
             Log.e(TAG, e.toString())
             Toast(PhoneApp.getInstance())
@@ -150,6 +175,16 @@ class PhoneSettingsModel(
         sendRequest(
             MessagePayload.PATH_ADD_TRIP,
             Json.encodeToString(trip).toByteArray()
+        ) {
+            tryLoadPayload(it)
+        }
+    }
+
+    fun importTrips(trips: List<TripViewItem.Trip>) {
+        val savedTrips = trips.map { it.toSavedTrip() }
+        sendRequest(
+            MessagePayload.PATH_IMPORT_TRIPS,
+            Json.encodeToString(savedTrips).toByteArray()
         ) {
             tryLoadPayload(it)
         }
@@ -280,6 +315,51 @@ class PhoneSettingsModel(
                 stopFinderState = StopFinderState.Error(it, "Failed to scan QR code")
             }
     }
+
+    fun importRemoteFile(url: String) {
+        // Fetch remote URL with OkHttp
+        val request = okhttp3.Request.Builder()
+            .url(url)
+            .build()
+
+        fun onFailure(message: String? = null) {
+            tripViewImportError = message ?: "Failed to import file."
+        }
+
+        client.newCall(request).enqueue(object : okhttp3.Callback {
+            override fun onFailure(call: okhttp3.Call, e: IOException) {
+                Log.e(TAG, e.toString())
+                onFailure()
+            }
+
+            override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
+                if (response.isSuccessful) {
+                    val body = response.body?.string()
+                    if (body != null) {
+                        importFile(body)
+                    } else {
+                        Log.e(TAG, "Empty response body")
+                        onFailure("Empty response body")
+                    }
+                } else {
+                    Log.e(TAG, "Unexpected response code ${response.code}")
+                    onFailure()
+                }
+            }
+        })
+    }
+
+    fun importFile(file: String): Boolean {
+        try {
+            val tripViewImport = json.decodeFromString<TripViewImport>(file)
+            tripViewImportTrips = tripViewImport.flatten()
+            return true
+        } catch (e: SerializationException) {
+            tripViewImportError = "Failed to decode import file."
+        }
+        return false
+    }
+
 }
 
 class MockPhoneSettingsModel(

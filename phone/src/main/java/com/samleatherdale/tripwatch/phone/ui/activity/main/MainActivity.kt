@@ -1,18 +1,23 @@
 package com.samleatherdale.tripwatch.phone.ui.activity.main
 
 import android.Manifest
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
@@ -29,6 +34,8 @@ import com.samleatherdale.tripwatch.phone.PhoneApp
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
 import kotlinx.coroutines.*
 import kotlinx.coroutines.tasks.await
+import java.io.BufferedReader
+import java.io.InputStreamReader
 import kotlin.coroutines.cancellation.CancellationException
 
 @OptIn(ExperimentalHorologistApi::class)
@@ -36,8 +43,11 @@ class MainActivity : ComponentActivity() {
     private lateinit var container: AppContainer
     private lateinit var model: PhoneSettingsModel
     private lateinit var fusedLocationClient: FusedLocationProviderClient
+    private lateinit var navController: NavController
     private val messageClient by lazy { Wearable.getMessageClient(this) }
     private val capabilityClient by lazy { Wearable.getCapabilityClient(this) }
+
+    private var startDestination = PhoneRoute.LandingScreen.route
     private var pingWatchJob: Job? = null
 
     @OptIn(ExperimentalHorologistApi::class)
@@ -73,9 +83,26 @@ class MainActivity : ComponentActivity() {
         pingWatchJob?.cancel()
     }
 
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        intent?.let {
+            handleIntent(it, false)
+        }
+    }
+
+    private fun handleIntent(intent: Intent, initial: Boolean) {
+        if (intent.action == "com.samleatherdale.tripwatch.action.IMPORT") {
+            val url = intent.getStringExtra("url")
+            if (url != null) {
+                handleRemoteImport(url, initial)
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         this.installSplashScreen()
         super.onCreate(savedInstanceState)
+
         container = AppContainer(BuildConfig.API_KEY)
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
 
@@ -98,6 +125,14 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        val openFileRequest = registerForActivityResult(
+            ActivityResultContracts.GetContent()
+        ) { uri ->
+            if (uri != null) {
+                handleLocalImport(uri)
+            }
+        }
+
         val checkGps = { PhoneApp.getInstance().supportsGps() }
         val checkLocationPermission = {
             getPermissionStatus(
@@ -114,10 +149,21 @@ class MainActivity : ComponentActivity() {
             checkGps = checkGps,
             checkLocationPermission = checkLocationPermission,
             locationProvider = fusedLocationClient,
-            locationPermissionRequest = locationPermissionRequest
+            locationPermissionRequest = locationPermissionRequest,
+            onConnectedStateChange = { connectedState ->
+                if (connectedState is ConnectedState.Disconnected) {
+                    navController.navigate(route = PhoneRoute.LandingScreen.route)
+                } else if (navController.currentDestination?.route == PhoneRoute.LandingScreen.route) {
+                    navController.navigate(route = PhoneRoute.ManageTrips.route)
+                }
+            },
         )
 
+        handleIntent(intent, true)
+
         setContent {
+            val localNavController = rememberNavController()
+            navController = localNavController
             TripWatchTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
@@ -132,15 +178,56 @@ class MainActivity : ComponentActivity() {
                         onExit = { this@MainActivity.finish() }
                     ) {
                         PhoneRouter(
+                            startDestination = startDestination,
+                            navController = localNavController,
                             model = model,
                             sendRequest = ::sendRequest,
                             onRemoteInstall = ::openPlayStoreOnWearable,
                             appHelper = appHelper,
+                            onPickFileLocal = {
+                                // Dropbox doesn't support specific MIME types, so we'll just use */*
+                                openFileRequest.launch("*/*")
+                            },
+                            onPickFileWeb = {
+                                val url =
+                                    "https://tripwatch.samleatherdale.com/import" + ("?debug".takeIf {
+                                        BuildConfig.DEBUG
+                                    } ?: "")
+                                val customTabIntent = CustomTabsIntent.Builder()
+                                    .setShareState(CustomTabsIntent.SHARE_STATE_OFF)
+                                    .build()
+                                customTabIntent.launchUrl(this, Uri.parse(url))
+                            }
                         )
                     }
                 }
             }
         }
+    }
+
+    private fun handleLocalImport(uri: Uri) {
+        val stringBuilder = StringBuilder()
+        contentResolver.openInputStream(uri)?.use { inputStream ->
+            BufferedReader(InputStreamReader(inputStream)).use { reader ->
+                var line: String? = reader.readLine()
+                while (line != null) {
+                    stringBuilder.append(line)
+                    line = reader.readLine()
+                }
+            }
+        }
+        if (model.importFile(stringBuilder.toString())) {
+            navController.navigate(route = PhoneRoute.ImportTripsSelect.route)
+        }
+    }
+
+    private fun handleRemoteImport(uri: String, initial: Boolean) {
+        if (initial) {
+            startDestination = PhoneRoute.ImportTripsSelect.route
+        } else {
+            navController.navigate(route = PhoneRoute.ImportTripsStart.route)
+        }
+        model.importRemoteFile(uri)
     }
 
     private fun sendRequest(
@@ -195,7 +282,7 @@ class MainActivity : ComponentActivity() {
                         Toast.LENGTH_SHORT
                     ).show()
                 }
-                model.wearableConnected = ConnectedState.Disconnected
+                model.setConnectedState(ConnectedState.Disconnected)
                 Log.w(TAG, "Sending RPC request to watch timed out: $cancellationException")
                 throw cancellationException
 

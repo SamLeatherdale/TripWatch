@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.sp
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.TripPlannerTransportation
 import com.samleatherdale.tripwatch.common.model.getTransportMode
+import com.samleatherdale.tripwatch.common.myiconpack.PinLocation
 import com.samleatherdale.tripwatch.phone.ui.theme.getLineColor
 
 @Composable
@@ -31,6 +32,19 @@ fun TransportIcon(transport: TripPlannerTransportation, letterOnly: Boolean = fa
         text = if (letterOnly) text.substring(0, 1) else text,
         mode = mode
     )
+}
+
+@Composable
+fun StopIcon(mode: TransportMode?) {
+    if (mode != null) {
+        TransportIcon(mode = mode)
+    } else {
+        Icon(
+            modifier = Modifier.size(18.dp),
+            imageVector = PinLocation,
+            contentDescription = "Stop"
+        )
+    }
 }
 
 @Composable
@@ -88,9 +102,9 @@ fun TransportIcon(
 @Composable
 private fun TransportIconPreview() {
     CenterColumn {
-        TransportMode.values().forEach { _ ->
+        TransportMode.entries.forEach { _ ->
             CenterRow {
-                val items = TransportMode.values()
+                val items = TransportMode.entries.toTypedArray()
                 items.shuffle()
                 items.forEach {
                     TransportIcon(

@@ -12,6 +12,7 @@ class MessagePayload {
         const val PATH_ADD_TRIP = "/add-trip"
         const val PATH_UPDATE_TRIP = "/update-trip"
         const val PATH_DELETE_TRIP = "/delete-trip"
+        const val PATH_IMPORT_TRIPS = "/import-trips"
 
         const val CAPABILITY_WEAR = "wear"
         const val CAPABILITY_MOBILE = "mobile"

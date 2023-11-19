@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.*
 import com.samleatherdale.tripwatch.common.myiconpack.ChevronRight
+import com.samleatherdale.tripwatch.common.theme.leftBorder
 import com.samleatherdale.tripwatch.wear.ui.theme.AppThemeBg
 
 object SplitChipDefaults {

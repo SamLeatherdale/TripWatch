@@ -20,6 +20,7 @@ import com.samleatherdale.tripwatch.common.model.StopSelectType
 import com.samleatherdale.tripwatch.common.model.getTransportMode
 import com.samleatherdale.tripwatch.common.model.mocks.mockPayload
 import com.samleatherdale.tripwatch.common.myiconpack.CompareArrowsVert
+import com.samleatherdale.tripwatch.common.myiconpack.Download
 import com.samleatherdale.tripwatch.common.myiconpack.WatchOff
 import com.samleatherdale.tripwatch.phone.ui.TrackedScreen
 import com.samleatherdale.tripwatch.phone.ui.components.AlignButton
@@ -35,7 +36,8 @@ private val buttonIconModifier = Modifier.size(24.dp)
 @Composable
 fun PhoneManageTripScreen(
     model: PhoneSettingsModelInterface,
-    onEditStop: (route: String) -> Unit
+    onEditStop: (route: String) -> Unit,
+    onImport: () -> Unit,
 ) {
     TrackedScreen(name = "ManageTripScreen")
 
@@ -51,11 +53,21 @@ fun PhoneManageTripScreen(
             CompositionLocalProvider(
                 LocalTextStyle provides MaterialTheme.typography.headlineMedium
             ) {
-                Text(
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    text = "Manage trip settings",
-                    textAlign = TextAlign.Center
-                )
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("Manage trips")
+                    Button(onClick = onImport) {
+                        Icon(
+                            modifier = buttonIconModifier,
+                            imageVector = Download,
+                            contentDescription = "Import"
+                        )
+                        Text("Import trips")
+                    }
+                }
             }
         }
         item {
@@ -346,7 +358,8 @@ private fun ConnectedPreview() {
     TripWatchTheme(darkTheme = true) {
         PhoneManageTripScreen(
             model = MockPhoneSettingsModel(wearableConnected = ConnectedState.Connected()),
-            onEditStop = {}
+            onEditStop = {},
+            onImport = {}
         )
     }
 }
@@ -365,7 +378,8 @@ private fun SyncingPreview() {
                 wearableConnected = ConnectedState.Connected(),
                 syncsInProgress = 1
             ),
-            onEditStop = {}
+            onEditStop = {},
+            onImport = {}
         )
     }
 }

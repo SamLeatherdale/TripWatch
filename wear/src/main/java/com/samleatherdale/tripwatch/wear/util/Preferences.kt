@@ -257,10 +257,17 @@ class Preferences : PreferencesInterface {
     }
 
     fun addTrip(trip: SavedTrip): List<SavedTrip> {
-        val trips = getSavedTrips().filter { it.getId() != trip.getId() }.toMutableList()
-        trips.add(0, trip)
-        getEditor(invalidate = false).saveTrips(trips).save()
-        return trips
+        return addTrips(listOf(trip))
+    }
+
+    fun addTrips(newTrips: List<SavedTrip>): List<SavedTrip> {
+        val trips = getSavedTrips().filter { trip ->
+            newTrips.none { it.getId() == trip.getId() }
+        }.toMutableList()
+
+        val allTrips = newTrips + trips
+        getEditor(invalidate = false).saveTrips(allTrips).save()
+        return allTrips
     }
 
     fun updateTrip(trip: SavedTrip, tripId: String): List<SavedTrip> {

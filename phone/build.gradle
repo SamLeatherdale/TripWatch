@@ -26,8 +26,8 @@ android {
         applicationId "com.samleatherdale.tripwatch"
         minSdk 26
         targetSdk 34
-        versionCode 1070
-        versionName "1.21.2"
+        versionCode 1080
+        versionName "1.23.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -74,6 +74,7 @@ dependencies {
     implementation commonLibraries
     implementation project(':common')
     implementation 'androidx.activity:activity-compose:1.8.1'
+    implementation 'androidx.browser:browser:1.7.0'
     implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.6.2'
     implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.6.2'
     implementation "androidx.compose.ui:ui-tooling-preview:$compose_version"

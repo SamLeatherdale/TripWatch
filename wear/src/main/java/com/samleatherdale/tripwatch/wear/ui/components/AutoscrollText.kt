@@ -89,7 +89,7 @@ data class AutoscrollProps(
                             animation = keyframes {
                                 durationMillis = duration
                                 0f at delayMs
-                                target at (duration - delayMs) with LinearEasing
+                                target at (duration - delayMs) using LinearEasing
                             },
                         )
                     )

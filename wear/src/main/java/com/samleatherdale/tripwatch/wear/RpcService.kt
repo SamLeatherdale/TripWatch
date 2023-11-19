@@ -134,6 +134,11 @@ class RpcService(
             }
             refreshPreferences()
             return Tasks.forResult(getWearHelloPayload())
+        } else if (path.startsWith(MessagePayload.PATH_IMPORT_TRIPS)) {
+            val trips: List<SavedTrip> = Json.decodeFromString(data)
+            preferences.addTrips(trips)
+            refreshPreferences()
+            return Tasks.forResult(getWearHelloPayload())
         } else {
             Log.e(TAG, "Unknown path: $path")
         }
