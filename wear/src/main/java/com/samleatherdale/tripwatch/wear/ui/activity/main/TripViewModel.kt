@@ -422,8 +422,9 @@ class TripViewModel(
         tripsJob = viewModelScope.launch(exceptionHandler) {
             var tempState: TripUiState? = null
             val localSavedTrip = savedTrip
-            val scheduleSettings =
+            val scheduleSettings = if (getMore != null) {
                 (getAnyActiveSchedule() ?: ScheduledTripSettings.fromNow()).applyGetMore(getMore)
+            } else getAnyActiveSchedule()
             try {
                 val tripLists = if (currentTrip.isDepartureOnly()) {
                     listOf(
