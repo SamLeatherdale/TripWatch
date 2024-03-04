@@ -39,7 +39,7 @@ class NetworkTripPlannerRepository(
 ) : TripPlannerRepository {
     companion object {
         private const val TAG = "NetworkTFNSWApi"
-        private const val TFNSWApiVersion = "10.5.17.3"
+        private const val TFNSW_API_VERSION = "10.6.14.22"
     }
 
     override suspend fun getTrips(
@@ -51,9 +51,11 @@ class NetworkTripPlannerRepository(
     ): List<TripPlannerJourney> {
         Log.v("$TAG getTrips", "$fromStop -> $toStop")
         val options = mutableMapOf(
-            "version" to TFNSWApiVersion,
+            "version" to TFNSW_API_VERSION,
             "outputFormat" to "rapidJSON",
-            "TfNSWTR" to "true",
+            // For some reason this parameter is causing the API
+            // to return less than the requested number of trips
+            // "TfNSWTR" to "true",
             "type_origin" to "stop",
             "name_origin" to fromStop,
             "type_destination" to "stop",
@@ -126,7 +128,7 @@ class NetworkTripPlannerRepository(
                 excludedModes.contains(TransportMode.SCHOOL_BUS.value.toString())
             },
             tfNSWDM = null,
-            version = TFNSWApiVersion
+            version = TFNSW_API_VERSION
         )
         if (!response.isSuccessful) {
             throw HttpException(response)
@@ -247,7 +249,7 @@ class NetworkTripPlannerRepository(
     ): GenericStopFinderResponse {
         val response = apiService.getStops(
             mapOf(
-                "version" to TFNSWApiVersion,
+                "version" to TFNSW_API_VERSION,
                 "outputFormat" to "rapidJSON",
                 "TfNSWSF" to "true",
                 "type_sf" to "stop",
@@ -289,7 +291,7 @@ class NetworkTripPlannerRepository(
     ): GenericStopFinderResponse {
         val response = apiService.getStopsByLocation(
             mapOf(
-                "version" to TFNSWApiVersion,
+                "version" to TFNSW_API_VERSION,
                 "outputFormat" to "rapidJSON",
                 "coordOutputFormat" to "EPSG:4326",
                 "coord" to "${longitude}:${latitude}:EPSG:4326",
