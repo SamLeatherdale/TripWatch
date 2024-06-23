@@ -1,6 +1,7 @@
 package com.samleatherdale.tripwatch.common.network
 
 import android.util.Log
+import com.samleatherdale.tripwatch.common.exception.TransportApiException
 import com.samleatherdale.tripwatch.common.model.*
 import org.openapitools.client.apis.DefaultTripPlannerApi
 import org.openapitools.client.models.DepartureMonitorResponseStopEventProperties
@@ -71,6 +72,15 @@ class NetworkTripPlannerRepository(
         dateTimeOptions?.let { options += it }
 
         val response = apiService.getTrips(options)
+        val errors = response.systemMessages.filter { it.type == "error" }
+        if (response.journeys.isEmpty() && errors.isNotEmpty()) {
+            throw TransportApiException(
+                errors.joinToString(
+                    transform = TripPlannerSystemMessage::text,
+                    separator = "\n"
+                )
+            )
+        }
         return response.journeys.let {
             if (excludedModes.contains(TransportMode.WALK.value.toString())) {
                 filterWalk(it)

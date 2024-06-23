@@ -41,7 +41,7 @@ import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
 import com.samleatherdale.tripwatch.common.util.getRunningRelativeText
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.activity.settings.SettingsActivity
-import com.samleatherdale.tripwatch.wear.ui.components.CenterRow
+import com.samleatherdale.tripwatch.wear.ui.components.CenterColumn
 import com.samleatherdale.tripwatch.wear.ui.components.PagerScrollHandler
 import com.samleatherdale.tripwatch.wear.ui.components.RefreshButton
 import com.samleatherdale.tripwatch.wear.ui.components.burnInTranslation
@@ -215,7 +215,7 @@ private fun MainTripViewPage(
                 } else {
                     RefreshButton(
                         retryAction = { model.getTrips() },
-                        isError = model.hasError(),
+                        isError = model.hasConnectionError(),
                         isLoading = model.isLoading
                     )
                     CompactButton(
@@ -263,8 +263,15 @@ private fun MainTripViewPage(
                 )
             } else {
                 Column {
-                    CenterRow {
+                    CenterColumn(modifier = Modifier.fillMaxWidth()) {
                         Text(text = if (model.hasError()) "Failed to load trips" else "No trips found")
+                        val error = model.error?.message
+                        if (error != null) {
+                            Text(
+                                fontSize = 10.sp,
+                                text = error,
+                            )
+                        }
                     }
                 }
             }

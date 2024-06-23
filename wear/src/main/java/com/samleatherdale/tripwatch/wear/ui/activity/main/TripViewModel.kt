@@ -19,6 +19,7 @@ import androidx.core.content.PermissionChecker
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.samleatherdale.tripwatch.common.data.AppContainer
+import com.samleatherdale.tripwatch.common.exception.TransportApiException
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.model.mocks.mockSavedTrip
 import com.samleatherdale.tripwatch.common.util.ZonedDateTimeSerializer
@@ -94,6 +95,7 @@ interface TripViewModelInterface {
     fun toggleIsNavigation(override: Boolean? = null, trip: TripPlannerJourney? = null)
     fun selectTrip(trip: TripPlannerJourney?)
     fun hasError() = error != null
+    fun hasConnectionError() = error is IOException || error is HttpException
     fun isAmbient(): Boolean
     fun getAmbientState(): AmbientState
 
@@ -412,7 +414,7 @@ class TripViewModel(
         // See https://kotlinlang.org/docs/exception-handling.html#exception-propagation
         val exceptionHandler = CoroutineExceptionHandler { _, e ->
             val ex = e.cause?.takeIf { e is CancellationException } ?: e
-            if (ex is IOException || ex is HttpException) {
+            if (hasConnectionError() || ex is TransportApiException) {
                 Log.d(TAG, "Dropping already handled error ${ex.javaClass.name}")
                 error = ex
             } else {
@@ -457,6 +459,10 @@ class TripViewModel(
                 var successTrips = TripUiState.Success(
                     journeys = journeys
                 )
+                // If there are no trips and there was an error, record the error
+                if (journeys.isEmpty()) {
+                    error = error ?: Exception("No trips found")
+                }
                 // Save trip planner trips now in case something goes wrong with realtime
                 @Suppress("UNUSED_VALUE") // It's not unused because it might throw an exception
                 tempState = successTrips
@@ -479,8 +485,8 @@ class TripViewModel(
                 error = null
             } catch (e: Exception) {
                 // Save progress we've made
-                val ex = if (e is CancellationException && e.cause != null) e.cause else e
-                if (ex is IOException || ex is HttpException) {
+                val ex = e.cause?.takeIf { e is CancellationException } ?: e
+                if (hasConnectionError() || ex is TransportApiException) {
                     Log.e(TAG, ex.toString())
                     error = ex
                 } else {

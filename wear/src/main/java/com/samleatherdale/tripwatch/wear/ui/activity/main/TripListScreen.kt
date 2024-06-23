@@ -49,9 +49,7 @@ fun TripListScreen(
             } else if (model.isLoading) {
                 LoadingScreen()
             } else if (model.hasError()) {
-                if (model.hasError()) {
-                    ErrorDisplay()
-                }
+                ErrorDisplay()
             } else {
                 CenterColumn {
                     Text(text = "No trips found")
