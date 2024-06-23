@@ -13,9 +13,9 @@ import kotlinx.serialization.json.*
 
 @Serializable
 data class TripViewImport(
-    val items: List<TripViewItem>
+    private val items: List<TripViewItem>
 ) {
-    fun flatten(): List<TripViewItem.Trip> {
+    fun getTripList(): List<TripViewItem.Trip> {
         return items.flatMap { item ->
             when (item) {
                 is TripViewItem.Trip -> listOf(item)
@@ -33,6 +33,9 @@ sealed interface TripViewItem {
     @Serializable
     data class Trip(
         val segments: List<TripViewSegment>,
+        val uuid: String? = null,
+        val userSrcName: String? = null,
+        val userDstName: String? = null,
     ) : TripViewItem {
         companion object {
             const val TYPE = "trip"
@@ -41,24 +44,35 @@ sealed interface TripViewItem {
         override val type: String
             get() = TYPE
 
+        fun isSupported(): Boolean {
+            return segments.all { it.isSupported() }
+        }
+
         fun toSavedTrip(): SavedTrip {
             val lastItem = segments.last()
             return SavedTrip(
                 stops = segments.map { segment ->
                     GenericStopFinderLocation(
-                        name = segment.src,
                         id = segment.srcId,
+                        name = segment.src,
+                        idReverse = segment.reverseSrcId,
+                        nameReverse = segment.reverseSrc,
                         transportModes = segment.getTransportMode()?.let { listOf(it.value) }
                             ?: listOf()
                     )
                 } + listOf(
                     GenericStopFinderLocation(
-                        name = lastItem.dst,
                         id = lastItem.dstId,
+                        name = lastItem.dst,
+                        idReverse = lastItem.reverseDstId,
+                        nameReverse = lastItem.reverseDst,
                         transportModes = lastItem.getTransportMode()?.let { listOf(it.value) }
                             ?: listOf()
                     )
-                )
+                ),
+                srcName = userSrcName,
+                dstName = userDstName,
+                uuid = uuid
             )
         }
     }
@@ -93,11 +107,16 @@ object TripViewItemSerializer :
 data class TripViewSegment(
     val dst: String,
     val dstId: String,
+    val reverseDst: String? = null,
+    val reverseDstId: String? = null,
     val src: String,
     val srcId: String,
+    val reverseSrc: String? = null,
+    val reverseSrcId: String? = null,
     val timetable: String
 ) {
     companion object {
+        const val MIN_VALID_ID_LENGTH = 6
         fun mock(
             dst: String = "Destination",
             dstId: String = "1234",
@@ -105,8 +124,15 @@ data class TripViewSegment(
             srcId: String = "4321",
             timetable: String = "syd-trains"
         ) = TripViewSegment(
-            dst, dstId, src, srcId, timetable
+            dst, dstId, src, srcId, src, srcId, dst, dstId, timetable
         )
+    }
+
+    fun isSupported(): Boolean {
+        return srcId.length >= MIN_VALID_ID_LENGTH &&
+                dstId.length >= MIN_VALID_ID_LENGTH &&
+                (reverseSrcId == null || reverseSrcId.length >= MIN_VALID_ID_LENGTH) &&
+                (reverseDstId == null || reverseDstId.length >= MIN_VALID_ID_LENGTH)
     }
 
     fun getTransportMode(): TransportMode? {

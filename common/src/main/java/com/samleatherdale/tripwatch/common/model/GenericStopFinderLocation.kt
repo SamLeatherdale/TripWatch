@@ -11,6 +11,12 @@ data class GenericStopFinderLocation(
     val transportModes: List<Int>,
     // Added for recent locations
     val isStarred: Boolean = false,
+    // Support different settings in reverse mode
+    val isReversed: Boolean = false,
+    val idForward: String = id,
+    val nameForward: String = name,
+    val idReverse: String? = null,
+    val nameReverse: String? = null,
 ) {
     fun shortName() = formatStationName(name, true)
     fun simpleNameParts(): Pair<String, String?> {

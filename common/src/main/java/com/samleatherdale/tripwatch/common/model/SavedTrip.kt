@@ -17,6 +17,10 @@ data class SavedTrip(
     /** The last time the trip was selected */
     @Serializable(with = LocalDateTimeSerializer::class)
     val modified: LocalDateTime = LocalDateTime.now(),
+    // From imported trip
+    val srcName: String? = null,
+    val dstName: String? = null,
+    val uuid: String? = null
 ) {
     val origin: GenericStopFinderLocation
         get() = stops.first()
@@ -69,7 +73,16 @@ data class SavedTrip(
 
     fun reverseStops(): SavedTrip {
         return this.copy(
-            stops = stops.reversed(),
+            stops = stops.reversed().map {
+                val reversed = !it.isReversed
+                val id = if (reversed) it.idReverse ?: it.idForward else it.idForward
+                val name = if (reversed) it.nameReverse ?: it.nameForward else it.nameForward
+                it.copy(
+                    id = id,
+                    name = name,
+                    isReversed = reversed
+                )
+            },
             modified = LocalDateTime.now()
         )
     }

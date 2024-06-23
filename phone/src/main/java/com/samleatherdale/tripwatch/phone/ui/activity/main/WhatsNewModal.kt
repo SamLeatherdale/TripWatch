@@ -1,0 +1,57 @@
+package com.samleatherdale.tripwatch.phone.ui.activity.main
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.*
+import com.samleatherdale.tripwatch.phone.BuildConfig
+import com.samleatherdale.tripwatch.phone.PhoneApp
+import com.samleatherdale.tripwatch.phone.util.dataStore
+import com.samleatherdale.tripwatch.phone.util.getLaunchedVersionCode
+import com.samleatherdale.tripwatch.phone.util.setLaunchedVersionCode
+
+@Composable
+fun WhatsNewModal() {
+    val show = remember { mutableStateOf(true) }
+    val lastViewedVersion = remember { mutableIntStateOf(Int.MAX_VALUE) }
+
+    LaunchedEffect(Unit) {
+        lastViewedVersion.intValue = PhoneApp.getInstance().dataStore.getLaunchedVersionCode() ?: 0
+    }
+    LaunchedEffect(show.value) {
+        if (!show.value) {
+            PhoneApp.getInstance().dataStore.setLaunchedVersionCode(BuildConfig.VERSION_CODE)
+        }
+    }
+
+    val messages = content.filterKeys { it > lastViewedVersion.intValue }
+    val dismiss = {
+        show.value = false
+    }
+    if (!show.value || messages.isEmpty()) return
+    AlertDialog(
+        onDismissRequest = dismiss,
+        confirmButton = {
+            TextButton(onClick = dismiss) {
+                Text("OK")
+            }
+        },
+        title = { Text("What's New") },
+        text = {
+            Column {
+                messages.forEach { (_, lines) ->
+                    val line = lines.joinToString("\n   ")
+                    Text("• $line")
+                }
+            }
+        }
+    )
+}
+
+val content: Map<Int, List<String>> = mapOf(
+    1080 to listOf(
+        "TripView import is now supported.",
+        "Find it using the 'Import Trip' button once a watch is connected."
+    ),
+)

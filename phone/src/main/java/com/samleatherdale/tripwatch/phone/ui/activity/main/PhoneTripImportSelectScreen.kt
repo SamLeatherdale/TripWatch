@@ -8,10 +8,12 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.samleatherdale.tripwatch.common.MyIconPack
@@ -36,6 +38,7 @@ fun PhoneTripImportSelectScreen(
     val selected = remember {
         mutableStateMapOf<TripViewItem.Trip, Boolean>()
     }
+    val showDialog = remember { mutableStateOf(true) }
     TrackedScreen(name = "TripImportSelectScreen")
 
     if (trips == null) {
@@ -56,6 +59,23 @@ fun PhoneTripImportSelectScreen(
         return
     }
 
+    if (showDialog.value && trips.any { !it.isSupported() }) {
+        AlertDialog(
+            onDismissRequest = { showDialog.value = false },
+            confirmButton = {
+                TextButton(onClick = { showDialog.value = false }) {
+                    Text("OK")
+                }
+            },
+            title = { Text("Unsupported Trips") },
+            text = {
+                Column {
+                    Text("Some trips cannot be imported due to using an incompatible stop ID format.")
+                    Text("These trips have been disabled for selection.")
+                }
+            }
+        )
+    }
     Column(
         modifier = Modifier.padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -94,7 +114,11 @@ fun PhoneTripImportSelectScreen(
                     )
                 }
                 IconButton(onClick = {
-                    trips.forEach { selected[it] = true }
+                    trips.forEach {
+                        if (it.isSupported()) {
+                            selected[it] = true
+                        }
+                    }
                 }) {
                     Icon(
                         modifier = iconButtonModifier,
@@ -143,15 +167,16 @@ private fun Trip(
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Checkbox(
-            checked = selected,
-            onCheckedChange = onSelectedChange
+            checked = selected && trip.isSupported(),
+            onCheckedChange = onSelectedChange,
+            enabled = trip.isSupported()
         )
         Column {
             trip.segments.forEach {
-                TripSegment(it.src, it.getTransportMode())
+                TripSegment(it.src, it.getTransportMode(), it.isSupported())
             }
             trip.segments.last().let {
-                TripSegment(it.dst, it.getTransportMode())
+                TripSegment(it.dst, it.getTransportMode(), it.isSupported())
             }
         }
     }
@@ -160,14 +185,19 @@ private fun Trip(
 @Composable
 private fun TripSegment(
     name: String,
-    mode: TransportMode?
+    mode: TransportMode?,
+    supported: Boolean
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         StopIcon(mode = mode)
-        Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            name,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textDecoration = TextDecoration.LineThrough.takeUnless { supported })
     }
 }
 

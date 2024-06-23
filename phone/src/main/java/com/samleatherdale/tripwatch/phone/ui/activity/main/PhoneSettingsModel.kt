@@ -352,7 +352,7 @@ class PhoneSettingsModel(
     fun importFile(file: String): Boolean {
         try {
             val tripViewImport = json.decodeFromString<TripViewImport>(file)
-            tripViewImportTrips = tripViewImport.flatten()
+            tripViewImportTrips = tripViewImport.getTripList()
             return true
         } catch (e: SerializationException) {
             tripViewImportError = "Failed to decode import file."

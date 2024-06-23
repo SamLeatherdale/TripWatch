@@ -262,7 +262,8 @@ class Preferences : PreferencesInterface {
 
     fun addTrips(newTrips: List<SavedTrip>): List<SavedTrip> {
         val trips = getSavedTrips().filter { trip ->
-            newTrips.none { it.getId() == trip.getId() }
+            // Remove any existing trips with the same ID or UUID
+            newTrips.none { it.getId() == trip.getId() || (it.uuid != null && it.uuid == trip.uuid) }
         }.toMutableList()
 
         val allTrips = newTrips + trips
