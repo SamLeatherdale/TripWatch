@@ -14,14 +14,16 @@ import com.samleatherdale.tripwatch.phone.util.setLaunchedVersionCode
 @Composable
 fun WhatsNewModal() {
     val show = remember { mutableStateOf(true) }
+    val currentVersion = BuildConfig.VERSION_CODE
     val lastViewedVersion = remember { mutableIntStateOf(Int.MAX_VALUE) }
 
     LaunchedEffect(Unit) {
-        lastViewedVersion.intValue = PhoneApp.getInstance().dataStore.getLaunchedVersionCode() ?: 0
+        lastViewedVersion.intValue =
+            PhoneApp.getInstance().dataStore.getLaunchedVersionCode() ?: currentVersion
     }
     LaunchedEffect(show.value) {
         if (!show.value) {
-            PhoneApp.getInstance().dataStore.setLaunchedVersionCode(BuildConfig.VERSION_CODE)
+            PhoneApp.getInstance().dataStore.setLaunchedVersionCode(currentVersion)
         }
     }
 

@@ -26,8 +26,8 @@ android {
         applicationId "com.samleatherdale.tripwatch"
         minSdk 26
         targetSdk 34
-        versionCode 1083
-        versionName "1.23.3"
+        versionCode 1084
+        versionName "1.23.4"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

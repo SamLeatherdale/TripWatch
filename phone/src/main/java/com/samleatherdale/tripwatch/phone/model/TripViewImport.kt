@@ -55,8 +55,8 @@ sealed interface TripViewItem {
                     GenericStopFinderLocation(
                         id = segment.srcId,
                         name = segment.src,
-                        idReverse = segment.reverseSrcId,
-                        nameReverse = segment.reverseSrc,
+                        idReverse = segment.reverseDstId,
+                        nameReverse = segment.reverseDst,
                         transportModes = segment.getTransportMode()?.let { listOf(it.value) }
                             ?: listOf()
                     )
@@ -64,8 +64,8 @@ sealed interface TripViewItem {
                     GenericStopFinderLocation(
                         id = lastItem.dstId,
                         name = lastItem.dst,
-                        idReverse = lastItem.reverseDstId,
-                        nameReverse = lastItem.reverseDst,
+                        idReverse = lastItem.reverseSrcId,
+                        nameReverse = lastItem.reverseSrc,
                         transportModes = lastItem.getTransportMode()?.let { listOf(it.value) }
                             ?: listOf()
                     )
