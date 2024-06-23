@@ -1,14 +1,9 @@
-buildscript {
-    ext {
-        wear_compose_version = '1.3.0-alpha08'
-    }
-}
 plugins {
-    id 'com.android.application'
-    id 'org.jetbrains.kotlin.android'
-    id 'org.jetbrains.kotlin.plugin.serialization'
-    id 'com.google.gms.google-services'
-    id 'com.google.firebase.crashlytics'
+    alias libs.plugins.android.application
+    alias libs.plugins.kotlin.android
+    alias libs.plugins.kotlin.plugin.serialization
+    alias libs.plugins.google.services
+    alias libs.plugins.firebase.crashlytics.plugin
 }
 
 def envFile = rootProject.file("env.properties")
@@ -78,39 +73,38 @@ android {
 dependencies {
     implementation commonLibraries
     implementation project(':common')
-    implementation("com.squareup.retrofit2:converter-protobuf:$retrofit_version") {
+    implementation(libs.retrofit.protobuf) {
         transitive = false
     }
-    implementation 'androidx.activity:activity-compose:1.8.0'
-    implementation "androidx.compose.material:material-icons-core:$compose_version"
-    implementation "androidx.compose.ui:ui:$compose_version"
-    implementation "androidx.compose.ui:ui-tooling-preview:$compose_version"
-    implementation 'androidx.core:core-splashscreen:1.0.1'
-    implementation "androidx.datastore:datastore-preferences:1.0.0"
-    implementation 'androidx.fragment:fragment-ktx:1.6.2'
-    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.6.2'
-    implementation "androidx.wear.compose:compose-material:$wear_compose_version"
-    implementation "androidx.wear.compose:compose-foundation:$wear_compose_version"
-    implementation "androidx.wear.compose:compose-navigation:$wear_compose_version"
-    implementation 'androidx.wear.protolayout:protolayout:1.0.0'
-    implementation 'androidx.wear.protolayout:protolayout-expression:1.0.0'
-    implementation 'androidx.wear.protolayout:protolayout-material:1.0.0'
-    implementation 'androidx.wear.tiles:tiles-material:1.2.0'
-    implementation 'androidx.wear.watchface:watchface-complications-data-source-ktx:1.2.0-rc01'
-    implementation 'androidx.wear:wear:1.3.0'
-    implementation 'androidx.wear:wear-tooling-preview:1.0.0-beta01'
-    implementation 'com.google.android.gms:play-services-location:21.0.1'
-    implementation "com.google.android.horologist:horologist-composables:$horologist_version"
-    implementation "com.google.android.horologist:horologist-compose-layout:$horologist_version"
-    implementation "com.google.android.horologist:horologist-compose-tools:$horologist_version"
-    implementation "com.google.android.horologist:horologist-datalayer-watch:$horologist_version"
-    implementation "com.google.android.horologist:horologist-tiles:$horologist_version"
-    implementation platform('com.google.firebase:firebase-bom:32.6.0')
-    implementation 'com.google.firebase:firebase-analytics'
-    implementation 'com.google.firebase:firebase-crashlytics'
+    implementation libs.androidx.activity.compose
+    implementation libs.androidx.compose.icons
+    implementation libs.androidx.compose.ui.tooling
+    implementation libs.androidx.core.splashscreen
+    implementation libs.androidx.datastore.preferences
+    implementation libs.androidx.fragment.ktx
+    implementation libs.androidx.lifecycle.runtime.ktx
+    implementation libs.androidx.wear.compose.material
+    implementation libs.androidx.wear.compose.foundation
+    implementation libs.androidx.wear.compose.navigation
+    implementation libs.androidx.protolayout
+    implementation libs.androidx.protolayout.expression
+    implementation libs.androidx.protolayout.material
+    implementation libs.androidx.tiles.material
+    implementation libs.androidx.watchface.complications.data.source.ktx
+    implementation libs.androidx.wear
+    implementation libs.androidx.wear.tooling
+    implementation libs.play.services.location
+    implementation libs.horologist.composables
+    implementation libs.horologist.compose.layout
+    implementation libs.horologist.compose.tools
+    implementation libs.horologist.datalayer.watch
+    implementation libs.horologist.tiles
+    implementation platform(libs.firebase.bom)
+    implementation libs.firebase.analytics
+    implementation libs.firebase.crashlytics
     // Test stuff
-    testImplementation 'junit:junit:4.13.2'
-    androidTestImplementation "androidx.compose.ui:ui-test-junit4:$compose_version"
-    debugImplementation "androidx.compose.ui:ui-tooling:$compose_version"
-    debugImplementation "androidx.compose.ui:ui-test-manifest:$compose_version"
+    testImplementation libs.junit
+    androidTestImplementation libs.androidx.compose.ui.test
+    debugImplementation libs.androidx.compose.ui.tooling
+    debugImplementation libs.androidx.compose.ui.test.manifest
 }
