@@ -95,7 +95,7 @@ interface TripViewModelInterface {
     fun toggleIsNavigation(override: Boolean? = null, trip: TripPlannerJourney? = null)
     fun selectTrip(trip: TripPlannerJourney?)
     fun hasError() = error != null
-    fun hasConnectionError() = error is IOException || error is HttpException
+    fun hasConnectionError(error: Throwable?) = error is IOException || error is HttpException
     fun isAmbient(): Boolean
     fun getAmbientState(): AmbientState
 
@@ -414,7 +414,7 @@ class TripViewModel(
         // See https://kotlinlang.org/docs/exception-handling.html#exception-propagation
         val exceptionHandler = CoroutineExceptionHandler { _, e ->
             val ex = e.cause?.takeIf { e is CancellationException } ?: e
-            if (hasConnectionError() || ex is TransportApiException) {
+            if (hasConnectionError(ex) || ex is TransportApiException) {
                 Log.d(TAG, "Dropping already handled error ${ex.javaClass.name}")
                 error = ex
             } else {
@@ -486,7 +486,7 @@ class TripViewModel(
             } catch (e: Exception) {
                 // Save progress we've made
                 val ex = e.cause?.takeIf { e is CancellationException } ?: e
-                if (hasConnectionError() || ex is TransportApiException) {
+                if (hasConnectionError(ex) || ex is TransportApiException) {
                     Log.e(TAG, ex.toString())
                     error = ex
                 } else {

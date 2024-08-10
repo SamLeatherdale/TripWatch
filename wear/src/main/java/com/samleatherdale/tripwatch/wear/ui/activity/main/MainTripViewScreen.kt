@@ -215,7 +215,7 @@ private fun MainTripViewPage(
                 } else {
                     RefreshButton(
                         retryAction = { model.getTrips() },
-                        isError = model.hasConnectionError(),
+                        isError = model.hasConnectionError(model.error),
                         isLoading = model.isLoading
                     )
                     CompactButton(
