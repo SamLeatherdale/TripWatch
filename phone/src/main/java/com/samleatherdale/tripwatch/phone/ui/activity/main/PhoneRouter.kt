@@ -34,6 +34,19 @@ fun PhoneRouter(
             byteArrayOf()
         )
     }
+
+    fun goBackToManageTrips() {
+        if (!navController.popBackStack(
+                route = PhoneRoute.ManageTrips.route,
+                inclusive = false
+            )
+        ) {
+            // TODO: Force a sync here so we have model data
+            // If manage trips isn't on the back stack,
+            // we can't go there directly as we won't have model data for it
+            navController.navigate(route = PhoneRoute.LandingScreen.route)
+        }
+    }
     NavHost(
         navController = navController,
         startDestination = startDestination
@@ -68,26 +81,24 @@ fun PhoneRouter(
                 },
             )
         ) { backStackEntry ->
-            val goBack = {
-                navController.popBackStack(
-                    route = PhoneRoute.ManageTrips.route,
-                    inclusive = false
-                )
-            }
             val arguments = requireNotNull(backStackEntry.arguments)
             val tripId = arguments.getString("tripId")
             val stopType =
                 StopSelectType.valueOf(requireNotNull(arguments.getString("stopType")))
             val stopIdx = requireNotNull(arguments.getInt("stopIdx"))
-            val trip = if (tripId != null) {
-                model.payload.savedTrips.firstOrNull { trip -> trip.getId() == tripId }
-            } else {
-                model.payload.currentTrip
+
+            val payload = model.payload
+            val trip = payload?.let {
+                if (tripId != null) {
+                    it.savedTrips.firstOrNull { trip -> trip.getId() == tripId }
+                } else {
+                    it.currentTrip
+                }
             }
 
             if (trip == null) {
                 Log.w("PhoneRouter", "Trip or stop was null, returning to manage trips")
-                goBack()
+                goBackToManageTrips()
             }
 
             trip?.let {
@@ -95,16 +106,16 @@ fun PhoneRouter(
                     model = model,
                     placeholder = it.getStopLabel(stopIdx),
                     onChange = { stop ->
-                        goBack()
+                        goBackToManageTrips()
                         model.updateTrip(
                             it.applyStopUpdate(stopType, stopIdx, stop),
                             tripId
                         )
                     },
                     onClose = {
-                        goBack()
+                        goBackToManageTrips()
                     },
-                    recentStops = model.payload.recentStops
+                    recentStops = payload.recentStops
                 )
             }
 
@@ -121,18 +132,10 @@ fun PhoneRouter(
                 importError = model.tripViewImportError,
                 onImportTrips = {
                     model.importTrips(it)
-                    if (!navController.popBackStack(
-                            route = PhoneRoute.ManageTrips.route,
-                            inclusive = false
-                        )
-                    ) {
-                        navController.navigate(route = PhoneRoute.ManageTrips.route)
-                    }
+                    goBackToManageTrips()
                 },
                 onBack = {
-                    if (!navController.popBackStack()) {
-                        navController.navigate(route = PhoneRoute.ManageTrips.route)
-                    }
+                    goBackToManageTrips()
                 }
             )
         }

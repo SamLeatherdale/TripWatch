@@ -195,7 +195,12 @@ fun MainSettingsScreen(
                 },
                 secondaryLabel = {
                     Text(
-                        text = "v${BuildConfig.VERSION_NAME} ${"(Debug)".takeIf { BuildConfig.DEBUG }}",
+                        text = listOf(
+                            "v${BuildConfig.VERSION_NAME}",
+                            "(Debug)".takeIf { BuildConfig.DEBUG }
+                        )
+                            .filterNotNull()
+                            .joinToString(" "),
                         maxLines = 1
                     )
                 },

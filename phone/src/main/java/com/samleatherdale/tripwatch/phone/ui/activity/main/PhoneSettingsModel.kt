@@ -55,7 +55,7 @@ sealed interface ConnectedState {
 }
 
 interface PhoneSettingsModelInterface {
-    var payload: WearHelloPayload
+    var payload: WearHelloPayload?
     var stopFinderState: StopFinderState
     var syncsInProgress: Int
     var wearableConnected: ConnectedState
@@ -82,7 +82,7 @@ class PhoneSettingsModel(
     ViewModel(),
     MessageClient.OnMessageReceivedListener,
     PhoneSettingsModelInterface {
-    override var payload: WearHelloPayload by mutableStateOf(mockPayload)
+    override var payload: WearHelloPayload? by mutableStateOf(null)
     override var stopFinderState: StopFinderState by mutableStateOf(StopFinderState.Initial)
     override var syncsInProgress: Int by mutableIntStateOf(0)
     override var wearableConnected: ConnectedState by mutableStateOf(ConnectedState.Initial)
@@ -363,7 +363,7 @@ class PhoneSettingsModel(
 }
 
 class MockPhoneSettingsModel(
-    override var payload: WearHelloPayload = mockPayload,
+    override var payload: WearHelloPayload? = mockPayload,
     override var stopFinderState: StopFinderState = StopFinderState.Initial,
     override var wearableConnected: ConnectedState = ConnectedState.Initial,
     override var syncsInProgress: Int = 0,

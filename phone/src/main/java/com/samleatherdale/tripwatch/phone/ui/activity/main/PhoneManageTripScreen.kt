@@ -18,7 +18,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.samleatherdale.tripwatch.common.model.SavedTrip
 import com.samleatherdale.tripwatch.common.model.StopSelectType
-import com.samleatherdale.tripwatch.common.model.mocks.mockPayload
 import com.samleatherdale.tripwatch.common.myiconpack.CompareArrowsVert
 import com.samleatherdale.tripwatch.common.myiconpack.Download
 import com.samleatherdale.tripwatch.common.myiconpack.WatchOff
@@ -70,10 +69,26 @@ fun PhoneManageTripScreen(
                 }
             }
         }
+        val payload = model.payload
+        if (payload == null) {
+            item {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 1.dp
+                    )
+                    Text("Loading trips...")
+                }
+            }
+            return@LazyColumn
+        }
         item {
             TripCard(
                 model = model,
-                trip = model.payload.currentTrip,
+                trip = payload.currentTrip,
                 tripId = null,
                 selected = false,
                 title = "Current trip",
@@ -94,13 +109,13 @@ fun PhoneManageTripScreen(
                 )
             }
         }
-        items(model.payload.savedTrips.size) { index ->
-            val trip = model.payload.savedTrips[index]
+        items(payload.savedTrips.size) { index ->
+            val trip = payload.savedTrips[index]
             TripCard(
                 model = model,
                 trip = trip,
                 tripId = trip.getId(),
-                selected = model.payload.currentTrip.getId() == trip.getId(),
+                selected = payload.currentTrip.getId() == trip.getId(),
                 title = "Saved trip #${index + 1}",
                 onEditStop = onEditStop,
                 onDelete = { request ->
@@ -372,11 +387,7 @@ private fun SyncingPreview() {
     TripWatchTheme(darkTheme = true) {
         PhoneManageTripScreen(
             model = MockPhoneSettingsModel(
-                payload = mockPayload.copy(
-                    savedTrips = listOf(
-                        mockPayload.currentTrip.copy(),
-                    )
-                ),
+                payload = null,
                 wearableConnected = ConnectedState.Connected(),
                 syncsInProgress = 1
             ),
