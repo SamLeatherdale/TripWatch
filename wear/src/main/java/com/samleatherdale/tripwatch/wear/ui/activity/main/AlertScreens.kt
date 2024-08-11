@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
@@ -158,7 +159,7 @@ private fun AlertChip(
             }
         },
         content = {
-            Text(text = infoLink.subtitle)
+            Text(text = infoLink.subtitle, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     )
 }
@@ -235,8 +236,8 @@ private fun getAlertLeg(priority: AlertPriority) = getT1Leg().copy(
             id = "preview-alert",
             infoLinks = listOf(
                 TripRequestResponseJourneyLegStopInfoLink(
-                    subtitle = "This is a sample ${priority.value} priority alert",
-                    content = "This is a sample ${priority.value} priority alert"
+                    subtitle = "This is a sample ${priority.value} priority alert with a long subtitle",
+                    content = "This is a sample ${priority.value} priority alert with some long content"
                 )
             )
         )

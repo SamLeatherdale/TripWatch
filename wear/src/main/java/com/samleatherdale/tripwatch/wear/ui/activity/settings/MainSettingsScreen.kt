@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.wear.compose.foundation.lazy.AutoCenteringParams
@@ -82,7 +81,7 @@ fun MainSettingsScreen(
         item(key = "settingsClose") {
             Chip(
                 modifier = menuItemModifier,
-                label = { Text(text = "Back to home", maxLines = 1) },
+                label = { Text(text = "Back home", maxLines = 1) },
                 colors = primaryBg,
                 icon = {
                     Icon(
@@ -100,9 +99,6 @@ fun MainSettingsScreen(
                 onClick = itemManageTrips.clickHandler,
                 label = {
                     Text(text = itemManageTrips.name, maxLines = 1)
-                },
-                secondaryLabel = {
-                    Text(text = stringResource(R.string.label_subtitle_manage_trips), maxLines = 1)
                 },
                 colors = primaryBg,
                 icon = {
@@ -195,13 +191,11 @@ fun MainSettingsScreen(
                     )
                 },
                 label = {
-                    Text("About app")
+                    Text("About")
                 },
                 secondaryLabel = {
                     Text(
-                        text = "v${BuildConfig.VERSION_NAME} - ${
-                            "Release".takeUnless { BuildConfig.DEBUG } ?: "Debug"
-                        }",
+                        text = "v${BuildConfig.VERSION_NAME} ${"(Debug)".takeIf { BuildConfig.DEBUG }}",
                         maxLines = 1
                     )
                 },

@@ -21,7 +21,7 @@ fun GetMoreChip(
     ChevronChip(
         isTop = isTop,
         onClick = onClick,
-        label = "Load ${if (isPrev) "Previous" else "Next"}",
+        label = "Load ${if (isPrev) "past" else "next"}",
         isLoading = isLoading
     )
 }

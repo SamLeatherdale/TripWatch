@@ -157,7 +157,8 @@ private fun TripTimeRow(
         ) {
             realtimeIndicator()
             Text(
-                text = journey.getDepartureArrivalString(LocalContext.current)
+                text = journey.getDepartureArrivalString(LocalContext.current),
+                maxLines = 1
             )
         }
         if (journey.isDepartureOnly) {
@@ -193,10 +194,11 @@ private fun TripTimeRow(
             )
         } else {
             Text(
-                getHoursMinutesDiff(
+                text = getHoursMinutesDiff(
                     journey.getDepartureEst(),
                     journey.getArrivalEst()
-                )
+                ),
+                maxLines = 1
             )
         }
     }

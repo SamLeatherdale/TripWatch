@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
@@ -83,10 +84,11 @@ fun StopDetailsScreen(
                     modifier = chipModifier,
                     label = {
                         Text(
-                            text = "Replace ${
+                            text = "Set ${
                                 currentTrip.getStopLabel(stopIdx).firstToLower()
                             }",
-                            maxLines = 1
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     },
                     secondaryLabel = {
@@ -117,7 +119,7 @@ fun StopDetailsScreen(
                     },
                     label = {
                         Text(
-                            text = "Add new stop"
+                            text = "Add stop"
                         )
                     },
                     secondaryLabel = {

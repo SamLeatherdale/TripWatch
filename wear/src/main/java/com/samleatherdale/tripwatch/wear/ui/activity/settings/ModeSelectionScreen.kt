@@ -40,7 +40,7 @@ fun ModeSelectionScreen(
         state = state
     ) {
         item(key = "settings_modes_title") {
-            Text(text = "Select transit modes")
+            Text(text = "Select modes")
         }
         items(modes.size) {
             val mode = modes[it]

@@ -26,6 +26,7 @@ local.properties
 captures/
 .externalNativeBuild/
 .cxx/
+.kotlin/
 *.apk
 *.aab
 output.json

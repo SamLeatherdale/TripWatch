@@ -89,7 +89,7 @@ data class AlarmSettings(
     }
 
     fun primaryLabel(): String {
-        return "${if (isDeparture) "Depart" else "Arrival"} alarm"
+        return if (isDeparture) "Depart" else "Arrival"
     }
 
     fun secondaryLabel(context: Context): String {

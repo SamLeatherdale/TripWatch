@@ -88,7 +88,7 @@ fun StopListScreen(
                         onClick = {
                             showDeparted = !showDeparted
                         },
-                        label = "${"Show".takeUnless { showDeparted } ?: "Hide"} departed"
+                        label = "Departed"
                     )
                 }
             }

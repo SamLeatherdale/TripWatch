@@ -75,7 +75,7 @@ fun StopSelectionScreen(
         focusRequester = focusRequester
     ) {
         item(key = keyLabel) {
-            Text(text = "Search for ${label.firstToLower()}")
+            Text(text = "Search ${label.firstToLower()}")
         }
         item(key = keyTextInput) {
             BasicTextField(
