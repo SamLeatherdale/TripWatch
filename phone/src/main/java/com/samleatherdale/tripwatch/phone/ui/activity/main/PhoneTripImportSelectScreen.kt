@@ -5,6 +5,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateMapOf
@@ -13,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.samleatherdale.tripwatch.common.MyIconPack
@@ -21,6 +21,7 @@ import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.myiconpack.SelectAll
 import com.samleatherdale.tripwatch.common.myiconpack.SelectNone
 import com.samleatherdale.tripwatch.common.theme.bottomBorder
+import com.samleatherdale.tripwatch.common.theme.warningColor
 import com.samleatherdale.tripwatch.phone.model.TripViewItem
 import com.samleatherdale.tripwatch.phone.model.TripViewSegment
 import com.samleatherdale.tripwatch.phone.ui.TrackedScreen
@@ -70,8 +71,9 @@ fun PhoneTripImportSelectScreen(
             title = { Text("Unsupported Trips") },
             text = {
                 Column {
-                    Text("Some trips cannot be imported due to using an incompatible stop ID format.")
-                    Text("These trips have been disabled for selection.")
+                    Text("Some trips contain stops with an incompatible stop ID format.")
+                    Text("They have been marked using a warning symbol.")
+                    Text("These trips will not work until they have been repaired on the watch.")
                 }
             }
         )
@@ -114,11 +116,7 @@ fun PhoneTripImportSelectScreen(
                     )
                 }
                 IconButton(onClick = {
-                    trips.forEach {
-                        if (it.isSupported()) {
-                            selected[it] = true
-                        }
-                    }
+                    trips.forEach { selected[it] = true }
                 }) {
                     Icon(
                         modifier = iconButtonModifier,
@@ -167,16 +165,15 @@ private fun Trip(
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Checkbox(
-            checked = selected && trip.isSupported(),
+            checked = selected,
             onCheckedChange = onSelectedChange,
-            enabled = trip.isSupported()
         )
         Column {
             trip.segments.forEach {
-                TripSegment(it.src, it.getTransportMode(), it.isSupported())
+                TripSegment(it.src, it.getTransportMode(), it.isSrcSupported())
             }
             trip.segments.last().let {
-                TripSegment(it.dst, it.getTransportMode(), it.isSupported())
+                TripSegment(it.dst, it.getTransportMode(), it.isDstSupported())
             }
         }
     }
@@ -193,11 +190,18 @@ private fun TripSegment(
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         StopIcon(mode = mode)
+        if (!supported) {
+            Icon(
+                imageVector = Icons.Default.Warning,
+                contentDescription = "Unsupported stop",
+                tint = warningColor
+            )
+        }
         Text(
             name,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textDecoration = TextDecoration.LineThrough.takeUnless { supported })
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
