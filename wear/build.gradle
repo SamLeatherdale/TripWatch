@@ -80,7 +80,7 @@ dependencies {
     // https://developer.android.com/studio/write/java8-support.html#library-desugaring
     coreLibraryDesugaring libs.desugar.jdk.libs
 
-    implementation commonLibraries
+    implementation libs.bundles.shared
     implementation project(':common')
     implementation(libs.retrofit.protobuf) {
         transitive = false

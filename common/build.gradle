@@ -96,7 +96,7 @@ protobuf {
 }
 
 dependencies {
-    implementation commonLibraries
+    implementation libs.bundles.shared
     implementation(libs.retrofit.protobuf) {
         transitive = false
     }

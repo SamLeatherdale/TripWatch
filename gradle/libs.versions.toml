@@ -110,3 +110,20 @@ google-protobuf = { id = "com.google.protobuf", version.ref = "protobufPlugin" }
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 firebase-crashlytics-plugin = { id = "com.google.firebase.crashlytics", version.ref = "firebaseCrashlytics" }
 openapi-generator = { id = "org.openapi.generator", version.ref = "openapi" }
+
+[bundles]
+shared = [
+    "androidx-ktx",
+    "androidx-compose",
+    "horologist-datalayer",
+    "play-wearable",
+    "protobuf-javalite",
+    "okhttp-logging",
+    "retrofit-scalars",
+    "retrofit-serialization",
+    "retrofit",
+    "kotlinx-coroutines-android",
+    "kotlinx-coroutines-core",
+    "kotlinx-coroutines-play-services",
+    "kotlinx-serialization-json",
+]

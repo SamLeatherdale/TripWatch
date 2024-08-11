@@ -76,7 +76,7 @@ android {
 }
 
 dependencies {
-    implementation commonLibraries
+    implementation libs.bundles.shared
     implementation project(':common')
     implementation libs.androidx.activity.compose
     implementation libs.androidx.browser
