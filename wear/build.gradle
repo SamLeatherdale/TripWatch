@@ -33,8 +33,8 @@ android {
         applicationId "com.samleatherdale.tripwatch"
         minSdk 26
         targetSdk 34
-        versionCode 83
-        versionName '1.23.3'
+        versionCode libs.versions.wearVersionCode.map { it.toInteger() }.get()
+        versionName libs.versions.wearVersionName.get()
         vectorDrawables {
             useSupportLibrary true
         }

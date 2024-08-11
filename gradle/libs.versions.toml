@@ -1,4 +1,9 @@
 [versions]
+# App version
+phoneVersionCode = "1085"
+phoneVersionName = "1.23.5"
+wearVersionCode = "85"
+wearVersionName = "1.23.5"
 # Plugins
 androidGradlePlugin = "8.5.2"
 desugarJdkLibs = "2.0.4"
