@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.samleatherdale.tripwatch.common.myiconpack.Change
 import com.samleatherdale.tripwatch.common.myiconpack.LineEnd
 import com.samleatherdale.tripwatch.common.myiconpack.LineStart
+import com.samleatherdale.tripwatch.common.myiconpack.Warning
 import com.samleatherdale.tripwatch.common.util.LocalDateTimeSerializer
 import kotlinx.serialization.Serializable
 import java.time.LocalDateTime
@@ -106,6 +107,10 @@ data class SavedTrip(
     }
 
     fun getStopIcon(stopIdx: Int): ImageVector {
+        val stop = stops[stopIdx]
+        if (!stop.isSupported()) {
+            return Warning
+        }
         return getStopType(stopIdx).icon
     }
 

@@ -13,11 +13,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.samleatherdale.tripwatch.common.model.SavedTrip
 import com.samleatherdale.tripwatch.common.model.StopSelectType
-import com.samleatherdale.tripwatch.common.model.getTransportMode
 import com.samleatherdale.tripwatch.common.model.mocks.mockPayload
 import com.samleatherdale.tripwatch.common.myiconpack.CompareArrowsVert
 import com.samleatherdale.tripwatch.common.myiconpack.Download
@@ -254,7 +254,8 @@ private fun TripCard(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val transportMode = getTransportMode(stop.transportModes)
+                    val transportMode = stop.getTransportMode()
+                    val color = stop.getColor()
                     AlignButton(
                         onClick = {
                             onEditStop(
@@ -267,9 +268,8 @@ private fun TripCard(
                         },
                         modifier = Modifier.weight(1f, true),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = transportMode?.color
-                                ?: MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = transportMode?.color?.let { Color.Black }
+                            containerColor = color ?: MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = color?.let { Color.Black }
                                 ?: MaterialTheme.colorScheme.onPrimaryContainer
                         ),
                         contentPadding = PaddingValues(0.dp)
@@ -286,7 +286,9 @@ private fun TripCard(
                             transportMode?.let {
                                 TransportIcon(it)
                             }
-                            Text(stop.shortName())
+                            Text(
+                                stop.shortName(),
+                                textDecoration = TextDecoration.LineThrough.takeUnless { stop.isSupported() })
                         }
                     }
                     ButtonRow {

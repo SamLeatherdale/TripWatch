@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.times
 import androidx.navigation.NavHostController
@@ -233,8 +234,7 @@ private fun SelectStopChip(
     isDeletable: Boolean,
     onDelete: () -> Unit
 ) {
-    val transportMode = stop.getTransportMode()
-    val color = transportMode?.color ?: MaterialTheme.colors.surface
+    val color = stop.getColor() ?: MaterialTheme.colors.surface
     SplitChip(
         modifier = modifier,
         label = {
@@ -244,6 +244,7 @@ private fun SelectStopChip(
             {
                 StopItemSecondaryLabel(
                     text = it,
+                    strikethrough = !stop.isSupported()
                 )
             }
         },
@@ -308,7 +309,7 @@ private fun SavedTripChip(
                 LocalTextStyle provides MaterialTheme.typography.caption2
             ) {
                 Column {
-                    trip.stops.mapIndexed { stopIdx, it ->
+                    trip.stops.mapIndexed { stopIdx, stop ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
@@ -318,7 +319,10 @@ private fun SavedTripChip(
                                 imageVector = trip.getStopIcon(stopIdx),
                                 contentDescription = "Stop",
                             )
-                            AutoscrollText(text = it.shortName())
+                            AutoscrollText(
+                                text = stop.shortName(),
+                                textDecoration = TextDecoration.LineThrough.takeUnless { stop.isSupported() }
+                            )
                         }
                     }
                 }
@@ -384,16 +388,16 @@ private fun ManageTripsPreview() {
                 currentTrip = SavedTrip(
                     stops = listOf(
                         GenericStopFinderLocation(
-                            id = "",
+                            id = "123456",
                             name = "M2 Motorway, Cropley Dr, Baulkham Hills",
                             transportModes = listOf(TransportMode.BUS.value)
                         ),
                         GenericStopFinderLocation(
-                            id = "",
+                            id = "789012",
                             name = "The Crescent at M2 Motorway, Seven Hills",
                             transportModes = listOf(TransportMode.BUS.value)
                         ), GenericStopFinderLocation(
-                            id = "",
+                            id = "12345",
                             name = "Wynyard Station, Carrington St, Sydney",
                             transportModes = listOf(TransportMode.BUS.value)
                         )

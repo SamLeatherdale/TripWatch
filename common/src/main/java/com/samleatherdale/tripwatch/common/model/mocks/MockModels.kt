@@ -33,6 +33,13 @@ val stopHaymarket = GenericStopFinderLocation(
         TransportMode.LIGHT_RAIL.value
     )
 )
+val stopInvalid = GenericStopFinderLocation(
+    id = "12345",
+    name = "Invalid",
+    transportModes = listOf(
+        TransportMode.BUS.value
+    )
+)
 val mockSavedTrip = SavedTrip(
     stops = listOf(
         stopParramatta,
@@ -49,6 +56,7 @@ val mockPayload = WearHelloPayload(
                 stopCentral.copy(
                     transportModes = listOf()
                 ),
+                stopInvalid
             )
         ),
     ),

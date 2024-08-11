@@ -32,7 +32,13 @@ data class GenericStopFinderLocation(
 
     fun getTransportMode() = getTransportMode(this.transportModes)
 
+    fun getColor() = getTransportMode()?.color
+
+    fun isSupported() = idForward.length >= MIN_VALID_ID_LENGTH
+
     companion object {
+        const val MIN_VALID_ID_LENGTH = 6
+
         fun shortName(name: String): String {
             val parts = name.split(Pattern.compile(", ?")).toSet().toList()
             return parts.toList().filter {

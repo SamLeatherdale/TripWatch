@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.foundation.ExperimentalWearFoundationApi
@@ -264,17 +265,19 @@ fun StopItemLabel(stop: GenericStopFinderLocation) {
             modifier = Modifier.fillMaxWidth(),
             text = stop.simpleNameParts().first,
             maxLines = 2,
+            textDecoration = TextDecoration.LineThrough.takeUnless { stop.isSupported() }
         )
     }
 }
 
 @Composable
-fun StopItemSecondaryLabel(text: String) {
+fun StopItemSecondaryLabel(text: String, strikethrough: Boolean = false) {
     CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.caption3) {
         AutoscrollText(
             modifier = Modifier.fillMaxWidth(),
             text = text,
             maxLines = 1,
+            textDecoration = TextDecoration.LineThrough.takeIf { strikethrough }
         )
     }
 }

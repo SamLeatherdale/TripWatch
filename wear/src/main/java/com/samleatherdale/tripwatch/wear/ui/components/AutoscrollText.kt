@@ -9,6 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.wear.compose.material.Text
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.CustomKeysAndValues
@@ -21,6 +22,7 @@ fun AutoscrollText(
     text: String,
     maxLines: Int = 1,
     vertical: Boolean = false,
+    textDecoration: TextDecoration? = null
 ) {
     val autoscroll = AutoscrollProps.autoScrollState(LocalRoute.current)
     Text(
@@ -41,7 +43,8 @@ fun AutoscrollText(
                 )
         },
         text = text,
-        maxLines = maxLines
+        maxLines = maxLines,
+        textDecoration = textDecoration
     )
 }
 

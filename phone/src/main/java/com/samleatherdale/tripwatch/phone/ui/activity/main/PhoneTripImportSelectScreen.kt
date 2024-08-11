@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.samleatherdale.tripwatch.common.MyIconPack
@@ -68,12 +69,14 @@ fun PhoneTripImportSelectScreen(
                     Text("OK")
                 }
             },
-            title = { Text("Unsupported Trips") },
+            title = { Text("Unsupported stops") },
             text = {
-                Column {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
                     Text("Some trips contain stops with an incompatible stop ID format.")
                     Text("They have been marked using a warning symbol.")
-                    Text("These trips will not work until they have been repaired on the watch.")
+                    Text("These stops will need to be re-selected after importing.")
                 }
             }
         )
@@ -200,7 +203,8 @@ private fun TripSegment(
         Text(
             name,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            overflow = TextOverflow.Ellipsis,
+            textDecoration = TextDecoration.LineThrough.takeUnless { supported }
         )
     }
 }

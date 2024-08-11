@@ -129,16 +129,14 @@ data class TripViewSegment(
     }
 
     fun isSrcSupported(): Boolean {
-        return srcId.length >= MIN_VALID_ID_LENGTH && (reverseSrcId == null || reverseSrcId.length >= MIN_VALID_ID_LENGTH)
+        return srcId.length >= MIN_VALID_ID_LENGTH
     }
 
     fun isDstSupported(): Boolean {
-        return dstId.length >= MIN_VALID_ID_LENGTH && (reverseDstId == null || reverseDstId.length >= MIN_VALID_ID_LENGTH)
+        return dstId.length >= MIN_VALID_ID_LENGTH
     }
 
-    fun isSupported(): Boolean {
-        return isSrcSupported() && isDstSupported()
-    }
+    fun isSupported() = isSrcSupported() && isDstSupported()
 
     fun getTransportMode(): TransportMode? {
         return when (timetable) {

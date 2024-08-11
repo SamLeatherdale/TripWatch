@@ -13,6 +13,8 @@ import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.Priority
 import com.samleatherdale.tripwatch.common.data.AppContainer
 import com.samleatherdale.tripwatch.common.model.*
+import com.samleatherdale.tripwatch.common.model.mocks.stopCentral
+import com.samleatherdale.tripwatch.common.model.mocks.stopParramatta
 import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.util.DEFAULT_DESTINATION
 import com.samleatherdale.tripwatch.wear.util.DEFAULT_ORIGIN
@@ -284,7 +286,7 @@ class MockSettingsViewModel(
     override var scheduledTrip: ScheduledTripSettings? = null,
     override var recentStops: List<GenericStopFinderLocation> = listOf(
         Central,
-        Parramatta,
+        stopParramatta,
         GenericStopFinderLocation(
             "10002",
             "Surry Hills",
@@ -296,20 +298,13 @@ class MockSettingsViewModel(
     override var checkGps: () -> Boolean = { true }
 ) : SettingsViewModelInterface {
     companion object {
-        val Central = GenericStopFinderLocation(
-            "10000",
-            "Central",
-            listOf(TransportMode.TRAIN.value),
-            true
-        )
-        val Parramatta = GenericStopFinderLocation(
-            "10001",
-            "Parramatta",
-            listOf(TransportMode.TRAIN.value)
+        val Central = stopCentral.copy(
+            transportModes = listOf(TransportMode.TRAIN.value),
+            isStarred = true
         )
         val SavedTrip = SavedTrip(
             stops = listOf(
-                Parramatta,
+                stopParramatta,
                 Central,
             )
         )
