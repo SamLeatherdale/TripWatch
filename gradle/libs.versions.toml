@@ -1,7 +1,8 @@
 [versions]
 # Plugins
 androidGradlePlugin = "8.5.0"
-kotlinxAndroid = "1.9.10"
+desugarJdkLibs = "2.0.4"
+kotlin = "2.0.0"
 googleServices = "4.4.2"
 firebaseCrashlytics = "3.0.2"
 # Libraries
@@ -12,7 +13,7 @@ datastorePreferences = "1.1.1"
 espressoCore = "3.6.1"
 firebase = "33.1.2"
 fragment = "1.8.2"
-horologist = '0.5.10'
+horologist = '0.5.28'
 junit = "4.13.2"
 junitVersion = "1.2.1"
 ktx = '1.13.1'
@@ -21,10 +22,14 @@ lifecycleRuntime = "2.8.4"
 material3 = "1.2.1"
 navigationCompose = "2.7.7"
 okhttpLogging = "4.12.0"
+# https://plugins.gradle.org/plugin/org.openapi.generator
+openapi = "7.0.0"
 playServicesCodeScanner = "16.1.0"
 playServicesLocation = "21.3.0"
 playServicesWearable = "18.2.0"
 protobuf = '3.25.1'
+# https://github.com/google/protobuf-gradle-plugin/releases
+protobufPlugin = '0.9.4'
 protolayout = "1.2.0"
 retrofit = '2.9.0'
 retrofitSerialization = '1.0.0'
@@ -67,6 +72,7 @@ androidx-wear-compose-foundation = { module = "androidx.wear.compose:compose-fou
 androidx-wear-compose-navigation = { module = "androidx.wear.compose:compose-navigation", version.ref = "wearCompose" }
 androidx-wear-remote-interactions = { module = "androidx.wear:wear-remote-interactions", version.ref = "wearRemoteInteractions" }
 androidx-wear-tooling = { module = "androidx.wear:wear-tooling-preview", version.ref = "wearToolingPreview" }
+desugar-jdk-libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugarJdkLibs" }
 firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
@@ -97,7 +103,10 @@ retrofit-serialization = { module = 'com.jakewharton.retrofit:retrofit2-kotlinx-
 [plugins]
 android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }
 android-library = { id = "com.android.library", version.ref = "androidGradlePlugin" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlinxAndroid" }
-kotlin-plugin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlinxAndroid" }
+compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-plugin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+google-protobuf = { id = "com.google.protobuf", version.ref = "protobufPlugin" }
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 firebase-crashlytics-plugin = { id = "com.google.firebase.crashlytics", version.ref = "firebaseCrashlytics" }
+openapi-generator = { id = "org.openapi.generator", version.ref = "openapi" }

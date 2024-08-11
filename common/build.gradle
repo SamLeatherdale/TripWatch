@@ -1,9 +1,10 @@
 plugins {
-    id 'com.android.library'
-    id 'org.jetbrains.kotlin.android'
-    id 'org.jetbrains.kotlin.plugin.serialization'
-    id "com.google.protobuf" version "0.9.4"
-    id "org.openapi.generator" version "7.0.0"
+    alias libs.plugins.android.library
+    alias libs.plugins.compose.compiler
+    alias libs.plugins.kotlin.android
+    alias libs.plugins.kotlin.plugin.serialization
+    alias libs.plugins.google.protobuf
+    alias libs.plugins.openapi.generator
 }
 
 java {
@@ -36,9 +37,6 @@ android {
     buildFeatures {
         compose true
     }
-    composeOptions {
-        kotlinCompilerExtensionVersion '1.5.3'
-    }
     sourceSets {
         main {
             java {
@@ -59,7 +57,7 @@ openApiValidate {
 openApiGenerate {
     generatorName.set "kotlin"
     inputSpec.set "$projectDir/src/main/openapi/trip-planner.yaml"
-    outputDir.set "$buildDir/generated/openapi"
+    outputDir.set layout.buildDirectory.dir("generated/openapi").map { it.getAsFile().path }
     cleanupOutput.set false
     configOptions = [
             apiSuffix           : "TripPlannerApi",
@@ -79,7 +77,7 @@ afterEvaluate {
 protobuf {
     protoc {
         // Download from repositories
-        artifact = 'com.google.protobuf:protoc:3.24.1'
+        artifact = "com.google.protobuf:protoc:${libs.versions.protobuf.get()}"
     }
 
     generateProtoTasks {
