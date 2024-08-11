@@ -91,6 +91,8 @@ class MainActivity : FragmentActivity() {
         }
 
         // Local activity init
+        addOnNewIntentListener({ intent -> navigateFromIntent(intent, true) })
+
         val singlePermissionRequest =
             registerForActivityResult(
                 ActivityResultContracts.RequestPermission()
@@ -132,11 +134,6 @@ class MainActivity : FragmentActivity() {
                 }
             }
         }
-    }
-
-    override fun onNewIntent(intent: Intent?) {
-        super.onNewIntent(intent)
-        intent?.let { navigateFromIntent(it, true) }
     }
 
     private fun navigateFromIntent(intent: Intent, navigate: Boolean = false): String? {

@@ -83,13 +83,6 @@ class MainActivity : ComponentActivity() {
         pingWatchJob?.cancel()
     }
 
-    override fun onNewIntent(intent: Intent?) {
-        super.onNewIntent(intent)
-        intent?.let {
-            handleIntent(it, false)
-        }
-    }
-
     private fun handleIntent(intent: Intent, initial: Boolean) {
         if (intent.action == "com.samleatherdale.tripwatch.action.IMPORT") {
             val url = intent.getStringExtra("url")
@@ -102,6 +95,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         this.installSplashScreen()
         super.onCreate(savedInstanceState)
+
+        addOnNewIntentListener({ intent -> handleIntent(intent, false) })
 
         container = AppContainer(BuildConfig.API_KEY)
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)

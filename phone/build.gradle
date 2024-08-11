@@ -10,6 +10,12 @@ def envFile = rootProject.file("env.properties")
 def env = new Properties()
 env.load(new FileInputStream(envFile))
 
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
 android {
     signingConfigs {
         release {
@@ -20,12 +26,12 @@ android {
         }
     }
     namespace 'com.samleatherdale.tripwatch.phone'
-    compileSdk 34
+    compileSdk 35
 
     defaultConfig {
         applicationId "com.samleatherdale.tripwatch"
         minSdk 26
-        targetSdk 34
+        targetSdk 35
         versionCode 1084
         versionName "1.23.4"
 
@@ -49,12 +55,8 @@ android {
             buildConfigField 'String', 'API_KEY', api_key
         }
     }
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
-    }
     kotlinOptions {
-        jvmTarget = '1.8'
+        jvmTarget = '17'
         freeCompilerArgs += "-opt-in=kotlin.RequiresOptIn"
     }
     buildFeatures {

@@ -22,6 +22,8 @@ val Teal200 = Color(0xFF03DAC5)
 val Red400 = Color(0xFFCF6679)
 val Red500 = Color(0xFFF44336)
 
+val warningColor = Orange600
+
 data class FgBgColor(val fg: Color, val bg: Color = fg) {
     companion object {
         val VeryLate = FgBgColor(Red500)

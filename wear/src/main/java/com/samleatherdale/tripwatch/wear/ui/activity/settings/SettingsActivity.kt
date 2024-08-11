@@ -49,11 +49,6 @@ class SettingsActivity : ComponentActivity() {
         const val EXTRA_START_DESTINATION = "startDestination"
     }
 
-    override fun onNewIntent(intent: Intent?) {
-        super.onNewIntent(intent)
-        intent?.let { navigateFromIntent(it, true) }
-    }
-
     override fun onDestroy() {
         super.onDestroy()
         Log.v(TAG, "onDestroy")
@@ -77,6 +72,7 @@ class SettingsActivity : ComponentActivity() {
         val startRoute = navigateFromIntent(intent)
         container = AppContainer(BuildConfig.API_KEY)
 
+        addOnNewIntentListener({ intent -> navigateFromIntent(intent, true) })
         messageClient.addRpcService(rpcService, "/")
         rpcService.sendWearHello(null)
 
