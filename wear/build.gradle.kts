@@ -1,0 +1,125 @@
+import java.io.FileInputStream
+import java.util.Properties
+
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.plugin.serialization)
+    alias(libs.plugins.google.services)
+    alias(libs.plugins.firebase.crashlytics.plugin)
+}
+
+val envFile = rootProject.file("env.properties")
+val env = Properties().apply {
+    load(FileInputStream(envFile))
+}
+
+val apiKey = env.getProperty("API_KEY")
+
+kotlin {
+    jvmToolchain(17)
+}
+
+android {
+    signingConfigs {
+        create("release") {
+            storeFile = file(env.getProperty("KEY_STORE_FILE"))
+            storePassword = env.getProperty("KEY_STORE_PASSWORD")
+            keyAlias = env.getProperty("KEY_STORE_ALIAS")
+            keyPassword = env.getProperty("KEY_PASSWORD")
+        }
+    }
+    namespace = "com.samleatherdale.tripwatch.wear"
+    compileSdk = 34
+
+    defaultConfig {
+        applicationId = "com.samleatherdale.tripwatch"
+        minSdk = 26
+        targetSdk = 34
+        versionCode = libs.versions.wearVersionCode.map { it.toInt() }.get()
+        versionName = libs.versions.wearVersionName.get()
+        vectorDrawables {
+            useSupportLibrary = true
+        }
+    }
+
+    buildTypes {
+        release {
+            isDebuggable = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+                "../common/consumer-rules.pro"
+            )
+            buildConfigField("String", "API_KEY", apiKey)
+            signingConfig = signingConfigs.getByName("release")
+        }
+        debug {
+            applicationIdSuffix = ".debug"
+            buildConfigField("String", "API_KEY", apiKey)
+        }
+    }
+    compileOptions {
+        isCoreLibraryDesugaringEnabled = true
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
+    kotlinOptions {
+        jvmTarget = "1.8"
+        freeCompilerArgs += "-opt-in=kotlin.RequiresOptIn"
+    }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+    }
+}
+
+dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
+
+    implementation(libs.bundles.shared)
+    implementation(project(":common"))
+    implementation(libs.retrofit.protobuf) {
+        isTransitive = false
+    }
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.icons)
+    implementation(libs.androidx.compose.ui.tooling)
+    implementation(libs.androidx.core.splashscreen)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.fragment.ktx)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.wear.compose.material)
+    implementation(libs.androidx.wear.compose.foundation)
+    implementation(libs.androidx.wear.compose.navigation)
+    implementation(libs.androidx.protolayout)
+    implementation(libs.androidx.protolayout.expression)
+    implementation(libs.androidx.protolayout.material)
+    implementation(libs.androidx.tiles.material)
+    implementation(libs.androidx.watchface.complications.data.source.ktx)
+    implementation(libs.androidx.wear)
+    implementation(libs.androidx.wear.tooling)
+    implementation(libs.play.services.location)
+    implementation(libs.horologist.composables)
+    implementation(libs.horologist.compose.layout)
+    implementation(libs.horologist.compose.tools)
+    implementation(libs.horologist.datalayer.watch)
+    implementation(libs.horologist.tiles)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
+
+    // Tests
+    testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.compose.ui.test)
+    debugImplementation(libs.androidx.compose.ui.tooling)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
+}

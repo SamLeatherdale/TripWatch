@@ -1,0 +1,113 @@
+import java.io.FileInputStream
+import java.util.Properties
+
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.plugin.serialization)
+    alias(libs.plugins.google.services)
+    alias(libs.plugins.firebase.crashlytics.plugin)
+}
+
+val envFile = rootProject.file("env.properties")
+val env = Properties().apply {
+    load(FileInputStream(envFile))
+}
+
+val apiKey = env.getProperty("API_KEY")
+
+kotlin {
+    jvmToolchain(17)
+}
+
+android {
+    signingConfigs {
+        create("release") {
+            storeFile = file(env.getProperty("KEY_STORE_FILE"))
+            storePassword = env.getProperty("KEY_STORE_PASSWORD")
+            keyAlias = env.getProperty("KEY_STORE_ALIAS")
+            keyPassword = env.getProperty("KEY_PASSWORD")
+        }
+    }
+    namespace = "com.samleatherdale.tripwatch.phone"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "com.samleatherdale.tripwatch"
+        minSdk = 26
+        targetSdk = 35
+        versionCode = libs.versions.phoneVersionCode.map { it.toInt() }.get()
+        versionName = libs.versions.phoneVersionName.get()
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        vectorDrawables {
+            useSupportLibrary = true
+        }
+    }
+
+    buildTypes {
+        release {
+            isDebuggable = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+                "../common/consumer-rules.pro"
+            )
+            buildConfigField("String", "API_KEY", apiKey)
+            signingConfig = signingConfigs.getByName("release")
+        }
+        debug {
+            applicationIdSuffix = ".debug"
+            buildConfigField("String", "API_KEY", apiKey)
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
+    kotlinOptions {
+        jvmTarget = "1.8"
+        freeCompilerArgs += "-opt-in=kotlin.RequiresOptIn"
+    }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+    }
+}
+
+dependencies {
+    implementation(libs.bundles.shared)
+    implementation(project(":common"))
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.browser)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.compose.ui.tooling)
+    implementation(libs.androidx.material3)
+    implementation(libs.androidx.core.splashscreen)
+    implementation(libs.androidx.fragment.ktx)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.wear.remote.interactions)
+    implementation(libs.play.services.code.scanner)
+    implementation(libs.play.services.location)
+    implementation(libs.horologist.datalayer.phone)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.google.firebase.analytics)
+    implementation(libs.google.firebase.crashlytics)
+
+    // Tests
+    testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(libs.androidx.compose.ui.test)
+    debugImplementation(libs.androidx.compose.ui.tooling)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
