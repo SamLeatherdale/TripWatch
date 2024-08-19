@@ -2,8 +2,8 @@
 # App version
 phoneVersionCode = "1086"
 phoneVersionName = "1.23.6"
-wearVersionCode = "86"
-wearVersionName = "1.23.6"
+wearVersionCode = "87"
+wearVersionName = "1.23.7"
 # Plugins
 androidGradlePlugin = "8.5.2"
 desugarJdkLibs = "2.0.4"
@@ -22,13 +22,13 @@ horologist = '0.5.28'
 junit = "4.13.2"
 junitVersion = "1.2.1"
 ktx = '1.13.1'
-kotlinx = '1.7.3'
+kotlinx = '1.8.0'
 lifecycleRuntime = "2.8.4"
 material3 = "1.2.1"
 navigationCompose = "2.7.7"
 okhttpLogging = "4.12.0"
-# https://plugins.gradle.org/plugin/org.openapi.generator
-openapi = "7.0.0"
+# https://github.com/OpenAPITools/openapi-generator/releases
+openapi = "7.7.0"
 playServicesCodeScanner = "16.1.0"
 playServicesLocation = "21.3.0"
 playServicesWearable = "18.2.0"
@@ -36,8 +36,8 @@ protobuf = '3.25.1'
 # https://github.com/google/protobuf-gradle-plugin/releases
 protobufPlugin = '0.9.4'
 protolayout = "1.2.0"
-retrofit = '2.9.0'
-retrofitSerialization = '1.0.0'
+# https://github.com/square/retrofit/releases
+retrofit = '2.11.0'
 serializationJson = '1.6.1'
 splashscreen = "1.0.1"
 tilesMaterial = "1.4.0"
@@ -103,7 +103,7 @@ protobuf-javalite = { module = 'com.google.protobuf:protobuf-javalite', version.
 retrofit = { module = 'com.squareup.retrofit2:retrofit', version.ref = 'retrofit' }
 retrofit-protobuf = { module = 'com.squareup.retrofit2:converter-protobuf', version.ref = 'retrofit' }
 retrofit-scalars = { module = 'com.squareup.retrofit2:converter-scalars', version.ref = 'retrofit' }
-retrofit-serialization = { module = 'com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter', version.ref = 'retrofitSerialization' }
+retrofit-serialization = { module = 'com.squareup.retrofit2:converter-kotlinx-serialization', version.ref = 'retrofit' }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }

@@ -2,7 +2,6 @@ package com.samleatherdale.tripwatch.common.data
 
 import com.google.protobuf.ExtensionRegistryLite
 import com.google.transit.realtime.GtfsRealtimeTrains
-import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import com.samleatherdale.tripwatch.common.network.*
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -14,6 +13,7 @@ import org.openapitools.client.apis.DefaultTripPlannerApi
 import org.openapitools.client.infrastructure.ApiClient
 import retrofit2.Converter
 import retrofit2.Retrofit
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.converter.protobuf.ProtoConverterFactory
 import java.lang.reflect.Type
 

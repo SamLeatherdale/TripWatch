@@ -112,7 +112,7 @@ class NetworkTripPlannerRepository(
 
         val response = openApiClient.tfnswDmRequest(
             outputFormat = DefaultTripPlannerApi.OutputFormatTfnswDmRequest.rapidJSON,
-            coordOutputFormat = DefaultTripPlannerApi.CoordOutputFormatTfnswDmRequest.ePSGColon4326,
+            coordOutputFormat = DefaultTripPlannerApi.CoordOutputFormatTfnswDmRequest.EPSGColon4326,
             typeDm = DefaultTripPlannerApi.TypeDmTfnswDmRequest.stop,
             nameDm = stopId,
             mode = DefaultTripPlannerApi.ModeTfnswDmRequest.direct,
