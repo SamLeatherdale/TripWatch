@@ -8,7 +8,6 @@ import androidx.wear.protolayout.TimelineBuilders
 import androidx.wear.tiles.RequestBuilders
 import androidx.wear.tiles.RequestBuilders.TileRequest
 import androidx.wear.tiles.TileBuilders
-import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.tiles.SuspendingTileService
 import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.ui.activity.main.getNavigationJourneyDetails
@@ -18,7 +17,6 @@ import com.samleatherdale.tripwatch.wear.util.dataStore
 import com.samleatherdale.tripwatch.wear.util.getCachedTrips
 import com.samleatherdale.tripwatch.wear.util.getSelectedTrip
 
-@OptIn(ExperimentalHorologistApi::class)
 class CurrentTripTileService : SuspendingTileService() {
     companion object {
         private const val RESOURCES_VERSION = "1"

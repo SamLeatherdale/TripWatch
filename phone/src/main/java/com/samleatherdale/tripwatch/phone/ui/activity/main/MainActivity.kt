@@ -23,7 +23,6 @@ import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.Wearable
-import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.data.WearDataLayerRegistry
 import com.google.android.horologist.datalayer.phone.PhoneDataLayerAppHelper
 import com.samleatherdale.tripwatch.common.data.AppContainer
@@ -38,7 +37,6 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 import kotlin.coroutines.cancellation.CancellationException
 
-@OptIn(ExperimentalHorologistApi::class)
 class MainActivity : ComponentActivity() {
     private lateinit var container: AppContainer
     private lateinit var model: PhoneSettingsModel
@@ -50,7 +48,6 @@ class MainActivity : ComponentActivity() {
     private var startDestination = PhoneRoute.LandingScreen.route
     private var pingWatchJob: Job? = null
 
-    @OptIn(ExperimentalHorologistApi::class)
     private val appHelper by lazy {
         PhoneDataLayerAppHelper(
             this,

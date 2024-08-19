@@ -14,7 +14,6 @@ import androidx.navigation.NavHostController
 import androidx.wear.compose.material.Scaffold
 import androidx.wear.compose.material.TimeText
 import androidx.wear.compose.navigation.composable
-import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.compose.layout.ScalingLazyColumnDefaults
 import com.google.android.horologist.compose.layout.ScalingLazyColumnState
 import com.google.android.horologist.compose.navscaffold.WearNavScaffold
@@ -24,7 +23,6 @@ import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
 import com.samleatherdale.tripwatch.wear.ui.components.RefreshTimer
 import com.samleatherdale.tripwatch.wear.ui.components.columnStartCentered
 
-@OptIn(ExperimentalHorologistApi::class)
 @Composable
 fun WearAppRouter(startRoute: String?, navHostController: NavHostController, model: TripViewModel) {
     LaunchedEffect(Unit) {

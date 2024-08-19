@@ -20,7 +20,6 @@ import androidx.wear.ambient.AmbientLifecycleObserver
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.Wearable
-import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.data.WearDataLayerRegistry
 import com.google.android.horologist.datalayer.watch.WearDataLayerAppHelper
 import com.samleatherdale.tripwatch.common.data.AppContainer
@@ -53,7 +52,6 @@ class MainActivity : FragmentActivity() {
     private val messageClient: MessageClient by lazy { Wearable.getMessageClient(this) }
     private val capabilityClient by lazy { Wearable.getCapabilityClient(this) }
 
-    @OptIn(ExperimentalHorologistApi::class)
     private val wearAppHelper by lazy {
         WearDataLayerAppHelper(
             this,
@@ -79,7 +77,6 @@ class MainActivity : FragmentActivity() {
         const val EXTRA_START_DESTINATION = "startDestination"
     }
 
-    @OptIn(ExperimentalHorologistApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         this.installSplashScreen()
         super.onCreate(savedInstanceState)

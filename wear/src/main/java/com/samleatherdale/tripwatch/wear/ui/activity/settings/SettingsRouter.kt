@@ -6,7 +6,6 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.navigation.composable
-import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.compose.navscaffold.WearNavScaffold
 import com.google.android.horologist.compose.navscaffold.scrollable
 import com.samleatherdale.tripwatch.common.model.StopSelectType
@@ -14,7 +13,6 @@ import com.samleatherdale.tripwatch.common.model.TripStopType
 import com.samleatherdale.tripwatch.wear.ui.components.columnStartCentered
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 
-@OptIn(ExperimentalHorologistApi::class)
 @Composable
 fun SettingsRouter(
     navController: NavHostController,

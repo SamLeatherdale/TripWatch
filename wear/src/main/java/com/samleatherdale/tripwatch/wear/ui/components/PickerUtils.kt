@@ -8,7 +8,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.wear.compose.material.*
-import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.compose.rotaryinput.onRotaryInputAccumulated
 import com.google.android.horologist.compose.rotaryinput.rememberRotaryHapticHandler
 import kotlinx.coroutines.Job
@@ -38,7 +37,6 @@ fun pickerTextOption(textStyle: TextStyle, indexToText: (Int) -> String):
 /**
  * Copied from [com.google.android.horologist.composables.TimePicker] to support Rotary
  */
-@OptIn(ExperimentalHorologistApi::class)
 @Composable
 fun pickerGroupItemWithRSB(
     pickerState: PickerState,
