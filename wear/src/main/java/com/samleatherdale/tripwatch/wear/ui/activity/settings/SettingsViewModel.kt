@@ -75,7 +75,6 @@ interface SettingsViewModelInterface {
 }
 
 class SettingsViewModel(
-    val startRoute: String,
     private val container: AppContainer,
     private val preferences: Preferences,
     private val multiPermissionRequest: ActivityResultLauncher<Array<String>>,

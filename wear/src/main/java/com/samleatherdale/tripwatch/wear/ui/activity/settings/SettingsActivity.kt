@@ -12,6 +12,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavHostController
+import androidx.navigation.toRoute
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
@@ -56,15 +57,15 @@ class SettingsActivity : ComponentActivity() {
         rpcService.sendCloseMessage()
     }
 
-    private fun navigateFromIntent(intent: Intent, navigate: Boolean = false): String {
+    private fun navigateFromIntent(intent: Intent, navigate: Boolean = false): SettingsScreenRoute {
         val start = intent.getStringExtra(EXTRA_START_DESTINATION)
-        if (start != null) {
+        return start?.let {
+            val route = SettingsScreenRoute.deserialize(it)
             if (navigate) {
-                navController.navigate(route = start)
+                navController.navigate(route = route)
             }
-            return start
-        }
-        return SettingsScreenRoute.Landing.route
+            route
+        } ?: SettingsScreenRoute.Landing
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -103,7 +104,6 @@ class SettingsActivity : ComponentActivity() {
         }
 
         model = SettingsViewModel(
-            startRoute = startRoute,
             container = container,
             preferences = preferences,
             multiPermissionRequest = multiPermissionRequest,
@@ -122,12 +122,13 @@ class SettingsActivity : ComponentActivity() {
                 }
             }
             CompositionLocalProvider(
-                LocalRoute provides (navController.currentDestination?.route
-                    ?: SettingsScreenRoute.Landing.route)
+                LocalRoute provides (navController.currentBackStackEntry?.toRoute()
+                    ?: SettingsScreenRoute.Landing)
             ) {
                 SettingsRouter(
                     navController = navController,
                     model = model,
+                    startRoute = startRoute,
                     onClose = {
                         finish()
                     }

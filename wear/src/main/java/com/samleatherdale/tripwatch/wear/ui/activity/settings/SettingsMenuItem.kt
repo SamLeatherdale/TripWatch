@@ -21,18 +21,18 @@ data class SettingsMenuItem(
         ) = SettingsMenuItem(
             name = stringResource(menuNameResource),
             icon = icon,
-            clickHandler = { navController.navigate(screen.route) }
+            clickHandler = { navController.navigate(screen) }
         )
 
         fun create(
             navController: NavHostController,
             name: String,
-            route: String,
+            screen: SettingsScreenRoute,
             icon: ImageVector
         ) = SettingsMenuItem(
             name = name,
             icon = icon,
-            clickHandler = { navController.navigate(route) }
+            clickHandler = { navController.navigate(screen) }
         )
     }
 }

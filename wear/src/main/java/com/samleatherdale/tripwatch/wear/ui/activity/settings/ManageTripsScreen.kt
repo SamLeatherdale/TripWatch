@@ -85,10 +85,10 @@ fun ManageTripsScreen(
                 menuItem = SettingsMenuItem.create(
                     navController = navController,
                     name = currentTrip.getStopLabel(stopIdx),
-                    route = SettingsScreenRoute.SelectStop.buildRoute(
-                        StopSelectType.EDIT_STOP,
-                        stopIdx,
-                        currentTrip.getStopType(
+                    screen = SettingsScreenRoute.SelectStop(
+                        selectType = StopSelectType.EDIT_STOP,
+                        stopIdx = stopIdx,
+                        stopType = currentTrip.getStopType(
                             stopIdx
                         )
                     ),
@@ -120,10 +120,10 @@ fun ManageTripsScreen(
                 },
                 onClick = {
                     navController.navigate(
-                        SettingsScreenRoute.SelectStop.buildRoute(
-                            StopSelectType.NEW_STOP,
-                            stops.lastIndex,
-                            currentTrip.getNewStopType(
+                        SettingsScreenRoute.SelectStop(
+                            selectType = StopSelectType.NEW_STOP,
+                            stopIdx = stops.lastIndex,
+                            stopType = currentTrip.getNewStopType(
                                 newStopIdx
                             )
                         )

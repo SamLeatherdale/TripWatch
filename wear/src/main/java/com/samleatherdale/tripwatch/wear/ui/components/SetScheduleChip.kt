@@ -49,7 +49,7 @@ private fun openScheduleScreen(context: android.content.Context) {
         Intent(context, SettingsActivity::class.java)
             .putExtra(
                 SettingsActivity.EXTRA_START_DESTINATION,
-                SettingsScreenRoute.ScheduleTrip.route
+                SettingsScreenRoute.serialize(SettingsScreenRoute.ScheduleTrip)
             )
     )
 }

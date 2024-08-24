@@ -2,12 +2,11 @@ package com.samleatherdale.tripwatch.wear.ui.activity.settings
 
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
-import androidx.wear.compose.navigation.SwipeDismissableNavHost
-import androidx.wear.compose.navigation.composable
+import androidx.navigation.toRoute
 import com.google.android.horologist.compose.layout.AppScaffold
 import com.google.android.horologist.compose.layout.ScreenScaffold
-import com.samleatherdale.tripwatch.common.model.StopSelectType
-import com.samleatherdale.tripwatch.common.model.TripStopType
+import com.google.android.horologist.compose.nav.SwipeDismissableNavHost
+import com.google.android.horologist.compose.nav.composable
 import com.samleatherdale.tripwatch.wear.ui.components.listStartCentered
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 
@@ -15,17 +14,16 @@ import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 fun SettingsRouter(
     navController: NavHostController,
     model: SettingsViewModel,
+    startRoute: SettingsScreenRoute,
     onClose: () -> Unit
 ) {
     AppTheme {
         AppScaffold {
             SwipeDismissableNavHost(
                 navController = navController,
-                startDestination = model.startRoute,
+                startDestination = startRoute,
             ) {
-                composable(
-                    route = SettingsScreenRoute.Landing.route,
-                ) {
+                composable<SettingsScreenRoute.Landing> {
                     val scrollableState = listStartCentered()
                     ScreenScaffold(scrollState = scrollableState) {
                         MainSettingsScreen(
@@ -37,9 +35,7 @@ fun SettingsRouter(
                     }
                 }
 
-                composable(
-                    route = SettingsScreenRoute.ManageTrips.route,
-                ) {
+                composable<SettingsScreenRoute.ManageTrips> {
                     val scrollableState = listStartCentered()
                     ScreenScaffold(scrollState = scrollableState) {
                         ManageTripsScreen(
@@ -50,26 +46,21 @@ fun SettingsRouter(
                     }
                 }
 
-                composable(
-                    route = "${SettingsScreenRoute.SelectStop.route}/{selectType}/{stopIdx}/{stopType}",
-                ) { context ->
-                    val selectTypeStr = context.arguments?.getString("selectType")
-                    val stopTypeStr = context.arguments?.getString("stopType")
-                    val stopIdx = context.arguments?.getString("stopIdx", "0")?.toIntOrNull() ?: 0
-                    val selectType = StopSelectType.valueOf(selectTypeStr ?: "")
-                    val stopType = TripStopType.valueOf(stopTypeStr ?: "")
+                composable<SettingsScreenRoute.SelectStop> { context ->
+                    val selectStop = context.toRoute<SettingsScreenRoute.SelectStop>()
+                    val stopIdx = selectStop.stopIdx
                     val scrollableState = listStartCentered()
                     ScreenScaffold(scrollState = scrollableState) {
                         StopSelectionScreen(
                             state = scrollableState,
-                            label = stopType.getLabel(stopIdx),
+                            label = selectStop.stopType.getLabel(stopIdx),
                             onValueEnter = {
                                 model.getStops(it)
                             },
                             onSelect = {
-                                model.selectStop(selectType, stopIdx, it)
+                                model.selectStop(selectStop.selectType, stopIdx, it)
                                 navController.popBackStack(
-                                    route = SettingsScreenRoute.ManageTrips.route,
+                                    route = SettingsScreenRoute.ManageTrips,
                                     inclusive = false
                                 )
                             },
@@ -78,9 +69,7 @@ fun SettingsRouter(
                     }
                 }
 
-                composable(
-                    route = SettingsScreenRoute.Modes.route,
-                ) {
+                composable<SettingsScreenRoute.Modes> {
                     val scrollableState = listStartCentered()
                     ScreenScaffold(scrollState = scrollableState) {
                         ModeSelectionScreen(
@@ -93,9 +82,7 @@ fun SettingsRouter(
                     }
                 }
 
-                composable(
-                    route = SettingsScreenRoute.Fare.route,
-                ) {
+                composable<SettingsScreenRoute.Fare> {
                     val scrollableState = listStartCentered()
                     ScreenScaffold(scrollState = scrollableState) {
                         FareSelectionScreen(
@@ -108,9 +95,7 @@ fun SettingsRouter(
                     }
                 }
 
-                composable(
-                    route = SettingsScreenRoute.ScheduleTrip.route,
-                ) {
+                composable<SettingsScreenRoute.ScheduleTrip> {
                     val scrollableState = listStartCentered()
                     ScreenScaffold(scrollState = scrollableState) {
                         ScheduleTripScreen(
@@ -125,15 +110,13 @@ fun SettingsRouter(
                 }
 
 
-                composable(
-                    route = SettingsScreenRoute.ScheduleDate.route,
-                ) {
+                composable<SettingsScreenRoute.ScheduleDate> {
                     ScreenScaffold {
                         ScheduleDateScreen(
                             onChange = {
                                 model.setScheduleDate(it)
                                 navController.popBackStack(
-                                    route = SettingsScreenRoute.ScheduleTrip.route,
+                                    route = SettingsScreenRoute.ScheduleTrip,
                                     inclusive = false
                                 )
                             },
@@ -142,15 +125,13 @@ fun SettingsRouter(
                     }
                 }
 
-                composable(
-                    route = SettingsScreenRoute.ScheduleTime.route,
-                ) {
+                composable<SettingsScreenRoute.ScheduleTime> {
                     ScreenScaffold {
                         ScheduleTimeScreen(
                             onChange = {
                                 model.setScheduledTime(it)
                                 navController.popBackStack(
-                                    route = SettingsScreenRoute.ScheduleTrip.route,
+                                    route = SettingsScreenRoute.ScheduleTrip,
                                     inclusive = false
                                 )
                             },

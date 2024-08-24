@@ -136,16 +136,15 @@ class MainActivity : FragmentActivity() {
 
     private fun navigateFromIntent(intent: Intent, navigate: Boolean = false): MainActivityRoute? {
         val start = intent.getStringExtra(EXTRA_START_DESTINATION)
-        if (start != null) {
-            val route = MainActivityRoute.deserialize(start)
+        return start?.let {
+            val route = MainActivityRoute.deserialize(it)
             if (navigate) {
                 navController.navigate(route)
                 // Manually force an ambient update
                 ambientCallbackState.onUpdateAmbient()
             }
-            return route
+            route
         }
-        return null
     }
 
     override fun onResume() {

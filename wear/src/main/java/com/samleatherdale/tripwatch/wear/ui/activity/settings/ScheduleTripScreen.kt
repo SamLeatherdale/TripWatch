@@ -87,7 +87,7 @@ fun ScheduleTripScreen(
         item(key = "settings_schedule_time") {
             Chip(
                 modifier = chipModifier,
-                onClick = { navController.navigate(route = SettingsScreenRoute.ScheduleTime.route) },
+                onClick = { navController.navigate(route = SettingsScreenRoute.ScheduleTime) },
                 enabled = isActive,
                 label = {
                     Text(text = "Set time")
@@ -112,7 +112,7 @@ fun ScheduleTripScreen(
         item(key = "settings_schedule_date") {
             Chip(
                 modifier = chipModifier,
-                onClick = { navController.navigate(route = SettingsScreenRoute.ScheduleDate.route) },
+                onClick = { navController.navigate(route = SettingsScreenRoute.ScheduleDate) },
                 enabled = isActive,
                 label = {
                     Text(text = "Set date")

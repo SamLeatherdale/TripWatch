@@ -26,7 +26,7 @@ class DataLayerListenerService : WearableListenerService() {
                         .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
                         .putExtra(
                             SettingsActivity.EXTRA_START_DESTINATION,
-                            SettingsScreenRoute.ManageTrips.route
+                            SettingsScreenRoute.serialize(SettingsScreenRoute.ManageTrips)
                         )
                 )
             }
