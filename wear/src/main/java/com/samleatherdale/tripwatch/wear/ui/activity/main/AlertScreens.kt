@@ -131,7 +131,7 @@ private fun AlertChip(
     val infoLink = alert.getInfo()
     val iconModifier = Modifier
         .padding(top = 1.dp, end = 4.dp)
-        .size(14.dp)
+        .size(16.dp)
     val bgColor = getAlertColor(alert)
     TitleCard(
         onClick = onViewAlert,

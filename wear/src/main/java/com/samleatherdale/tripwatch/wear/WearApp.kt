@@ -1,10 +1,13 @@
 package com.samleatherdale.tripwatch.wear
 
 import android.app.Application
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
+import android.util.Log
+import android.widget.Toast
 
 /**
  * @see <a href="https://stackoverflow.com/questions/17441295/android-context-without-being-in-an-activity-and-other-activity-less-programmin">StackOverflow</a>
@@ -35,11 +38,34 @@ class WearApp : Application() {
      * Only works if the app has previously had notification permission granted.
      */
     fun openNotificationSettings() {
-        startActivity(Intent().apply {
-            action = Settings.ACTION_APP_NOTIFICATION_SETTINGS
-            putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        })
+        try {
+            startActivity(Intent().apply {
+                action = Settings.ACTION_APP_NOTIFICATION_SETTINGS
+                putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            })
+        } catch (e: ActivityNotFoundException) {
+            Log.w("WearApp", "Failed to open notification settings", e)
+            openPermissionSettings()
+        }
+    }
+
+    fun openAlarmSettings() {
+        try {
+            startActivity(Intent().apply {
+                action = Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM
+                data = Uri.fromParts("package", packageName, null)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            })
+            // Display this after starting activity so we only see it if the activity launch succeeds
+            Toast.makeText(
+                applicationContext,
+                "Enable alarms for ${applicationContext.getString(R.string.app_name)}",
+                Toast.LENGTH_SHORT
+            ).show()
+        } catch (e: ActivityNotFoundException) {
+            Log.w("WearApp", "Failed to open alarm settings", e)
+        }
     }
 
     fun supportsGps(): Boolean {

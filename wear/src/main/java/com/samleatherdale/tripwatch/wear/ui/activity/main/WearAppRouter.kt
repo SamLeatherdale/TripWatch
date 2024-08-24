@@ -345,15 +345,19 @@ fun WearAppRouter(
                             isLeg = params.legIdx != null,
                             supportsExactAlarm = model.supportsExactAlarm(),
                             onChange = { model.saveAlarm(it) },
-                            onSetTime = {
+                            onRequestPermission = { callback ->
                                 model.getNotificationPermission {
-                                    navHostController.navigate(
-                                        route = MainActivityRoute.SetAlarmTime(
-                                            tripId = trip.getId(),
-                                            legIdx = params.legIdx?.toString()
-                                        )
-                                    )
+                                    model.getScheduleExactAlarmPermission()
+                                    callback()
                                 }
+                            },
+                            onSetTime = {
+                                navHostController.navigate(
+                                    route = MainActivityRoute.SetAlarmTime(
+                                        tripId = trip.getId(),
+                                        legIdx = params.legIdx?.toString()
+                                    )
+                                )
                             },
                         )
                     }

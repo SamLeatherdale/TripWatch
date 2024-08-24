@@ -641,26 +641,34 @@ class TripViewModel(
     }
 
     fun getNotificationPermission(callback: () -> Unit) {
-        val context = WearApp.getInstance().applicationContext
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || checkPermission(Manifest.permission.POST_NOTIFICATIONS) == PermissionChecker.PERMISSION_GRANTED) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            checkPermission(Manifest.permission.POST_NOTIFICATIONS) == PermissionChecker.PERMISSION_GRANTED
+        ) {
             callback()
-        } else {
-            permissionCallback = {
-                if (it) {
-                    callback()
-                } else {
-                    Toast.makeText(
-                        context,
-                        "Enable notifications to use alarms",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    if (checkPermission(Manifest.permission.POST_NOTIFICATIONS) == PermissionChecker.PERMISSION_DENIED_APP_OP) {
-                        WearApp.getInstance().openPermissionSettings()
-                    }
+            return
+        }
+        permissionCallback = { isGranted ->
+            if (isGranted) {
+                callback()
+            } else {
+                Toast.makeText(
+                    WearApp.getInstance().applicationContext,
+                    "Enable notifications to set alarms",
+                    Toast.LENGTH_SHORT
+                ).show()
+                if (checkPermission(Manifest.permission.POST_NOTIFICATIONS) == PermissionChecker.PERMISSION_DENIED_APP_OP) {
+                    WearApp.getInstance().openNotificationSettings()
                 }
             }
-            singlePermissionRequest.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
+        singlePermissionRequest.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
+    fun getScheduleExactAlarmPermission() {
+        if (supportsExactAlarm()) {
+            return
+        }
+        WearApp.getInstance().openAlarmSettings()
     }
 
     private fun rescheduleAllAlarms(trips: List<TripPlannerJourney>) {
