@@ -57,13 +57,13 @@ sealed interface TripUiState {
             ) + buffer)
     }
 
-    object Initial : TripUiState
+    data object Initial : TripUiState
 }
 
 sealed interface JourneySource {
-    object NoneSelected : JourneySource
-    object Selected : JourneySource
-    object NotFound : JourneySource
+    data object NoneSelected : JourneySource
+    data object Selected : JourneySource
+    data object NotFound : JourneySource
 }
 
 data class JourneyWithSource(
@@ -864,7 +864,7 @@ class MockTripViewModel(
     override var alarms: List<AlarmSettings> = listOf(),
     override var fareType: FareType = FareType.ADULT,
     override val testOverrideNavTime: ZonedDateTime? = null,
-    val mockActiveSchedule: ScheduledTripSettings? = null
+    private val mockActiveSchedule: ScheduledTripSettings? = null
 ) : TripViewModelInterface {
     override fun getAnyActiveSchedule(): ScheduledTripSettings? {
         return mockActiveSchedule
