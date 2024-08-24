@@ -5,17 +5,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.navArgument
+import androidx.navigation.toRoute
 import com.google.android.horologist.datalayer.phone.PhoneDataLayerAppHelper
 import com.samleatherdale.tripwatch.common.model.MessagePayload
-import com.samleatherdale.tripwatch.common.model.StopSelectType
 
 @Composable
 fun PhoneRouter(
-    startDestination: String,
+    startDestination: PhoneRoute,
     navController: NavHostController,
     model: PhoneSettingsModel,
     sendRequest: (path: String, byteArray: ByteArray) -> Unit,
@@ -35,21 +33,21 @@ fun PhoneRouter(
 
     fun goBackToManageTrips() {
         if (!navController.popBackStack(
-                route = PhoneRoute.ManageTrips.route,
+                route = PhoneRoute.ManageTrips,
                 inclusive = false
             )
         ) {
             // TODO: Force a sync here so we have model data
             // If manage trips isn't on the back stack,
             // we can't go there directly as we won't have model data for it
-            navController.navigate(route = PhoneRoute.LandingScreen.route)
+            navController.navigate(route = PhoneRoute.LandingScreen)
         }
     }
     NavHost(
         navController = navController,
         startDestination = startDestination
     ) {
-        composable(PhoneRoute.LandingScreen.route) {
+        composable<PhoneRoute.LandingScreen> {
             LandingScreen(
                 model = model,
                 onConnect = onConnect,
@@ -57,33 +55,21 @@ fun PhoneRouter(
                 isInstalled = isInstalled
             )
         }
-        composable(PhoneRoute.ManageTrips.route) {
+        composable<PhoneRoute.ManageTrips> {
             PhoneManageTripScreen(
                 model = model,
                 onEditStop = {
                     navController.navigate(it)
                 },
                 onImport = {
-                    navController.navigate(PhoneRoute.ImportTripsStart.route)
+                    navController.navigate(PhoneRoute.ImportTripsStart)
                 }
             )
         }
-        composable(
-            "${PhoneRoute.SelectStop.route}/{stopType}/{stopIdx}?tripId={tripId}",
-            arguments = listOf(
-                navArgument("stopType") { type = NavType.StringType },
-                navArgument("stopIdx") { type = NavType.IntType },
-                navArgument("tripId") {
-                    type = NavType.StringType
-                    nullable = true
-                },
-            )
-        ) { backStackEntry ->
-            val arguments = requireNotNull(backStackEntry.arguments)
-            val tripId = arguments.getString("tripId")
-            val stopType =
-                StopSelectType.valueOf(requireNotNull(arguments.getString("stopType")))
-            val stopIdx = requireNotNull(arguments.getInt("stopIdx"))
+        composable<PhoneRoute.SelectStop> { backStackEntry ->
+            val selectStop = backStackEntry.toRoute<PhoneRoute.SelectStop>()
+            val tripId = selectStop.tripId
+            val stopIdx = selectStop.stopIdx
 
             val payload = model.payload
             val trip = payload?.let {
@@ -106,7 +92,7 @@ fun PhoneRouter(
                     onChange = { stop ->
                         goBackToManageTrips()
                         model.updateTrip(
-                            it.applyStopUpdate(stopType, stopIdx, stop),
+                            it.applyStopUpdate(selectStop.stopType, stopIdx, stop),
                             tripId
                         )
                     },
@@ -118,13 +104,13 @@ fun PhoneRouter(
             }
 
         }
-        composable(PhoneRoute.ImportTripsStart.route) {
+        composable<PhoneRoute.ImportTripsStart> {
             PhoneTripImportStartScreen(
                 onPickFileLocal = onPickFileLocal,
                 onPickFileWeb = onPickFileWeb,
             )
         }
-        composable(PhoneRoute.ImportTripsSelect.route) {
+        composable<PhoneRoute.ImportTripsSelect> {
             PhoneTripImportSelectScreen(
                 trips = model.tripViewImportTrips,
                 importError = model.tripViewImportError,

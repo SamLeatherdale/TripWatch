@@ -19,3 +19,9 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# https://stackoverflow.com/questions/78489838/unable-to-get-route-object-from-currentbackstackentry-in-compose-navigation-outs
+-keepnames class com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivityRoute
+-keepnames class * extends com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivityRoute
+-keepnames class com.samleatherdale.tripwatch.wear.ui.activity.settings.SettingsScreenRoute
+-keepnames class * extends com.samleatherdale.tripwatch.wear.ui.activity.settings.SettingsScreenRoute

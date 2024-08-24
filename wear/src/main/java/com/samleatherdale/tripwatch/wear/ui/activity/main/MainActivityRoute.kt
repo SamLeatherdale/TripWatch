@@ -7,8 +7,8 @@ import kotlinx.serialization.json.Json
 @Serializable
 sealed class MainActivityRoute {
     companion object {
-        fun showInAmbient(route: MainActivityRoute?): Boolean {
-            return route is RingAlarm
+        fun showInAmbient(route: String): Boolean {
+            return route.contains(RingAlarm::class.qualifiedName.toString())
         }
 
         fun serialize(route: MainActivityRoute): String {

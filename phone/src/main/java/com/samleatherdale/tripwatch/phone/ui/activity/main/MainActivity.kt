@@ -45,7 +45,7 @@ class MainActivity : ComponentActivity() {
     private val messageClient by lazy { Wearable.getMessageClient(this) }
     private val capabilityClient by lazy { Wearable.getCapabilityClient(this) }
 
-    private var startDestination = PhoneRoute.LandingScreen.route
+    private var startDestination: PhoneRoute = PhoneRoute.LandingScreen
     private var pingWatchJob: Job? = null
 
     private val appHelper by lazy {
@@ -144,9 +144,12 @@ class MainActivity : ComponentActivity() {
             locationPermissionRequest = locationPermissionRequest,
             onConnectedStateChange = { connectedState ->
                 if (connectedState is ConnectedState.Disconnected) {
-                    navController.navigate(route = PhoneRoute.LandingScreen.route)
-                } else if (navController.currentDestination?.route == PhoneRoute.LandingScreen.route) {
-                    navController.navigate(route = PhoneRoute.ManageTrips.route)
+                    navController.navigate(route = PhoneRoute.LandingScreen)
+                } else if (navController.currentDestination?.route?.contains(
+                        PhoneRoute.LandingScreen::class.qualifiedName.toString()
+                    ) == true
+                ) {
+                    navController.navigate(route = PhoneRoute.ManageTrips)
                 }
             },
         )
@@ -210,15 +213,15 @@ class MainActivity : ComponentActivity() {
             }
         }
         if (model.importFile(stringBuilder.toString())) {
-            navController.navigate(route = PhoneRoute.ImportTripsSelect.route)
+            navController.navigate(route = PhoneRoute.ImportTripsSelect)
         }
     }
 
     private fun handleRemoteImport(uri: String, initial: Boolean) {
         if (initial) {
-            startDestination = PhoneRoute.ImportTripsSelect.route
+            startDestination = PhoneRoute.ImportTripsSelect
         } else {
-            navController.navigate(route = PhoneRoute.ImportTripsStart.route)
+            navController.navigate(route = PhoneRoute.ImportTripsStart)
         }
         model.importRemoteFile(uri)
     }

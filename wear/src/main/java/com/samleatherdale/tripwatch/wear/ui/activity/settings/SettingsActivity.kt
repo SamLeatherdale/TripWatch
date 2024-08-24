@@ -12,7 +12,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavHostController
-import androidx.navigation.toRoute
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
@@ -122,8 +121,8 @@ class SettingsActivity : ComponentActivity() {
                 }
             }
             CompositionLocalProvider(
-                LocalRoute provides (navController.currentBackStackEntry?.toRoute()
-                    ?: SettingsScreenRoute.Landing)
+                LocalRoute provides (navController.currentDestination?.route
+                    ?: SettingsScreenRoute.Landing::class.qualifiedName.toString())
             ) {
                 SettingsRouter(
                     navController = navController,

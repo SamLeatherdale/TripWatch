@@ -16,7 +16,6 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavHostController
-import androidx.navigation.toRoute
 import androidx.wear.ambient.AmbientLifecycleObserver
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.google.android.gms.wearable.MessageClient
@@ -121,8 +120,8 @@ class MainActivity : FragmentActivity() {
             navController = rememberSwipeDismissableNavController()
             AppTheme {
                 CompositionLocalProvider(
-                    LocalRoute provides (navController.currentBackStackEntry?.toRoute()
-                        ?: MainActivityRoute.Main)
+                    LocalRoute provides (navController.currentDestination?.route
+                        ?: MainActivityRoute.Main::class.qualifiedName.toString())
                 ) {
                     WearAppRouter(
                         startRoute = navigateFromIntent(intent),

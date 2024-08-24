@@ -35,7 +35,7 @@ private val buttonIconModifier = Modifier.size(24.dp)
 @Composable
 fun PhoneManageTripScreen(
     model: PhoneSettingsModelInterface,
-    onEditStop: (route: String) -> Unit,
+    onEditStop: (route: PhoneRoute) -> Unit,
     onImport: () -> Unit,
 ) {
     TrackedScreen(name = "ManageTripScreen")
@@ -187,7 +187,6 @@ private fun StatusBar(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TripCard(
     model: PhoneSettingsModelInterface,
@@ -195,7 +194,7 @@ private fun TripCard(
     tripId: String?,
     selected: Boolean,
     title: String,
-    onEditStop: (route: String) -> Unit,
+    onEditStop: (route: PhoneRoute) -> Unit,
     onDelete: (request: TripDeleteRequest) -> Unit,
 ) {
     val isCurrentTrip = tripId == null
@@ -274,10 +273,10 @@ private fun TripCard(
                     AlignButton(
                         onClick = {
                             onEditStop(
-                                PhoneRoute.SelectStop.getRoute(
-                                    StopSelectType.EDIT_STOP,
-                                    stopIdx,
-                                    tripId
+                                PhoneRoute.SelectStop(
+                                    stopType = StopSelectType.EDIT_STOP,
+                                    stopIdx = stopIdx,
+                                    tripId = tripId
                                 )
                             )
                         },
@@ -322,10 +321,10 @@ private fun TripCard(
 
                         FilledIconButton(onClick = {
                             onEditStop(
-                                PhoneRoute.SelectStop.getRoute(
-                                    StopSelectType.NEW_STOP,
-                                    stopIdx,
-                                    tripId
+                                PhoneRoute.SelectStop(
+                                    stopType = StopSelectType.NEW_STOP,
+                                    stopIdx = stopIdx,
+                                    tripId = tripId
                                 )
                             )
                         }) {
