@@ -5,7 +5,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
-import com.samleatherdale.tripwatch.wear.ui.activity.AmbientState
+import androidx.wear.ambient.AmbientLifecycleObserver.AmbientDetails
+import com.google.android.horologist.compose.ambient.AmbientState
+import com.google.android.horologist.compose.ambient.AmbientStateUpdate
+import com.samleatherdale.tripwatch.wear.ui.activity.isAmbient
 import kotlin.random.Random
 
 /**
@@ -20,14 +23,14 @@ const val BURN_IN_OFFSET_PX = 10
  *
  * Activities should also avoid solid white areas to prevent pixel burn-in. Both of
  * these requirements only apply in ambient mode, and only when
- * [AmbientState.Ambient.doBurnInProtection] is set to true.
+ * [AmbientDetails.burnInProtectionRequired] is set to true.
  * @see <a href="https://github.com/android/wear-os-samples/blob/main/AlwaysOnKotlin/compose/src/main/java/com/example/android/wearable/wear/alwayson/AlwaysOnScreen.kt">AlwaysOnKotlin</a>
  */
 fun Modifier.burnInTranslation(
-    ambientState: AmbientState,
+    ambientUpdate: AmbientStateUpdate,
 ): Modifier = composed {
-    val translationX = rememberBurnInTranslation(ambientState)
-    val translationY = rememberBurnInTranslation(ambientState)
+    val translationX = rememberBurnInTranslation(ambientUpdate)
+    val translationY = rememberBurnInTranslation(ambientUpdate)
 
     this
         .graphicsLayer {
@@ -38,15 +41,16 @@ fun Modifier.burnInTranslation(
 
 @Composable
 private fun rememberBurnInTranslation(
-    ambientState: AmbientState,
+    update: AmbientStateUpdate,
 ): Float =
     remember(
-        ambientState,
-        if (ambientState is AmbientState.Ambient) ambientState.ambientUpdateTimestamp else null
+        update,
+        if (update.isAmbient()) update.changeTimeMillis else null
     ) {
+        val ambientState = update.ambientState
         when (ambientState) {
             AmbientState.Interactive -> 0f
-            is AmbientState.Ambient -> if (ambientState.doBurnInProtection) {
+            is AmbientState.Ambient -> if (ambientState.ambientDetails?.burnInProtectionRequired == true) {
                 Random.nextInt(-BURN_IN_OFFSET_PX, BURN_IN_OFFSET_PX + 1).toFloat()
             } else {
                 0f

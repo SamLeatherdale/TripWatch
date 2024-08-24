@@ -1,4 +1,4 @@
-package com.samleatherdale.tripwatch.wear.ui.components
+package com.samleatherdale.tripwatch.wear.ui.state
 
 import androidx.compose.runtime.compositionLocalOf
 

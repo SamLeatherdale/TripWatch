@@ -26,8 +26,6 @@ import com.samleatherdale.tripwatch.common.util.ZonedDateTimeSerializer
 import com.samleatherdale.tripwatch.common.util.parseApiDateTime
 import com.samleatherdale.tripwatch.wear.AlarmBroadcastReceiver
 import com.samleatherdale.tripwatch.wear.WearApp
-import com.samleatherdale.tripwatch.wear.ui.activity.AmbientCallbackState
-import com.samleatherdale.tripwatch.wear.ui.activity.AmbientState
 import com.samleatherdale.tripwatch.wear.ui.complication.helper.ComplicationTapBroadcastReceiver
 import com.samleatherdale.tripwatch.wear.ui.tile.CurrentTripTileService
 import com.samleatherdale.tripwatch.wear.ui.tile.TripListTileService
@@ -95,8 +93,6 @@ interface TripViewModelInterface {
     fun selectTrip(trip: TripPlannerJourney?)
     fun hasError() = error != null
     fun hasConnectionError(error: Throwable?) = error is IOException || error is HttpException
-    fun isAmbient(): Boolean
-    fun getAmbientState(): AmbientState
 
     fun isFresh(buffer: Duration = Duration.ZERO) =
         tripListState is TripUiState.Success && (tripListState as TripUiState.Success).isFresh(
@@ -290,7 +286,6 @@ enum class LoadingType {
 class TripViewModel(
     private val container: AppContainer,
     private val preferences: Preferences,
-    private val ambientCallbackState: AmbientCallbackState,
     private val singlePermissionRequest: ActivityResultLauncher<String>,
     private val checkPermission: (String) -> Int,
     override var prefsLastEdited: String = "",
@@ -844,9 +839,6 @@ class TripViewModel(
         }
         preferences.selectTrip(savedTrip)
     }
-
-    override fun isAmbient() = ambientCallbackState.ambientState is AmbientState.Ambient
-    override fun getAmbientState() = ambientCallbackState.ambientState
 }
 
 data class JourneyDetails(
@@ -872,7 +864,6 @@ class MockTripViewModel(
     override var alarms: List<AlarmSettings> = listOf(),
     override var fareType: FareType = FareType.ADULT,
     override val testOverrideNavTime: ZonedDateTime? = null,
-    val mockIsAmbient: Boolean = false,
     val mockActiveSchedule: ScheduledTripSettings? = null
 ) : TripViewModelInterface {
     override fun getAnyActiveSchedule(): ScheduledTripSettings? {
@@ -898,13 +889,6 @@ class MockTripViewModel(
     override fun selectTrip(trip: TripPlannerJourney?) {
         TODO("Not yet implemented")
     }
-
-    override fun isAmbient() = mockIsAmbient
-    override fun getAmbientState() =
-        if (mockIsAmbient) AmbientState.Ambient(
-            isLowBitAmbient = true,
-            doBurnInProtection = true
-        ) else AmbientState.Interactive
 }
 
 data class NavigationInfo(

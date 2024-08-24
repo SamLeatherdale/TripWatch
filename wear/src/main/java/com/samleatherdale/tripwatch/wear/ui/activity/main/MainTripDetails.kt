@@ -37,12 +37,13 @@ fun MainTripDetails(
     model: TripViewModelInterface,
     isFirstPage: Boolean,
     journey: TripPlannerJourney,
-    journeyDetails: JourneyDetails
+    journeyDetails: JourneyDetails,
+    isAmbient: Boolean
 ) {
     StopInfo(
         info = journeyDetails.fromInfo,
         isNavigation = model.isNavigation,
-        isAmbient = model.isAmbient(),
+        isAmbient = isAmbient,
         isFirstPage = isFirstPage
     )
     NextEventTime(
@@ -50,13 +51,13 @@ fun MainTripDetails(
         isError = model.hasError() || journey.hasRealtime != true || !model.isFresh(
             Duration.ofSeconds(5)
         ),
-        isAmbient = model.isAmbient(),
+        isAmbient = isAmbient,
         isCancelled = journey.isCancelled
     )
     StopInfo(
         info = journeyDetails.toInfo,
         isNavigation = model.isNavigation,
-        isAmbient = model.isAmbient(),
+        isAmbient = isAmbient,
         isFirstPage = isFirstPage
     )
 }
@@ -190,7 +191,8 @@ private fun MainPreview() {
                 model = model,
                 journey = journey,
                 journeyDetails = journeyDetails,
-                isFirstPage = false
+                isFirstPage = false,
+                isAmbient = false
             )
         }
     }
@@ -210,7 +212,8 @@ private fun CancelledPreview() {
                 model = model,
                 journey = journey,
                 journeyDetails = journeyDetails,
-                isFirstPage = true
+                isFirstPage = true,
+                isAmbient = false
             )
         }
     }

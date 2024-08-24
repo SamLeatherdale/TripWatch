@@ -11,12 +11,14 @@ import androidx.navigation.toRoute
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.Scaffold
 import androidx.wear.compose.material.TimeText
+import com.google.android.horologist.compose.ambient.AmbientStateUpdate
 import com.google.android.horologist.compose.layout.AppScaffold
 import com.google.android.horologist.compose.layout.ScreenScaffold
 import com.google.android.horologist.compose.nav.SwipeDismissableNavHost
 import com.google.android.horologist.compose.nav.composable
 import com.samleatherdale.tripwatch.common.model.AlarmSettings
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
+import com.samleatherdale.tripwatch.wear.ui.activity.isAmbient
 import com.samleatherdale.tripwatch.wear.ui.components.RefreshTimer
 import com.samleatherdale.tripwatch.wear.ui.components.listStartCentered
 
@@ -24,7 +26,8 @@ import com.samleatherdale.tripwatch.wear.ui.components.listStartCentered
 fun WearAppRouter(
     startRoute: MainActivityRoute?,
     navHostController: NavHostController,
-    model: TripViewModel
+    model: TripViewModel,
+    ambientUpdate: AmbientStateUpdate
 ) {
     LaunchedEffect(Unit) {
         startRoute?.let { navHostController.navigate(route = it) }
@@ -32,7 +35,7 @@ fun WearAppRouter(
     }
     @Composable
     fun RefreshSpinner() {
-        if (model.isAmbient()) return
+        if (ambientUpdate.isAmbient()) return
         RefreshTimer(
             lastRefresh = model.lastRefresh,
             elapsed = model.getElapsedSinceRefresh(),
@@ -79,14 +82,18 @@ fun WearAppRouter(
         )
     }
 
-    if (model.isAmbient() && (navHostController.currentDestination?.route?.let {
+    if (ambientUpdate.isAmbient() && (navHostController.currentDestination?.route?.let {
             !MainActivityRoute.showInAmbient(it)
         } != false) // Show if no route, or route does not show in ambient
     ) {
         Scaffold(
             timeText = { TimeText() }
         ) {
-            MainTripViewScreen(model = model, navHostController = navHostController)
+            MainTripViewScreen(
+                model = model,
+                navHostController = navHostController,
+                ambientUpdate = ambientUpdate
+            )
         }
         return
     }
@@ -99,7 +106,11 @@ fun WearAppRouter(
             composable<MainActivityRoute.Main> {
                 ScreenScaffold {
                     RefreshSpinner()
-                    MainTripViewScreen(model = model, navHostController = navHostController)
+                    MainTripViewScreen(
+                        model = model,
+                        navHostController = navHostController,
+                        ambientUpdate = ambientUpdate
+                    )
                 }
             }
             composable<MainActivityRoute.TripList> {
@@ -389,7 +400,7 @@ fun WearAppRouter(
                             onDismiss = {
                                 navHostController.popBackStack()
                             },
-                            isAmbient = model.isAmbient()
+                            isAmbient = ambientUpdate.isAmbient()
                         )
                     }
                 }

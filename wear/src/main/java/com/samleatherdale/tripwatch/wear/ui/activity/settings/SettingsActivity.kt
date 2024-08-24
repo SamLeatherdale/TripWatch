@@ -22,7 +22,7 @@ import com.samleatherdale.tripwatch.common.util.getPermissionStatus
 import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.RpcService
 import com.samleatherdale.tripwatch.wear.WearApp
-import com.samleatherdale.tripwatch.wear.ui.components.LocalRoute
+import com.samleatherdale.tripwatch.wear.ui.state.LocalRoute
 import com.samleatherdale.tripwatch.wear.util.Preferences
 
 class SettingsActivity : ComponentActivity() {

@@ -20,6 +20,7 @@ import androidx.wear.ambient.AmbientLifecycleObserver
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.Wearable
+import com.google.android.horologist.compose.ambient.AmbientAware
 import com.google.android.horologist.data.WearDataLayerRegistry
 import com.google.android.horologist.datalayer.watch.WearDataLayerAppHelper
 import com.samleatherdale.tripwatch.common.data.AppContainer
@@ -27,22 +28,22 @@ import com.samleatherdale.tripwatch.common.util.getPermissionStatus
 import com.samleatherdale.tripwatch.wear.AlarmBroadcastReceiver
 import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.RpcService
-import com.samleatherdale.tripwatch.wear.ui.activity.AmbientCallbackState
-import com.samleatherdale.tripwatch.wear.ui.components.LocalRoute
+import com.samleatherdale.tripwatch.wear.ui.state.LocalRoute
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.util.Preferences
 import kotlinx.coroutines.launch
 
 class MainActivity : FragmentActivity() {
-    private val ambientCallbackState = AmbientCallbackState(
-        onEnterAmbient = {
-            model.disableTimer()
-        },
-        onExitAmbient = {
-            model.enableTimerAndFetch(force = false)
-        },
-    )
-    private val ambientObserver = AmbientLifecycleObserver(this, ambientCallbackState)
+    private val ambientObserver =
+        AmbientLifecycleObserver(this, object : AmbientLifecycleObserver.AmbientLifecycleCallback {
+            override fun onEnterAmbient(ambientDetails: AmbientLifecycleObserver.AmbientDetails) {
+                model.disableTimer()
+            }
+
+            override fun onExitAmbient() {
+                model.enableTimerAndFetch(force = false)
+            }
+        })
 
     private val preferences: Preferences by lazy { Preferences() }
     private lateinit var container: AppContainer
@@ -112,7 +113,6 @@ class MainActivity : FragmentActivity() {
         model = TripViewModel(
             container = container,
             preferences = preferences,
-            ambientCallbackState = ambientCallbackState,
             singlePermissionRequest = singlePermissionRequest,
             checkPermission = checkPermission,
         )
@@ -123,11 +123,14 @@ class MainActivity : FragmentActivity() {
                     LocalRoute provides (navController.currentDestination?.route
                         ?: MainActivityRoute.Main::class.qualifiedName.toString())
                 ) {
-                    WearAppRouter(
-                        startRoute = navigateFromIntent(intent),
-                        model = model,
-                        navHostController = navController
-                    )
+                    AmbientAware { ambientUpdate ->
+                        WearAppRouter(
+                            startRoute = navigateFromIntent(intent),
+                            model = model,
+                            navHostController = navController,
+                            ambientUpdate = ambientUpdate
+                        )
+                    }
                 }
             }
         }
@@ -139,8 +142,6 @@ class MainActivity : FragmentActivity() {
             val route = MainActivityRoute.deserialize(it)
             if (navigate) {
                 navController.navigate(route)
-                // Manually force an ambient update
-                ambientCallbackState.onUpdateAmbient()
             }
             route
         }
