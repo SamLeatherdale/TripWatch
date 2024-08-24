@@ -1,5 +1,6 @@
 package com.samleatherdale.tripwatch.common.model
 
+import androidx.annotation.Keep
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.samleatherdale.tripwatch.common.myiconpack.Change
 import com.samleatherdale.tripwatch.common.myiconpack.LineEnd
@@ -123,11 +124,15 @@ data class SavedTrip(
     }
 }
 
+// https://issuetracker.google.com/issues/358137294
+@Keep
 enum class StopSelectType(val label: String) {
     NEW_STOP("New"),
     EDIT_STOP("Edit")
 }
 
+// https://issuetracker.google.com/issues/358137294
+@Keep
 enum class TripStopType(val icon: ImageVector) {
     ORIGIN(LineStart),
     DESTINATION(LineEnd),
