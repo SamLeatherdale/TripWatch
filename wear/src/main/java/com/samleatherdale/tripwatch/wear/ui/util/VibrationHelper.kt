@@ -16,6 +16,7 @@ fun infiniteVibrate(context: Context): () -> Unit {
         )
         return { vibrationManager.cancel() }
     } else {
+        @Suppress("DEPRECATION")
         val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
         vibrator.vibrate(vibrationEffect)
         return { vibrator.cancel() }
