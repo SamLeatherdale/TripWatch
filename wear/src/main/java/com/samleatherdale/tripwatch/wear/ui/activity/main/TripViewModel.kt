@@ -710,7 +710,9 @@ class TripViewModel(
         val alarmTime = alarm.getAlarmTime()
         val epochMillis = alarmTime.toInstant().toEpochMilli()
 
-        if (WearApp.getInstance().supportsExactAlarm()) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            WearApp.getInstance().getAlarmManager().canScheduleExactAlarms()
+        ) {
             Log.v(TAG, "Setting alarm for $alarmTime ($alarmId)")
             val editAlarmIntent = Intent(context, MainActivity::class.java)
                 .setData(Uri.parse(AlarmBroadcastReceiver.createAlarmEditUri(alarmId)))
