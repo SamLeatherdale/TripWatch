@@ -1,4 +1,4 @@
-package com.samleatherdale.tripwatch.wear.ui.tile
+package com.samleatherdale.tripwatch.wear.ui.tile.components
 
 import android.content.Context
 import androidx.wear.protolayout.ColorBuilders
@@ -8,6 +8,7 @@ import androidx.wear.protolayout.ModifiersBuilders
 import androidx.wear.protolayout.material.Text
 import androidx.wear.protolayout.material.Typography
 import com.samleatherdale.tripwatch.common.model.TransportMode
+import com.samleatherdale.tripwatch.wear.ui.tile.onSurfaceProp
 
 fun platformIcon(
     context: Context,

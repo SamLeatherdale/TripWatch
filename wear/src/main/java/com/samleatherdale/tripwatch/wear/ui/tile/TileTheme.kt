@@ -1,11 +1,9 @@
 package com.samleatherdale.tripwatch.wear.ui.tile
 
-import android.content.Context
 import androidx.compose.ui.graphics.toArgb
 import androidx.wear.protolayout.ColorBuilders
 import androidx.wear.protolayout.ResourceBuilders
 import androidx.wear.protolayout.material.Colors
-import com.google.android.horologist.compose.tools.buildDeviceParameters
 import com.samleatherdale.tripwatch.common.R
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.theme.Green500
@@ -30,8 +28,6 @@ internal val selectedButtonColors: Colors = Colors(
     surface,
     onSurface
 )
-
-internal fun Context.deviceParams() = buildDeviceParameters(resources)
 
 const val RESOURCE_LIST = "list"
 const val RESOURCE_ROUTE = "route"

@@ -1,9 +1,7 @@
-package com.samleatherdale.tripwatch.wear.ui.tile
+package com.samleatherdale.tripwatch.wear.ui.tile.layouts
 
 import android.content.Context
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalContext
 import androidx.wear.protolayout.ColorBuilders.ColorProp
 import androidx.wear.protolayout.DeviceParametersBuilders.DeviceParameters
 import androidx.wear.protolayout.DimensionBuilders
@@ -14,7 +12,8 @@ import androidx.wear.protolayout.material.ButtonColors
 import androidx.wear.protolayout.material.Text
 import androidx.wear.protolayout.material.Typography
 import androidx.wear.protolayout.material.layouts.EdgeContentLayout
-import com.google.android.horologist.compose.tools.LayoutRootPreview
+import androidx.wear.tiles.tooling.preview.TilePreviewData
+import androidx.wear.tiles.tooling.preview.TilePreviewHelper
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.TripPlannerTransportation
 import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
@@ -28,8 +27,8 @@ import com.samleatherdale.tripwatch.wear.ui.activity.main.JourneyDetails
 import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivityRoute
 import com.samleatherdale.tripwatch.wear.ui.activity.main.getNavigationJourneyDetails
 import com.samleatherdale.tripwatch.wear.ui.activity.settings.SettingsActivity
-import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
-import com.samleatherdale.tripwatch.wear.ui.theme.WearPreviewLarge
+import com.samleatherdale.tripwatch.wear.ui.tile.*
+import com.samleatherdale.tripwatch.wear.ui.tile.components.*
 import java.time.ZonedDateTime
 
 fun currentTripLayout(
@@ -86,6 +85,7 @@ fun currentTripLayout(
         buttonRow(context, deviceParameters, trip.getId(), isSelected)
     )
     return EdgeContentLayout.Builder(deviceParameters)
+        .setResponsiveContentInsetEnabled(true)
         .setEdgeContent(
             column.build()
         ).build()
@@ -302,22 +302,20 @@ val journeyDetails = trip.getAllLegInfo(trip.getLegsWithChangeovers()).map {
     getNavigationJourneyDetails(it)
 }
 
-@WearPreview
-@WearPreviewLarge
-@Composable
-private fun CurrentTripTilePreview() {
-    val context = LocalContext.current
-    LayoutRootPreview(
-        tileResourcesFn = getResources,
-        root = currentTripLayout(
-            context,
-            context.deviceParams(),
-            trip,
-            journeyDetails[0],
-            true,
-            isNavigating = true
-        )
-    )
-}
+@WearTilePreviewAll
+private fun currentTripTilePreview(context: Context) = TilePreviewData(
+    onTileResourceRequest = onTilePreviewResourceRequest,
+    onTileRequest = { request ->
+        TilePreviewHelper.singleTimelineEntryTileBuilder(
+            currentTripLayout(
+                context = context,
+                deviceParameters = request.deviceConfiguration,
+                trip = trip,
+                journeyDetails = journeyDetails[0],
+                isSelected = true,
+                isNavigating = true
+            )
+        ).build()
+    })
 
 

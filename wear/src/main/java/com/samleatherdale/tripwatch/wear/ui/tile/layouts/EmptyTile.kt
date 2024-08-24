@@ -1,22 +1,26 @@
-package com.samleatherdale.tripwatch.wear.ui.tile
+package com.samleatherdale.tripwatch.wear.ui.tile.layouts
 
 import android.content.Context
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 import androidx.wear.protolayout.DeviceParametersBuilders
 import androidx.wear.protolayout.material.ChipColors
 import androidx.wear.protolayout.material.CompactChip
 import androidx.wear.protolayout.material.Text
 import androidx.wear.protolayout.material.Typography
 import androidx.wear.protolayout.material.layouts.PrimaryLayout
-import com.google.android.horologist.compose.tools.LayoutRootPreview
-import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
+import androidx.wear.tiles.tooling.preview.TilePreviewData
+import androidx.wear.tiles.tooling.preview.TilePreviewHelper
+import com.samleatherdale.tripwatch.wear.ui.tile.WearTilePreviewAll
+import com.samleatherdale.tripwatch.wear.ui.tile.components.getLaunchActivityClickable
+import com.samleatherdale.tripwatch.wear.ui.tile.onSurfaceProp
+import com.samleatherdale.tripwatch.wear.ui.tile.onTilePreviewResourceRequest
+import com.samleatherdale.tripwatch.wear.ui.tile.primaryProp
 
 fun emptyTileLayout(
     context: Context,
     deviceParameters: DeviceParametersBuilders.DeviceParameters
 ): PrimaryLayout {
     return PrimaryLayout.Builder(deviceParameters)
+        .setResponsiveContentInsetEnabled(true)
         .setPrimaryLabelTextContent(
             Text.Builder(context, "No trips loaded")
                 .setTypography(Typography.TYPOGRAPHY_BODY1)
@@ -41,14 +45,15 @@ fun emptyTileLayout(
         .build()
 }
 
-@WearPreview
-@Composable
-private fun EmptyListTilePreview() {
-    val context = LocalContext.current
-    LayoutRootPreview(
-        emptyTileLayout(
-            context,
-            context.deviceParams()
-        )
-    )
-}
+@WearTilePreviewAll
+private fun emptyListTilePreview(context: Context) = TilePreviewData(
+    onTileResourceRequest = onTilePreviewResourceRequest,
+    onTileRequest = { request ->
+        TilePreviewHelper.singleTimelineEntryTileBuilder(
+            emptyTileLayout(
+                context,
+                request.deviceConfiguration
+            )
+        ).build()
+    }
+)

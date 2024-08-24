@@ -9,6 +9,8 @@ import androidx.wear.tiles.RequestBuilders.TileRequest
 import androidx.wear.tiles.TileBuilders
 import com.google.android.horologist.tiles.SuspendingTileService
 import com.samleatherdale.tripwatch.wear.WearApp
+import com.samleatherdale.tripwatch.wear.ui.tile.layouts.emptyTileLayout
+import com.samleatherdale.tripwatch.wear.ui.tile.layouts.tripListLayout
 import com.samleatherdale.tripwatch.wear.util.dataStore
 import com.samleatherdale.tripwatch.wear.util.getCachedTrips
 import com.samleatherdale.tripwatch.wear.util.getSelectedTrip

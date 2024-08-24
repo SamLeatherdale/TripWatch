@@ -12,6 +12,8 @@ import com.google.android.horologist.tiles.SuspendingTileService
 import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.ui.activity.main.getNavigationJourneyDetails
 import com.samleatherdale.tripwatch.wear.ui.activity.main.getOverviewJourneyDetails
+import com.samleatherdale.tripwatch.wear.ui.tile.layouts.currentTripLayout
+import com.samleatherdale.tripwatch.wear.ui.tile.layouts.emptyTileLayout
 import com.samleatherdale.tripwatch.wear.util.Preferences
 import com.samleatherdale.tripwatch.wear.util.dataStore
 import com.samleatherdale.tripwatch.wear.util.getCachedTrips

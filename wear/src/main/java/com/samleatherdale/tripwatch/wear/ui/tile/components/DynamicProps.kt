@@ -1,4 +1,4 @@
-package com.samleatherdale.tripwatch.wear.ui.tile
+package com.samleatherdale.tripwatch.wear.ui.tile.components
 
 import android.content.ComponentName
 import android.content.Context

@@ -1,9 +1,7 @@
-package com.samleatherdale.tripwatch.wear.ui.tile
+package com.samleatherdale.tripwatch.wear.ui.tile.layouts
 
 import android.content.Context
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalContext
 import androidx.wear.protolayout.ColorBuilders.ColorProp
 import androidx.wear.protolayout.DeviceParametersBuilders.DeviceParameters
 import androidx.wear.protolayout.DimensionBuilders
@@ -18,7 +16,8 @@ import androidx.wear.protolayout.material.ChipColors
 import androidx.wear.protolayout.material.Text
 import androidx.wear.protolayout.material.Typography
 import androidx.wear.protolayout.material.layouts.EdgeContentLayout
-import com.google.android.horologist.compose.tools.LayoutRootPreview
+import androidx.wear.tiles.tooling.preview.TilePreviewData
+import androidx.wear.tiles.tooling.preview.TilePreviewHelper
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
@@ -27,7 +26,8 @@ import com.samleatherdale.tripwatch.common.theme.maybeGetLineColor
 import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
 import com.samleatherdale.tripwatch.common.util.getPlatformName
 import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivityRoute
-import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
+import com.samleatherdale.tripwatch.wear.ui.tile.*
+import com.samleatherdale.tripwatch.wear.ui.tile.components.*
 
 fun tripListLayout(
     context: Context,
@@ -61,6 +61,7 @@ fun tripListLayout(
         }
     }
     return EdgeContentLayout.Builder(deviceParameters)
+        .setResponsiveContentInsetEnabled(true)
         .setEdgeContent(
             column.build()
         ).build()
@@ -200,37 +201,36 @@ private fun tileChip(
         ).build()
 }
 
-@WearPreview
-@Composable
-private fun TripListTilePreview() {
-    val context = LocalContext.current
-    val trips = getTripPlannerResponseExample().mapIndexed { index, trip ->
-        if (index == 1) {
-            trip.copy(
-                legs = trip.legs.mapIndexed { legIdx, leg ->
-                    if (legIdx == 1) {
-                        leg.copy(
-                            transportation = walkTransportation
-                        )
-                    } else {
-                        leg
+@WearTilePreviewAll
+private fun tripListTilePreview(context: Context) = TilePreviewData(
+    onTileResourceRequest = onTilePreviewResourceRequest,
+    onTileRequest = { request ->
+        val trips = getTripPlannerResponseExample().mapIndexed { index, trip ->
+            if (index == 1) {
+                trip.copy(
+                    legs = trip.legs.mapIndexed { legIdx, leg ->
+                        if (legIdx == 1) {
+                            leg.copy(
+                                transportation = walkTransportation
+                            )
+                        } else {
+                            leg
+                        }
                     }
-                }
-            )
-        } else {
-            trip
+                )
+            } else {
+                trip
+            }
         }
+        val selectedTrip = trips.first()
+        TilePreviewHelper.singleTimelineEntryTileBuilder(
+            tripListLayout(
+                context = context,
+                deviceParameters = request.deviceConfiguration,
+                trips = trips,
+                selectedTrip = selectedTrip
+            )
+        ).build()
     }
-    val selectedTrip = trips.first()
-    LayoutRootPreview(
-        tileResourcesFn = getResources,
-        root = tripListLayout(
-            context = context,
-            deviceParameters = context.deviceParams(),
-            trips = trips,
-            selectedTrip = selectedTrip
-        )
-    )
-}
-
+)
 
