@@ -89,7 +89,7 @@ class MainActivity : FragmentActivity() {
         }
 
         // Local activity init
-        addOnNewIntentListener({ intent -> navigateFromIntent(intent, true) })
+        addOnNewIntentListener { intent -> navigateFromIntent(intent, true) }
 
         val singlePermissionRequest =
             registerForActivityResult(

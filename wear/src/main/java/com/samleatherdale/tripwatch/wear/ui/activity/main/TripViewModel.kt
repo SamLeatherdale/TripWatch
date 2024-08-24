@@ -3,7 +3,6 @@ package com.samleatherdale.tripwatch.wear.ui.activity.main
 import android.Manifest
 import android.app.AlarmManager
 import android.app.PendingIntent
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -628,13 +627,6 @@ class TripViewModel(
         }
     }
 
-    private fun getAlarmManager() =
-        WearApp.getInstance().getSystemService(Context.ALARM_SERVICE) as AlarmManager
-
-    fun supportsExactAlarm(): Boolean {
-        return Build.VERSION.SDK_INT < Build.VERSION_CODES.S || getAlarmManager().canScheduleExactAlarms()
-    }
-
     fun permissionResult(isGranted: Boolean) {
         permissionCallback?.invoke(isGranted)
         permissionCallback = null
@@ -662,13 +654,6 @@ class TripViewModel(
             }
         }
         singlePermissionRequest.launch(Manifest.permission.POST_NOTIFICATIONS)
-    }
-
-    fun getScheduleExactAlarmPermission() {
-        if (supportsExactAlarm()) {
-            return
-        }
-        WearApp.getInstance().openAlarmSettings()
     }
 
     private fun rescheduleAllAlarms(trips: List<TripPlannerJourney>) {
@@ -723,13 +708,13 @@ class TripViewModel(
         alarm: AlarmSettings,
     ) {
         val context = WearApp.getInstance().applicationContext
-        val alarmManager = getAlarmManager()
+        val alarmManager = WearApp.getInstance().getAlarmManager()
         val pendingHandleAlarm = getAlarmIntent(alarm)
         val alarmId = alarm.alarmId
         val alarmTime = alarm.getAlarmTime()
         val epochMillis = alarmTime.toInstant().toEpochMilli()
 
-        if (supportsExactAlarm()) {
+        if (WearApp.getInstance().supportsExactAlarm()) {
             Log.v(TAG, "Setting alarm for $alarmTime ($alarmId)")
             val editAlarmIntent = Intent(context, MainActivity::class.java)
                 .setData(Uri.parse(AlarmBroadcastReceiver.createAlarmEditUri(alarmId)))
@@ -763,7 +748,7 @@ class TripViewModel(
     }
 
     private fun cancelAlarm(alarm: AlarmSettings) {
-        getAlarmManager().cancel(getAlarmIntent(alarm))
+        WearApp.getInstance().getAlarmManager().cancel(getAlarmIntent(alarm))
     }
 
     fun saveAlarm(alarm: AlarmSettings) {

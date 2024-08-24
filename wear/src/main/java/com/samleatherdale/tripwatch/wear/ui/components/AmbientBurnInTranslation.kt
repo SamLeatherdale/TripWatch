@@ -47,8 +47,7 @@ private fun rememberBurnInTranslation(
         update,
         if (update.isAmbient()) update.changeTimeMillis else null
     ) {
-        val ambientState = update.ambientState
-        when (ambientState) {
+        when (val ambientState = update.ambientState) {
             AmbientState.Interactive -> 0f
             is AmbientState.Ambient -> if (ambientState.ambientDetails?.burnInProtectionRequired == true) {
                 Random.nextInt(-BURN_IN_OFFSET_PX, BURN_IN_OFFSET_PX + 1).toFloat()

@@ -18,6 +18,7 @@ import com.google.android.horologist.compose.nav.SwipeDismissableNavHost
 import com.google.android.horologist.compose.nav.composable
 import com.samleatherdale.tripwatch.common.model.AlarmSettings
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
+import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.ui.activity.isAmbient
 import com.samleatherdale.tripwatch.wear.ui.components.RefreshTimer
 import com.samleatherdale.tripwatch.wear.ui.components.listStartCentered
@@ -343,11 +344,11 @@ fun WearAppRouter(
                             state = scrollableState,
                             alarm = model.getPendingAlarm(trip.getId(), params.legIdx),
                             isLeg = params.legIdx != null,
-                            supportsExactAlarm = model.supportsExactAlarm(),
+                            supportsExactAlarm = WearApp.getInstance().supportsExactAlarm(),
                             onChange = { model.saveAlarm(it) },
                             onRequestPermission = { callback ->
                                 model.getNotificationPermission {
-                                    model.getScheduleExactAlarmPermission()
+                                    WearApp.getInstance().openAlarmSettings()
                                     callback()
                                 }
                             },

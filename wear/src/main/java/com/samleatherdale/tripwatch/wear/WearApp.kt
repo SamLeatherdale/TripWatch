@@ -1,10 +1,13 @@
 package com.samleatherdale.tripwatch.wear
 
+import android.app.AlarmManager
 import android.app.Application
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
@@ -51,6 +54,9 @@ class WearApp : Application() {
     }
 
     fun openAlarmSettings() {
+        if (supportsExactAlarm()) {
+            return
+        }
         try {
             startActivity(Intent().apply {
                 action = Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM
@@ -67,6 +73,12 @@ class WearApp : Application() {
             Log.w("WearApp", "Failed to open alarm settings", e)
         }
     }
+
+    fun supportsExactAlarm(): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.S || getAlarmManager().canScheduleExactAlarms()
+    }
+
+    fun getAlarmManager() = getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
     fun supportsGps(): Boolean {
         return packageManager.hasSystemFeature(PackageManager.FEATURE_LOCATION_GPS)

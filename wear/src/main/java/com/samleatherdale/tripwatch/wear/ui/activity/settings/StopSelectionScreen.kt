@@ -57,7 +57,6 @@ fun StopSelectionScreen(
     val stopFinderState = model.stopFinderState
     val focusManager = LocalFocusManager.current
     val focusRequester = rememberActiveFocusRequester()
-    val hasGps = model.checkGps()
     val textField = remember { mutableStateOf("") }
 
     var staticListItemCount = 0
@@ -113,7 +112,7 @@ fun StopSelectionScreen(
                 }
             }
         }
-        if (hasGps) {
+        if (model.checkGps()) {
             val keyLocation = "stopLocation"
             staticListItemCount++
             item(key = keyLocation) {

@@ -35,8 +35,8 @@ sealed interface StopFinderState {
     ) : StopFinderState
 
     data class Error(val e: Exception) : StopFinderState
-    object Loading : StopFinderState
-    object Initial : StopFinderState
+    data object Loading : StopFinderState
+    data object Initial : StopFinderState
 }
 
 interface SettingsViewModelInterface {

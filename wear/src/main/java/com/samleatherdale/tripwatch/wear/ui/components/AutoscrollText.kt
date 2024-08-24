@@ -61,7 +61,7 @@ data class AutoscrollProps(
             val flingDirection = remember { mutableFloatStateOf(0f) }
             val flingBehavior = object : FlingBehavior {
                 override suspend fun ScrollScope.performFling(initialVelocity: Float): Float {
-                    flingKey.intValue = flingKey.intValue + 1
+                    flingKey.intValue += 1
                     flingDirection.floatValue = initialVelocity
                     return initialVelocity
                 }

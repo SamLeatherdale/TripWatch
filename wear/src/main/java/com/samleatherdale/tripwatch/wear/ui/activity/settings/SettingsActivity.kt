@@ -72,7 +72,7 @@ class SettingsActivity : ComponentActivity() {
         val startRoute = navigateFromIntent(intent)
         container = AppContainer(BuildConfig.API_KEY)
 
-        addOnNewIntentListener({ intent -> navigateFromIntent(intent, true) })
+        addOnNewIntentListener { intent -> navigateFromIntent(intent, true) }
         messageClient.addRpcService(rpcService, "/")
         rpcService.sendWearHello(null)
 

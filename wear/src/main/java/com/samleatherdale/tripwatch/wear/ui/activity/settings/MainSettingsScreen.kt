@@ -195,11 +195,10 @@ fun MainSettingsScreen(
                 },
                 secondaryLabel = {
                     Text(
-                        text = listOf(
+                        text = listOfNotNull(
                             "v${BuildConfig.VERSION_NAME}",
                             "(Debug)".takeIf { BuildConfig.DEBUG }
                         )
-                            .filterNotNull()
                             .joinToString(" "),
                         maxLines = 1
                     )
