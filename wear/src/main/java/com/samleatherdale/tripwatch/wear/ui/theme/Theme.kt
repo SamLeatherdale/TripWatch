@@ -1,5 +1,6 @@
 package com.samleatherdale.tripwatch.wear.ui.theme
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,7 +23,7 @@ fun AppTheme(
 
 @Composable
 fun AppThemeBg(
-    modifier: Modifier = Modifier.fillMaxSize(),
+    @SuppressLint("ModifierParameter") modifier: Modifier = Modifier.fillMaxSize(),
     content: @Composable () -> Unit
 ) {
     AppTheme {

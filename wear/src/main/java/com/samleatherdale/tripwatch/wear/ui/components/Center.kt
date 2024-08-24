@@ -1,5 +1,6 @@
 package com.samleatherdale.tripwatch.wear.ui.components
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -7,7 +8,7 @@ import androidx.compose.ui.Modifier
 
 @Composable
 fun CenterColumn(
-    modifier: Modifier = Modifier.fillMaxSize(),
+    @SuppressLint("ModifierParameter") modifier: Modifier = Modifier.fillMaxSize(),
     verticalArrangement: Arrangement.Vertical = Arrangement.Center,
     horizontalAlignment: Alignment.Horizontal = Alignment.CenterHorizontally,
     content: @Composable () -> Unit

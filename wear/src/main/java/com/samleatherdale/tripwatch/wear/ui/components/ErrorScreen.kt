@@ -3,10 +3,12 @@ package com.samleatherdale.tripwatch.wear.ui.components
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.wear.compose.material.CompactChip
 import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
+import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.theme.AppThemeBg
 import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 
@@ -31,9 +33,9 @@ fun ErrorStack(
         contentDescription = "Error",
         tint = MaterialTheme.colors.error
     )
-    Text(text = "Failed to load", color = MaterialTheme.colors.error)
+    Text(text = stringResource(R.string.loading_failed), color = MaterialTheme.colors.error)
     if (retryAction != null) {
-        CompactChip(onClick = retryAction, label = { Text(text = "Retry") })
+        CompactChip(onClick = retryAction, label = { Text(text = stringResource(R.string.retry)) })
     }
 }
 

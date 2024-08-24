@@ -4,8 +4,6 @@
     <string name="retry">Retry</string>
     <string name="loading">Loading…</string>
     <string name="title_activity_settings">Settings</string>
-    <string name="label_origin">Origin</string>
-    <string name="label_destination">Destination</string>
     <string name="label_manage_trips">Setup trips</string>
     <string name="label_modes">Modes</string>
     <string name="label_fares">Fare</string>
