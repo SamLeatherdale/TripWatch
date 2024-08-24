@@ -8,6 +8,7 @@ import androidx.wear.protolayout.TypeBuilders
 import androidx.wear.protolayout.expression.DynamicBuilders
 import com.samleatherdale.tripwatch.common.util.formatUserTime
 import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivity
+import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivityRoute
 import java.time.ZonedDateTime
 
 fun getDynamicDepartConstraint(startExtra: String = "", endExtra: String = "") =
@@ -63,7 +64,7 @@ fun getDynamicDurationString(
 
 fun getLaunchActivityClickable(
     context: Context,
-    startDestination: String? = null,
+    startDestination: MainActivityRoute? = null,
     activity: Class<*> = MainActivity::class.java
 ): ModifiersBuilders.Clickable {
     val mainActivityComponent = ComponentName(
@@ -74,7 +75,9 @@ fun getLaunchActivityClickable(
         mapOf(
             Pair(
                 MainActivity.EXTRA_START_DESTINATION,
-                ActionBuilders.stringExtra(it)
+                ActionBuilders.stringExtra(
+                    MainActivityRoute.serialize(it)
+                )
             )
         )
     } ?: mapOf()

@@ -190,7 +190,7 @@ private fun buttonRow(
         .addContent(
             Button.Builder(
                 context,
-                getLaunchActivityClickable(context, MainActivityRoute.TripList.route)
+                getLaunchActivityClickable(context, MainActivityRoute.TripList)
             )
                 .setSize(buttonSize)
                 .setButtonColors(buttonColors)
@@ -203,7 +203,7 @@ private fun buttonRow(
                 context,
                 getLaunchActivityClickable(
                     context,
-                    MainActivityRoute.TripDetails.buildRoute(tripId)
+                    MainActivityRoute.TripDetails(tripId)
                 )
             )
                 .setSize(buttonSize)

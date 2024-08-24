@@ -1,69 +1,60 @@
 package com.samleatherdale.tripwatch.wear.ui.activity.main
 
-sealed class MainActivityRoute(val route: String) {
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+@Serializable
+sealed class MainActivityRoute {
     companion object {
-        fun showInAmbient(route: String?): Boolean {
-            if (route == null) return false
-            // Loop through all the routes and find the matching one
-            return listOf(
-                RingAlarm
-            ).any { route.startsWith(it.route) }
+        fun showInAmbient(route: MainActivityRoute?): Boolean {
+            return route is RingAlarm
+        }
+
+        fun serialize(route: MainActivityRoute): String {
+            return Json.encodeToString(route)
+        }
+
+        fun deserialize(json: String): MainActivityRoute {
+            return Json.decodeFromString(json)
         }
     }
 
-    data object Main : MainActivityRoute("main")
-    data object TripList : MainActivityRoute("tripList")
-    data object TripDetails : MainActivityRoute("tripDetails") {
-        fun buildRoute(tripId: String): String {
-            return "$route/$tripId"
-        }
-    }
+    @Serializable
+    data object Main : MainActivityRoute()
 
-    data object LegDetails : MainActivityRoute("legDetails") {
-        fun buildRoute(tripId: String, legIdx: Int): String {
-            return "$route/$tripId/$legIdx"
-        }
-    }
+    @Serializable
+    data object TripList : MainActivityRoute()
 
-    data object StopList : MainActivityRoute("stopList") {
-        fun buildRoute(tripId: String, legIdx: Int): String {
-            return "$route/$tripId/$legIdx"
-        }
-    }
+    @Serializable
+    data class TripDetails(val tripId: String) : MainActivityRoute()
 
-    data object StopDetails : MainActivityRoute("stopDetails") {
-        fun buildRoute(tripId: String, legIdx: Int, stopId: String): String {
-            return "$route/$tripId/$legIdx/$stopId"
-        }
-    }
+    @Serializable
+    data class LegDetails(val tripId: String, val legIdx: Int) : MainActivityRoute()
 
-    data object AlertList : MainActivityRoute("alertList") {
-        fun buildRoute(tripId: String, legIdx: Int): String {
-            return "$route/$tripId/$legIdx"
-        }
-    }
+    @Serializable
+    data class StopList(val tripId: String, val legIdx: Int) : MainActivityRoute()
 
-    data object AlertDetails : MainActivityRoute("alertDetails") {
-        fun buildRoute(tripId: String, legIdx: Int, alertId: String): String {
-            return "$route/$tripId/$legIdx/$alertId"
-        }
-    }
+    @Serializable
+    data class StopDetails(val tripId: String, val legIdx: Int, val stopId: String) :
+        MainActivityRoute()
 
-    data object ScheduleAlarm : MainActivityRoute("scheduleAlarm") {
-        fun buildRoute(tripId: String, legIdx: Int?): String {
-            return "$route/$tripId?legIdx=${legIdx ?: ""}"
-        }
-    }
+    @Serializable
+    data class AlertList(val tripId: String, val legIdx: Int) : MainActivityRoute()
 
-    data object SetAlarmTime : MainActivityRoute("setAlarmTime") {
-        fun buildRoute(tripId: String, legIdx: Int?): String {
-            return "$route/$tripId?legIdx=${legIdx ?: ""}"
-        }
-    }
+    @Serializable
+    data class AlertDetails(val tripId: String, val legIdx: Int, val alertId: String) :
+        MainActivityRoute()
 
-    data object RingAlarm : MainActivityRoute("ringAlarm") {
-        fun buildRoute(alarmId: String): String {
-            return "$route/$alarmId"
-        }
-    }
+    @Serializable
+    data class ScheduleAlarm(val tripId: String, val legIdx: String?) :
+        MainActivityRoute()
+
+    @Serializable
+    data class SetAlarmTime(val tripId: String, val legIdx: String?) :
+        MainActivityRoute()
+
+    @Serializable
+    data class RingAlarm(val alarmId: String) : MainActivityRoute()
+
 }

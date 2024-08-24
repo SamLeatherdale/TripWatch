@@ -118,12 +118,12 @@ fun MainTripViewScreen(
                         pagerState.animateScrollToPage(0)
                     }
                 },
-                onClickTripList = { navHostController.navigate(MainActivityRoute.TripList.route) },
+                onClickTripList = { navHostController.navigate(MainActivityRoute.TripList) },
                 onClickRoute = {
                     currentJourney.journey?.let {
                         navHostController.navigate(
-                            route = MainActivityRoute.TripDetails.buildRoute(
-                                it.getId()
+                            route = MainActivityRoute.TripDetails(
+                                tripId = it.getId()
                             )
                         )
                     }

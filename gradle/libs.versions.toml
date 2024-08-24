@@ -39,7 +39,8 @@ protobufPlugin = '0.9.4'
 protolayout = "1.2.0"
 # https://github.com/square/retrofit/releases
 retrofit = '2.11.0'
-serializationJson = '1.6.3'
+# https://github.com/Kotlin/kotlinx.serialization/releases
+serializationJson = '1.7.1'
 splashscreen = "1.0.1"
 tilesMaterial = "1.4.0"
 watchfaceComplicationsDataSource = "1.2.1"

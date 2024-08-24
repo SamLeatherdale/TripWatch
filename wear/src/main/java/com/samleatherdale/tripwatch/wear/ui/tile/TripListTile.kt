@@ -180,7 +180,7 @@ private fun tileChip(
 
     return Chip.Builder(
         context,
-        getLaunchActivityClickable(context, MainActivityRoute.TripDetails.buildRoute(trip.getId())),
+        getLaunchActivityClickable(context, MainActivityRoute.TripDetails(trip.getId())),
         deviceParameters,
     )
         .setWidth(DimensionBuilders.ExpandedDimensionProp.Builder().build())

@@ -54,7 +54,7 @@ data class AutoscrollProps(
 ) {
     companion object {
         @Composable
-        fun autoScrollState(route: String): AutoscrollProps {
+        fun autoScrollState(route: Any?): AutoscrollProps {
             val state = rememberScrollState()
             val flingKey = remember { mutableIntStateOf(1) }
             val flingDirection = remember { mutableFloatStateOf(0f) }

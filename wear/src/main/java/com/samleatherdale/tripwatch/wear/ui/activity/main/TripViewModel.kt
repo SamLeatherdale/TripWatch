@@ -74,7 +74,6 @@ data class JourneyWithSource(
 )
 
 interface TripViewModelInterface {
-    var route: String
     var tripListState: TripUiState
     var isLoading: Boolean
     var loadingType: LoadingType
@@ -307,7 +306,6 @@ class TripViewModel(
     private var getNextCount = 0
 
     /** The mutable State that stores the status of the most recent request */
-    override var route: String by mutableStateOf(MainActivityRoute.Main.route)
     override var tripListState: TripUiState by mutableStateOf(TripUiState.Initial)
     override var isLoading: Boolean by mutableStateOf(true)
     override var loadingType: LoadingType by mutableStateOf(LoadingType.REFRESH)
@@ -705,7 +703,7 @@ class TripViewModel(
             )
             .putExtra(
                 MainActivity.EXTRA_START_DESTINATION,
-                MainActivityRoute.RingAlarm.buildRoute(alarm.alarmId)
+                MainActivityRoute.serialize(MainActivityRoute.RingAlarm(alarm.alarmId))
             )
         return PendingIntent.getBroadcast(
             context,
@@ -734,7 +732,12 @@ class TripViewModel(
                 .setData(Uri.parse(AlarmBroadcastReceiver.createAlarmEditUri(alarmId)))
                 .putExtra(
                     MainActivity.EXTRA_START_DESTINATION,
-                    MainActivityRoute.ScheduleAlarm.buildRoute(alarm.tripId, alarm.legIdx)
+                    MainActivityRoute.serialize(
+                        MainActivityRoute.ScheduleAlarm(
+                            alarm.tripId,
+                            alarm.legIdx?.toString()
+                        )
+                    )
                 )
             val pendingEditAlarm = PendingIntent.getActivity(
                 context, 0, editAlarmIntent,
@@ -869,7 +872,6 @@ class MockTripViewModel(
     override var alarms: List<AlarmSettings> = listOf(),
     override var fareType: FareType = FareType.ADULT,
     override val testOverrideNavTime: ZonedDateTime? = null,
-    override var route: String = MainActivityRoute.Main.route,
     val mockIsAmbient: Boolean = false,
     val mockActiveSchedule: ScheduledTripSettings? = null
 ) : TripViewModelInterface {
