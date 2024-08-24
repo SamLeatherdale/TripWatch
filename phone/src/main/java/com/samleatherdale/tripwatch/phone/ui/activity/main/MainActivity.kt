@@ -93,7 +93,7 @@ class MainActivity : ComponentActivity() {
         this.installSplashScreen()
         super.onCreate(savedInstanceState)
 
-        addOnNewIntentListener({ intent -> handleIntent(intent, false) })
+        addOnNewIntentListener { intent -> handleIntent(intent, false) }
 
         container = AppContainer(BuildConfig.API_KEY)
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)

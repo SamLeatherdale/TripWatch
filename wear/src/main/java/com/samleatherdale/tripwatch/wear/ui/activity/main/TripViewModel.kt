@@ -381,11 +381,7 @@ class TripViewModel(
 
     private fun getStopGroups(): List<Pair<GenericStopFinderLocation, GenericStopFinderLocation>> {
         val stops = currentTrip.stops
-        val groups = mutableListOf<Pair<GenericStopFinderLocation, GenericStopFinderLocation>>()
-        for (i in 1 until stops.size) {
-            groups.add(Pair(stops[i - 1], stops[i]))
-        }
-        return groups
+        return (1 until stops.size).map { Pair(stops[it - 1], stops[it]) }
     }
 
     override fun getTrips(getMore: Int?) {

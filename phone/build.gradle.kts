@@ -15,7 +15,7 @@ val env = Properties().apply {
     load(FileInputStream(envFile))
 }
 
-val apiKey = env.getProperty("API_KEY")
+val apiKey: String = env.getProperty("API_KEY")
 
 kotlin {
     jvmToolchain(17)

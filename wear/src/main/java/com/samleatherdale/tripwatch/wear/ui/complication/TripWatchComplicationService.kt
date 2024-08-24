@@ -26,13 +26,13 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
     protected lateinit var details: JourneyDetails
     protected lateinit var time: ZonedDateTime
     protected var isUpcoming: Boolean = false
-    protected var isNow: Boolean = false
-    protected var tripTitle: String = "Next trip"
-    protected var tripTitleShort: String = "Next"
+    private var isNow: Boolean = false
+    private var tripTitle: String = "Next trip"
+    private var tripTitleShort: String = "Next"
     protected var tripSource: JourneySource = JourneySource.NotFound
 
 
-    fun getTripTransportType() = details.fromInfo.transport?.getTransportMode()?.niceName
+    private fun getTripTransportType() = details.fromInfo.transport?.getTransportMode()?.niceName
     fun getLongTripTitle() = getTripTransportType() ?: tripTitle
     fun getShortTripTitle() = getTripTransportType() ?: tripTitleShort
 

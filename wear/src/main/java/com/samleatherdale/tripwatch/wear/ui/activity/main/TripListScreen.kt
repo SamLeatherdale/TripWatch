@@ -140,7 +140,7 @@ private fun TripListPreview() {
             legs = (it.legs + it.legs).mapIndexed { idx, leg ->
                 leg.copy(
                     transportation = leg.transportation.copy(
-                        mode = TransportMode.values()[idx]
+                        mode = TransportMode.entries[idx]
                     )
                 )
             }

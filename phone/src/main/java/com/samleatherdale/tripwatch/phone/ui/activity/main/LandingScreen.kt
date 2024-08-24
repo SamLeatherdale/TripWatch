@@ -36,7 +36,6 @@ fun LandingScreen(
 
     val disconnected = model.wearableConnected is ConnectedState.Disconnected
     val isStep1Active = !isInstalled
-    val isStep2Active = isInstalled
     Column(
         modifier = Modifier.padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -73,7 +72,7 @@ fun LandingScreen(
         }
         StepRow(text = "#2") {
             MaybeOutlinedButton(
-                isOutlined = !isStep2Active,
+                isOutlined = !isInstalled,
                 modifier = Modifier.fillMaxWidth(),
                 onClick = onConnect,
             ) {

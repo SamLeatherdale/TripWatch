@@ -132,7 +132,7 @@ fun OccupancyIndicatorSingle(
 @Composable
 private fun OccupancyIndicatorStates() {
     CenterColumn {
-        OccupancyIndicatorRow(cars = OccupancyStatus.values().toList())
+        OccupancyIndicatorRow(cars = OccupancyStatus.entries)
     }
 }
 
@@ -140,7 +140,7 @@ private fun OccupancyIndicatorStates() {
 @Composable
 private fun OccupancyIndicatorSingleStates() {
     CenterColumn {
-        StopTimeUpdate.OccupancyStatus.values().toList().forEach {
+        StopTimeUpdate.OccupancyStatus.entries.forEach {
             OccupancyIndicatorSingle(status = it)
         }
     }

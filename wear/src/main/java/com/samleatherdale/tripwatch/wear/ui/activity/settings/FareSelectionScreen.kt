@@ -26,7 +26,6 @@ fun FareSelectionScreen(
     onChange: (fare: FareType) -> Unit,
 ) {
     TrackedScreen(name = "FareSelectionScreen")
-    val fares = FareType.values()
     ScalingLazyColumnWithRotary(
         modifier = Modifier
             .fillMaxSize()
@@ -40,6 +39,7 @@ fun FareSelectionScreen(
         item(key = "settings_fare_title") {
             Text(text = "Select fare type")
         }
+        val fares = FareType.entries
         items(fares.size) {
             val fareType = fares[it]
             FareSelectionChip(

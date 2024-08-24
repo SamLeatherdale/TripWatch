@@ -13,7 +13,6 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -42,7 +41,6 @@ import kotlinx.coroutines.launch
 
 private val buttonIconModifier = Modifier.size(24.dp)
 
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun PhoneStopSelectionScreen(
     model: PhoneSettingsModelInterface,

@@ -312,7 +312,22 @@ private fun StopSelectionPreviewEmpty() {
             onValueEnter = { },
         )
     }
+}
 
+@WearPreview
+@Composable
+private fun StopSelectionPreviewNoGps() {
+    AppTheme {
+        StopSelectionScreen(
+            state = rememberScalingLazyListState(),
+            model = MockSettingsViewModel(
+                checkGps = { false }
+            ),
+            label = "Origin",
+            onSelect = { },
+            onValueEnter = { },
+        )
+    }
 }
 
 @WearPreview

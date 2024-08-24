@@ -220,9 +220,9 @@ private fun getTransportIconPlaceholder(text: String, padding: Int = 0): Placeho
 @Composable
 private fun TransportIconPreview() {
     CenterColumn {
-        TransportMode.values().forEach { _ ->
+        TransportMode.entries.forEach { _ ->
             CenterRow {
-                val items = TransportMode.values()
+                val items = TransportMode.entries.toTypedArray()
                 items.shuffle()
                 items.forEach {
                     TransportIcon(mode = it)
@@ -236,19 +236,21 @@ private fun TransportIconPreview() {
 @Composable
 private fun AnnotatedStringPreview() {
     CenterColumn {
-        for (i in 1..5) {
-            val text = "M".repeat(i)
-            Text(
-                text = buildAnnotatedString {
-                    appendInlineContent("[icon]")
-                },
-                inlineContent = mapOf(
-                    "[icon]" to InlineTextContent(placeholder = getTransportIconPlaceholder(text)) {
-                        TransportIcon(color = trainColor, text = text)
-                    }
+        (1..5)
+            .asSequence()
+            .map { "M".repeat(it) }
+            .forEach { text ->
+                Text(
+                    text = buildAnnotatedString {
+                        appendInlineContent("[icon]")
+                    },
+                    inlineContent = mapOf(
+                        "[icon]" to InlineTextContent(placeholder = getTransportIconPlaceholder(text)) {
+                            TransportIcon(color = trainColor, text = text)
+                        }
+                    )
                 )
-            )
-        }
+            }
     }
 }
 

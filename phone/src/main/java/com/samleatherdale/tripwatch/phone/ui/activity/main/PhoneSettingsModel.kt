@@ -44,14 +44,14 @@ sealed interface StopFinderState {
     ) : StopFinderState
 
     data class Error(val e: Exception, val message: String? = null) : StopFinderState
-    object Loading : StopFinderState
-    object Initial : StopFinderState
+    data object Loading : StopFinderState
+    data object Initial : StopFinderState
 }
 
 sealed interface ConnectedState {
-    object Initial : ConnectedState
+    data object Initial : ConnectedState
     data class Connected(val timestamp: String = Date().toString()) : ConnectedState
-    object Disconnected : ConnectedState
+    data object Disconnected : ConnectedState
 }
 
 interface PhoneSettingsModelInterface {
