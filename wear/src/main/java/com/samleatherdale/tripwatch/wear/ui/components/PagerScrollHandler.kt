@@ -1,6 +1,5 @@
 package com.samleatherdale.tripwatch.wear.ui.components
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.ScrollableState
@@ -12,7 +11,6 @@ import kotlinx.coroutines.launch
  * ScrollableState integration for Horizontal Pager
  * @see <a href="https://stackoverflow.com/questions/71702947/detecting-counter-clockwise-rotary-input-wear-os-jetpack-compose">StackOverflow</a>
  */
-@OptIn(ExperimentalFoundationApi::class)
 class PagerScrollHandler(
     private val pagerState: PagerState,
     private val coroutineScope: CoroutineScope,

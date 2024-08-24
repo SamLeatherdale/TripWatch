@@ -4,7 +4,9 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -25,7 +27,7 @@ data class PickerColumn(
 )
 
 /**
- * Adapted from [com.google.android.horologist.composables.TimePicker] to support single picker
+ * Adapted from [com.google.android.horologist.composables.TimePicker] to support multi picker
  */
 @Composable
 fun MultiColumnPicker(
@@ -39,14 +41,13 @@ fun MultiColumnPicker(
     val optionColor = MaterialTheme.colors.secondary
 
     val pickerGroupItems = columns.map {
-        pickerGroupItemWithRSB(
+        PickerGroupItem(
             pickerState = rememberPickerState(
                 initialNumberOfOptions = it.count(columns.map { column -> column.selectedItem }),
                 initiallySelectedOption = it.selectedItem,
             ),
             modifier = it.modifier.height(100.dp),
             contentDescription = it.description,
-            onSelect = { },
             option = pickerTextOption(textStyle, it.formatItem)
         )
     }
