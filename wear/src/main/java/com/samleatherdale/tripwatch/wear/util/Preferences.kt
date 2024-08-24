@@ -18,29 +18,6 @@ import java.time.DateTimeException
 import java.time.LocalDateTime
 
 enum class PrefKey(val key: String) {
-    // Legacy keys
-    @Deprecated("Use CURRENT_TRIP")
-    ORIGIN_ID("originId"),
-
-    @Deprecated("Use CURRENT_TRIP")
-    ORIGIN_NAME("originName"),
-
-    @Deprecated("Use CURRENT_TRIP")
-    ORIGIN_STOP("originStop"),
-
-    @Deprecated("Use CURRENT_TRIP")
-    DESTINATION_ID("destinationId"),
-
-    @Deprecated("Use CURRENT_TRIP")
-    DESTINATION_NAME("destinationName"),
-
-    @Deprecated("Use CURRENT_TRIP")
-    DESTINATION_STOP("destinationStop"),
-
-    @Deprecated("Use CURRENT_TRIP")
-    STOP_LIST("stopList"),
-
-    // Modern keys
     CURRENT_TRIP("currentTrip"),
     RECENT_STOPS("recentStops"),
     SAVED_TRIPS("savedTrips"),
@@ -70,6 +47,9 @@ val DEFAULT_DESTINATION = GenericStopFinderLocation(
     name = DEFAULT_DESTINATION_NAME,
     transportModes = listOf(TransportMode.TRAIN.value)
 )
+val DEFAULT_TRIP = SavedTrip(
+    stops = listOf(DEFAULT_ORIGIN, DEFAULT_DESTINATION)
+)
 private val decoder = Json
 
 interface PreferencesInterface {
@@ -84,48 +64,7 @@ class Preferences : PreferencesInterface {
 
     fun getLastEdited() = sharedPref.getString(PrefKey.LAST_EDIT_TIMESTAMP.key, "") ?: ""
 
-    @Deprecated("Use getCurrentTrip()")
-    private fun getStops(): List<GenericStopFinderLocation> {
-        return tryGetJson(PrefKey.STOP_LIST, listOf())
-    }
-
-    @Deprecated("Use getCurrentTrip()")
-    private fun getOrigin(): GenericStopFinderLocation {
-        val stop = getStop(PrefKey.ORIGIN_STOP)
-        if (stop != null) {
-            return stop
-        }
-        val id = getOriginId()
-        val name = getOriginName()
-        if (!id.isNullOrBlank() && !name.isNullOrBlank()) {
-            return GenericStopFinderLocation(id, name, listOf())
-        }
-        return DEFAULT_ORIGIN
-    }
-
-    @Deprecated("Use getCurrentTrip()")
-    private fun getDestination(): GenericStopFinderLocation {
-        val stop = getStop(PrefKey.DESTINATION_STOP)
-        if (stop != null) {
-            return stop
-        }
-        val id = getDestinationId()
-        val name = getDestinationName()
-        if (!id.isNullOrBlank() && !name.isNullOrBlank()) {
-            return GenericStopFinderLocation(id, name, listOf())
-        }
-        return DEFAULT_DESTINATION
-    }
-
-    fun getCurrentTrip(): SavedTrip {
-        val trip: SavedTrip? = tryGetJson(PrefKey.CURRENT_TRIP, null)
-        if (trip != null) {
-            return trip
-        }
-        return SavedTrip(
-            stops = listOf(getOrigin()) + getStops() + listOf(getDestination())
-        )
-    }
+    fun getCurrentTrip(): SavedTrip = tryGetJson(PrefKey.CURRENT_TRIP, DEFAULT_TRIP)
 
     fun setCurrentTrip(trip: SavedTrip) {
         getEditor()
@@ -135,32 +74,11 @@ class Preferences : PreferencesInterface {
         resetSelectedTrips()
     }
 
-    private fun getStop(key: PrefKey): GenericStopFinderLocation? = tryGetJson(key, null)
-
-    @Deprecated("Use getCurrentTrip()")
-    private fun getOriginId() = sharedPref.getString(PrefKey.ORIGIN_ID.key, null)
-
-    @Deprecated("Use getCurrentTrip()")
-    private fun getOriginName() = sharedPref.getString(PrefKey.ORIGIN_NAME.key, null)
-
-    @Deprecated("Use getCurrentTrip()")
-    private fun getDestinationId() = sharedPref.getString(PrefKey.DESTINATION_ID.key, null)
-
-    @Deprecated("Use getCurrentTrip()")
-    private fun getDestinationName() = sharedPref.getString(PrefKey.DESTINATION_NAME.key, null)
-
     fun getExcludedModes(): Set<String> = sharedPref.getStringSet(
         PrefKey.TRIP_MODES.key, setOf()
     ) ?: setOf()
 
-    fun getScheduledTrip(): ScheduledTripSettings? {
-        return tryGetJson(PrefKey.SCHEDULED_TRIP, null)
-    }
-
-    fun getScheduledTripIfActive(): ScheduledTripSettings? {
-        val trip = getScheduledTrip()
-        return if (trip.isScheduleActive()) trip else null
-    }
+    fun getScheduledTrip(): ScheduledTripSettings? = tryGetJson(PrefKey.SCHEDULED_TRIP, null)
 
     fun setScheduledTrip(settings: ScheduledTripSettings?) {
         val scheduleJson = decoder.encodeToString(settings)
@@ -169,9 +87,7 @@ class Preferences : PreferencesInterface {
 
     fun getIsNavigation() = sharedPref.getBoolean(PrefKey.IS_NAVIGATION.key, DEFAULT_IS_NAVIGATION)
 
-    fun getSelectedTrip(): SavedTripPlannerJourney? {
-        return tryGetJson(PrefKey.SELECTED_TRIP, null)
-    }
+    fun getSelectedTrip(): SavedTripPlannerJourney? = tryGetJson(PrefKey.SELECTED_TRIP, null)
 
     fun selectTrip(savedTripPlannerJourney: SavedTripPlannerJourney?) {
         val json = decoder.encodeToString(savedTripPlannerJourney)
@@ -182,10 +98,7 @@ class Preferences : PreferencesInterface {
         }
     }
 
-    fun getAlarms(): List<AlarmSettings> {
-        return tryGetJson(PrefKey.SCHEDULED_ALARMS, listOf())
-    }
-
+    fun getAlarms(): List<AlarmSettings> = tryGetJson(PrefKey.SCHEDULED_ALARMS, listOf())
 
     fun setAlarms(alarms: List<AlarmSettings>) {
         // Clear out any alarms that have alerted and are stale
@@ -197,9 +110,7 @@ class Preferences : PreferencesInterface {
         getEditor(invalidate = false).putString(PrefKey.SCHEDULED_ALARMS.key, json).save()
     }
 
-    fun getLastAlarm(): AlarmSettings? {
-        return tryGetJson(PrefKey.LAST_ALARM, null)
-    }
+    fun getLastAlarm(): AlarmSettings? = tryGetJson(PrefKey.LAST_ALARM, null)
 
     fun setLastAlarm(alarm: AlarmSettings) {
         val json = decoder.encodeToString(alarm)
@@ -228,9 +139,8 @@ class Preferences : PreferencesInterface {
             ComplicationTapBroadcastReceiver.updateAll()
         }
 
-    fun getRecentStops(): MutableList<GenericStopFinderLocation> {
-        return tryGetJson(PrefKey.RECENT_STOPS, mutableListOf())
-    }
+    fun getRecentStops(): MutableList<GenericStopFinderLocation> =
+        tryGetJson(PrefKey.RECENT_STOPS, mutableListOf())
 
     fun addRecentStops(addStops: List<GenericStopFinderLocation>): List<GenericStopFinderLocation> {
         val indexedStops = addStops.groupBy { it.id }
@@ -249,16 +159,10 @@ class Preferences : PreferencesInterface {
         return stops
     }
 
-    fun getSavedTrips(): List<SavedTrip> {
-        val trips: List<SavedTrip>? = tryGetJson(PrefKey.SAVED_TRIPS, null)
-        return trips ?: tryGetJson<List<LegacySavedTrip>>(PrefKey.SAVED_TRIPS, listOf()).map {
-            it.toSavedTrip()
-        }
-    }
+    fun getSavedTrips(): List<SavedTrip> =
+        tryGetJson<List<SavedTrip>>(PrefKey.SAVED_TRIPS, listOf())
 
-    fun addTrip(trip: SavedTrip): List<SavedTrip> {
-        return addTrips(listOf(trip))
-    }
+    fun addTrip(trip: SavedTrip): List<SavedTrip> = addTrips(listOf(trip))
 
     fun addTrips(newTrips: List<SavedTrip>): List<SavedTrip> {
         val trips = getSavedTrips().filter { trip ->
