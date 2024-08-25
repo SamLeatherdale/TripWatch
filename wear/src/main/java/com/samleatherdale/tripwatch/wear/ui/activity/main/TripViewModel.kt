@@ -17,10 +17,10 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.PermissionChecker
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.samleatherdale.tripwatch.common.data.AppContainer
 import com.samleatherdale.tripwatch.common.exception.TransportApiException
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.model.mocks.mockSavedTrip
+import com.samleatherdale.tripwatch.common.network.AppContainer
 import com.samleatherdale.tripwatch.common.util.ZonedDateTimeSerializer
 import com.samleatherdale.tripwatch.common.util.parseApiDateTime
 import com.samleatherdale.tripwatch.wear.AlarmBroadcastReceiver

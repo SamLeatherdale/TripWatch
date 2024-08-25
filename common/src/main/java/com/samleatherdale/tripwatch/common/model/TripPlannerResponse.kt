@@ -5,7 +5,7 @@ import com.google.transit.realtime.GtfsRealtimeTrains.CarriageDescriptor.Occupan
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
 import com.samleatherdale.tripwatch.common.util.*
 import kotlinx.serialization.Serializable
-import org.openapitools.client.models.*
+import org.openapitools.client.tfnsw.models.*
 import java.time.Duration
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -679,7 +679,7 @@ data class TripPlannerAlert(
 ) {
     fun getInfo() = filteredInfos.first()
     fun isNotEmpty() = filteredInfos.isNotEmpty()
-    fun getPriorityClass() = AlertPriority.values().firstOrNull { it.value == priority }
+    fun getPriorityClass() = AlertPriority.entries.firstOrNull { it.value == priority }
 }
 
 enum class AlertPriority(val value: String) {

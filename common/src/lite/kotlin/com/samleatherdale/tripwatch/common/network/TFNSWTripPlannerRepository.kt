@@ -3,40 +3,19 @@ package com.samleatherdale.tripwatch.common.network
 import android.util.Log
 import com.samleatherdale.tripwatch.common.exception.TransportApiException
 import com.samleatherdale.tripwatch.common.model.*
-import org.openapitools.client.apis.DefaultTripPlannerApi
-import org.openapitools.client.models.DepartureMonitorResponseStopEventProperties
+import org.openapitools.client.tfnsw.Default
+import org.openapitools.client.tfnsw.Default.*
+import org.openapitools.client.tfnsw.models.DepartureMonitorResponseStopEventProperties
 import retrofit2.HttpException
 import java.io.IOException
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 
-interface TripPlannerRepository {
-    suspend fun getTrips(
-        tripCount: Int,
-        fromStop: String,
-        toStop: String,
-        excludedModes: Set<String>,
-        scheduleSettings: ScheduledTripSettings?
-    ): List<TripPlannerJourney>
 
-    suspend fun getStopDepartures(
-        stopId: String,
-        excludedModes: Set<String>,
-        scheduleSettings: ScheduledTripSettings?,
-    ): List<TripPlannerJourney>
-
-    suspend fun getStops(search: String, excludedModes: Set<String>): GenericStopFinderResponse
-    suspend fun getStopsByLocation(
-        latitude: String,
-        longitude: String,
-        excludedModes: Set<String>
-    ): GenericStopFinderResponse
-}
-
-class NetworkTripPlannerRepository(
+class TFNSWTripPlannerRepository(
     private val apiService: TFNSWTripPlannerService,
-    private val openApiClient: DefaultTripPlannerApi
+    private val openApiClient: Default
 ) : TripPlannerRepository {
     companion object {
         private const val TAG = "NetworkTFNSWApi"
@@ -111,30 +90,30 @@ class NetworkTripPlannerRepository(
         }
 
         val response = openApiClient.tfnswDmRequest(
-            outputFormat = DefaultTripPlannerApi.OutputFormatTfnswDmRequest.rapidJSON,
-            coordOutputFormat = DefaultTripPlannerApi.CoordOutputFormatTfnswDmRequest.EPSGColon4326,
-            typeDm = DefaultTripPlannerApi.TypeDmTfnswDmRequest.stop,
+            outputFormat = OutputFormatTfnswDmRequest.rapidJSON,
+            coordOutputFormat = CoordOutputFormatTfnswDmRequest.EPSGColon4326,
+            typeDm = TypeDmTfnswDmRequest.stop,
             nameDm = stopId,
-            mode = DefaultTripPlannerApi.ModeTfnswDmRequest.direct,
+            mode = ModeTfnswDmRequest.direct,
             itdDate = dateTimeOptions?.get("itdDate"),
             itdTime = dateTimeOptions?.get("itdTime"),
-            excludedMeans = DefaultTripPlannerApi.ExcludedMeansTfnswDmRequest.checkbox.takeIf { excludedModes.isNotEmpty() },
-            exclMOT1 = DefaultTripPlannerApi.ExclMOT1TfnswDmRequest._1.takeIf {
+            excludedMeans = ExcludedMeansTfnswDmRequest.checkbox.takeIf { excludedModes.isNotEmpty() },
+            exclMOT1 = ExclMOT1TfnswDmRequest._1.takeIf {
                 excludedModes.contains(TransportMode.TRAIN.value.toString())
             },
-            exclMOT4 = DefaultTripPlannerApi.ExclMOT4TfnswDmRequest._1.takeIf {
+            exclMOT4 = ExclMOT4TfnswDmRequest._1.takeIf {
                 excludedModes.contains(TransportMode.LIGHT_RAIL.value.toString())
             },
-            exclMOT5 = DefaultTripPlannerApi.ExclMOT5TfnswDmRequest._1.takeIf {
+            exclMOT5 = ExclMOT5TfnswDmRequest._1.takeIf {
                 excludedModes.contains(TransportMode.BUS.value.toString())
             },
-            exclMOT7 = DefaultTripPlannerApi.ExclMOT7TfnswDmRequest._1.takeIf {
+            exclMOT7 = ExclMOT7TfnswDmRequest._1.takeIf {
                 excludedModes.contains(TransportMode.COACH.value.toString())
             },
-            exclMOT9 = DefaultTripPlannerApi.ExclMOT9TfnswDmRequest._1.takeIf {
+            exclMOT9 = ExclMOT9TfnswDmRequest._1.takeIf {
                 excludedModes.contains(TransportMode.FERRY.value.toString())
             },
-            exclMOT11 = DefaultTripPlannerApi.ExclMOT11TfnswDmRequest._1.takeIf {
+            exclMOT11 = ExclMOT11TfnswDmRequest._1.takeIf {
                 excludedModes.contains(TransportMode.SCHOOL_BUS.value.toString())
             },
             tfNSWDM = null,
@@ -307,7 +286,7 @@ class NetworkTripPlannerRepository(
                 "coord" to "${longitude}:${latitude}:EPSG:4326",
                 "inclFilter" to "1",
                 "type_1" to "BUS_POINT",
-                "radius_1" to "500",
+                "radius_1" to LOCATION_RADIUS.toString(),
             )
         )
         val locations = mutableMapOf<String, MutableStopFinderLocation>()

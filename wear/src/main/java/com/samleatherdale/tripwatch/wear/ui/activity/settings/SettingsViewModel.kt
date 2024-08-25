@@ -11,10 +11,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.Priority
-import com.samleatherdale.tripwatch.common.data.AppContainer
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.model.mocks.stopCentral
 import com.samleatherdale.tripwatch.common.model.mocks.stopParramatta
+import com.samleatherdale.tripwatch.common.network.AppContainer
 import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.util.DEFAULT_DESTINATION
 import com.samleatherdale.tripwatch.wear.util.DEFAULT_ORIGIN

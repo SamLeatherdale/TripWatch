@@ -15,8 +15,6 @@ val env = Properties().apply {
     load(FileInputStream(envFile))
 }
 
-val apiKey: String = env.getProperty("API_KEY")
-
 kotlin {
     jvmToolchain(17)
 }
@@ -56,14 +54,25 @@ android {
                 "proguard-rules.pro",
                 "../common/consumer-rules.pro"
             )
-            buildConfigField("String", "API_KEY", apiKey)
             signingConfig = signingConfigs.getByName("release")
         }
         debug {
             applicationIdSuffix = ".debug"
-            buildConfigField("String", "API_KEY", apiKey)
         }
     }
+
+    flavorDimensions += "transitapi"
+    productFlavors {
+        create("lite") {
+            dimension = "transitapi"
+        }
+        create("maps") {
+            dimension = "transitapi"
+            applicationIdSuffix = ".maps"
+            versionNameSuffix = "-maps"
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -88,6 +97,7 @@ android {
 
 dependencies {
     implementation(libs.bundles.shared)
+    implementation(platform(libs.kotlin.bom))
     implementation(project(":common"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.browser)

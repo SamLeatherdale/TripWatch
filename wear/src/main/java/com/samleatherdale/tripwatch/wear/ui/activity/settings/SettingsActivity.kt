@@ -17,9 +17,8 @@ import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.Wearable
-import com.samleatherdale.tripwatch.common.data.AppContainer
+import com.samleatherdale.tripwatch.common.network.AppContainer
 import com.samleatherdale.tripwatch.common.util.getPermissionStatus
-import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.RpcService
 import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.ui.state.LocalRoute
@@ -70,7 +69,7 @@ class SettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val startRoute = navigateFromIntent(intent)
-        container = AppContainer(BuildConfig.API_KEY)
+        container = AppContainer(this)
 
         addOnNewIntentListener { intent -> navigateFromIntent(intent, true) }
         messageClient.addRpcService(rpcService, "/")

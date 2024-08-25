@@ -19,12 +19,12 @@ import com.google.android.gms.wearable.MessageEvent
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
-import com.samleatherdale.tripwatch.common.data.AppContainer
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
 import com.samleatherdale.tripwatch.common.model.MessagePayload
 import com.samleatherdale.tripwatch.common.model.SavedTrip
 import com.samleatherdale.tripwatch.common.model.WearHelloPayload
 import com.samleatherdale.tripwatch.common.model.mocks.mockPayload
+import com.samleatherdale.tripwatch.common.network.AppContainer
 import com.samleatherdale.tripwatch.phone.PhoneApp
 import com.samleatherdale.tripwatch.phone.model.TripViewImport
 import com.samleatherdale.tripwatch.phone.model.TripViewItem

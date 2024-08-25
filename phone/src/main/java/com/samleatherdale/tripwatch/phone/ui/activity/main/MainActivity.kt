@@ -25,8 +25,8 @@ import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.Wearable
 import com.google.android.horologist.data.WearDataLayerRegistry
 import com.google.android.horologist.datalayer.phone.PhoneDataLayerAppHelper
-import com.samleatherdale.tripwatch.common.data.AppContainer
 import com.samleatherdale.tripwatch.common.model.MessagePayload
+import com.samleatherdale.tripwatch.common.network.AppContainer
 import com.samleatherdale.tripwatch.common.util.getPermissionStatus
 import com.samleatherdale.tripwatch.phone.BuildConfig
 import com.samleatherdale.tripwatch.phone.PhoneApp
@@ -95,7 +95,7 @@ class MainActivity : ComponentActivity() {
 
         addOnNewIntentListener { intent -> handleIntent(intent, false) }
 
-        container = AppContainer(BuildConfig.API_KEY)
+        container = AppContainer(this)
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
 
         val locationPermissionRequest = registerForActivityResult(

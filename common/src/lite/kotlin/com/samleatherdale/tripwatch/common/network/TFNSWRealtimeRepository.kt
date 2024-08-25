@@ -6,8 +6,8 @@ import kotlinx.coroutines.coroutineScope
 
 class TFNSWRealtimeRepository(
     private val realtimeService: TFNSWRealtimeService
-) {
-    suspend fun getRealtimeForTrips(journeys: List<TripPlannerJourney>): List<TripPlannerJourney> =
+) : RealtimeRepository {
+    override suspend fun getRealtimeForTrips(journeys: List<TripPlannerJourney>): List<TripPlannerJourney> =
         coroutineScope {
             val requests = journeys.flatMap { journey ->
                 journey.getLegsWithIds().mapNotNull {

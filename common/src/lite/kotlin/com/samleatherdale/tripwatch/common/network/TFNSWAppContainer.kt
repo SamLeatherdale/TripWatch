@@ -1,28 +1,30 @@
-package com.samleatherdale.tripwatch.common.data
+package com.samleatherdale.tripwatch.common.network
 
+import android.content.Context
 import com.google.protobuf.ExtensionRegistryLite
 import com.google.transit.realtime.GtfsRealtimeTrains
-import com.samleatherdale.tripwatch.common.network.*
+import com.samleatherdale.tripwatch.common.BuildConfig
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import okhttp3.logging.HttpLoggingInterceptor
-import org.openapitools.client.apis.DefaultTripPlannerApi
-import org.openapitools.client.infrastructure.ApiClient
+import org.openapitools.client.tfnsw.Default
+import org.openapitools.client.tfnsw.infrastructure.ApiClient
 import retrofit2.Converter
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.converter.protobuf.ProtoConverterFactory
 import java.lang.reflect.Type
 
-class AppContainer(apiKey: String) {
+class AppContainer(context: Context) : IAppContainer {
     companion object {
         private const val BASE_URL = "https://api.transport.nsw.gov.au"
         private const val PROXY_BASE_URL = "https://tripwatch-proxy.samleatherdale.com"
     }
 
+    private val apiKey = BuildConfig.API_KEY
     private val httpClient: OkHttpClient.Builder by lazy {
         val logger = HttpLoggingInterceptor()
         logger.setLevel(HttpLoggingInterceptor.Level.BASIC)
@@ -96,22 +98,22 @@ class AppContainer(apiKey: String) {
         retrofitJson.create(TFNSWTripPlannerService::class.java)
     }
 
-    private val openApiService: DefaultTripPlannerApi by lazy {
-        openApiClient.createService(DefaultTripPlannerApi::class.java)
+    private val openApiService: Default by lazy {
+        openApiClient.createService(Default::class.java)
     }
 
     private val realtimeService: TFNSWRealtimeService by lazy {
         retrofitProtobuf.create(TFNSWRealtimeService::class.java)
     }
 
-    val tripPlanner: TripPlannerRepository by lazy {
-        NetworkTripPlannerRepository(
+    override val tripPlanner: TripPlannerRepository by lazy {
+        TFNSWTripPlannerRepository(
             apiService,
             openApiService
         )
     }
 
-    val realtime: TFNSWRealtimeRepository by lazy {
+    override val realtime: RealtimeRepository by lazy {
         TFNSWRealtimeRepository(realtimeService)
     }
 }

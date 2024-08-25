@@ -23,10 +23,9 @@ import com.google.android.gms.wearable.Wearable
 import com.google.android.horologist.compose.ambient.AmbientAware
 import com.google.android.horologist.data.WearDataLayerRegistry
 import com.google.android.horologist.datalayer.watch.WearDataLayerAppHelper
-import com.samleatherdale.tripwatch.common.data.AppContainer
+import com.samleatherdale.tripwatch.common.network.AppContainer
 import com.samleatherdale.tripwatch.common.util.getPermissionStatus
 import com.samleatherdale.tripwatch.wear.AlarmBroadcastReceiver
-import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.RpcService
 import com.samleatherdale.tripwatch.wear.ui.state.LocalRoute
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
@@ -102,7 +101,7 @@ class MainActivity : FragmentActivity() {
         rpcService.sendWearHello(null)
 
         lifecycle.addObserver(ambientObserver)
-        container = AppContainer(BuildConfig.API_KEY)
+        container = AppContainer(this)
 
         val checkPermission = { permission: String ->
             getPermissionStatus(

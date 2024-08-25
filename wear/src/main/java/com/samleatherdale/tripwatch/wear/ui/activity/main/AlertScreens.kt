@@ -29,7 +29,7 @@ import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRota
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
-import org.openapitools.client.models.TripRequestResponseJourneyLegStopInfoLink
+import org.openapitools.client.tfnsw.models.TripRequestResponseJourneyLegStopInfoLink
 
 @Composable
 fun AlertListScreen(

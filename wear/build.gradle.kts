@@ -15,8 +15,6 @@ val env = Properties().apply {
     load(FileInputStream(envFile))
 }
 
-val apiKey = env.getProperty("API_KEY")
-
 kotlin {
     jvmToolchain(17)
 }
@@ -54,14 +52,25 @@ android {
                 "proguard-rules.pro",
                 "../common/consumer-rules.pro"
             )
-            buildConfigField("String", "API_KEY", apiKey)
             signingConfig = signingConfigs.getByName("release")
         }
         debug {
             applicationIdSuffix = ".debug"
-            buildConfigField("String", "API_KEY", apiKey)
         }
     }
+
+    flavorDimensions += "transitapi"
+    productFlavors {
+        create("lite") {
+            dimension = "transitapi"
+        }
+        create("maps") {
+            dimension = "transitapi"
+            applicationIdSuffix = ".maps"
+            versionNameSuffix = "-maps"
+        }
+    }
+
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_11
@@ -89,6 +98,7 @@ dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 
     implementation(libs.bundles.shared)
+    implementation(platform(libs.kotlin.bom))
     implementation(project(":common"))
     implementation(libs.retrofit.protobuf) {
         isTransitive = false
