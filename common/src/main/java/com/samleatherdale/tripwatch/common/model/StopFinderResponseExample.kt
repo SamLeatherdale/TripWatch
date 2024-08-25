@@ -1,6 +1,5 @@
 package com.samleatherdale.tripwatch.common.model
 
-import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 
 private val decoder = Json {

@@ -12,7 +12,6 @@ data class ParsedTripId(
 )
 
 /**
- * @see https://opendata.transport.nsw.gov.au/sites/default/files/Realtime_Trains_technical_documentation_v2.8.pdf
  * The trip_id used to uniquely identify trips has a semantic content that could be used to
  * provide additional information about the timetabled train. The format is as follows:
  * <trip_name>.<timetable_id>.<timetable_version_id>.<dop_ref>.<set_type>.<number_of_cars>.<trip_instance>
@@ -27,6 +26,7 @@ data class ParsedTripId(
  * values.
  * The fields <timetable_id>.<timetable_version_id>.<dop_ref> within the trip_id is not
  * recommended for use. This is reserved to keep the trip id unique.
+ * @see <a href="https://opendata.transport.nsw.gov.au/sites/default/files/Realtime_Trains_technical_documentation_v2.8.pdf">Realtime Trains technical documentation</a>
  */
 fun parseTripId(tripId: String): ParsedTripId? {
     val parts = tripId.split('.')
@@ -41,7 +41,7 @@ fun parseTripId(tripId: String): ParsedTripId? {
     val timetableVersionId = parts[2]
     val dopRef = parts[3]
     val blockId = listOf(timetableId, timetableVersionId, dopRef).joinToString(".")
-    val setType = SetType.values().firstOrNull { it.letter == parts[4] }
+    val setType = SetType.entries.firstOrNull { it.letter == parts[4] }
     val numCars = parts[5]
 
     return ParsedTripId(

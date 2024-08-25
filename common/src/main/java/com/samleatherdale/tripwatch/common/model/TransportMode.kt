@@ -58,7 +58,7 @@ enum class TransportMode(
     }
 }
 
-fun getSelectableModes() = TransportMode.values().filter { it.isSelectable }
+fun getSelectableModes() = TransportMode.entries.filter { it.isSelectable }
 
 fun getIncludedModes(excludedModes: Set<String>) =
     getSelectableModes().filter { !excludedModes.contains(it.value.toString()) }
@@ -71,7 +71,7 @@ fun getTransportMode(transport: TripPlannerTransportation): TransportMode? {
         return TransportMode.WALK
     }
     transport.product?.propertyClass?.let {
-        val mode = TransportMode.values().firstOrNull { mode -> mode.value == it }
+        val mode = TransportMode.entries.firstOrNull { mode -> mode.value == it }
         if (mode != null) {
             return mode
         }
@@ -104,7 +104,7 @@ fun getTransportMode(transport: TripPlannerTransportation): TransportMode? {
 
 
 fun getTransportModes(modes: List<Int>): List<TransportMode> {
-    return TransportMode.values().filter { modes.contains(it.value) }
+    return TransportMode.entries.filter { modes.contains(it.value) }
 }
 
 fun getTransportMode(modes: List<Int>): TransportMode? {
