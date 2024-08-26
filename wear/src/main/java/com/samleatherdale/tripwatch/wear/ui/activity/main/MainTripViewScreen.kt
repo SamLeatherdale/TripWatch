@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.rotary.onRotaryScrollEvent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
@@ -50,6 +51,7 @@ import com.samleatherdale.tripwatch.wear.ui.components.burnInTranslation
 import com.samleatherdale.tripwatch.wear.ui.theme.*
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 import kotlinx.coroutines.launch
+import java.io.IOException
 import java.time.ZonedDateTime
 
 @OptIn(ExperimentalWearFoundationApi::class)
@@ -276,6 +278,7 @@ private fun MainTripViewPage(
                             Text(
                                 fontSize = 10.sp,
                                 text = error,
+                                textAlign = TextAlign.Center
                             )
                         }
                     }
@@ -497,7 +500,7 @@ private fun LoadingErrorPreview() {
             model = MockTripViewModel(
                 tripListState = TripUiState.Initial,
                 isLoading = false,
-                error = Exception("Test")
+                error = IOException("This is a really long error message like Failed to resolve hostname api.transport.nsw.gov.au")
             ),
             navHostController = rememberSwipeDismissableNavController()
         )
@@ -514,7 +517,7 @@ private fun ErrorPreview() {
                 currentTrip = SavedTrip(
                     stops = listOf(stopParramatta)
                 ),
-                error = Exception("Test")
+                error = IOException("This is a really long error message like Failed to resolve hostname api.transport.nsw.gov.au")
             ),
             navHostController = rememberSwipeDismissableNavController()
         )

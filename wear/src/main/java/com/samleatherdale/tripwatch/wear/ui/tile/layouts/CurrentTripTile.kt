@@ -151,17 +151,14 @@ private fun timeRow(
     verb: String
 ): LayoutElement {
     val startExtra = "$verb "
-//    val endExtra = " / ${formatUserTime(context, time, true)}"
-    val endExtra = ""
     return Text.Builder(
         context,
         getDynamicDepartString(
             context = context,
             dateTime = time,
             startExtra = startExtra,
-            endExtra = endExtra
         ),
-        getDynamicDepartConstraint(startExtra = startExtra, endExtra = endExtra)
+        getDynamicDepartConstraint(startExtra = startExtra)
             .setAlignment(TEXT_ALIGN_CENTER)
             .build()
     )
