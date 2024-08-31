@@ -5,9 +5,9 @@ phoneVersionName = "1.24.0"
 wearVersionCode = "90"
 wearVersionName = "1.24.0"
 # Plugins
-androidGradlePlugin = "8.6.0-rc01"
+androidGradlePlugin = "8.6.0"
 # https://github.com/google/desugar_jdk_libs/blob/master/CHANGELOG.md
-desugarJdkLibs = "2.0.4"
+desugarJdkLibs = "2.1.1"
 # https://kotlinlang.org/docs/releases.html#release-details
 kotlin = "2.0.20"
 googleServices = "4.4.2"
