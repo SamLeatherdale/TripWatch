@@ -67,7 +67,7 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
 
     fun getIcon(): SmallImage {
         val mode = details.fromInfo.transport?.getTransportMode()
-        return if (mode == null) SmallImage.PLACEHOLDER else SmallImage.Builder(
+        return if (mode == null) getMissingDataIcon() else SmallImage.Builder(
             Icon.createWithResource(
                 WearApp.getInstance(),
                 mode.drawable
@@ -80,7 +80,7 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
 
     fun getMonoIcon(): MonochromaticImage {
         val mode = details.fromInfo.transport?.getTransportMode()
-        return if (mode == null) MonochromaticImage.PLACEHOLDER else MonochromaticImage.Builder(
+        return if (mode == null) getMissingDataMonoIcon() else MonochromaticImage.Builder(
             Icon.createWithResource(
                 WearApp.getInstance(),
                 mode.drawableAmbient
@@ -110,8 +110,23 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
             R.drawable.none
         ),
         type = SmallImageType.ICON
+    ).setAmbientImage(
+        Icon.createWithResource(
+            WearApp.getInstance(),
+            R.drawable.ambient_none
+        )
     ).build()
 
+    private fun getMissingDataMonoIcon() = MonochromaticImage.Builder(
+        Icon.createWithResource(
+            WearApp.getInstance(),
+            R.drawable.ambient_none
+        )
+    ).build()
+
+    /**
+     * See all [ComplicationTypes](https://developer.android.com/training/wearables/watch-faces/adding-complications#types-fields)
+     */
     fun getMissingDataComplication(
         request: ComplicationRequest,
         message: String = "None"
@@ -119,13 +134,14 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
         val placeholderDescription = PlainComplicationText.Builder(message).build()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && request.complicationType == ComplicationType.WEIGHTED_ELEMENTS) {
-            WeightedElementsComplicationData.Builder(
+            return WeightedElementsComplicationData.Builder(
                 elements = listOf(),
                 contentDescription = placeholderDescription
             )
                 .setText(PlainComplicationText.Builder(message).build())
                 .setTapAction(getIntent())
                 .setSmallImage(getMissingDataIcon())
+                .setMonochromaticImage(getMissingDataMonoIcon())
                 .build()
         }
 
