@@ -1,13 +1,14 @@
 package com.samleatherdale.tripwatch.wear.ui.activity.main
 
-import android.text.Html
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -72,8 +73,7 @@ fun AlertDetailsScreen(
     TrackedScreen(name = "AlertDetailsScreen")
     val color = getAlertColor(alert)
     val infoLink = alert.getInfo()
-    val parsed = Html.fromHtml(infoLink.content, Html.FROM_HTML_SEPARATOR_LINE_BREAK_PARAGRAPH)
-    val paragraphs = parsed.toString().split(Regex("\n[\n\\s]*"))
+    val annotatedContent = AnnotatedString.fromHtml(infoLink.content)
 
     AppTheme {
         ScalingLazyColumnWithRotary(
@@ -107,17 +107,17 @@ fun AlertDetailsScreen(
                     fontWeight = FontWeight.Bold
                 )
             }
-            items(paragraphs.size) {
-                val para = paragraphs[it]
-                Text(text = para, textAlign = TextAlign.Center)
+            item {
+                Text(
+                    text = annotatedContent,
+                    textAlign = TextAlign.Center
+                )
             }
             item {
                 // A bit of padding to let us scroll all the way down
                 Box(
                     modifier = Modifier.height(24.dp)
-                ) {
-
-                }
+                )
             }
         }
     }
