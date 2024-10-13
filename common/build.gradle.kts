@@ -125,14 +125,25 @@ openApiSpecs.forEach { (pkg, spec) ->
 }
 
 afterEvaluate {
-    listOf("compileLiteDebugKotlin", "compileMapsDebugKotlin").forEach {
+    listOf(
+        "compileLiteDebugKotlin",
+        "compileLiteReleaseKotlin",
+        "compileMapsDebugKotlin",
+        "compileMapsReleaseKotlin"
+    ).forEach {
         tasks.named(it) {
             dependsOn(tasks.named("openApiGenerate_tfnsw"))
         }
     }
-    tasks.named("compileMapsDebugKotlin") {
-        dependsOn(tasks.named("openApiGenerate_maps"))
+    listOf(
+        "compileMapsDebugKotlin",
+        "compileMapsReleaseKotlin"
+    ).forEach {
+        tasks.named(it) {
+            dependsOn(tasks.named("openApiGenerate_maps"))
+        }
     }
+
 }
 
 protobuf {
