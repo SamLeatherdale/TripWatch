@@ -72,6 +72,8 @@ interface SettingsViewModelInterface {
     }
 
     fun setScheduledTripSettings(settings: ScheduledTripSettings?) {}
+
+    fun clearCachedTrips() {}
 }
 
 class SettingsViewModel(
@@ -269,6 +271,10 @@ class SettingsViewModel(
 
     fun clearSearchedStops() {
         stopFinderState = StopFinderState.Initial
+    }
+
+    override fun clearCachedTrips() {
+        preferences.clearCachedTrips()
     }
 }
 

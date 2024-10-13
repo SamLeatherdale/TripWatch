@@ -9,6 +9,7 @@ import androidx.wear.watchface.complications.datasource.SuspendingComplicationDa
 import com.samleatherdale.tripwatch.common.R
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.getFirst
+import com.samleatherdale.tripwatch.wear.R.drawable.complication
 import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.ui.activity.main.JourneyDetails
 import com.samleatherdale.tripwatch.wear.ui.activity.main.JourneySource
@@ -107,20 +108,20 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
     private fun getMissingDataIcon() = SmallImage.Builder(
         Icon.createWithResource(
             WearApp.getInstance(),
-            R.drawable.none
+            complication
         ),
         type = SmallImageType.ICON
     ).setAmbientImage(
         Icon.createWithResource(
             WearApp.getInstance(),
-            R.drawable.ambient_none
+            R.drawable.ambient_tripwatch
         )
     ).build()
 
     private fun getMissingDataMonoIcon() = MonochromaticImage.Builder(
         Icon.createWithResource(
             WearApp.getInstance(),
-            R.drawable.ambient_none
+            R.drawable.ambient_tripwatch
         )
     ).build()
 
@@ -146,6 +147,13 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
         }
 
         return when (request.complicationType) {
+            ComplicationType.MONOCHROMATIC_IMAGE -> MonochromaticImageComplicationData.Builder(
+                monochromaticImage = getMissingDataMonoIcon(),
+                contentDescription = placeholderDescription
+            )
+                .setTapAction(getIntent())
+                .build()
+
             ComplicationType.SMALL_IMAGE -> SmallImageComplicationData.Builder(
                 smallImage = getMissingDataIcon(),
                 contentDescription = placeholderDescription
@@ -180,7 +188,13 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
                 .setSmallImage(getMissingDataIcon())
                 .build()
 
-            else -> NoDataComplicationData()
+            else -> {
+                Log.w(
+                    javaClass.simpleName,
+                    "Unexpected complication type ${request.complicationType}"
+                )
+                NoDataComplicationData()
+            }
         }
     }
 

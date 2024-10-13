@@ -35,12 +35,6 @@ sealed class SettingsScreenRoute {
     ) : SettingsScreenRoute()
 
     @Serializable
-    data object Modes : SettingsScreenRoute()
-
-    @Serializable
-    data object Fare : SettingsScreenRoute()
-
-    @Serializable
     data object ScheduleTrip : SettingsScreenRoute()
 
     @Serializable
@@ -48,4 +42,13 @@ sealed class SettingsScreenRoute {
 
     @Serializable
     data object ScheduleTime : SettingsScreenRoute()
+
+    @Serializable
+    data object Modes : SettingsScreenRoute()
+
+    @Serializable
+    data object Fare : SettingsScreenRoute()
+
+    @Serializable
+    data object DeveloperSettings : SettingsScreenRoute()
 }

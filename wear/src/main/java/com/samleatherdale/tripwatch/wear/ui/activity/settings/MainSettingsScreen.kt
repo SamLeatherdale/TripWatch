@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -65,6 +66,12 @@ fun MainSettingsScreen(
         R.string.label_fares,
         SettingsScreenRoute.Fare,
         CreditCard
+    )
+    val itemDeveloper = SettingsMenuItem.create(
+        navController = navController,
+        R.string.label_developer,
+        SettingsScreenRoute.DeveloperSettings,
+        Icons.Default.Build
     )
     val surfaceBg = ChipDefaults.chipColors(backgroundColor = MaterialTheme.colors.surface)
     val primaryBg = ChipDefaults.chipColors(backgroundColor = MaterialTheme.colors.primary)
@@ -179,6 +186,25 @@ fun MainSettingsScreen(
                     )
                 }
             )
+        }
+        if (BuildConfig.DEBUG) {
+            item(key = "settingsDeveloper") {
+                Chip(
+                    modifier = menuItemModifier,
+                    onClick = itemDeveloper.clickHandler,
+                    label = {
+                        Text(text = itemDeveloper.name, maxLines = 1)
+                    },
+                    colors = primaryBg,
+                    icon = {
+                        Icon(
+                            imageVector = itemDeveloper.icon,
+                            contentDescription = itemDeveloper.name,
+                            modifier = iconModifier
+                        )
+                    }
+                )
+            }
         }
         item(key = "appVersionInfo") {
             Chip(

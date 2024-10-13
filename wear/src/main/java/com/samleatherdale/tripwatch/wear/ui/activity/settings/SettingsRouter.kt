@@ -69,32 +69,6 @@ fun SettingsRouter(
                     }
                 }
 
-                composable<SettingsScreenRoute.Modes> {
-                    val scrollableState = listStartCentered()
-                    ScreenScaffold(scrollState = scrollableState) {
-                        ModeSelectionScreen(
-                            state = scrollableState,
-                            excludedModes = model.excludedModes,
-                            onChange = { mode, on ->
-                                model.setTripMode(mode, on)
-                            }
-                        )
-                    }
-                }
-
-                composable<SettingsScreenRoute.Fare> {
-                    val scrollableState = listStartCentered()
-                    ScreenScaffold(scrollState = scrollableState) {
-                        FareSelectionScreen(
-                            state = scrollableState,
-                            fare = model.fareType,
-                            onChange = { fare ->
-                                model.setFare(fare)
-                            }
-                        )
-                    }
-                }
-
                 composable<SettingsScreenRoute.ScheduleTrip> {
                     val scrollableState = listStartCentered()
                     ScreenScaffold(scrollState = scrollableState) {
@@ -108,7 +82,6 @@ fun SettingsRouter(
                         )
                     }
                 }
-
 
                 composable<SettingsScreenRoute.ScheduleDate> {
                     ScreenScaffold {
@@ -136,6 +109,42 @@ fun SettingsRouter(
                                 )
                             },
                             time = model.scheduledTrip?.time
+                        )
+                    }
+                }
+
+                composable<SettingsScreenRoute.Modes> {
+                    val scrollableState = listStartCentered()
+                    ScreenScaffold(scrollState = scrollableState) {
+                        ModeSelectionScreen(
+                            state = scrollableState,
+                            excludedModes = model.excludedModes,
+                            onChange = { mode, on ->
+                                model.setTripMode(mode, on)
+                            }
+                        )
+                    }
+                }
+
+                composable<SettingsScreenRoute.Fare> {
+                    val scrollableState = listStartCentered()
+                    ScreenScaffold(scrollState = scrollableState) {
+                        FareSelectionScreen(
+                            state = scrollableState,
+                            fare = model.fareType,
+                            onChange = { fare ->
+                                model.setFare(fare)
+                            }
+                        )
+                    }
+                }
+
+                composable<SettingsScreenRoute.DeveloperSettings> {
+                    val scrollableState = listStartCentered()
+                    ScreenScaffold(scrollState = scrollableState) {
+                        DeveloperSettingsScreen(
+                            state = scrollableState,
+                            model = model
                         )
                     }
                 }

@@ -120,6 +120,12 @@ class Preferences : PreferencesInterface {
     private fun resetSelectedTrips() {
         runBlocking {
             dataStore.setSelectedTrip(null)
+            clearCachedTrips()
+        }
+    }
+
+    fun clearCachedTrips() {
+        runBlocking {
             dataStore.setCachedTrips(null)
 
             // Notify services that depend on trip list

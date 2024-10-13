@@ -7,6 +7,7 @@
     <string name="label_manage_trips">Setup trips</string>
     <string name="label_modes">Modes</string>
     <string name="label_fares">Fare</string>
+    <string name="label_developer">Developer</string>
     <string name="label_schedule_trip">Schedule trip</string>
     <string name="complication_departure_time_absolute">Time of departure</string>
     <string name="complication_departure_time_relative">Time until departure</string>
