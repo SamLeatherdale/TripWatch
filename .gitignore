@@ -31,6 +31,10 @@ captures/
 *.aab
 output.json
 
+# Generated releases
+phone/*/release
+wear/*/release
+
 # IntelliJ
 misc.xml
 deploymentTargetDropDown.xml
