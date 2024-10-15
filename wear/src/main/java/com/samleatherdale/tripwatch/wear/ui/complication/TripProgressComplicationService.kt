@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.wear.watchface.complications.data.*
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import com.samleatherdale.tripwatch.common.model.TransportMode
+import com.samleatherdale.tripwatch.common.theme.maybeGetLineColor
 import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
 import com.samleatherdale.tripwatch.wear.ui.activity.main.JourneySource
 import java.time.Duration
@@ -115,7 +116,7 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                         Duration.between(leg.getDepartureEst(), leg.getArrivalEst()).toMinutes()
                             .toFloat()
                     val fraction = legLength / minsTotal
-                    val color = leg.transportation.getTransportMode()?.color ?: Color.Unspecified
+                    val color = maybeGetLineColor(leg.transportation) ?: Color.Unspecified
                     WeightedElementsComplicationData.Element(
                         fraction,
                         color.toArgb()
