@@ -15,7 +15,6 @@ fun SettingsRouter(
     navController: NavHostController,
     model: SettingsViewModel,
     startRoute: SettingsScreenRoute,
-    onClose: () -> Unit
 ) {
     AppTheme {
         AppScaffold {
@@ -29,7 +28,6 @@ fun SettingsRouter(
                         MainSettingsScreen(
                             model = model,
                             navController = navController,
-                            onClose = onClose,
                             state = scrollableState
                         )
                     }

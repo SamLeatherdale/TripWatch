@@ -126,10 +126,7 @@ class SettingsActivity : ComponentActivity() {
                 SettingsRouter(
                     navController = navController,
                     model = model,
-                    startRoute = startRoute,
-                    onClose = {
-                        finish()
-                    }
+                    startRoute = startRoute
                 )
             }
         }

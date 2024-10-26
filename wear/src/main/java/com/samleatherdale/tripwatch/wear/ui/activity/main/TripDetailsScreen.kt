@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
@@ -44,10 +45,14 @@ fun TripDetailsScreen(
     var showDeparted by remember { mutableStateOf(false) }
     var scrollToChangeover by remember { mutableIntStateOf(0) }
 
+    val keyTripTitle = "tripTitle"
     val keyBtnSelect = "tripSelect"
     val keyChangeoverAlert = "tripChangeoverAlert"
-    val keySegmentsLabel = "tripLegsLabel"
-    var staticListItemCount = 3
+    var staticListItemCount = listOf(
+        keyTripTitle,
+        keyBtnSelect,
+        keyChangeoverAlert,
+    ).size
 
     val allLegs = trip.getLegsWithChangeovers()
     val (upcomingLegs, departedLegs) = allLegs.partition { it.isCurrentOrFuture() }
@@ -106,6 +111,12 @@ fun TripDetailsScreen(
             state = state,
             snap = false,
         ) {
+            item(key = keyTripTitle) {
+                Text(
+                    text = "Trip details",
+                    textAlign = TextAlign.Center,
+                )
+            }
             item(key = keyBtnSelect) {
                 SelectClearTripChip(
                     scheduledTripSettings = null,
@@ -121,9 +132,6 @@ fun TripDetailsScreen(
                         scrollToChangeover++
                     }
                 }
-            }
-            item(key = keySegmentsLabel) {
-                Text(text = "Legs")
             }
             if (showExpandButton) {
                 item(keyExpand) {

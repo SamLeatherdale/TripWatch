@@ -6,13 +6,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.wear.compose.foundation.lazy.AutoCenteringParams
@@ -41,7 +42,6 @@ fun MainSettingsScreen(
     navController: NavHostController,
     state: ScalingLazyListState,
     model: SettingsViewModelInterface,
-    onClose: () -> Unit
 ) {
     val itemManageTrips = SettingsMenuItem.create(
         navController = navController,
@@ -85,19 +85,10 @@ fun MainSettingsScreen(
         autoCentering = AutoCenteringParams(0)
     ) {
         val menuItemModifier = Modifier.fillMaxWidth()
-        item(key = "settingsClose") {
-            Chip(
-                modifier = menuItemModifier,
-                label = { Text(text = "Back home", maxLines = 1) },
-                colors = primaryBg,
-                icon = {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Close",
-                        modifier = iconModifier
-                    )
-                },
-                onClick = onClose
+        item(key = "settingsTitle") {
+            Text(
+                text = stringResource(R.string.title_activity_settings),
+                textAlign = TextAlign.Center
             )
         }
         item(key = "settingsManageTrips") {
@@ -245,7 +236,6 @@ private fun LandingScreenPreview() {
             state = rememberScalingLazyListState(),
             model = MockSettingsViewModel(),
             navController = navController,
-            onClose = { }
         )
     }
 }
