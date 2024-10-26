@@ -6,7 +6,7 @@ wearVersionCode = "92"
 wearVersionName = "1.24.2"
 # Plugins
 # https://developer.android.com/build/releases/gradle-plugin
-androidGradlePlugin = "8.7.0"
+androidGradlePlugin = "8.7.1"
 # https://github.com/google/desugar_jdk_libs/blob/master/CHANGELOG.md
 desugarJdkLibs = "2.1.2"
 # https://kotlinlang.org/docs/releases.html#release-details
