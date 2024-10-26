@@ -14,16 +14,17 @@ kotlin = "2.0.20"
 googleServices = "4.4.2"
 firebaseCrashlytics = "3.0.2"
 # Libraries
-activityCompose = "1.9.2"
+# https://developer.android.com/jetpack/androidx/releases/activity
+activityCompose = "1.9.3"
 # https://developer.android.com/jetpack/androidx/releases/core
 androidxCore = '1.13.1'
 androidxCoreSplashscreen = "1.2.0-alpha01"
 browser = "1.8.0"
 # https://developer.android.com/jetpack/androidx/releases/compose
-compose = '1.7.3'
+compose = '1.7.4'
 datastorePreferences = "1.1.1"
 espressoCore = "3.6.1"
-firebase = "33.4.0"
+firebase = "33.5.1"
 fragment = "1.8.4"
 # https://github.com/google/horologist/releases
 horologist = '0.6.20'
@@ -38,16 +39,16 @@ mapsPlacesKtx = "3.2.0"
 mapsPlaces = "3.5.0"
 mapsSecrets = "2.0.1"
 # https://developer.android.com/jetpack/androidx/releases/navigation
-navigationCompose = "2.8.2"
+navigationCompose = "2.8.3"
 okhttpLogging = "4.12.0"
 # https://github.com/OpenAPITools/openapi-generator/releases
-openapi = "7.7.0"
+openapi = "7.9.0"
 # https://developers.google.com/android/guides/setup
 playServicesCodeScanner = "16.1.0"
 playServicesLocation = "21.3.0"
 playServicesWearable = "18.2.0"
 # https://mvnrepository.com/artifact/com.google.protobuf/protobuf-javalite
-protobuf = '4.27.2'
+protobuf = '4.28.3'
 # https://github.com/google/protobuf-gradle-plugin/releases
 protobufPlugin = '0.9.4'
 # https://github.com/square/retrofit/releases
@@ -59,10 +60,10 @@ wear = "1.3.0"
 # https://developer.android.com/jetpack/androidx/releases/wear-compose
 wearCompose = "1.4.0"
 # https://developer.android.com/jetpack/androidx/releases/wear-protolayout
-wearProtolayout = "1.2.0"
+wearProtolayout = "1.2.1"
 wearRemoteInteractions = "1.0.0"
 # https://developer.android.com/jetpack/androidx/releases/wear-tiles
-wearTiles = "1.4.0"
+wearTiles = "1.4.1"
 wearToolingPreview = "1.0.0"
 # https://developer.android.com/jetpack/androidx/releases/wear-watchface
 wearWatchface = "1.2.1"
@@ -126,6 +127,7 @@ play-services-code-scanner = { module = "com.google.android.gms:play-services-co
 play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "playServicesLocation" }
 play-wearable = { module = 'com.google.android.gms:play-services-wearable', version.ref = "playServicesWearable" }
 protobuf-javalite = { module = 'com.google.protobuf:protobuf-javalite', version.ref = 'protobuf' }
+protobuf-kotlinlite = { module = 'com.google.protobuf:protobuf-kotlin-lite', version.ref = 'protobuf' }
 retrofit = { module = 'com.squareup.retrofit2:retrofit', version.ref = 'retrofit' }
 retrofit-protobuf = { module = 'com.squareup.retrofit2:converter-protobuf', version.ref = 'retrofit' }
 retrofit-scalars = { module = 'com.squareup.retrofit2:converter-scalars', version.ref = 'retrofit' }
@@ -150,6 +152,7 @@ shared = [
     "horologist-datalayer",
     "play-wearable",
     "protobuf-javalite",
+    "protobuf-kotlinlite",
     "okhttp-logging",
     "retrofit-scalars",
     "retrofit-serialization",
