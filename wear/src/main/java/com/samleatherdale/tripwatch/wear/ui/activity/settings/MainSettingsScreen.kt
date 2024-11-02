@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,6 +61,12 @@ fun MainSettingsScreen(
         R.string.label_modes,
         SettingsScreenRoute.Modes,
         Commute
+    )
+    val itemRefresh = SettingsMenuItem.create(
+        navController = navController,
+        R.string.label_background_refresh,
+        SettingsScreenRoute.Refresh,
+        Icons.Default.Refresh
     )
     val itemFares = SettingsMenuItem.create(
         navController = navController,
@@ -153,6 +160,30 @@ fun MainSettingsScreen(
                     Icon(
                         imageVector = itemModes.icon,
                         contentDescription = itemModes.name,
+                        modifier = iconModifier
+                    )
+                }
+            )
+        }
+        item(key = "settingsRefresh") {
+            Chip(
+                modifier = menuItemModifier,
+                onClick = itemRefresh.clickHandler,
+                label = {
+                    Text(text = itemRefresh.name, maxLines = 1)
+                },
+                secondaryLabel = {
+                    model.refreshInterval?.let {
+                        refreshIntervals[it]
+                    }?.let {
+                        Text(text = "$it minutes", maxLines = 1)
+                    }
+                },
+                colors = primaryBg,
+                icon = {
+                    Icon(
+                        imageVector = itemRefresh.icon,
+                        contentDescription = itemRefresh.name,
                         modifier = iconModifier
                     )
                 }

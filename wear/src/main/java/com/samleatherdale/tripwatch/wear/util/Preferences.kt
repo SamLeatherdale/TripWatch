@@ -23,6 +23,7 @@ enum class PrefKey(val key: String) {
     SAVED_TRIPS("savedTrips"),
     TRIP_MODES("tripModes"),
     FARE_TYPE("fareType"),
+    REFRESH_INTERVAL("refreshInterval"),
     SCHEDULED_TRIP("scheduledTrip"),
     SELECTED_TRIP("selectedTrip"),
     IS_NAVIGATION("isNavigation"),
@@ -232,6 +233,15 @@ class Preferences : PreferencesInterface {
 
     fun setFareType(fare: FareType) {
         getEditor().putString(PrefKey.FARE_TYPE.key, fare.name).save()
+    }
+
+    fun getRefreshInterval(): Int? {
+        val interval = sharedPref.getInt(PrefKey.REFRESH_INTERVAL.key, 0)
+        return if (interval == 0) null else interval
+    }
+
+    fun setRefreshInterval(interval: Int?) {
+        getEditor().putInt(PrefKey.REFRESH_INTERVAL.key, interval ?: 0).save()
     }
 
     // We commit so that we can then fetch with the stations reversed

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,6 +18,7 @@ import androidx.wear.compose.material.Chip
 import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
+import com.samleatherdale.tripwatch.wear.BackgroundRefreshWorker
 import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
@@ -61,6 +63,29 @@ fun DeveloperSettingsScreen(
                 },
                 label = {
                     Text(text = "Clear cache")
+                }
+            )
+        }
+        item(key = "test_background_refresh") {
+            Chip(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = {
+                    model.clearCachedTrips()
+                    BackgroundRefreshWorker.testSchedule()
+                    Toast.makeText(
+                        WearApp.getInstance(),
+                        "Background refresh scheduled",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                },
+                icon = {
+                    Icon(
+                        imageVector = Icons.Default.Refresh,
+                        contentDescription = "Test refresh"
+                    )
+                },
+                label = {
+                    Text(text = "Test refresh")
                 }
             )
         }

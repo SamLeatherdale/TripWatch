@@ -122,6 +122,7 @@ dependencies {
     implementation(libs.androidx.wear.tiles.tooling.preview)
     implementation(libs.androidx.wear.tooling.preview)
     implementation(libs.androidx.wear.watchface.complications)
+    implementation(libs.androidx.work)
     implementation(libs.play.services.location)
     implementation(libs.horologist.composables)
     implementation(libs.horologist.compose.layout)

@@ -45,6 +45,7 @@ interface SettingsViewModelInterface {
     var excludedModes: Set<String>
     var fareType: FareType
     var scheduledTrip: ScheduledTripSettings?
+    var refreshInterval: Int?
     var recentStops: List<GenericStopFinderLocation>
     var savedTrips: List<SavedTrip>
     var permissionDenied: Boolean
@@ -93,6 +94,7 @@ class SettingsViewModel(
     override var currentTrip: SavedTrip by mutableStateOf(preferences.getCurrentTrip())
     override var excludedModes: Set<String> by mutableStateOf(preferences.getExcludedModes())
     override var fareType: FareType by mutableStateOf(preferences.getFareType())
+    override var refreshInterval: Int? by mutableStateOf(preferences.getRefreshInterval())
     override var scheduledTrip: ScheduledTripSettings? by mutableStateOf(preferences.getScheduledTrip())
     override var recentStops: List<GenericStopFinderLocation> by mutableStateOf(preferences.getRecentStops())
     override var savedTrips: List<SavedTrip> by mutableStateOf(preferences.getSavedTrips())
@@ -258,6 +260,11 @@ class SettingsViewModel(
         preferences.setFareType(fare)
     }
 
+    fun setRefresh(interval: Int?) {
+        refreshInterval = interval
+        preferences.setRefreshInterval(interval)
+    }
+
     override fun setScheduledTripSettings(settings: ScheduledTripSettings?) {
         scheduledTrip = settings
         preferences.setScheduledTrip(settings)
@@ -288,6 +295,7 @@ class MockSettingsViewModel(
     ),
     override var excludedModes: Set<String> = setOf(),
     override var fareType: FareType = FareType.ADULT,
+    override var refreshInterval: Int? = refreshIntervals.keys.firstOrNull(),
     override var scheduledTrip: ScheduledTripSettings? = null,
     override var recentStops: List<GenericStopFinderLocation> = listOf(
         Central,

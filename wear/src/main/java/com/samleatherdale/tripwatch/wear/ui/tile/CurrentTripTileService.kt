@@ -24,7 +24,7 @@ class CurrentTripTileService : SuspendingTileService() {
         private const val RESOURCES_VERSION = "1"
         private const val TAG = "CurrentTripTileService"
         fun updateTiles() {
-            Log.v(TAG, "Update all tiles")
+            Log.d(TAG, "Update all tiles")
             getUpdater(WearApp.getInstance()).requestUpdate(CurrentTripTileService::class.java)
         }
     }
@@ -34,6 +34,8 @@ class CurrentTripTileService : SuspendingTileService() {
         val dataStore = WearApp.getInstance().dataStore
         val tripState = dataStore.getCachedTrips()
         val selectedTrip = dataStore.getSelectedTrip()
+
+        Log.d(TAG, "Building timeline for ${tripState?.journeys?.size} trips")
 
         val timeline = TimelineBuilders.Timeline.Builder()
 

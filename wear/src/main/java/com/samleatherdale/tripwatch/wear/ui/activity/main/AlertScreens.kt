@@ -27,6 +27,7 @@ import com.samleatherdale.tripwatch.common.theme.Orange850
 import com.samleatherdale.tripwatch.common.theme.Red500
 import com.samleatherdale.tripwatch.common.theme.busColor
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
+import com.samleatherdale.tripwatch.wear.ui.components.ScrollPadding
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
@@ -114,10 +115,7 @@ fun AlertDetailsScreen(
                 )
             }
             item {
-                // A bit of padding to let us scroll all the way down
-                Box(
-                    modifier = Modifier.height(24.dp)
-                )
+                ScrollPadding()
             }
         }
     }

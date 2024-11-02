@@ -7,6 +7,7 @@ import com.google.android.horologist.compose.layout.AppScaffold
 import com.google.android.horologist.compose.layout.ScreenScaffold
 import com.google.android.horologist.compose.nav.SwipeDismissableNavHost
 import com.google.android.horologist.compose.nav.composable
+import com.samleatherdale.tripwatch.wear.BackgroundRefreshWorker
 import com.samleatherdale.tripwatch.wear.ui.components.listStartCentered
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 
@@ -119,6 +120,20 @@ fun SettingsRouter(
                             excludedModes = model.excludedModes,
                             onChange = { mode, on ->
                                 model.setTripMode(mode, on)
+                            }
+                        )
+                    }
+                }
+
+                composable<SettingsScreenRoute.Refresh> {
+                    val scrollableState = listStartCentered()
+                    ScreenScaffold(scrollState = scrollableState) {
+                        RefreshSettingsScreen(
+                            state = scrollableState,
+                            refreshInterval = model.refreshInterval,
+                            onChange = {
+                                model.setRefresh(it)
+                                BackgroundRefreshWorker.scheduleOrCancel(it)
                             }
                         )
                     }

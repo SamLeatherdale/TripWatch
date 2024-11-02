@@ -20,7 +20,7 @@ class TripListTileService : SuspendingTileService() {
         private const val RESOURCES_VERSION = "1"
         private const val TAG = "TripListTileService"
         fun updateTiles() {
-            Log.v(TAG, "Update all tiles")
+            Log.d(TAG, "Update all tiles")
             getUpdater(WearApp.getInstance()).requestUpdate(TripListTileService::class.java)
         }
     }
@@ -29,6 +29,8 @@ class TripListTileService : SuspendingTileService() {
         val dataStore = WearApp.getInstance().dataStore
         val tripState = dataStore.getCachedTrips()
         val selectedTrip = dataStore.getSelectedTrip()
+
+        Log.d(TAG, "Building timeline for ${tripState?.journeys?.size} trips")
 
         val timeline = TimelineBuilders.Timeline.Builder()
         tripState?.let {
@@ -63,7 +65,7 @@ class TripListTileService : SuspendingTileService() {
                 )
             }
         }
-        // Add fallback empty list tile,  which has infinite validity
+        // Add fallback empty list tile, which has infinite validity
         timeline.addTimelineEntry(
             TimelineBuilders.TimelineEntry.Builder()
                 .setLayout(

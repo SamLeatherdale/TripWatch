@@ -26,6 +26,7 @@ import com.google.android.horologist.datalayer.watch.WearDataLayerAppHelper
 import com.samleatherdale.tripwatch.common.network.AppContainer
 import com.samleatherdale.tripwatch.common.util.getPermissionStatus
 import com.samleatherdale.tripwatch.wear.AlarmBroadcastReceiver
+import com.samleatherdale.tripwatch.wear.BackgroundRefreshWorker
 import com.samleatherdale.tripwatch.wear.RpcService
 import com.samleatherdale.tripwatch.wear.ui.state.LocalRoute
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
@@ -83,6 +84,7 @@ class MainActivity : FragmentActivity() {
 
         // Global app init
         AlarmBroadcastReceiver.createAlarmChannel(this)
+        BackgroundRefreshWorker.scheduleOrCancel(preferences.getRefreshInterval())
         lifecycleScope.launch {
             wearAppHelper.markActivityLaunchedOnce()
         }

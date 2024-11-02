@@ -398,18 +398,19 @@ class TripViewModel(
             LoadingType.GET_NEXT
         }
         tripsJob?.cancel()
-        // Be careful with launch propagating exceptions
-        // See https://kotlinlang.org/docs/exception-handling.html#exception-propagation
-        val exceptionHandler = CoroutineExceptionHandler { _, e ->
-            val ex = e.cause?.takeIf { e is CancellationException } ?: e
-            if (hasConnectionError(ex) || ex is TransportApiException) {
-                Log.d(TAG, "Dropping already handled error ${ex.javaClass.name}")
-                error = ex
-            } else {
-                throw ex
+        tripsJob = viewModelScope.launch {
+            val result = getTripsInner(getMore)
+            result.onFailure {
+                throw it
             }
+            isLoading = false
+            lastRefresh = LocalDateTime.now()
+            scheduleTimer()
         }
-        tripsJob = viewModelScope.launch(exceptionHandler) {
+    }
+
+    suspend fun getTripsInner(getMore: Int?): Result<Unit> {
+        return coroutineScope {
             var tempState: TripUiState? = null
             val localSavedTrip = savedTrip
             val scheduleSettings = if (getMore != null) {
@@ -427,15 +428,22 @@ class TripViewModel(
                 } else {
                     getStopGroups().map { it ->
                         async {
-                            container.tripPlanner.getTrips(
-                                tripCount = MAX_TRIP_COUNT,
-                                fromStop = it.first.id,
-                                toStop = it.second.id,
-                                excludedModes = preferences.getExcludedModes(),
-                                scheduleSettings = scheduleSettings,
-                            ).sortedBy { it.getDepartureEst() }
+                            // If we don't catch the exception here, it will cancel the parent coroutine
+                            // Instead, we want to catch it and return it as a result
+                            runCatching {
+                                container.tripPlanner.getTrips(
+                                    tripCount = MAX_TRIP_COUNT,
+                                    fromStop = it.first.id,
+                                    toStop = it.second.id,
+                                    excludedModes = preferences.getExcludedModes(),
+                                    scheduleSettings = scheduleSettings,
+                                ).sortedBy { it.getDepartureEst() }
+                            }
                         }
-                    }.awaitAll()
+                    }.awaitAll().map {
+                        // Now we can throw the exception if there was one
+                        it.getOrThrow()
+                    }
                 }
                 var journeys = linkTrips(tripLists)
                 if (getMore != null) {
@@ -471,17 +479,19 @@ class TripViewModel(
                 })
                 rescheduleAllAlarms(realtimeJourneys)
                 error = null
+                return@coroutineScope Result.success(Unit)
             } catch (e: Exception) {
                 // Save progress we've made
                 val ex = e.cause?.takeIf { e is CancellationException } ?: e
                 if (hasConnectionError(ex) || ex is TransportApiException) {
                     Log.e(TAG, ex.toString())
                     error = ex
+                    return@coroutineScope Result.success(Unit)
                 } else {
                     if (e is CancellationException) {
                         Log.v(TAG, "getTrips cancelled")
                     }
-                    throw e
+                    return@coroutineScope Result.failure(e)
                 }
             } finally {
                 if (getMore == null) {
@@ -504,11 +514,7 @@ class TripViewModel(
                         tripListState = tempState
                     }
                 }
-
             }
-            isLoading = false
-            lastRefresh = LocalDateTime.now()
-            scheduleTimer()
         }
     }
 
