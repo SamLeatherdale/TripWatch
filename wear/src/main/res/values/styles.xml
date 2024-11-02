@@ -3,7 +3,7 @@
 
     <!-- https://developer.android.com/training/wearables/apps/splash-screen -->
     <style name="Theme.App.Starting" parent="Theme.SplashScreen.IconBackground">
-        <item name="windowSplashScreenBackground">@android:color/black</item>
+        <item name="windowSplashScreenBackground">@android:color/background_dark</item>
         <!-- https://stackoverflow.com/questions/75386086/icon-background-color-in-android-12-splash-screen-does-not-work -->
         <item name="windowSplashScreenIconBackgroundColor">@color/ic_launcher_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
