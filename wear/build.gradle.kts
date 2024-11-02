@@ -29,7 +29,7 @@ android {
         }
     }
     namespace = "com.samleatherdale.tripwatch.wear"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.samleatherdale.tripwatch"
