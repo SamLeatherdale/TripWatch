@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">TripWatch Global (dev)</string>
+    <string name="tile_trip_list_label">🌐🚧 Trip list</string>
+    <string name="tile_current_trip_label">🌐🚧 Current trip</string>
 </resources>
