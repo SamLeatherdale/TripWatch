@@ -13,6 +13,7 @@ import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
 import com.samleatherdale.tripwatch.common.model.*
+import com.samleatherdale.tripwatch.wear.model.TripUiState
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.AppThemeBg
@@ -167,11 +168,11 @@ private fun TripListNoLivePreview() {
         model = MockTripViewModel(
             tripListState = TripUiState.Success(getTripPlannerResponseExample()),
             error = Exception("Test"),
-            savedTrip = MockSavedTripPlannerJourney(),
             scheduledTrip = ScheduledTripSettings(
                 date = LocalDate.now(),
                 time = LocalTime.now()
-            )
+            ),
+            savedTrip = MockSavedTripPlannerJourney()
         ),
         onSelectTrip = { },
         onViewTrip = { },

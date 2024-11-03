@@ -21,6 +21,7 @@ import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
 import com.samleatherdale.tripwatch.common.util.getPlatformName
 import com.samleatherdale.tripwatch.common.util.getRunningRelativeText
+import com.samleatherdale.tripwatch.wear.model.TripUiState
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview

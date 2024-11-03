@@ -176,7 +176,7 @@ fun MainSettingsScreen(
                     model.refreshInterval?.let {
                         refreshIntervals[it]
                     }?.let {
-                        Text(text = "$it minutes", maxLines = 1)
+                        Text(text = it, maxLines = 1)
                     }
                 },
                 colors = primaryBg,

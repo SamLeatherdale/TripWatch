@@ -18,6 +18,7 @@ import java.time.DateTimeException
 import java.time.LocalDateTime
 
 enum class PrefKey(val key: String) {
+    /** Current trip is the origin and destination for the trip planner */
     CURRENT_TRIP("currentTrip"),
     RECENT_STOPS("recentStops"),
     SAVED_TRIPS("savedTrips"),
@@ -25,6 +26,8 @@ enum class PrefKey(val key: String) {
     FARE_TYPE("fareType"),
     REFRESH_INTERVAL("refreshInterval"),
     SCHEDULED_TRIP("scheduledTrip"),
+
+    /** Selected trip is the trip that is currently watched from the trip list */
     SELECTED_TRIP("selectedTrip"),
     IS_NAVIGATION("isNavigation"),
     SCHEDULED_ALARMS("scheduledAlarms"),
@@ -55,6 +58,12 @@ private val decoder = Json
 
 interface PreferencesInterface {
     fun getEditor(invalidate: Boolean = true): Editor
+    fun getSelectedTrip(): SavedTripPlannerJourney?
+    fun getScheduledTrip(): ScheduledTripSettings?
+    fun getCurrentTrip(): SavedTrip
+    fun getExcludedModes(): Set<String>
+    fun getAlarms(): List<AlarmSettings>
+    fun setAlarms(alarms: List<AlarmSettings>)
 }
 
 class Preferences : PreferencesInterface {
@@ -65,7 +74,7 @@ class Preferences : PreferencesInterface {
 
     fun getLastEdited() = sharedPref.getString(PrefKey.LAST_EDIT_TIMESTAMP.key, "") ?: ""
 
-    fun getCurrentTrip(): SavedTrip = tryGetJson(PrefKey.CURRENT_TRIP, DEFAULT_TRIP)
+    override fun getCurrentTrip(): SavedTrip = tryGetJson(PrefKey.CURRENT_TRIP, DEFAULT_TRIP)
 
     fun setCurrentTrip(trip: SavedTrip) {
         getEditor()
@@ -75,11 +84,12 @@ class Preferences : PreferencesInterface {
         resetSelectedTrips()
     }
 
-    fun getExcludedModes(): Set<String> = sharedPref.getStringSet(
+    override fun getExcludedModes(): Set<String> = sharedPref.getStringSet(
         PrefKey.TRIP_MODES.key, setOf()
     ) ?: setOf()
 
-    fun getScheduledTrip(): ScheduledTripSettings? = tryGetJson(PrefKey.SCHEDULED_TRIP, null)
+    override fun getScheduledTrip(): ScheduledTripSettings? =
+        tryGetJson(PrefKey.SCHEDULED_TRIP, null)
 
     fun setScheduledTrip(settings: ScheduledTripSettings?) {
         val scheduleJson = decoder.encodeToString(settings)
@@ -88,7 +98,8 @@ class Preferences : PreferencesInterface {
 
     fun getIsNavigation() = sharedPref.getBoolean(PrefKey.IS_NAVIGATION.key, DEFAULT_IS_NAVIGATION)
 
-    fun getSelectedTrip(): SavedTripPlannerJourney? = tryGetJson(PrefKey.SELECTED_TRIP, null)
+    override fun getSelectedTrip(): SavedTripPlannerJourney? =
+        tryGetJson(PrefKey.SELECTED_TRIP, null)
 
     fun selectTrip(savedTripPlannerJourney: SavedTripPlannerJourney?) {
         val json = decoder.encodeToString(savedTripPlannerJourney)
@@ -99,9 +110,9 @@ class Preferences : PreferencesInterface {
         }
     }
 
-    fun getAlarms(): List<AlarmSettings> = tryGetJson(PrefKey.SCHEDULED_ALARMS, listOf())
+    override fun getAlarms(): List<AlarmSettings> = tryGetJson(PrefKey.SCHEDULED_ALARMS, listOf())
 
-    fun setAlarms(alarms: List<AlarmSettings>) {
+    override fun setAlarms(alarms: List<AlarmSettings>) {
         // Clear out any alarms that have alerted and are stale
         val json = decoder.encodeToString(alarms.filterNot {
             (it.hasAlerted || !it.isActive) && it.modified.isBefore(

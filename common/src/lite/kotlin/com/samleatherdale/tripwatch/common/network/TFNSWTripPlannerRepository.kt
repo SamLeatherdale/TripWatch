@@ -7,7 +7,6 @@ import org.openapitools.client.tfnsw.Default
 import org.openapitools.client.tfnsw.Default.*
 import org.openapitools.client.tfnsw.models.DepartureMonitorResponseStopEventProperties
 import retrofit2.HttpException
-import java.io.IOException
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.UUID
@@ -172,7 +171,6 @@ class TFNSWTripPlannerRepository(
                                 dest.asTripPlannerStop()
                             ),
                             infos = event.infos?.map { info ->
-                                info.infoLinks
                                 TripPlannerAlert(
                                     id = info.id ?: UUID.randomUUID().toString(),
                                     priority = info.priority.toString(),
@@ -190,7 +188,7 @@ class TFNSWTripPlannerRepository(
                     )
                 )
             }
-        } ?: throw IOException("Missing stopEvents in response")
+        } ?: throw TransportApiException("No departures found")
         return journeys.initJourneys(scheduleSettings)
     }
 

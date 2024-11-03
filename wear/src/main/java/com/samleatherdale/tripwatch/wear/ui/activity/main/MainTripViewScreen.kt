@@ -42,6 +42,7 @@ import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
 import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
 import com.samleatherdale.tripwatch.common.util.getRunningRelativeText
 import com.samleatherdale.tripwatch.wear.R
+import com.samleatherdale.tripwatch.wear.model.TripUiState
 import com.samleatherdale.tripwatch.wear.ui.activity.isAmbient
 import com.samleatherdale.tripwatch.wear.ui.activity.settings.SettingsActivity
 import com.samleatherdale.tripwatch.wear.ui.components.CenterColumn
@@ -222,7 +223,7 @@ private fun MainTripViewPage(
                 } else {
                     RefreshButton(
                         retryAction = { model.getTrips() },
-                        isError = model.hasConnectionError(model.error),
+                        isError = model.hasConnectionError(),
                         isLoading = model.isLoading
                     )
                     CompactButton(
@@ -514,10 +515,10 @@ private fun ErrorPreview() {
         MainTripViewScreen(
             model = MockTripViewModel(
                 tripListState = TripUiState.Success(getTripPlannerResponseExample()),
+                error = IOException("This is a really long error message like Failed to resolve hostname api.transport.nsw.gov.au"),
                 currentTrip = SavedTrip(
                     stops = listOf(stopParramatta)
-                ),
-                error = IOException("This is a really long error message like Failed to resolve hostname api.transport.nsw.gov.au")
+                )
             ),
             navHostController = rememberSwipeDismissableNavController()
         )

@@ -1,6 +1,7 @@
 package com.samleatherdale.tripwatch.wear
 
 import android.Manifest
+import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -9,11 +10,15 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import com.samleatherdale.tripwatch.common.model.AlarmSettings
 import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivity
+import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivityRoute
+import com.samleatherdale.tripwatch.wear.ui.activity.main.TripViewModel
 import com.samleatherdale.tripwatch.wear.util.Preferences
 
 class AlarmBroadcastReceiver : BroadcastReceiver() {
@@ -25,6 +30,7 @@ class AlarmBroadcastReceiver : BroadcastReceiver() {
         const val EXTRA_ALARM_ID = "alarmId"
         const val EXTRA_ALARM_MESSAGE = "alarmMessage"
         private const val BASE_URI = "https://samleatherdale.com/tripwatch"
+
         fun createAlarmChannel(context: Context) {
             val channel = NotificationChannel(
                 ALARM_CHANNEL_ID,
@@ -42,8 +48,81 @@ class AlarmBroadcastReceiver : BroadcastReceiver() {
         fun createAlarmBroadcastUri(alarmId: String) = "$BASE_URI/alarm/broadcast/$alarmId"
         fun createAlarmEditUri(alarmId: String) = "$BASE_URI/alarm/edit/$alarmId"
         fun createAlarmLaunchUri(alarmId: String) = "$BASE_URI/alarm/launch/$alarmId"
-
         fun createAlarmNotificationUri(alarmId: String) = "$BASE_URI/alarm/notify/$alarmId"
+
+
+        private fun getAlarmIntent(alarm: AlarmSettings): PendingIntent {
+            val context = WearApp.getInstance().applicationContext
+            val handleAlarmIntent = Intent(context, AlarmBroadcastReceiver::class.java)
+                .setData(Uri.parse(createAlarmBroadcastUri(alarm.alarmId)))
+                .putExtra(EXTRA_ALARM_ID, alarm.alarmId)
+                .putExtra(
+                    EXTRA_ALARM_MESSAGE,
+                    alarm.getNotificationMessage(context)
+                )
+                .putExtra(
+                    MainActivity.EXTRA_START_DESTINATION,
+                    MainActivityRoute.serialize(MainActivityRoute.RingAlarm(alarm.alarmId))
+                )
+            return PendingIntent.getBroadcast(
+                context,
+                0,
+                handleAlarmIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+
+        /**
+         * Handles scheduling the alarm with the system alarm manager.
+         */
+        fun scheduleAlarm(
+            alarm: AlarmSettings,
+        ) {
+            val context = WearApp.getInstance().applicationContext
+            val alarmManager = WearApp.getInstance().getAlarmManager()
+            val pendingHandleAlarm = getAlarmIntent(alarm)
+            val alarmId = alarm.alarmId
+            val alarmTime = alarm.getAlarmTime()
+            val epochMillis = alarmTime.toInstant().toEpochMilli()
+
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+                WearApp.getInstance().getAlarmManager().canScheduleExactAlarms()
+            ) {
+                Log.v(TripViewModel.TAG, "Setting alarm for $alarmTime ($alarmId)")
+                val editAlarmIntent = Intent(context, MainActivity::class.java)
+                    .setData(Uri.parse(createAlarmEditUri(alarmId)))
+                    .putExtra(
+                        MainActivity.EXTRA_START_DESTINATION,
+                        MainActivityRoute.serialize(
+                            MainActivityRoute.ScheduleAlarm(
+                                alarm.tripId,
+                                alarm.legIdx?.toString()
+                            )
+                        )
+                    )
+                val pendingEditAlarm = PendingIntent.getActivity(
+                    context, 0, editAlarmIntent,
+                    PendingIntent.FLAG_IMMUTABLE
+                )
+                alarmManager.setAlarmClock(
+                    AlarmManager.AlarmClockInfo(
+                        epochMillis,
+                        pendingEditAlarm
+                    ), pendingHandleAlarm
+                )
+            } else {
+                Log.v(TripViewModel.TAG, "Setting idle wakeup for $alarmTime ($alarmId)")
+                alarmManager.setAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    epochMillis,
+                    pendingHandleAlarm
+                )
+            }
+        }
+
+        fun cancelAlarm(alarm: AlarmSettings) {
+            WearApp.getInstance().getAlarmManager().cancel(getAlarmIntent(alarm))
+        }
     }
 
     private fun createLaunchIntent(

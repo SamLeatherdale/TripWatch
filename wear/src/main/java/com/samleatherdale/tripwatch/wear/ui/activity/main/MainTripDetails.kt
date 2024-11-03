@@ -24,6 +24,7 @@ import com.samleatherdale.tripwatch.common.myiconpack.LineStart
 import com.samleatherdale.tripwatch.common.util.firstToLower
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.getPlatformName
+import com.samleatherdale.tripwatch.wear.model.TripUiState
 import com.samleatherdale.tripwatch.wear.ui.components.CenterRow
 import com.samleatherdale.tripwatch.wear.ui.components.PlatformIcon
 import com.samleatherdale.tripwatch.wear.ui.components.TransportIcon

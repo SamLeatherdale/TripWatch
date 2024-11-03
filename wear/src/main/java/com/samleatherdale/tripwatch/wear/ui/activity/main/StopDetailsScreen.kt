@@ -18,6 +18,7 @@ import androidx.wear.compose.material.*
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.util.firstToLower
 import com.samleatherdale.tripwatch.common.util.getNameParts
+import com.samleatherdale.tripwatch.wear.model.TripUiState
 import com.samleatherdale.tripwatch.wear.ui.components.AutoscrollText
 import com.samleatherdale.tripwatch.wear.ui.components.PlatformIconWithDetail
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary

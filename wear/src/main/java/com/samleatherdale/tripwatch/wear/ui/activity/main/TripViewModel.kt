@@ -1,10 +1,6 @@
 package com.samleatherdale.tripwatch.wear.ui.activity.main
 
 import android.Manifest
-import android.app.AlarmManager
-import android.app.PendingIntent
-import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -17,23 +13,19 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.PermissionChecker
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.samleatherdale.tripwatch.common.exception.TransportApiException
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.model.mocks.mockSavedTrip
 import com.samleatherdale.tripwatch.common.network.AppContainer
-import com.samleatherdale.tripwatch.common.util.ZonedDateTimeSerializer
 import com.samleatherdale.tripwatch.common.util.parseApiDateTime
 import com.samleatherdale.tripwatch.wear.AlarmBroadcastReceiver
 import com.samleatherdale.tripwatch.wear.WearApp
-import com.samleatherdale.tripwatch.wear.ui.complication.helper.ComplicationTapBroadcastReceiver
-import com.samleatherdale.tripwatch.wear.ui.tile.CurrentTripTileService
-import com.samleatherdale.tripwatch.wear.ui.tile.TripListTileService
-import com.samleatherdale.tripwatch.wear.util.*
-import kotlinx.coroutines.*
-import kotlinx.serialization.Serializable
-import retrofit2.HttpException
-import java.io.IOException
-import java.lang.Runnable
+import com.samleatherdale.tripwatch.wear.model.TripUiState
+import com.samleatherdale.tripwatch.wear.network.FetchTripService
+import com.samleatherdale.tripwatch.wear.util.Preferences
+import com.samleatherdale.tripwatch.wear.util.dataStore
+import com.samleatherdale.tripwatch.wear.util.getCachedTrips
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.ZonedDateTime
@@ -42,22 +34,6 @@ import kotlin.math.ceil
 
 
 const val REFRESH_INTERVAL_MS = 30000L
-
-sealed interface TripUiState {
-    @Serializable
-    data class Success(
-        val journeys: List<TripPlannerJourney>,
-        @Serializable(with = ZonedDateTimeSerializer::class)
-        val fetchTime: ZonedDateTime = ZonedDateTime.now(),
-    ) : TripUiState {
-        fun isFresh(buffer: Duration) =
-            Duration.between(fetchTime, ZonedDateTime.now()) < (Duration.ofMillis(
-                REFRESH_INTERVAL_MS
-            ) + buffer)
-    }
-
-    data object Initial : TripUiState
-}
 
 sealed interface JourneySource {
     data object NoneSelected : JourneySource
@@ -84,14 +60,13 @@ interface TripViewModelInterface {
     var alarms: List<AlarmSettings>
     var fareType: FareType
     val testOverrideNavTime: ZonedDateTime?
-    fun getAnyActiveSchedule(): ScheduledTripSettings?
     fun getMoreTrips(isPrev: Boolean)
     fun getTrips(getMore: Int? = null)
     fun reverseTrip()
     fun toggleIsNavigation(override: Boolean? = null, trip: TripPlannerJourney? = null)
     fun selectTrip(trip: TripPlannerJourney?)
     fun hasError() = error != null
-    fun hasConnectionError(error: Throwable?) = error is IOException || error is HttpException
+    fun hasConnectionError() = FetchTripService.hasConnectionError(error)
 
     fun isFresh(buffer: Duration = Duration.ZERO) =
         tripListState is TripUiState.Success && (tripListState as TripUiState.Success).isFresh(
@@ -283,7 +258,7 @@ enum class LoadingType {
 }
 
 class TripViewModel(
-    private val container: AppContainer,
+    container: AppContainer,
     private val preferences: Preferences,
     private val singlePermissionRequest: ActivityResultLauncher<String>,
     private val checkPermission: (String) -> Int,
@@ -292,10 +267,10 @@ class TripViewModel(
     ViewModel(), TripViewModelInterface {
     companion object {
         const val TAG = "TripViewModel"
-        const val MAX_TRIP_COUNT = 10
         const val GET_MORE_OFFSET = 15
     }
 
+    private val fetchTripService = FetchTripService(container, preferences)
     private var getPreviousCount = 0
     private var getNextCount = 0
 
@@ -346,10 +321,6 @@ class TripViewModel(
         return false
     }
 
-    override fun getAnyActiveSchedule(): ScheduledTripSettings? {
-        return savedTrip?.scheduleSettings ?: preferences.getScheduledTrip()?.takeIf { it.isActive }
-    }
-
     override fun getMoreTrips(isPrev: Boolean) {
         val minutesToGet = getAverageGap() * 3
         if (isPrev) {
@@ -379,11 +350,6 @@ class TripViewModel(
         }
     }
 
-    private fun getStopGroups(): List<Pair<GenericStopFinderLocation, GenericStopFinderLocation>> {
-        val stops = currentTrip.stops
-        return (1 until stops.size).map { Pair(stops[it - 1], stops[it]) }
-    }
-
     override fun getTrips(getMore: Int?) {
         if (!isTimerActive) {
             return
@@ -399,9 +365,23 @@ class TripViewModel(
         }
         tripsJob?.cancel()
         tripsJob = viewModelScope.launch {
-            val result = getTripsInner(getMore)
+            val result = fetchTripService.getTrips(getMore, getTripList())
             result.onFailure {
                 throw it
+            }
+            result.onSuccess {
+                error = it.error
+                it.state?.let {
+                    tripListState = it
+                }
+                it.alarms?.let {
+                    alarms = it
+                }
+            }
+
+            if (getMore == null) {
+                getPreviousCount = 0
+                getNextCount = 0
             }
             isLoading = false
             lastRefresh = LocalDateTime.now()
@@ -409,174 +389,6 @@ class TripViewModel(
         }
     }
 
-    suspend fun getTripsInner(getMore: Int?): Result<Unit> {
-        return coroutineScope {
-            var tempState: TripUiState? = null
-            val localSavedTrip = savedTrip
-            val scheduleSettings = if (getMore != null) {
-                (getAnyActiveSchedule() ?: ScheduledTripSettings.fromNow()).applyGetMore(getMore)
-            } else getAnyActiveSchedule()
-            try {
-                val tripLists = if (currentTrip.isDepartureOnly()) {
-                    listOf(
-                        container.tripPlanner.getStopDepartures(
-                            stopId = currentTrip.origin.id,
-                            excludedModes = preferences.getExcludedModes(),
-                            scheduleSettings = scheduleSettings,
-                        )
-                    )
-                } else {
-                    getStopGroups().map { it ->
-                        async {
-                            // If we don't catch the exception here, it will cancel the parent coroutine
-                            // Instead, we want to catch it and return it as a result
-                            runCatching {
-                                container.tripPlanner.getTrips(
-                                    tripCount = MAX_TRIP_COUNT,
-                                    fromStop = it.first.id,
-                                    toStop = it.second.id,
-                                    excludedModes = preferences.getExcludedModes(),
-                                    scheduleSettings = scheduleSettings,
-                                ).sortedBy { it.getDepartureEst() }
-                            }
-                        }
-                    }.awaitAll().map {
-                        // Now we can throw the exception if there was one
-                        it.getOrThrow()
-                    }
-                }
-                var journeys = linkTrips(tripLists)
-                if (getMore != null) {
-                    journeys = journeys.concat(getTripList())
-                }
-                if (localSavedTrip != null && journeys.findTrackedTrip(localSavedTrip) == null) {
-                    journeys = listOf(localSavedTrip.journey) + journeys
-                }
-                var successTrips = TripUiState.Success(
-                    journeys = journeys
-                )
-                // If there are no trips and there was an error, record the error
-                if (journeys.isEmpty()) {
-                    error = error ?: Exception("No trips found")
-                }
-                // Save trip planner trips now in case something goes wrong with realtime
-                @Suppress("UNUSED_VALUE") // It's not unused because it might throw an exception
-                tempState = successTrips
-
-                // Now start realtime augmentation
-                val tripsToFetch = successTrips.journeys
-                val realtimeJourneys = container.realtime.getRealtimeForTrips(
-                    journeys = tripsToFetch
-                )
-                successTrips = successTrips.copy(
-                    journeys = realtimeJourneys
-                )
-                tempState = successTrips
-
-                // Save results to datastore
-                WearApp.getInstance().dataStore.setSelectedTrip(localSavedTrip?.let {
-                    realtimeJourneys.findTrackedTrip(localSavedTrip)
-                })
-                rescheduleAllAlarms(realtimeJourneys)
-                error = null
-                return@coroutineScope Result.success(Unit)
-            } catch (e: Exception) {
-                // Save progress we've made
-                val ex = e.cause?.takeIf { e is CancellationException } ?: e
-                if (hasConnectionError(ex) || ex is TransportApiException) {
-                    Log.e(TAG, ex.toString())
-                    error = ex
-                    return@coroutineScope Result.success(Unit)
-                } else {
-                    if (e is CancellationException) {
-                        Log.v(TAG, "getTrips cancelled")
-                    }
-                    return@coroutineScope Result.failure(e)
-                }
-            } finally {
-                if (getMore == null) {
-                    getPreviousCount = 0
-                    getNextCount = 0
-                }
-                if (tempState != null) {
-                    if (tempState is TripUiState.Success) {
-                        tripListState = tempState.copy(
-                            journeys = tempState.journeys.sorted(
-                                scheduledTrip.isScheduleActive() && scheduledTrip?.isDeparture == false,
-                            )
-                        )
-                        WearApp.getInstance().dataStore.setCachedTrips(tempState)
-                        // Update all services that depend on the cached trip list
-                        TripListTileService.updateTiles()
-                        CurrentTripTileService.updateTiles()
-                        ComplicationTapBroadcastReceiver.updateAll()
-                    } else {
-                        tripListState = tempState
-                    }
-                }
-            }
-        }
-    }
-
-    private fun linkTrips(tripLists: List<List<TripPlannerJourney>>): List<TripPlannerJourney> {
-        val subtrips = getSubtrips(tripLists[0], tripLists.drop(1))
-        return subtrips.map { journeys ->
-            // Create a new journey from the subtrips
-            val first = journeys.first()
-            if (journeys.size == 1) {
-                return@map first
-            }
-            // Collapse any consecutive legs with the same ID
-            val allLegs = journeys.flatMap { it.legs }
-            val legs = mutableListOf(allLegs.first())
-            for (i in 1 until allLegs.size) {
-                val lastLeg = legs.last()
-                val leg = allLegs[i]
-                if (leg.getId() == lastLeg.getId() && leg.getId() != null) {
-                    legs[legs.lastIndex] = lastLeg.append(leg)
-                } else {
-                    legs.add(leg)
-                }
-            }
-            return@map first.copy(
-                interchanges = legs.size - 1,
-                legs = legs
-            ).init(first.fetchedWithSchedule)
-        }
-    }
-
-    private fun getSubtrips(
-        subtrips: List<TripPlannerJourney>,
-        restLists: List<List<TripPlannerJourney>>,
-        parentNext: TripPlannerJourney? = null
-    ): List<List<TripPlannerJourney>> {
-        return subtrips.mapIndexed { index, trip ->
-            val trips = if (restLists.isNotEmpty()) {
-                getLinkedTrips(
-                    trip,
-                    if (subtrips.lastIndex == index) parentNext else subtrips[index + 1],
-                    restLists
-                ).map { listOf(trip) + it }
-            } else {
-                listOf(listOf(trip))
-            }
-            trips
-        }.flatten()
-    }
-
-    private fun getLinkedTrips(
-        current: TripPlannerJourney,
-        next: TripPlannerJourney?,
-        tripLists: List<List<TripPlannerJourney>>
-    ): List<List<TripPlannerJourney>> {
-        val list = tripLists[0]
-        val restLists = tripLists.drop(1)
-        val subtrips = list.filter { trip ->
-            trip.getDepartureEst().isAfter(current.getArrivalEst())
-                    && (next == null || trip.getDepartureEst().isBefore(next.getArrivalEst()))
-        }
-        return getSubtrips(subtrips, restLists, next)
-    }
 
     fun getFreshCurrentTrip() = preferences.getCurrentTrip()
 
@@ -658,109 +470,13 @@ class TripViewModel(
         singlePermissionRequest.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
-    private fun rescheduleAllAlarms(trips: List<TripPlannerJourney>) {
-        val tripById = trips.associateBy { it.getId() }
-        alarms = preferences.getAlarms().map {
-            // If the alarm has already gone off, don't reschedule it
-            if (it.hasAlerted || !it.isActive) {
-                return@map it
-            }
-            // If we can't find the trip, leave the alarm as is
-            val trip = tripById[it.tripId] ?: return@map it
-
-            // Cancel the existing alarm
-            cancelAlarm(it)
-
-            // Create a new alarm with the new time
-            val leg = it.legIdx?.let { idx -> trip.legs[idx] }
-            val alarm = it.setTrip(trip, leg)
-
-            // Reschedule the alarm at the new time
-            scheduleAlarm(alarm)
-            alarm
-        }
-        preferences.setAlarms(alarms)
-    }
-
-    private fun getAlarmIntent(alarm: AlarmSettings): PendingIntent {
-        val context = WearApp.getInstance().applicationContext
-        val handleAlarmIntent = Intent(context, AlarmBroadcastReceiver::class.java)
-            .setData(Uri.parse(AlarmBroadcastReceiver.createAlarmBroadcastUri(alarm.alarmId)))
-            .putExtra(AlarmBroadcastReceiver.EXTRA_ALARM_ID, alarm.alarmId)
-            .putExtra(
-                AlarmBroadcastReceiver.EXTRA_ALARM_MESSAGE,
-                alarm.getNotificationMessage(context)
-            )
-            .putExtra(
-                MainActivity.EXTRA_START_DESTINATION,
-                MainActivityRoute.serialize(MainActivityRoute.RingAlarm(alarm.alarmId))
-            )
-        return PendingIntent.getBroadcast(
-            context,
-            0,
-            handleAlarmIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-    }
-
-    /**
-     * Handles scheduling the alarm with the system alarm manager.
-     */
-    private fun scheduleAlarm(
-        alarm: AlarmSettings,
-    ) {
-        val context = WearApp.getInstance().applicationContext
-        val alarmManager = WearApp.getInstance().getAlarmManager()
-        val pendingHandleAlarm = getAlarmIntent(alarm)
-        val alarmId = alarm.alarmId
-        val alarmTime = alarm.getAlarmTime()
-        val epochMillis = alarmTime.toInstant().toEpochMilli()
-
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
-            WearApp.getInstance().getAlarmManager().canScheduleExactAlarms()
-        ) {
-            Log.v(TAG, "Setting alarm for $alarmTime ($alarmId)")
-            val editAlarmIntent = Intent(context, MainActivity::class.java)
-                .setData(Uri.parse(AlarmBroadcastReceiver.createAlarmEditUri(alarmId)))
-                .putExtra(
-                    MainActivity.EXTRA_START_DESTINATION,
-                    MainActivityRoute.serialize(
-                        MainActivityRoute.ScheduleAlarm(
-                            alarm.tripId,
-                            alarm.legIdx?.toString()
-                        )
-                    )
-                )
-            val pendingEditAlarm = PendingIntent.getActivity(
-                context, 0, editAlarmIntent,
-                PendingIntent.FLAG_IMMUTABLE
-            )
-            alarmManager.setAlarmClock(
-                AlarmManager.AlarmClockInfo(
-                    epochMillis,
-                    pendingEditAlarm
-                ), pendingHandleAlarm
-            )
-        } else {
-            Log.v(TAG, "Setting idle wakeup for $alarmTime ($alarmId)")
-            alarmManager.setAndAllowWhileIdle(
-                AlarmManager.RTC_WAKEUP,
-                epochMillis,
-                pendingHandleAlarm
-            )
-        }
-    }
-
-    private fun cancelAlarm(alarm: AlarmSettings) {
-        WearApp.getInstance().getAlarmManager().cancel(getAlarmIntent(alarm))
-    }
 
     fun saveAlarm(alarm: AlarmSettings) {
         writeAlarm(alarm)
         if (!alarm.isActive) {
-            cancelAlarm(alarm)
+            AlarmBroadcastReceiver.cancelAlarm(alarm)
         } else {
-            scheduleAlarm(alarm)
+            AlarmBroadcastReceiver.scheduleAlarm(alarm)
         }
     }
 
@@ -849,7 +565,7 @@ data class JourneyDetails(
 
 class MockTripViewModel(
     override var tripListState: TripUiState = TripUiState.Success(getTripPlannerResponseExample()),
-    override var isLoading: Boolean = tripListState is TripUiState.Initial,
+    override var isLoading: Boolean = true,
     override var loadingType: LoadingType = LoadingType.REFRESH,
     override var error: Throwable? = null,
     override var lastRefresh: LocalDateTime? = LocalDateTime.now(),
@@ -860,13 +576,8 @@ class MockTripViewModel(
     override var isNavigation: Boolean = false,
     override var alarms: List<AlarmSettings> = listOf(),
     override var fareType: FareType = FareType.ADULT,
-    override val testOverrideNavTime: ZonedDateTime? = null,
-    private val mockActiveSchedule: ScheduledTripSettings? = null
+    override val testOverrideNavTime: ZonedDateTime? = null
 ) : TripViewModelInterface {
-    override fun getAnyActiveSchedule(): ScheduledTripSettings? {
-        return mockActiveSchedule
-    }
-
     override fun getMoreTrips(isPrev: Boolean) {
         TODO("Not yet implemented")
     }
