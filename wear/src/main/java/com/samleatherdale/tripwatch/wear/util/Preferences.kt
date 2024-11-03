@@ -54,7 +54,7 @@ val DEFAULT_TRIP = SavedTrip(
 private val decoder = Json
 
 interface PreferencesInterface {
-    fun getEditor(invalidate: Boolean = true): Editor
+    fun getEditor(invalidate: Boolean): Editor
     fun getSelectedTrip(): SavedTripPlannerJourney?
     fun getScheduledTrip(): ScheduledTripSettings?
     fun getCurrentTrip(): SavedTrip
@@ -74,7 +74,7 @@ class Preferences : PreferencesInterface {
     override fun getCurrentTrip(): SavedTrip = tryGetJson(PrefKey.CURRENT_TRIP, DEFAULT_TRIP)
 
     fun setCurrentTrip(trip: SavedTrip) {
-        getEditor()
+        getEditor(true)
             .saveCurrentTrip(trip)
             .resetSelectedTrip()
             .save()
@@ -90,7 +90,7 @@ class Preferences : PreferencesInterface {
 
     fun setScheduledTrip(settings: ScheduledTripSettings?) {
         val scheduleJson = decoder.encodeToString(settings)
-        getEditor().putString(PrefKey.SCHEDULED_TRIP.key, scheduleJson).save()
+        getEditor(true).putString(PrefKey.SCHEDULED_TRIP.key, scheduleJson).save()
     }
 
     fun getIsNavigation() = sharedPref.getBoolean(PrefKey.IS_NAVIGATION.key, DEFAULT_IS_NAVIGATION)
@@ -100,7 +100,7 @@ class Preferences : PreferencesInterface {
 
     fun selectTrip(savedTripPlannerJourney: SavedTripPlannerJourney?) {
         val json = decoder.encodeToString(savedTripPlannerJourney)
-        getEditor(invalidate = false).putString(PrefKey.SELECTED_TRIP.key, json).save()
+        getEditor(false).putString(PrefKey.SELECTED_TRIP.key, json).save()
         // Also update in the model
         runBlocking {
             setDataStoreSelectedTripAsync(savedTripPlannerJourney?.journey)
@@ -116,14 +116,14 @@ class Preferences : PreferencesInterface {
                 LocalDateTime.now().minusMinutes(5)
             )
         })
-        getEditor(invalidate = false).putString(PrefKey.SCHEDULED_ALARMS.key, json).save()
+        getEditor(false).putString(PrefKey.SCHEDULED_ALARMS.key, json).save()
     }
 
     fun getLastAlarm(): AlarmSettings? = tryGetJson(PrefKey.LAST_ALARM, null)
 
     fun setLastAlarm(alarm: AlarmSettings) {
         val json = decoder.encodeToString(alarm)
-        getEditor(invalidate = false).putString(PrefKey.LAST_ALARM.key, json).save()
+        getEditor(false).putString(PrefKey.LAST_ALARM.key, json).save()
     }
 
     private fun resetSelectedTrips() {
@@ -135,7 +135,7 @@ class Preferences : PreferencesInterface {
 
     fun clearCachedTrips() {
         // Clears the cached trip list by invalidating prefs
-        getEditor().save()
+        getEditor(true).save()
 
         runBlocking {
             dataStore.setCachedTrips(null)
@@ -158,14 +158,14 @@ class Preferences : PreferencesInterface {
             addStops + getRecentStops().filter { !indexedStops.containsKey(it.id) }.toMutableList()
         val recentStops = truncateStops(stops)
         val json = decoder.encodeToString(recentStops)
-        getEditor(invalidate = false).putString(PrefKey.RECENT_STOPS.key, json).save()
+        getEditor(false).putString(PrefKey.RECENT_STOPS.key, json).save()
         return recentStops
     }
 
     fun clearRecentStops(): List<GenericStopFinderLocation> {
         val stops = getRecentStops().filter { it.isStarred }
         val json = decoder.encodeToString(stops)
-        getEditor(invalidate = false).putString(PrefKey.RECENT_STOPS.key, json).save()
+        getEditor(false).putString(PrefKey.RECENT_STOPS.key, json).save()
         return stops
     }
 
@@ -181,7 +181,7 @@ class Preferences : PreferencesInterface {
         }.toMutableList()
 
         val allTrips = newTrips + trips
-        getEditor(invalidate = false).saveTrips(allTrips).save()
+        getEditor(false).saveTrips(allTrips).save()
         return allTrips
     }
 
@@ -193,13 +193,13 @@ class Preferences : PreferencesInterface {
                 it
             }
         }
-        getEditor(invalidate = false).saveTrips(trips).save()
+        getEditor(false).saveTrips(trips).save()
         return trips
     }
 
     fun clearTrip(trip: SavedTrip): List<SavedTrip> {
         val trips = getSavedTrips().filter { it.getId() != trip.getId() }
-        getEditor(invalidate = false).saveTrips(trips).save()
+        getEditor(false).saveTrips(trips).save()
         return trips
     }
 
@@ -219,7 +219,7 @@ class Preferences : PreferencesInterface {
         } else {
             modes.add(mode.value.toString())
         }
-        getEditor().putStringSet(PrefKey.TRIP_MODES.key, modes).save()
+        getEditor(true).putStringSet(PrefKey.TRIP_MODES.key, modes).save()
         return modes
     }
 
@@ -235,7 +235,7 @@ class Preferences : PreferencesInterface {
     }
 
     fun setFareType(fare: FareType) {
-        getEditor().putString(PrefKey.FARE_TYPE.key, fare.name).save()
+        getEditor(false).putString(PrefKey.FARE_TYPE.key, fare.name).save()
     }
 
     fun getRefreshInterval(): Int? {
@@ -244,12 +244,12 @@ class Preferences : PreferencesInterface {
     }
 
     fun setRefreshInterval(interval: Int?) {
-        getEditor().putInt(PrefKey.REFRESH_INTERVAL.key, interval ?: 0).save()
+        getEditor(false).putInt(PrefKey.REFRESH_INTERVAL.key, interval ?: 0).save()
     }
 
     // We commit so that we can then fetch with the stations reversed
     fun reverseTrip() {
-        getEditor()
+        getEditor(true)
             .saveCurrentTrip(getCurrentTrip().reverseStops())
             .resetSelectedTrip()
             .commit()
@@ -257,7 +257,7 @@ class Preferences : PreferencesInterface {
     }
 
     fun setIsNavigation(nav: Boolean) {
-        getEditor(invalidate = false).setIsNavigation(nav).commit()
+        getEditor(false).setIsNavigation(nav).commit()
         notifyUpdatedServices()
     }
 
