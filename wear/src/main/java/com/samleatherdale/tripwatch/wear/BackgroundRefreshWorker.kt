@@ -24,10 +24,7 @@ class BackgroundRefreshWorker(
         val result = fetchTripService.getTrips(null, listOf())
 
         return if (result.isFailure) {
-            Log.e(TAG, "Error fetching", result.exceptionOrNull())
-            Result.failure()
-        } else if (FetchTripService.hasConnectionError(result.getOrNull()?.error)) {
-            Log.w(TAG, "Connection error fetching", result.getOrNull()?.error)
+            Log.w(TAG, "Connection error fetching", result.exceptionOrNull())
             Result.retry()
         } else {
             Log.d(TAG, "Background refresh complete")
@@ -36,8 +33,8 @@ class BackgroundRefreshWorker(
     }
 
     companion object {
-        const val TAG = "BackgroundRefreshWorker"
-        const val UNIQUE_WORK_NAME = "backgroundTripRefresh"
+        private const val TAG = "BackgroundRefreshWorker"
+        private const val UNIQUE_WORK_NAME = "backgroundTripRefresh"
 
         fun scheduleOrCancel(interval: Int?) {
             val workManager = WorkManager
