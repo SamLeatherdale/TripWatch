@@ -51,6 +51,11 @@ class ShortNameTest {
                 "Wynyard Station, Sydney",
                 "Wynyard"
             ),
+            arrayOf(
+                "Redfern Station, Platform 5, Eveleigh",
+                "Redfern Station, Platform 5, Eveleigh",
+                "Redfern, Eveleigh"
+            )
         )
     }
 

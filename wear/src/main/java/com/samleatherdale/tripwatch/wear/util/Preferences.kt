@@ -134,6 +134,9 @@ class Preferences : PreferencesInterface {
     }
 
     fun clearCachedTrips() {
+        // Clears the cached trip list by invalidating prefs
+        getEditor().save()
+
         runBlocking {
             dataStore.setCachedTrips(null)
             notifyUpdatedServices()

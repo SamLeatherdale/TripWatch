@@ -12,27 +12,26 @@ val platformNames = mapOf(
     "Side" to "$1"
 )
 
-fun formatStationName(name: String, clean: Boolean = false): String {
-    var replaced = GenericStopFinderLocation.shortName(name)
+fun formatStationName(name: String, clean: Boolean = false): String =
+    GenericStopFinderLocation.shortName(name)
         .split(", ")
         .map {
-            val s = it
+            var s = it
                 .replace(Regex(" Light Rail$"), "")
                 .replace(Regex("^Sydney$"), "")
                 .replace(Regex("(Bus\\s*)?Interchange$"), "")
+            s = platformNames.entries.fold(s) { replaced, entry ->
+                replaced.replace(
+                    Regex("(?<!\\w)${entry.key}\\s+(\\w+)"),
+                    if (clean) "" else entry.value
+                )
+            }
             if (!name.contains(" opp ")) {
                 s.replace(Regex(" Station$"), "")
             } else s
-        }.filter { it.isNotEmpty() }
+        }.filter { it.isNotBlank() }
         .joinToString(", ")
-
-    platformNames.forEach {
-        replaced =
-            replaced.replace(Regex("(?<!\\w)${it.key}\\s+(\\w+)"), if (clean) "" else it.value)
-    }
-    replaced = replaced.trim(',', ' ')
-    return replaced
-}
+        .trim(',', ' ')
 
 data class NameParts(
     val station: String,
