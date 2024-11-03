@@ -6,9 +6,6 @@ import android.content.SharedPreferences.Editor
 import android.util.Log
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.wear.WearApp
-import com.samleatherdale.tripwatch.wear.ui.complication.helper.ComplicationTapBroadcastReceiver
-import com.samleatherdale.tripwatch.wear.ui.tile.CurrentTripTileService
-import com.samleatherdale.tripwatch.wear.ui.tile.TripListTileService
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.SerializationException
@@ -139,22 +136,14 @@ class Preferences : PreferencesInterface {
     fun clearCachedTrips() {
         runBlocking {
             dataStore.setCachedTrips(null)
-
-            // Notify services that depend on trip list
-            TripListTileService.updateTiles()
-            CurrentTripTileService.updateTiles()
-            ComplicationTapBroadcastReceiver.updateAll()
+            notifyUpdatedServices()
         }
     }
 
     private suspend fun setDataStoreSelectedTripAsync(journey: TripPlannerJourney?) =
         coroutineScope {
             dataStore.setSelectedTrip(journey)
-
-            // Notify services that depend on selected trip
-            TripListTileService.updateTiles()
-            CurrentTripTileService.updateTiles()
-            ComplicationTapBroadcastReceiver.updateAll()
+            notifyUpdatedServices()
         }
 
     fun getRecentStops(): MutableList<GenericStopFinderLocation> =
@@ -266,9 +255,7 @@ class Preferences : PreferencesInterface {
 
     fun setIsNavigation(nav: Boolean) {
         getEditor(invalidate = false).setIsNavigation(nav).commit()
-        // Need to also notify complications
-        CurrentTripTileService.updateTiles()
-        ComplicationTapBroadcastReceiver.updateAll()
+        notifyUpdatedServices()
     }
 
 

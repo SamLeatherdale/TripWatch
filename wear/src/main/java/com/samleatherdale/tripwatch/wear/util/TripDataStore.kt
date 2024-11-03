@@ -8,6 +8,9 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
 import com.samleatherdale.tripwatch.wear.model.TripUiState
+import com.samleatherdale.tripwatch.wear.ui.complication.helper.ComplicationTapBroadcastReceiver
+import com.samleatherdale.tripwatch.wear.ui.tile.CurrentTripTileService
+import com.samleatherdale.tripwatch.wear.ui.tile.TripListTileService
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.encodeToString
@@ -37,3 +40,9 @@ suspend fun DataStore<Preferences>.setCachedTrips(trips: TripUiState.Success?) =
     this.edit {
         it[PREF_KEY_CACHED_TRIPS] = encoder.encodeToString(trips)
     }
+
+fun notifyUpdatedServices() {
+    TripListTileService.updateTiles()
+    CurrentTripTileService.updateTiles()
+    ComplicationTapBroadcastReceiver.updateAll()
+}

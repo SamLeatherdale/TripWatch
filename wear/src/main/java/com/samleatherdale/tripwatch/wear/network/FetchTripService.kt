@@ -7,13 +7,7 @@ import com.samleatherdale.tripwatch.common.network.AppContainer
 import com.samleatherdale.tripwatch.wear.AlarmBroadcastReceiver
 import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.model.TripUiState
-import com.samleatherdale.tripwatch.wear.ui.complication.helper.ComplicationTapBroadcastReceiver
-import com.samleatherdale.tripwatch.wear.ui.tile.CurrentTripTileService
-import com.samleatherdale.tripwatch.wear.ui.tile.TripListTileService
-import com.samleatherdale.tripwatch.wear.util.PreferencesInterface
-import com.samleatherdale.tripwatch.wear.util.dataStore
-import com.samleatherdale.tripwatch.wear.util.setCachedTrips
-import com.samleatherdale.tripwatch.wear.util.setSelectedTrip
+import com.samleatherdale.tripwatch.wear.util.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -57,10 +51,7 @@ class FetchTripService(
                     journeys.findTrackedTrip(selectedTrip)
                 })
 
-                // Update all services that depend on the cached trip list
-                TripListTileService.updateTiles()
-                CurrentTripTileService.updateTiles()
-                ComplicationTapBroadcastReceiver.updateAll()
+                notifyUpdatedServices()
 
                 val alarms = rescheduleAllAlarms(journeys)
                 return Result.success(it.copy(state = tripListState, alarms = alarms))
