@@ -1,9 +1,10 @@
 package com.samleatherdale.tripwatch.wear.network
 
 import android.util.Log
+import androidx.annotation.VisibleForTesting
 import com.samleatherdale.tripwatch.common.exception.TransportApiException
 import com.samleatherdale.tripwatch.common.model.*
-import com.samleatherdale.tripwatch.common.network.AppContainer
+import com.samleatherdale.tripwatch.common.network.IAppContainer
 import com.samleatherdale.tripwatch.wear.AlarmBroadcastReceiver
 import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.model.TripUiState
@@ -16,7 +17,7 @@ import retrofit2.HttpException
 import java.io.IOException
 
 class FetchTripService(
-    private val container: AppContainer,
+    private val container: IAppContainer,
     private val preferences: PreferencesInterface,
 ) {
     companion object {
@@ -29,42 +30,46 @@ class FetchTripService(
     suspend fun getTrips(
         getMore: Int?,
         concatTripList: List<TripPlannerJourney>
-    ): Result<FetchTripsResult> {
+    ): Result<TripResult> {
         val selectedTrip = preferences.getSelectedTrip()
         val result = getTripsInner(selectedTrip, getMore, concatTripList)
-        result.onSuccess {
+        return result.map {
             val tempState = it.state
 
-            if (tempState is TripUiState.Success) {
-                val scheduledTrip = preferences.getScheduledTrip()
-                val journeys = tempState.journeys.sorted(
-                    scheduledTrip.isScheduleActive() && scheduledTrip?.isDeparture == false,
+            val scheduledTrip = preferences.getScheduledTrip()
+            val journeys = tempState.journeys.sorted(
+                scheduledTrip.isScheduleActive() && scheduledTrip?.isDeparture == false,
+            )
+            val tripListState = tempState.copy(
+                journeys = journeys
+            )
+
+            // Save results to datastore
+            WearApp.getInstance().dataStore.setCachedTrips(tripListState)
+
+            WearApp.getInstance().dataStore.setSelectedTrip(selectedTrip?.let {
+                journeys.findTrackedTrip(selectedTrip)
+            })
+
+            notifyUpdatedServices()
+
+            val alarms = rescheduleAllAlarms(journeys)
+            return Result.success(
+                TripResult(
+                    state = tripListState,
+                    alarms = alarms,
+                    error = it.error
                 )
-                val tripListState = tempState.copy(
-                    journeys = journeys
-                )
-
-                // Save results to datastore
-                WearApp.getInstance().dataStore.setCachedTrips(tripListState)
-
-                WearApp.getInstance().dataStore.setSelectedTrip(selectedTrip?.let {
-                    journeys.findTrackedTrip(selectedTrip)
-                })
-
-                notifyUpdatedServices()
-
-                val alarms = rescheduleAllAlarms(journeys)
-                return Result.success(it.copy(state = tripListState, alarms = alarms))
-            }
+            )
         }
-        return result
     }
 
-    private suspend fun getTripsInner(
+    @VisibleForTesting
+    suspend fun getTripsInner(
         selectedTrip: SavedTripPlannerJourney?,
         getMore: Int?,
         concatTripList: List<TripPlannerJourney>
-    ): Result<FetchTripsResult> = coroutineScope {
+    ): Result<InnerResult> = coroutineScope {
         val currentTrip = preferences.getCurrentTrip()
         val scheduleSettings = if (getMore != null) {
             (getAnyActiveSchedule(selectedTrip)
@@ -73,17 +78,19 @@ class FetchTripService(
 
         fun handleException(
             e: Throwable,
-            tempState: TripUiState? = null
-        ): Result<FetchTripsResult> {
+            tempState: TripUiState.Success? = null
+        ): Result<InnerResult> {
             val ex = e.cause?.takeIf { e is CancellationException } ?: e
             if (hasConnectionError(ex) || ex is TransportApiException) {
                 Log.e(TAG, ex.toString())
-                return Result.success(FetchTripsResult(state = tempState, error = ex))
+                return tempState?.let {
+                    Result.success(InnerResult(state = tempState, error = ex))
+                } ?: Result.failure(ex)
             } else {
                 if (e is CancellationException) {
                     Log.v(TAG, "getTrips cancelled")
                 }
-                return Result.failure(e)
+                throw e
             }
         }
 
@@ -130,11 +137,7 @@ class FetchTripService(
 
         // No reason to continue if there are no trips
         if (journeys.isEmpty()) {
-            return@coroutineScope Result.success(
-                FetchTripsResult(
-                    error = TransportApiException("No trips found"),
-                )
-            )
+            return@coroutineScope Result.failure(TransportApiException("No trips found"))
         }
         val successTrips = TripUiState.Success(
             journeys = journeys
@@ -151,13 +154,25 @@ class FetchTripService(
         }
 
         return@coroutineScope Result.success(
-            FetchTripsResult(
+            InnerResult(
                 state = successTrips.copy(
                     journeys = realtimeJourneys
                 ),
             )
         )
     }
+
+    data class TripResult(
+        val state: TripUiState.Success,
+        val alarms: List<AlarmSettings>,
+        val error: Throwable?,
+    )
+
+    @VisibleForTesting
+    data class InnerResult(
+        val state: TripUiState.Success,
+        val error: Throwable? = null,
+    )
 
     private fun getAnyActiveSchedule(selectedTrip: SavedTripPlannerJourney?): ScheduledTripSettings? {
         return selectedTrip?.scheduleSettings ?: preferences.getScheduledTrip()
@@ -255,9 +270,3 @@ class FetchTripService(
         return alarms
     }
 }
-
-data class FetchTripsResult(
-    val state: TripUiState? = null,
-    val error: Throwable? = null,
-    val alarms: List<AlarmSettings>? = null,
-)

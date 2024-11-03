@@ -367,16 +367,12 @@ class TripViewModel(
         tripsJob = viewModelScope.launch {
             val result = fetchTripService.getTrips(getMore, getTripList())
             result.onFailure {
-                throw it
+                error = it
             }
             result.onSuccess {
+                tripListState = it.state
+                alarms = it.alarms
                 error = it.error
-                it.state?.let {
-                    tripListState = it
-                }
-                it.alarms?.let {
-                    alarms = it
-                }
             }
 
             if (getMore == null) {
