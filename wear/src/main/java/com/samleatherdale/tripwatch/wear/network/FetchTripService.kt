@@ -15,6 +15,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import retrofit2.HttpException
 import java.io.IOException
+import java.time.ZonedDateTime
 
 class FetchTripService(
     private val container: IAppContainer,
@@ -173,6 +174,16 @@ class FetchTripService(
         val state: TripUiState.Success,
         val error: Throwable? = null,
     )
+
+    fun clearStaleTrip(): Boolean {
+        val savedTrip = preferences.getSelectedTrip() ?: return false
+        if (savedTrip.journey.getArrivalEst().plusHours(1).isBefore(ZonedDateTime.now())) {
+            Log.v(TAG, "Clearing stale trip")
+            preferences.selectTrip(null)
+            return true
+        }
+        return false
+    }
 
     private fun getAnyActiveSchedule(selectedTrip: SavedTripPlannerJourney?): ScheduledTripSettings? {
         return selectedTrip?.scheduleSettings ?: preferences.getScheduledTrip()

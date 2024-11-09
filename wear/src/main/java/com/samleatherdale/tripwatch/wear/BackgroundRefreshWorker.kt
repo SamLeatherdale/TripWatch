@@ -21,6 +21,8 @@ class BackgroundRefreshWorker(
 
     override suspend fun doWork(): Result {
         Log.d(TAG, "Starting background refresh")
+
+        fetchTripService.clearStaleTrip()
         val result = fetchTripService.getTrips(null, listOf())
 
         return if (result.isFailure) {

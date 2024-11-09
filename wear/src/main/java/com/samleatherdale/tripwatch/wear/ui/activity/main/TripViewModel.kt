@@ -313,8 +313,7 @@ class TripViewModel(
     }
 
     fun clearStaleTrip(): Boolean {
-        val localSavedTrip = savedTrip ?: return false
-        if (localSavedTrip.journey.getArrivalEst().plusHours(1).isBefore(ZonedDateTime.now())) {
+        if (fetchTripService.clearStaleTrip()) {
             selectTrip(null)
             return true
         }
