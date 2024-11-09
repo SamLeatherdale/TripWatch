@@ -2,8 +2,8 @@
 # App version
 phoneVersionCode = "1094"
 phoneVersionName = "1.25.0"
-wearVersionCode = "96"
-wearVersionName = "1.25.2"
+wearVersionCode = "97"
+wearVersionName = "1.25.3"
 # Plugins
 # https://developer.android.com/build/releases/gradle-plugin
 androidGradlePlugin = "8.7.2"
