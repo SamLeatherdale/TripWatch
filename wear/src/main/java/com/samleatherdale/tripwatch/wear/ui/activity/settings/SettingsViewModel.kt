@@ -323,27 +323,15 @@ class MockSettingsViewModel(
         )
     }
 
-    override fun addRecentStop(stop: GenericStopFinderLocation) {
-        TODO("Not yet implemented")
-    }
+    override fun addRecentStop(stop: GenericStopFinderLocation) = throw NotImplementedError()
 
-    override fun clearRecentStops() {
-        TODO("Not yet implemented")
-    }
+    override fun clearRecentStops() = throw NotImplementedError()
 
-    override fun deleteStop(stopIdx: Int) {
-        TODO("Not yet implemented")
-    }
+    override fun deleteStop(stopIdx: Int) = throw NotImplementedError()
 
-    override fun selectTrip(trip: SavedTrip) {
-        TODO("Not yet implemented")
-    }
+    override fun selectTrip(trip: SavedTrip) = throw NotImplementedError()
 
-    override fun addTrip() {
-        TODO("Not yet implemented")
-    }
+    override fun addTrip() = throw NotImplementedError()
 
-    override fun clearTrip(trip: SavedTrip) {
-        TODO("Not yet implemented")
-    }
+    override fun clearTrip(trip: SavedTrip) = throw NotImplementedError()
 }

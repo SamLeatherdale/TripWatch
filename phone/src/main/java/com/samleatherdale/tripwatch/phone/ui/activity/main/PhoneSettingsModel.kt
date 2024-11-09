@@ -370,28 +370,16 @@ class MockPhoneSettingsModel(
     override var permissionDenied: Boolean = false,
     override val checkGps: () -> Boolean = { true },
 ) : PhoneSettingsModelInterface {
-    override suspend fun getStops(search: String) {
-        TODO("Not yet implemented")
-    }
+    override suspend fun getStops(search: String) = throw NotImplementedError()
 
-    override fun selectTrip(trip: SavedTrip) {
-        TODO("Not yet implemented")
-    }
+    override fun selectTrip(trip: SavedTrip) = throw NotImplementedError()
 
-    override fun addTrip(trip: SavedTrip) {
-        TODO("Not yet implemented")
-    }
+    override fun addTrip(trip: SavedTrip) = throw NotImplementedError()
 
-    override fun updateTrip(trip: SavedTrip, id: String?) {
-        TODO("Not yet implemented")
-    }
+    override fun updateTrip(trip: SavedTrip, id: String?) = throw NotImplementedError()
 
-    override fun deleteTrip(trip: SavedTrip) {
-        TODO("Not yet implemented")
-    }
+    override fun deleteTrip(trip: SavedTrip) = throw NotImplementedError()
 
-    override fun scanQrCode(context: Context) {
-        TODO("Not yet implemented")
-    }
+    override fun scanQrCode(context: Context) = throw NotImplementedError()
 
 }

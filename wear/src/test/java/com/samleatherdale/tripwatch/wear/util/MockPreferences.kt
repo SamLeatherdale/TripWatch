@@ -13,9 +13,8 @@ class MockPreferences(
     private val excludedModes: Set<String> = emptySet(),
     private val alarms: List<AlarmSettings> = emptyList()
 ) : PreferencesInterface {
-    override fun getEditor(invalidate: Boolean): SharedPreferences.Editor {
-        TODO("Not yet implemented")
-    }
+    override fun getEditor(invalidate: Boolean): SharedPreferences.Editor =
+        throw NotImplementedError()
 
     override fun getSelectedTrip(): SavedTripPlannerJourney? = selectedTrip
 
@@ -29,5 +28,9 @@ class MockPreferences(
 
     override fun setAlarms(alarms: List<AlarmSettings>) {
 
+    }
+
+    override fun selectTrip(savedTripPlannerJourney: SavedTripPlannerJourney?) {
+        
     }
 }

@@ -574,25 +574,16 @@ class MockTripViewModel(
     override var fareType: FareType = FareType.ADULT,
     override val testOverrideNavTime: ZonedDateTime? = null
 ) : TripViewModelInterface {
-    override fun getMoreTrips(isPrev: Boolean) {
-        TODO("Not yet implemented")
-    }
+    override fun getMoreTrips(isPrev: Boolean) = throw NotImplementedError()
 
-    override fun getTrips(getMore: Int?) {
-        TODO("Not yet implemented")
-    }
+    override fun getTrips(getMore: Int?) = throw NotImplementedError()
 
-    override fun reverseTrip() {
-        TODO("Not yet implemented")
-    }
+    override fun reverseTrip() = throw NotImplementedError()
 
-    override fun toggleIsNavigation(override: Boolean?, trip: TripPlannerJourney?) {
-        TODO("Not yet implemented")
-    }
+    override fun toggleIsNavigation(override: Boolean?, trip: TripPlannerJourney?) =
+        throw NotImplementedError()
 
-    override fun selectTrip(trip: TripPlannerJourney?) {
-        TODO("Not yet implemented")
-    }
+    override fun selectTrip(trip: TripPlannerJourney?) = throw NotImplementedError()
 }
 
 data class NavigationInfo(

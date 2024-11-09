@@ -61,6 +61,7 @@ interface PreferencesInterface {
     fun getExcludedModes(): Set<String>
     fun getAlarms(): List<AlarmSettings>
     fun setAlarms(alarms: List<AlarmSettings>)
+    fun selectTrip(savedTripPlannerJourney: SavedTripPlannerJourney?)
 }
 
 class Preferences : PreferencesInterface {
@@ -98,7 +99,7 @@ class Preferences : PreferencesInterface {
     override fun getSelectedTrip(): SavedTripPlannerJourney? =
         tryGetJson(PrefKey.SELECTED_TRIP, null)
 
-    fun selectTrip(savedTripPlannerJourney: SavedTripPlannerJourney?) {
+    override fun selectTrip(savedTripPlannerJourney: SavedTripPlannerJourney?) {
         val json = decoder.encodeToString(savedTripPlannerJourney)
         getEditor(false).putString(PrefKey.SELECTED_TRIP.key, json).save()
         // Also update in the model
