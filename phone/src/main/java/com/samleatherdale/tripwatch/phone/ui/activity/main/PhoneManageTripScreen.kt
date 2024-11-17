@@ -172,7 +172,7 @@ private fun StatusBar(
 
         OutlinedButton(
             onClick = {
-                model.wearableConnected = ConnectedState.Initial
+                model.setConnectedState(ConnectedState.Initial)
             },
         ) {
             Icon(

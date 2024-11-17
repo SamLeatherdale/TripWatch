@@ -58,9 +58,10 @@ interface PhoneSettingsModelInterface {
     var payload: WearHelloPayload?
     var stopFinderState: StopFinderState
     var syncsInProgress: Int
-    var wearableConnected: ConnectedState
+    val wearableConnected: ConnectedState
     var permissionDenied: Boolean
     val checkGps: () -> Boolean
+    fun setConnectedState(state: ConnectedState)
     suspend fun getStops(search: String)
     fun selectTrip(trip: SavedTrip)
     fun addTrip(trip: SavedTrip)
@@ -77,7 +78,6 @@ class PhoneSettingsModel(
     private val checkLocationPermission: () -> Int,
     override val checkGps: () -> Boolean,
     private val locationProvider: FusedLocationProviderClient,
-    private val onConnectedStateChange: (state: ConnectedState) -> Unit,
 ) :
     ViewModel(),
     MessageClient.OnMessageReceivedListener,
@@ -126,9 +126,8 @@ class PhoneSettingsModel(
         }
     }
 
-    fun setConnectedState(state: ConnectedState) {
+    override fun setConnectedState(state: ConnectedState) {
         wearableConnected = state
-        onConnectedStateChange(state)
     }
 
     override fun onMessageReceived(messageEvent: MessageEvent) {
@@ -370,6 +369,8 @@ class MockPhoneSettingsModel(
     override var permissionDenied: Boolean = false,
     override val checkGps: () -> Boolean = { true },
 ) : PhoneSettingsModelInterface {
+    override fun setConnectedState(state: ConnectedState) = throw NotImplementedError()
+
     override suspend fun getStops(search: String) = throw NotImplementedError()
 
     override fun selectTrip(trip: SavedTrip) = throw NotImplementedError()

@@ -6,9 +6,6 @@ import kotlinx.serialization.Serializable
 @Serializable
 sealed class PhoneRoute {
     @Serializable
-    data object LandingScreen : PhoneRoute()
-
-    @Serializable
     data object ManageTrips : PhoneRoute()
 
     @Serializable
