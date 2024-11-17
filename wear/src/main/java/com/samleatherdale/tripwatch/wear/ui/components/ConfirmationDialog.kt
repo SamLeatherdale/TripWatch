@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.Button
 import androidx.wear.compose.material.ButtonDefaults
@@ -21,14 +22,16 @@ fun ConfirmationDialog(
     title: @Composable ColumnScope.() -> Unit,
     message: @Composable ColumnScope.() -> Unit,
     onClose: (result: Boolean) -> Unit,
+    modifier: Modifier = Modifier,
     showDismiss: Boolean = true,
-    showConfirm: Boolean = true
+    showConfirm: Boolean = true,
 ) {
     Alert(
         contentPadding =
-        PaddingValues(start = 10.dp, end = 10.dp, top = 32.dp, bottom = 32.dp),
+            PaddingValues(start = 10.dp, end = 10.dp, top = 32.dp, bottom = 32.dp),
         title = title,
-        message = message
+        message = message,
+        modifier = modifier
     ) {
         item {
             Row(

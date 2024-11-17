@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
@@ -17,9 +18,11 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "TripWatch")
-val PREF_KEY_SELECTED_TRIP = stringPreferencesKey("selected_trip")
-val PREF_KEY_CACHED_TRIPS = stringPreferencesKey("cached_trips")
 private val encoder = Json
+
+private val PREF_KEY_SELECTED_TRIP = stringPreferencesKey("selected_trip")
+private val PREF_KEY_CACHED_TRIPS = stringPreferencesKey("cached_trips")
+private val PREF_KEY_LAUNCHED_VERSION_CODE = intPreferencesKey("launched_version_code")
 
 suspend fun DataStore<Preferences>.getSelectedTrip(): TripPlannerJourney? =
     tryParseJson<TripPlannerJourney>(this.data.map {
@@ -39,6 +42,21 @@ suspend fun DataStore<Preferences>.getCachedTrips(): TripUiState.Success? =
 suspend fun DataStore<Preferences>.setCachedTrips(trips: TripUiState.Success?) =
     this.edit {
         it[PREF_KEY_CACHED_TRIPS] = encoder.encodeToString(trips)
+    }
+
+suspend fun DataStore<Preferences>.getLaunchedVersionCode(): Int? =
+    this.data.map {
+        it[PREF_KEY_LAUNCHED_VERSION_CODE]
+    }.first()
+
+suspend fun DataStore<Preferences>.setLaunchedVersionCode(versionCode: Int) =
+    this.edit {
+        it[PREF_KEY_LAUNCHED_VERSION_CODE] = versionCode
+    }
+
+suspend fun DataStore<Preferences>.clearLaunchedVersionCode() =
+    this.edit {
+        it.remove(PREF_KEY_LAUNCHED_VERSION_CODE)
     }
 
 fun notifyUpdatedServices() {

@@ -82,8 +82,9 @@ android {
         getByName("main") {
             java {
                 openApiSpecs.forEach { set ->
-                    srcDir(layout.buildDirectory.dir("generated/openapi/${set.key}/src/main/kotlin")
-                        .map { it.asFile.path })
+                    srcDir(
+                        layout.buildDirectory.dir("generated/openapi/${set.key}/src/main/kotlin")
+                            .map { it.asFile.path })
                 }
             }
             proto {
@@ -175,6 +176,7 @@ dependencies {
 
     // Tests
     testImplementation(libs.junit)
+    testImplementation(kotlin("test"))
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 }

@@ -125,6 +125,7 @@ class MainActivity : FragmentActivity() {
                         ?: MainActivityRoute.Main::class.qualifiedName.toString())
                 ) {
                     AmbientAware { ambientUpdate ->
+                        WhatsNewModal()
                         WearAppRouter(
                             startRoute = navigateFromIntent(intent),
                             model = model,

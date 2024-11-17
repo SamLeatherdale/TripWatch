@@ -24,7 +24,7 @@ browser = "1.8.0"
 compose = '1.7.5'
 datastorePreferences = "1.1.1"
 espressoCore = "3.6.1"
-firebase = "33.5.1"
+firebase = "33.6.0"
 fragment = "1.8.5"
 # https://github.com/google/horologist/releases
 horologist = '0.6.20'
@@ -40,7 +40,7 @@ mapsPlaces = "3.5.0"
 mapsSecrets = "2.0.1"
 mockK = "1.13.13"
 # https://developer.android.com/jetpack/androidx/releases/navigation
-navigationCompose = "2.8.3"
+navigationCompose = "2.8.4"
 okhttpLogging = "4.12.0"
 # https://github.com/OpenAPITools/openapi-generator/releases
 openapi = "7.9.0"

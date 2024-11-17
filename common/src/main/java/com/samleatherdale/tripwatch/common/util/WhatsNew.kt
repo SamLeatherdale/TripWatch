@@ -1,0 +1,31 @@
+package com.samleatherdale.tripwatch.common.util
+
+/**
+ * For new app users, the last viewed version will be null.
+ * Only if we're on the first version of the app that stores the version, we show what's new.
+ * Otherwise, we set to the current version, which will show nothing.
+ *
+ * @param lastViewedVersion The stored last viewed version of the app
+ * @param currentVersion The current version of the app from BuildConfig.VERSION_CODE
+ * @param firstStoredVersion The first version of the app that started storing the version code
+ */
+fun getLastViewedVersion(
+    lastViewedVersion: Int?,
+    currentVersion: Int,
+    firstStoredVersion: Int
+): Int {
+    return lastViewedVersion ?: if (currentVersion == firstStoredVersion) 0 else currentVersion
+}
+
+/**
+ * Get the messages for versions newer than the last viewed version.
+ * Does not include the current version, since we've already seen it.
+ *
+ * @param lastViewedVersion The last viewed version of the app
+ * @param messages The messages for each version
+ */
+fun getNewVersionMessages(
+    lastViewedVersion: Int,
+    messages: Map<Int, List<String>>
+) =
+    messages.filterKeys { it > lastViewedVersion }

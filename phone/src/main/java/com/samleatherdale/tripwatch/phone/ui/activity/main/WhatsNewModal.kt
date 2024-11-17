@@ -5,6 +5,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import com.samleatherdale.tripwatch.common.util.getLastViewedVersion
+import com.samleatherdale.tripwatch.common.util.getNewVersionMessages
 import com.samleatherdale.tripwatch.phone.BuildConfig
 import com.samleatherdale.tripwatch.phone.PhoneApp
 import com.samleatherdale.tripwatch.phone.util.dataStore
@@ -18,16 +20,15 @@ fun WhatsNewModal() {
     val lastViewedVersion = remember { mutableIntStateOf(Int.MAX_VALUE) }
 
     LaunchedEffect(Unit) {
-        lastViewedVersion.intValue =
-            PhoneApp.getInstance().dataStore.getLaunchedVersionCode() ?: currentVersion
-    }
-    LaunchedEffect(show.value) {
-        if (!show.value) {
-            PhoneApp.getInstance().dataStore.setLaunchedVersionCode(currentVersion)
-        }
+        lastViewedVersion.intValue = getLastViewedVersion(
+            PhoneApp.getInstance().dataStore.getLaunchedVersionCode(),
+            currentVersion,
+            firstStoredVersion
+        )
+        PhoneApp.getInstance().dataStore.setLaunchedVersionCode(currentVersion)
     }
 
-    val messages = content.filterKeys { it > lastViewedVersion.intValue }
+    val messages = getNewVersionMessages(lastViewedVersion.intValue, content)
     val dismiss = {
         show.value = false
     }
@@ -51,7 +52,8 @@ fun WhatsNewModal() {
     )
 }
 
-val content: Map<Int, List<String>> = mapOf(
+private const val firstStoredVersion = 1080
+private val content: Map<Int, List<String>> = mapOf(
     1080 to listOf(
         "TripView import is now supported.",
         "Find it using the 'Import Trip' button once a watch is connected."

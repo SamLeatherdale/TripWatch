@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -24,12 +25,16 @@ import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRota
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
+import com.samleatherdale.tripwatch.wear.util.clearLaunchedVersionCode
+import com.samleatherdale.tripwatch.wear.util.dataStore
+import kotlinx.coroutines.launch
 
 @Composable
 fun DeveloperSettingsScreen(
     state: ScalingLazyListState,
     model: SettingsViewModelInterface,
 ) {
+    val coroutineScope = rememberCoroutineScope()
     TrackedScreen(name = "DeveloperSettingsScreen")
     ScalingLazyColumnWithRotary(
         modifier = Modifier
@@ -86,6 +91,25 @@ fun DeveloperSettingsScreen(
                 },
                 label = {
                     Text(text = "Test refresh")
+                }
+            )
+        }
+        item(key = "clear_app_version") {
+            Chip(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = {
+                    coroutineScope.launch {
+                        WearApp.getInstance().dataStore.clearLaunchedVersionCode()
+                    }
+                },
+                icon = {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Clear app version"
+                    )
+                },
+                label = {
+                    Text(text = "Clear app version")
                 }
             )
         }
