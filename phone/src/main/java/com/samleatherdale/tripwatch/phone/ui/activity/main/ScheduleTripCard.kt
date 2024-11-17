@@ -50,7 +50,7 @@ fun ScheduleTripCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(text = "Schedule trip")
+                Text(text = "Schedule trip", style = MaterialTheme.typography.titleLarge)
 
                 ButtonRow {
                     DeleteButton { onChange(null) }

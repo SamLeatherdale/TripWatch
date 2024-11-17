@@ -152,7 +152,7 @@ fun PhoneManageTripScreen(
                 trip = trip,
                 tripId = trip.getId(),
                 selected = payload.currentTrip.getId() == trip.getId(),
-                title = "Saved trip #${index + 1}",
+                title = "Trip ${index + 1}",
                 onEditStop = onEditStop,
                 onDelete = { request ->
                     tripDeleteRequest = request
@@ -243,7 +243,12 @@ private fun TripCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(text = title)
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge.takeIf {
+                        isCurrentTrip
+                    } ?: LocalTextStyle.current
+                )
                 ButtonRow {
                     if (isCurrentTrip) {
                         FilledIconButton(

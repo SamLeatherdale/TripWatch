@@ -61,7 +61,7 @@ fun LandingScreen(
         Text(text = "Welcome to the TripWatch companion app.")
         Text(text = "This app allows you to control your watch app, such as managing trips, right from your phone.")
         Text(text = "Get started by opening the TripWatch app on your WearOS watch, and then open the settings menu.")
-        StepRow(text = "#1", completed = isInstalled) {
+        StepRow(text = "1", completed = isInstalled) {
             MaybeOutlinedButton(
                 isOutlined = !isStep1Active,
                 modifier = Modifier.fillMaxWidth(),
@@ -76,7 +76,7 @@ fun LandingScreen(
                 Text(text = "${if (isInstalled) "Update" else "Install"} app on watch")
             }
         }
-        StepRow(text = "#2") {
+        StepRow(text = "2") {
             MaybeOutlinedButton(
                 isOutlined = !isInstalled,
                 modifier = Modifier.fillMaxWidth(),
