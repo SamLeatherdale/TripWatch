@@ -268,6 +268,7 @@ class SettingsViewModel(
     override fun setScheduledTripSettings(settings: ScheduledTripSettings?) {
         scheduledTrip = settings
         preferences.setScheduledTrip(settings)
+        notifyRpcUpdate()
     }
 
     fun refreshPreferences() {
