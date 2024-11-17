@@ -19,6 +19,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.common.api.Status
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.wearable.CapabilityClient
@@ -31,11 +32,13 @@ import com.samleatherdale.tripwatch.common.util.getPermissionStatus
 import com.samleatherdale.tripwatch.phone.BuildConfig
 import com.samleatherdale.tripwatch.phone.PhoneApp
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
+import com.samleatherdale.tripwatch.phone.util.recordException
 import kotlinx.coroutines.*
 import kotlinx.coroutines.tasks.await
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration.Companion.seconds
 
 class MainActivity : ComponentActivity() {
     private lateinit var container: AppContainer
@@ -59,17 +62,15 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         Log.d(TAG, "Resuming...")
         messageClient.addListener(model)
-        schedulePingWatch()
+        pingWatch()
     }
 
-    private fun schedulePingWatch() {
+    private fun pingWatch() {
         pingWatchJob?.cancel()
         pingWatchJob = lifecycleScope.launch {
-            delay(5000)
             if (model.wearableConnected is ConnectedState.Connected) {
                 sendRequest(MessagePayload.PATH_PHONE_PING, byteArrayOf(), false)
             }
-            schedulePingWatch()
         }
     }
 
@@ -249,7 +250,7 @@ class MainActivity : ComponentActivity() {
                     throw CancellationException()
                 } else {
                     // Send a message to all nodes in parallel
-                    withTimeout(2000L) {
+                    withTimeout(10.seconds) {
                         nodes.map { node ->
                             async {
                                 try {
@@ -257,8 +258,9 @@ class MainActivity : ComponentActivity() {
                                         messageClient.sendRequest(node.id, path, byteArray).await()
                                     callback?.invoke(response)
                                 } catch (e: ApiException) {
-                                    // Probably a timeout
-                                    throw CancellationException()
+                                    throw if (e.status.statusCode == Status.RESULT_TIMEOUT.statusCode) {
+                                        CancellationException()
+                                    } else e
                                 }
 
                             }
@@ -281,19 +283,18 @@ class MainActivity : ComponentActivity() {
                 model.setConnectedState(ConnectedState.Disconnected)
                 Log.w(TAG, "Sending RPC request to watch timed out: $cancellationException")
                 throw cancellationException
-
             } catch (exception: Exception) {
+                recordException(exception)
                 Log.e(TAG, "Sending RPC request to watch failed: $exception")
             } finally {
                 if (showSyncInProgress) {
-                    model.syncsInProgress--
+                    model.syncsInProgress = (model.syncsInProgress - 1).coerceAtLeast(0)
                 }
             }
         }
     }
 
     private fun openPlayStoreOnWearable() {
-        @Suppress("DeferredResultUnused") // Exception handling is done in the async block
         lifecycleScope.async {
             try {
                 val connectedNodes = appHelper.connectedNodes()
@@ -304,9 +305,11 @@ class MainActivity : ComponentActivity() {
                     "Opening Play Store on watch",
                     Toast.LENGTH_SHORT
                 ).show()
-            } catch (cancellationException: CancellationException) {
+            } catch (_: CancellationException) {
                 // Request was cancelled normally
-            } catch (throwable: Throwable) {
+            } catch (e: Throwable) {
+                recordException(e)
+                Log.e(TAG, "Error opening Play Store on watch", e)
                 Toast.makeText(
                     this@MainActivity,
                     "Unable to launch Play Store on watch",
