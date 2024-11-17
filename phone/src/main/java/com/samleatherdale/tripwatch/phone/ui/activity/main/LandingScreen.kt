@@ -22,6 +22,7 @@ import com.samleatherdale.tripwatch.phone.R
 import com.samleatherdale.tripwatch.phone.ui.TrackedScreen
 import com.samleatherdale.tripwatch.phone.ui.components.CenterRow
 import com.samleatherdale.tripwatch.phone.ui.components.MaybeOutlinedButton
+import com.samleatherdale.tripwatch.phone.ui.components.screenPadding
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
 import com.samleatherdale.tripwatch.phone.ui.theme.previewDevice
 
@@ -39,7 +40,7 @@ fun LandingScreen(
     val disconnected = model.wearableConnected is ConnectedState.Disconnected
     val isStep1Active = !isInstalled
     Column(
-        modifier = Modifier.padding(8.dp),
+        modifier = screenPadding,
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(

@@ -22,17 +22,18 @@ fun RadioButtonLabelled(
     text: String,
     selected: Boolean,
     onSelected: () -> Unit,
-    enabled: Boolean = true
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     Row(
-        Modifier
+        modifier
             .height(56.dp)
             .selectable(
+                enabled = enabled,
                 selected = selected,
                 onClick = onSelected,
                 role = Role.RadioButton
-            )
-            .padding(horizontal = 16.dp),
+            ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         RadioButton(

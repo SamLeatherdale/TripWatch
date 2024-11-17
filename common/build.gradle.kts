@@ -175,8 +175,8 @@ dependencies {
     "mapsImplementation"(libs.google.maps.places.ktx)
 
     // Tests
-    testImplementation(libs.junit)
     testImplementation(kotlin("test"))
+    testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 }

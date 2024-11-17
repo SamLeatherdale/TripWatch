@@ -66,6 +66,39 @@ fun ScheduleTripCard(
                     )
                 }
             }
+            HorizontalDivider(
+                modifier = Modifier.padding(top = 8.dp)
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .selectableGroup(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                val radioButtonModifier = Modifier.width(128.dp)
+                RadioButtonLabelled(
+                    modifier = radioButtonModifier,
+                    selected = getSchedule().isDeparture,
+                    onSelected = {
+                        onChange(updateSchedule().copy(isDeparture = true))
+                    },
+                    text = "Depart at",
+                    enabled = isActive
+                )
+                RadioButtonLabelled(
+                    modifier = radioButtonModifier,
+                    selected = !getSchedule().isDeparture,
+                    onSelected = {
+                        onChange(updateSchedule().copy(isDeparture = false))
+                    },
+                    text = "Arrive by",
+                    enabled = isActive
+                )
+            }
+            HorizontalDivider(
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -92,6 +125,7 @@ fun ScheduleTripCard(
                 }
                 if (showTimePicker.value) {
                     TimePickerModal(
+                        initialTime = schedule?.time,
                         onTimeSelected = {
                             onChange(updateSchedule().copy(time = it))
                             showTimePicker.value = false
@@ -121,6 +155,7 @@ fun ScheduleTripCard(
                 }
                 if (showDatePicker.value) {
                     DatePickerModal(
+                        initialDate = schedule?.date,
                         onDateSelected = {
                             onChange(updateSchedule().copy(date = it))
                             showDatePicker.value = false
@@ -130,30 +165,6 @@ fun ScheduleTripCard(
                         }
                     )
                 }
-            }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .selectableGroup(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                RadioButtonLabelled(
-                    selected = getSchedule().isDeparture,
-                    onSelected = {
-                        onChange(updateSchedule().copy(isDeparture = true))
-                    },
-                    text = "Departure",
-                    enabled = isActive
-                )
-                RadioButtonLabelled(
-                    selected = !getSchedule().isDeparture,
-                    onSelected = {
-                        onChange(updateSchedule().copy(isDeparture = false))
-                    },
-                    text = "Arrival",
-                    enabled = isActive
-                )
             }
         }
     }

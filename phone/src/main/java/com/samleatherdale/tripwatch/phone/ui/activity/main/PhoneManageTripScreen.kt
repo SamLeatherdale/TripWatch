@@ -40,7 +40,7 @@ fun PhoneManageTripScreen(
 
     var tripDeleteRequest: TripDeleteRequest? by remember { mutableStateOf(null) }
     LazyColumn(
-        modifier = Modifier.padding(8.dp),
+        modifier = screenPadding,
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
@@ -109,7 +109,6 @@ fun PhoneManageTripScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 24.dp, bottom = 8.dp),
-                color = MaterialTheme.colorScheme.outline
             )
         }
         item {
@@ -298,7 +297,6 @@ private fun TripCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 4.dp),
-                color = MaterialTheme.colorScheme.outline
             )
             trip.stops.mapIndexed { stopIdx, stop ->
                 Row(

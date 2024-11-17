@@ -18,12 +18,13 @@ import java.util.Calendar
 fun TimePickerModal(
     onDismiss: () -> Unit,
     onTimeSelected: (LocalTime) -> Unit,
+    initialTime: LocalTime?,
 ) {
     val currentTime = Calendar.getInstance()
 
     val timePickerState = rememberTimePickerState(
-        initialHour = currentTime.get(Calendar.HOUR_OF_DAY),
-        initialMinute = currentTime.get(Calendar.MINUTE),
+        initialHour = initialTime?.hour ?: currentTime.get(Calendar.HOUR_OF_DAY),
+        initialMinute = initialTime?.minute ?: currentTime.get(Calendar.MINUTE),
     )
 
     AlertDialog(
@@ -70,6 +71,7 @@ private fun TimePickerModalPreview() {
         TimePickerModal(
             onDismiss = {},
             onTimeSelected = {},
+            initialTime = null
         )
     }
 }

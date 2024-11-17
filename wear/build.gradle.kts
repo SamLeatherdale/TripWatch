@@ -134,6 +134,7 @@ dependencies {
     implementation(libs.firebase.crashlytics)
 
     // Tests
+    testImplementation(kotlin("test"))
     testImplementation(libs.junit)
     testImplementation(libs.mockK)
     testImplementation(libs.kotlinx.coroutines.test)

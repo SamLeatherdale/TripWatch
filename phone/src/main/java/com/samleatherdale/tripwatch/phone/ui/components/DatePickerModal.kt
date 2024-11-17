@@ -13,9 +13,12 @@ import java.time.ZoneOffset
 @Composable
 fun DatePickerModal(
     onDateSelected: (LocalDate?) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    initialDate: LocalDate?,
 ) {
     val datePickerState = rememberDatePickerState(
+        initialSelectedDateMillis = initialDate?.atStartOfDay(ZoneOffset.UTC)?.toInstant()
+            ?.toEpochMilli(),
         selectableDates = AllowOneDayPrior(),
     )
 
@@ -58,7 +61,8 @@ private fun DatePickerModalPreview() {
     TripWatchTheme(darkTheme = true) {
         DatePickerModal(
             onDateSelected = {},
-            onDismiss = {}
+            onDismiss = {},
+            initialDate = null
         )
     }
 }
