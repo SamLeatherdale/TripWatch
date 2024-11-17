@@ -64,12 +64,12 @@ interface SettingsViewModelInterface {
     fun initGetStopsByLocation() {}
     fun setScheduledTime(time: LocalTime) {
         val settings = scheduledTrip ?: ScheduledTripSettings()
-        setScheduledTripSettings(settings.copy(time = time, modified = LocalDateTime.now()))
+        setScheduledTripSettings(settings.setModified().copy(time = time))
     }
 
     fun setScheduleDate(date: LocalDate) {
         val settings = scheduledTrip ?: ScheduledTripSettings()
-        setScheduledTripSettings(settings.copy(date = date, modified = LocalDateTime.now()))
+        setScheduledTripSettings(settings.setModified().copy(date = date))
     }
 
     fun setScheduledTripSettings(settings: ScheduledTripSettings?) {}
@@ -273,6 +273,7 @@ class SettingsViewModel(
     fun refreshPreferences() {
         currentTrip = preferences.getCurrentTrip()
         savedTrips = preferences.getSavedTrips()
+        scheduledTrip = preferences.getScheduledTrip()
         recentStops = preferences.getRecentStops()
     }
 

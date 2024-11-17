@@ -19,10 +19,7 @@ import com.google.android.gms.wearable.MessageEvent
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
-import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
-import com.samleatherdale.tripwatch.common.model.MessagePayload
-import com.samleatherdale.tripwatch.common.model.SavedTrip
-import com.samleatherdale.tripwatch.common.model.WearHelloPayload
+import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.model.mocks.mockPayload
 import com.samleatherdale.tripwatch.common.network.AppContainer
 import com.samleatherdale.tripwatch.phone.PhoneApp
@@ -61,6 +58,7 @@ interface PhoneSettingsModelInterface {
     val wearableConnected: ConnectedState
     var permissionDenied: Boolean
     val checkGps: () -> Boolean
+    fun updateScheduleSettings(settings: ScheduledTripSettings?)
     fun setConnectedState(state: ConnectedState)
     suspend fun getStops(search: String)
     fun selectTrip(trip: SavedTrip)
@@ -202,6 +200,15 @@ class PhoneSettingsModel(
         sendRequest(
             "${MessagePayload.PATH_DELETE_TRIP}/${trip.getId()}",
             byteArrayOf()
+        ) {
+            tryLoadPayload(it)
+        }
+    }
+
+    override fun updateScheduleSettings(settings: ScheduledTripSettings?) {
+        sendRequest(
+            MessagePayload.PATH_UPDATE_SCHEDULE,
+            Json.encodeToString(settings).toByteArray()
         ) {
             tryLoadPayload(it)
         }
@@ -369,6 +376,9 @@ class MockPhoneSettingsModel(
     override var permissionDenied: Boolean = false,
     override val checkGps: () -> Boolean = { true },
 ) : PhoneSettingsModelInterface {
+    override fun updateScheduleSettings(settings: ScheduledTripSettings?) =
+        throw NotImplementedError()
+
     override fun setConnectedState(state: ConnectedState) = throw NotImplementedError()
 
     override suspend fun getStops(search: String) = throw NotImplementedError()

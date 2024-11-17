@@ -8,6 +8,7 @@ import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.MessageClient
 import com.samleatherdale.tripwatch.common.model.MessagePayload
 import com.samleatherdale.tripwatch.common.model.SavedTrip
+import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
 import com.samleatherdale.tripwatch.common.model.WearHelloPayload
 import com.samleatherdale.tripwatch.wear.util.Preferences
 import kotlinx.coroutines.CancellationException
@@ -84,6 +85,7 @@ class RpcService(
             WearHelloPayload(
                 currentTrip = preferences.getCurrentTrip(),
                 savedTrips = preferences.getSavedTrips(),
+                scheduledTrip = preferences.getScheduledTrip(),
                 recentStops = preferences.getRecentStops()
             )
         ).toByteArray()
@@ -137,6 +139,11 @@ class RpcService(
         } else if (path.startsWith(MessagePayload.PATH_IMPORT_TRIPS)) {
             val trips: List<SavedTrip> = Json.decodeFromString(data)
             preferences.addTrips(trips)
+            refreshPreferences()
+            return Tasks.forResult(getWearHelloPayload())
+        } else if (path.startsWith(MessagePayload.PATH_UPDATE_SCHEDULE)) {
+            val schedule: ScheduledTripSettings? = Json.decodeFromString(data)
+            preferences.setScheduledTrip(schedule)
             refreshPreferences()
             return Tasks.forResult(getWearHelloPayload())
         } else {

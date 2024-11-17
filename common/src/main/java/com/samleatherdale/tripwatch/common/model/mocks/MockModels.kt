@@ -1,9 +1,6 @@
 package com.samleatherdale.tripwatch.common.model.mocks
 
-import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
-import com.samleatherdale.tripwatch.common.model.SavedTrip
-import com.samleatherdale.tripwatch.common.model.TransportMode
-import com.samleatherdale.tripwatch.common.model.WearHelloPayload
+import com.samleatherdale.tripwatch.common.model.*
 
 const val DEFAULT_ORIGIN_ID = "215020"
 const val DEFAULT_ORIGIN_NAME = "Parramatta"
@@ -60,5 +57,6 @@ val mockPayload = WearHelloPayload(
             )
         ),
     ),
+    scheduledTrip = ScheduledTripSettings(),
     recentStops = listOf(stopParramatta, stopStrathfield, stopCentral)
 )

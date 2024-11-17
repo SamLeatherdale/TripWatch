@@ -5,7 +5,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -18,13 +17,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.samleatherdale.tripwatch.common.model.SavedTrip
 import com.samleatherdale.tripwatch.common.model.StopSelectType
+import com.samleatherdale.tripwatch.common.model.mocks.mockPayload
 import com.samleatherdale.tripwatch.common.myiconpack.CompareArrowsVert
 import com.samleatherdale.tripwatch.common.myiconpack.Download
 import com.samleatherdale.tripwatch.common.myiconpack.WatchOff
 import com.samleatherdale.tripwatch.phone.ui.TrackedScreen
-import com.samleatherdale.tripwatch.phone.ui.components.AlignButton
-import com.samleatherdale.tripwatch.phone.ui.components.CenterRow
-import com.samleatherdale.tripwatch.phone.ui.components.TransportIcon
+import com.samleatherdale.tripwatch.phone.ui.components.*
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
 import com.samleatherdale.tripwatch.phone.ui.theme.onSuccess
 import com.samleatherdale.tripwatch.phone.ui.theme.previewDevice
@@ -99,14 +97,53 @@ fun PhoneManageTripScreen(
             )
         }
         item {
+            ScheduleTripCard(
+                schedule = payload.scheduledTrip,
+                onChange = {
+                    model.updateScheduleSettings(it)
+                }
+            )
+        }
+        item {
+            HorizontalDivider(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 24.dp, bottom = 8.dp),
+                color = MaterialTheme.colorScheme.outline
+            )
+        }
+        item {
             CompositionLocalProvider(
                 LocalTextStyle provides MaterialTheme.typography.headlineSmall
             ) {
-                Text(
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    text = "Saved trips",
-                    textAlign = TextAlign.Center
-                )
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        modifier = buttonIconModifier,
+                        imageVector = Icons.Default.Star,
+                        contentDescription = "Star"
+                    )
+                    Text(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = "Saved trips",
+                    )
+                }
+            }
+        }
+        if (payload.savedTrips.isEmpty()) {
+            item {
+                Card {
+                    Text(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        text = "No saved trips!\nPress the star button on a trip to save it.",
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
         }
         items(payload.savedTrips.size) { index ->
@@ -220,7 +257,7 @@ private fun TripCard(
                             Icon(
                                 modifier = buttonIconModifier,
                                 imageVector = Icons.Default.Star,
-                                contentDescription = "Reverse"
+                                contentDescription = "Save"
                             )
                         }
                     } else {
@@ -341,39 +378,29 @@ private fun TripCard(
     }
 }
 
-@Composable
-private fun ButtonRow(
-    content: @Composable () -> Unit
-) {
-    CenterRow(
-        modifier = Modifier.padding(start = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
-        content()
-    }
-}
-
-@Composable
-private fun DeleteButton(
-    onClick: () -> Unit,
-) {
-    FilledIconButton(
-        onClick = onClick,
-        colors = IconButtonDefaults.filledIconButtonColors(MaterialTheme.colorScheme.error)
-    ) {
-        Icon(
-            imageVector = Icons.Default.Delete,
-            contentDescription = "Delete",
-        )
-    }
-}
-
 @Preview(showBackground = true, device = previewDevice)
 @Composable
 private fun ConnectedPreview() {
     TripWatchTheme(darkTheme = true) {
         PhoneManageTripScreen(
             model = MockPhoneSettingsModel(wearableConnected = ConnectedState.Connected()),
+            onEditStop = {},
+            onImport = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, device = previewDevice)
+@Composable
+private fun EmptyPreview() {
+    TripWatchTheme(darkTheme = true) {
+        PhoneManageTripScreen(
+            model = MockPhoneSettingsModel(
+                wearableConnected = ConnectedState.Connected(),
+                payload = mockPayload.copy(
+                    savedTrips = emptyList()
+                )
+            ),
             onEditStop = {},
             onImport = {}
         )

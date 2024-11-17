@@ -70,6 +70,11 @@ data class ScheduledTripSettings(
             this
         }
     }
+
+    private fun isStale() = date?.isBefore(LocalDate.now().minusDays(1)) ?: false
+    fun fixStale() = if (isStale()) copy(date = null) else this
+
+    fun setModified() = copy(modified = LocalDateTime.now())
 }
 
 fun ScheduledTripSettings?.isScheduleActive(): Boolean {

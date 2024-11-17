@@ -13,6 +13,7 @@ class MessagePayload {
         const val PATH_UPDATE_TRIP = "/update-trip"
         const val PATH_DELETE_TRIP = "/delete-trip"
         const val PATH_IMPORT_TRIPS = "/import-trips"
+        const val PATH_UPDATE_SCHEDULE = "/update-schedule"
 
         const val CAPABILITY_WEAR = "wear"
         const val CAPABILITY_MOBILE = "mobile"
@@ -24,4 +25,6 @@ data class WearHelloPayload(
     val currentTrip: SavedTrip,
     val savedTrips: List<SavedTrip>,
     val recentStops: List<GenericStopFinderLocation>,
+    // Added in version 1096 (1.26.0)
+    val scheduledTrip: ScheduledTripSettings? = null
 )

@@ -27,7 +27,6 @@ import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -40,9 +39,8 @@ fun ScheduleTripScreen(
     onChange: (settings: ScheduledTripSettings?) -> Unit
 ) {
     TrackedScreen(name = "ScheduleTripScreen")
-    fun getSettings(): ScheduledTripSettings {
-        return scheduledTrip ?: ScheduledTripSettings()
-    }
+    fun getSchedule() = scheduledTrip ?: ScheduledTripSettings()
+    fun updateSchedule() = getSchedule().setModified()
 
     val iconModifier = Modifier.size(24.dp)
     val chipModifier = Modifier.fillMaxWidth()
@@ -66,12 +64,11 @@ fun ScheduleTripScreen(
                 modifier = chipModifier,
                 checked = isActive,
                 onCheckedChange = {
-                    val modified = getSettings().modified
-                    var settings = getSettings().copy(isActive = it, modified = LocalDateTime.now())
-                    if (it && modified.isBefore(LocalDateTime.now().minusHours(12))) {
-                        settings = ScheduledTripSettings()
-                    }
-                    onChange(settings)
+                    onChange(
+                        updateSchedule().copy(
+                            isActive = it,
+                        ).fixStale()
+                    )
                 },
                 label = { Text(text = "Enable schedule") },
                 toggleControl = {
@@ -134,7 +131,7 @@ fun ScheduleTripScreen(
                 }
             )
         }
-        val isDeparture = scheduledTrip == null || scheduledTrip.isDeparture
+        val isDeparture = getSchedule().isDeparture
         item(key = "settings_schedule_departure") {
             ToggleChip(
                 modifier = chipModifier,
@@ -143,9 +140,8 @@ fun ScheduleTripScreen(
                 onCheckedChange = {
                     if (it) {
                         onChange(
-                            getSettings().copy(
-                                isDeparture = true,
-                                modified = LocalDateTime.now()
+                            updateSchedule().copy(
+                                isDeparture = true
                             )
                         )
                     }
@@ -169,9 +165,8 @@ fun ScheduleTripScreen(
                 onCheckedChange = {
                     if (it) {
                         onChange(
-                            getSettings().copy(
-                                isDeparture = false,
-                                modified = LocalDateTime.now()
+                            updateSchedule().copy(
+                                isDeparture = false
                             )
                         )
                     }
@@ -216,7 +211,8 @@ fun ScheduleDateScreen(
     DatePicker(
         modifier = Modifier.padding(top = 4.dp),
         onDateConfirm = onChange,
-        date = date ?: LocalDate.now()
+        date = date ?: LocalDate.now(),
+        fromDate = LocalDate.now().minusDays(1)
     )
 }
 
