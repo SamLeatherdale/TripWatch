@@ -1,5 +1,6 @@
 package com.samleatherdale.tripwatch.phone.ui.activity.main
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -16,6 +17,7 @@ import com.samleatherdale.tripwatch.common.myiconpack.AppIcon
 import com.samleatherdale.tripwatch.common.myiconpack.Download
 import com.samleatherdale.tripwatch.common.myiconpack.Watch
 import com.samleatherdale.tripwatch.common.myiconpack.WatchOff
+import com.samleatherdale.tripwatch.common.theme.launcherBackgroundColor
 import com.samleatherdale.tripwatch.phone.R
 import com.samleatherdale.tripwatch.phone.ui.TrackedScreen
 import com.samleatherdale.tripwatch.phone.ui.components.CenterRow
@@ -48,7 +50,10 @@ fun LandingScreen(
                 imageVector = AppIcon,
                 contentDescription = "App icon",
                 tint = colorResource(id = R.color.icon_primary),
-                modifier = Modifier.size(72.dp)
+                modifier = Modifier
+                    .size(72.dp)
+                    .background(launcherBackgroundColor, CircleShape)
+                    .padding(12.dp)
             )
         }
 
