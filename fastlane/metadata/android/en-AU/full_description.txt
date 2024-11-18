@@ -1,0 +1,15 @@
+TripWatch allows you to plan your trips on Sydney public transport, including trains, buses, ferries, light rail, and metro, all right from your Wear OS watch.
+
+Start by configuring your trip, then view a list of available trip options, with the ability to combine different modes of transport to get to your destination. 
+
+You can set multiple stops for a complex route, or just a single departure stop to see all upcoming departures for that stop.
+
+Select a trip to watch, to keep an eye on whether it's running late, or enter navigation mode to be guided through any changeovers on your journey from start to finish. 
+
+Keep track of your trip at a glance, with complications and tiles that can be added to your watch face and home screen.
+
+You can set an alarm to be alerted before your trip arrives or departs. You can also see any alerts that have been issued for problems being experienced on the network. 
+
+TripWatch is suitable for everyday commutes, or going somewhere new for the first time. Use the location feature to find nearby transit stops around you, if you're in an unfamiliar location.
+
+TripWatch can be used without a companion mobile phone if your watch has LTE support, otherwise it will use your phone's internet connection to check for transit updates.

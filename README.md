@@ -10,6 +10,7 @@
     - [tripwatch-companion](https://console.firebase.google.com/project/tripwatch-companion/settings/general/android:com.samleatherdale.tripwatch) for the `phone` module
 1. Download the keystore file and place it in your home folder.
     - The keystore location is relative to the module directory, so assuming the module is stored like `~/repos/TripWatch/wear`, the keystore should be at `~/keystore.jks`.
+1. Download the [IAM Service Account key](https://console.cloud.google.com/iam-admin/serviceaccounts/details/109468387026996798378/keys?project=tripwatch-wearos) and place it in `fastlane/iam-key.json`
 
 ## Publishing
 

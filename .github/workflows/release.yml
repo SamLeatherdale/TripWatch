@@ -1,0 +1,13 @@
+name: release
+on:
+  # Trigger on push to main
+  push:
+    branches:
+      - main
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run release script
+        run: .github/scripts/release.sh

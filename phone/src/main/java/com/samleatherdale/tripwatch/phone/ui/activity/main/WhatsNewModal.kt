@@ -54,7 +54,7 @@ fun WhatsNewModal() {
 
 private const val firstStoredVersion = 1080
 private val content: Map<Int, List<String>> = mapOf(
-    1096 to listOf(
+    1097 to listOf(
         "Scheduling trips from the phone is now supported.",
     ),
     1080 to listOf(

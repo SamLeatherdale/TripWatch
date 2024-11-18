@@ -1,9 +1,16 @@
 # This file contains the fastlane.tools configuration
 # You can find the documentation at https://docs.fastlane.tools
 #
+# You can run actions using:
+# bundle exec fastlane <action>
+#
 # For a list of all available actions, check out
 #
 #     https://docs.fastlane.tools/actions
+#
+# For example
+# test
+# validate_play_store_json_key
 #
 # For a list of all available plugins, check out
 #
@@ -18,21 +25,59 @@ default_platform(:android)
 platform :android do
   desc "Runs all the tests"
   lane :test do
-    gradle(task: "test")
+    gradle(task: "lintLiteDebug")
+    gradle(task: "testLiteDebugUnitTest")
   end
 
-  desc "Submit a new Beta Build to Crashlytics Beta"
-  lane :beta do
-    gradle(task: "clean assembleRelease")
-    crashlytics
-  
-    # sh "your_script.sh"
-    # You can also use other beta testing services here
+  desc "Upload a phone bundle to internal track on Google Play"
+  lane :internal do
+    # Convert current version to integer
+    current_version = ENV["VERSION_CODE"].to_i
+    publish_version = google_play_track_version_codes(
+      track: "internal"
+    ).first
+
+    UI.message("Published: #{publish_version}, Current: #{current_version}")
+    if publish_version >= current_version
+      UI.important("Version code already published, skipping upload")
+      exit(2) # Custom exit code so we can detect this in CI
+    end
+
+    gradle(
+      task: "phone:bundle",
+      build_type: "Release",
+      flavor: "Lite"
+    )
+    supply(
+      track: "internal",
+      skip_upload_apk: true,
+      sync_image_upload: true
+    )
   end
 
-  desc "Deploy a new version to the Google Play"
-  lane :deploy do
-    gradle(task: "clean assembleRelease")
-    upload_to_play_store
+  desc "Upload a wear bundle to internal track on Google Play"
+  lane :internalWear do
+    # Convert current version to integer
+    current_version = ENV["VERSION_CODE"].to_i
+    publish_version = google_play_track_version_codes(
+      track: "wear:internal"
+    ).first
+
+    UI.message("Published: #{publish_version}, Current: #{current_version}")
+    if publish_version >= current_version
+      UI.important("Version code already published, skipping upload")
+      exit(2) # Custom exit code so we can detect this in CI
+    end
+
+    gradle(
+      task: "wear:bundle",
+      build_type: "Release",
+      flavor: "Lite"
+    )
+    supply(
+      track: "wear:internal",
+      skip_upload_apk: true,
+      sync_image_upload: true
+    )
   end
 end
