@@ -19,7 +19,7 @@ run_fastlane() {
       echo "Changelog file $changelog_file exists."
 
       export VERSION_CODE=$version_code
-      fastlane "$lane"
+      bundle exec fastlane "$lane"
       if [ $? -eq 1 ]; then
         exit 1
       fi
