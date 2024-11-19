@@ -14,6 +14,9 @@ jobs:
           distribution: 'temurin'
           java-version-file: .java-version
           cache: 'gradle'
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
       - run: .github/scripts/encode.sh decode
         env:
           ENV_PROPERTIES: ${{ secrets.ENV_PROPERTIES }}
