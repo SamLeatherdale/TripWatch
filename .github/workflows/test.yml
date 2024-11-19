@@ -17,6 +17,8 @@ jobs:
       - run: .github/scripts/encode.sh decode
         env:
           ENV_PROPERTIES: ${{ secrets.ENV_PROPERTIES }}
+          FASTLANE_IAM_KEY_JSON: ${{ secrets.FASTLANE_IAM_KEY_JSON }}
+          KEYSTORE_JKS: ${{ secrets.KEYSTORE_JKS }}
           PHONE_GOOGLE_SERVICES_JSON: ${{ secrets.PHONE_GOOGLE_SERVICES_JSON }}
           WEAR_GOOGLE_SERVICES_JSON: ${{ secrets.WEAR_GOOGLE_SERVICES_JSON }}
       - run: .github/scripts/lint-changelog.sh

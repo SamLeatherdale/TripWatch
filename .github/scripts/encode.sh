@@ -64,6 +64,7 @@ decode_files() {
       fi
     else
       echo "Environment variable $var_name is not set."
+      exit 1
     fi
   done
 }
