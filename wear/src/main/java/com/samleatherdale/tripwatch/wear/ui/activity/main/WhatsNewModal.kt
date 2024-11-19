@@ -52,9 +52,9 @@ fun WhatsNewModal() {
     )
 }
 
-private const val firstStoredVersion = 99
+private const val firstStoredVersion = 100
 private val content: Map<Int, List<String>> = mapOf(
-    99 to listOf(
+    100 to listOf(
         "Background refresh is now supported.",
         "Enable it in settings."
     ),
