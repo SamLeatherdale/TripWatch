@@ -14,4 +14,10 @@ jobs:
           distribution: 'temurin'
           java-version-file: .java-version
           cache: 'gradle'
-      - run: fastlane test
+      - run: .github/scripts/encode.sh decode
+        env:
+          ENV_PROPERTIES: ${{ secrets.ENV_PROPERTIES }}
+          PHONE_GOOGLE_SERVICES_JSON: ${{ secrets.PHONE_GOOGLE_SERVICES_JSON }}
+          WEAR_GOOGLE_SERVICES_JSON: ${{ secrets.WEAR_GOOGLE_SERVICES_JSON }}
+      - run: .github/scripts/lint-changelog.sh
+      - run: bundle exec fastlane test

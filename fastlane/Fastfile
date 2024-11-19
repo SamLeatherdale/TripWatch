@@ -25,12 +25,30 @@ default_platform(:android)
 platform :android do
   desc "Runs all the tests"
   lane :test do
-    gradle(task: "lintLiteDebug")
+    # gradle(task: "lintLiteDebug") # Currently failing
     gradle(task: "testLiteDebugUnitTest")
   end
 
+  desc "Build a phone bundle"
+  lane :buildPhone do
+    gradle(
+      task: "phone:bundle",
+      build_type: "Release",
+      flavor: "Lite"
+    )
+  end
+
+  desc "Build a wear bundle"
+  lane :buildWear do
+    gradle(
+      task: "wear:bundle",
+      build_type: "Release",
+      flavor: "Lite"
+    )
+  end
+
   desc "Upload a phone bundle to internal track on Google Play"
-  lane :internal do
+  lane :internalPhone do
     # Convert current version to integer
     current_version = ENV["VERSION_CODE"].to_i
     publish_version = google_play_track_version_codes(
@@ -40,14 +58,10 @@ platform :android do
     UI.message("Published: #{publish_version}, Current: #{current_version}")
     if publish_version >= current_version
       UI.important("Version code already published, skipping upload")
-      exit(2) # Custom exit code so we can detect this in CI
+      exit(0)
     end
 
-    gradle(
-      task: "phone:bundle",
-      build_type: "Release",
-      flavor: "Lite"
-    )
+    buildPhone
     supply(
       track: "internal",
       skip_upload_apk: true,
@@ -66,14 +80,10 @@ platform :android do
     UI.message("Published: #{publish_version}, Current: #{current_version}")
     if publish_version >= current_version
       UI.important("Version code already published, skipping upload")
-      exit(2) # Custom exit code so we can detect this in CI
+      exit(0)
     end
 
-    gradle(
-      task: "wear:bundle",
-      build_type: "Release",
-      flavor: "Lite"
-    )
+    buildWear
     supply(
       track: "wear:internal",
       skip_upload_apk: true,

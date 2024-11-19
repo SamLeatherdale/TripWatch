@@ -23,10 +23,26 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 Runs all the tests
 
-### android internal
+### android buildPhone
 
 ```sh
-[bundle exec] fastlane android internal
+[bundle exec] fastlane android buildPhone
+```
+
+Build a phone bundle
+
+### android buildWear
+
+```sh
+[bundle exec] fastlane android buildWear
+```
+
+Build a wear bundle
+
+### android internalPhone
+
+```sh
+[bundle exec] fastlane android internalPhone
 ```
 
 Upload a phone bundle to internal track on Google Play
