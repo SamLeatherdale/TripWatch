@@ -11,7 +11,7 @@ run_fastlane() {
   version_code=$(grep "$version_code_name" $version_file | cut -d '"' -f2)
 
   export VERSION_CODE=$version_code
-  bundle exec fastlane "$lane"
+  fastlane "$lane"
 }
 
 run_fastlane "internalPhone" "phoneVersionCode"
