@@ -14,7 +14,8 @@ jobs:
           distribution: 'temurin'
           java-version-file: .java-version
           cache: 'gradle'
-      - uses: ruby/setup-ruby@v1
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
+      - uses: ruby/setup-ruby@a2bbe5b1b236842c1cb7dd11e8e3b51e0a616acc # v1.202.0
         with:
           bundler-cache: true
       - run: .github/scripts/encode.sh decode
