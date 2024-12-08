@@ -7,10 +7,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.google.firebase.Firebase
 import com.google.firebase.analytics.FirebaseAnalytics
-import com.google.firebase.analytics.analytics
-import com.google.firebase.analytics.logEvent
+import com.samleatherdale.tripwatch.phone.util.logEvent
 
 @Composable
 fun TrackedScreen(
@@ -22,7 +20,7 @@ fun TrackedScreen(
         DisposableEffect(lifecycleOwner) {
             val observer = LifecycleEventObserver { _, event ->
                 if (event == Lifecycle.Event.ON_START) {
-                    Firebase.analytics.logEvent(FirebaseAnalytics.Event.SCREEN_VIEW) {
+                    logEvent(FirebaseAnalytics.Event.SCREEN_VIEW) {
                         param(FirebaseAnalytics.Param.SCREEN_CLASS, name)
                         param(FirebaseAnalytics.Param.SCREEN_NAME, name)
                     }

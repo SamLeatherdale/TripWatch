@@ -8,6 +8,7 @@ data class ParsedTripId(
     val tripNameSegment: String,
     val blockId: String,
     val setType: SetType?,
+    val setLetter: String,
     val countCars: Int
 )
 
@@ -16,6 +17,7 @@ data class ParsedTripId(
  * provide additional information about the timetabled train. The format is as follows:
  * <trip_name>.<timetable_id>.<timetable_version_id>.<dop_ref>.<set_type>.<number_of_cars>.<trip_instance>
  * e.g. ‘123J.1171.00000102.124.T.8.0’
+ * XPT: 'ST24.091224.31.X.7.0830'
  * The bundle contains trips scheduled for operational and scheduling purposes. Trip_names
  * reserved for Charter services should not be displayed to customers (e.g NH01). Hardcoding
  * this rule is not recommended.
@@ -34,15 +36,18 @@ fun parseTripId(tripId: String): ParsedTripId? {
         return null
     }
 
-    val tripName = parts[0]
+    val tripParts = parts.take(parts.size - 3)
+    val tripName = tripParts[0]
     val tripNameShared = tripName.take(3)
     val tripNameSegment = tripName.takeLast(1)
-    val timetableId = parts[1]
-    val timetableVersionId = parts[2]
-    val dopRef = parts[3]
-    val blockId = listOf(timetableId, timetableVersionId, dopRef).joinToString(".")
-    val setType = SetType.entries.firstOrNull { it.letter == parts[4] }
-    val numCars = parts[5]
+    val blockId = tripParts.takeLast(tripParts.size - 1).joinToString(".")
+
+    val setParts = parts.takeLast(3)
+    val setLetter = setParts[0]
+    val numCars = setParts[1]
+    val setType = SetType.entries.firstOrNull {
+        it.letter == setLetter
+    }
 
     return ParsedTripId(
         fullTripId = tripId,
@@ -51,6 +56,7 @@ fun parseTripId(tripId: String): ParsedTripId? {
         tripNameSegment = tripNameSegment,
         blockId = blockId,
         setType = setType,
+        setLetter = setLetter,
         countCars = numCars.toInt()
     )
 }
@@ -59,18 +65,27 @@ enum class SetType(val letter: String, val fullName: String = "$letter set") {
     WARATAH_A("A", "Waratah A"),
     WARATAH_B("B", "Waratah B"),
     C_SET("C"),
-    D_SET("D", "Mariyung (intercity)"),
+    D_SET("D", "Mariyung (NIF)"),
     OSCAR("H", "OSCAR"),
+
+    // https://en.wikipedia.org/wiki/New_South_Wales_Hunter_railcar
     HUNTER("J", "Hunter"),
     K_SET("K"),
     MILLENNIUM("M", "Millennium"),
+
+    // https://en.wikipedia.org/wiki/New_South_Wales_Endeavour_railcar
     ENDEAVOUR("N", "Endeavour"),
+
+    // https://en.wikipedia.org/wiki/New_South_Wales_Xplorer
     XPLORER("P", "Xplorer"),
-    INDIAN_PACIFIC("R", "Indian Pacific"),
+
+    // TODO: https://en.wikipedia.org/wiki/New_South_Wales_R_set
     S_SET("S"),
     TANGARA("T", "Tangara"),
     BUS("U", "Bus"),
-    V_SET("V", "V set (intercity)"),
+    V_SET("V", "V set (Intercity)"),
+
+    // https://en.wikipedia.org/wiki/New_South_Wales_XPT
     XPT("X", "XPT"),
     PRIVATE("Z", "Private Passenger")
 }
