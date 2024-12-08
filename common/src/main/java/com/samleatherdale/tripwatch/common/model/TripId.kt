@@ -67,19 +67,24 @@ enum class SetType(val letter: String, val fullName: String = "$letter set") {
     C_SET("C"),
     D_SET("D", "Mariyung (NIF)"),
     OSCAR("H", "OSCAR"),
+
     // https://en.wikipedia.org/wiki/New_South_Wales_Hunter_railcar
     HUNTER("J", "Hunter"),
     K_SET("K"),
     MILLENNIUM("M", "Millennium"),
+
     // https://en.wikipedia.org/wiki/New_South_Wales_Endeavour_railcar
     ENDEAVOUR("N", "Endeavour"),
+
     // https://en.wikipedia.org/wiki/New_South_Wales_Xplorer
     XPLORER("P", "Xplorer"),
+
     // TODO: https://en.wikipedia.org/wiki/New_South_Wales_R_set
     S_SET("S"),
     TANGARA("T", "Tangara"),
     BUS("U", "Bus"),
     V_SET("V", "V set (Intercity)"),
+
     // https://en.wikipedia.org/wiki/New_South_Wales_XPT
     XPT("X", "XPT"),
     PRIVATE("Z", "Private Passenger")
