@@ -41,6 +41,8 @@ class FetchTripService(
             val journeys = tempState.journeys.sorted(
                 scheduledTrip.isScheduleActive() && scheduledTrip?.isDeparture == false,
             )
+            logUnknownTripTypes(journeys)
+
             val tripListState = tempState.copy(
                 journeys = journeys
             )
@@ -174,6 +176,23 @@ class FetchTripService(
         val state: TripUiState.Success,
         val error: Throwable? = null,
     )
+
+    private fun logUnknownTripTypes(trips: List<TripPlannerJourney>) {
+        trips.forEach { journey ->
+            journey.legs.forEach { leg ->
+                leg.transportation.parseTripId()?.let {
+                    if (it.setType == null) {
+                        logEvent("unknown_train_type") {
+                            param("trip_id", it.fullTripId)
+                            param("train_type", it.setLetter)
+                            param("origin", leg.origin.name)
+                            param("destination", leg.destination.name)
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     fun clearStaleTrip(): Boolean {
         val savedTrip = preferences.getSelectedTrip() ?: return false

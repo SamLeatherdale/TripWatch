@@ -144,12 +144,12 @@ fun getLegInfoItems(leg: TripPlannerLeg): List<InfoItem> {
     }
 
     val parsedTripId = leg.transportation.parseTripId()
-    val setType = parsedTripId?.setType
-    if (setType != null) {
+    parsedTripId?.let {
+        val name = it.setType?.fullName ?: "${it.setLetter} set"
         infoItems.add(
             InfoItem(
                 title = "Train type",
-                body = "${parsedTripId.countCars} cars - ${setType.fullName}",
+                body = "${parsedTripId.countCars} car $name",
                 icon = Train
             )
         )
