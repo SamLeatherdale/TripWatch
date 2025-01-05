@@ -51,7 +51,6 @@ class MainActivity : ComponentActivity() {
     private val messageClient by lazy { Wearable.getMessageClient(this) }
     private val capabilityClient by lazy { Wearable.getCapabilityClient(this) }
 
-    private var startDestination: PhoneRoute = PhoneRoute.LandingScreen
     private var pingWatchJob: Job? = null
 
     private val appHelper by lazy {
@@ -148,9 +147,12 @@ class MainActivity : ComponentActivity() {
             locationProvider = fusedLocationClient,
             locationPermissionRequest = locationPermissionRequest,
             onConnectedStateChange = { connectedState ->
-                if (connectedState is ConnectedState.Disconnected) {
-                    navController.navigate(route = PhoneRoute.LandingScreen)
-                } else if (navController.currentDestination?.route?.contains(
+                if (connectedState !is ConnectedState.Connected) {
+                    // If we disconnect, go back to the landing screen
+                    navController.goBackToLandingScreen()
+                }
+                // Otherwise, if we're connected, and still on the landing screen, go to manage trips
+                else if (navController.currentDestination?.route?.contains(
                         PhoneRoute.LandingScreen::class.qualifiedName.toString()
                     ) == true
                 ) {
@@ -185,7 +187,6 @@ class MainActivity : ComponentActivity() {
                         ) {
                             WhatsNewModal()
                             PhoneRouter(
-                                startDestination = startDestination,
                                 navController = localNavController,
                                 model = model,
                                 sendRequest = ::sendRequest,
@@ -231,7 +232,7 @@ class MainActivity : ComponentActivity() {
 
     private fun handleRemoteImport(uri: String, initial: Boolean) {
         if (initial) {
-            startDestination = PhoneRoute.ImportTripsSelect
+            model.startDestination = PhoneRoute.ImportTripsSelect
         } else {
             navController.navigate(route = PhoneRoute.ImportTripsStart)
         }

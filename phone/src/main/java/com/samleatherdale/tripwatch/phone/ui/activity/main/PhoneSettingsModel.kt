@@ -86,6 +86,7 @@ class PhoneSettingsModel(
     override var syncsInProgress: Int by mutableIntStateOf(0)
     override var wearableConnected: ConnectedState by mutableStateOf(ConnectedState.Initial)
     override var permissionDenied: Boolean by mutableStateOf(false)
+    var startDestination: PhoneRoute? = null
     var tripViewImportTrips: List<TripViewItem.Trip>? by mutableStateOf(null)
     var tripViewImportError: String? by mutableStateOf(null)
 
