@@ -40,21 +40,21 @@ fun PhoneRouter(
             // TODO: Force a sync here so we have model data
             // If manage trips isn't on the back stack,
             // we can't go there directly as we won't have model data for it
-            model.setConnectedState(ConnectedState.Disconnected)
+            navController.navigate(route = PhoneRoute.LandingScreen)
         }
-    }
-    if (model.wearableConnected !is ConnectedState.Connected) {
-        return LandingScreen(
-            model = model,
-            onConnect = onConnect,
-            onRemoteInstall = onRemoteInstall,
-            isInstalled = isInstalled
-        )
     }
     NavHost(
         navController = navController,
         startDestination = startDestination
     ) {
+        composable<PhoneRoute.LandingScreen> {
+            LandingScreen(
+                model = model,
+                onConnect = onConnect,
+                onRemoteInstall = onRemoteInstall,
+                isInstalled = isInstalled
+            )
+        }
         composable<PhoneRoute.ManageTrips> {
             PhoneManageTripScreen(
                 model = model,

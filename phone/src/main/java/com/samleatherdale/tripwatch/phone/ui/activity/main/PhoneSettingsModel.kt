@@ -55,7 +55,7 @@ interface PhoneSettingsModelInterface {
     var payload: WearHelloPayload?
     var stopFinderState: StopFinderState
     var syncsInProgress: Int
-    val wearableConnected: ConnectedState
+    var wearableConnected: ConnectedState
     var permissionDenied: Boolean
     val checkGps: () -> Boolean
     fun updateScheduleSettings(settings: ScheduledTripSettings?)
@@ -76,6 +76,7 @@ class PhoneSettingsModel(
     private val checkLocationPermission: () -> Int,
     override val checkGps: () -> Boolean,
     private val locationProvider: FusedLocationProviderClient,
+    private val onConnectedStateChange: (state: ConnectedState) -> Unit,
 ) :
     ViewModel(),
     MessageClient.OnMessageReceivedListener,
@@ -126,6 +127,7 @@ class PhoneSettingsModel(
 
     override fun setConnectedState(state: ConnectedState) {
         wearableConnected = state
+        onConnectedStateChange(state)
     }
 
     override fun onMessageReceived(messageEvent: MessageEvent) {

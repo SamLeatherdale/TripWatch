@@ -48,7 +48,7 @@ class MainActivity : ComponentActivity() {
     private val messageClient by lazy { Wearable.getMessageClient(this) }
     private val capabilityClient by lazy { Wearable.getCapabilityClient(this) }
 
-    private var startDestination: PhoneRoute = PhoneRoute.ManageTrips
+    private var startDestination: PhoneRoute = PhoneRoute.LandingScreen
     private var pingWatchJob: Job? = null
 
     private val appHelper by lazy {
@@ -143,6 +143,16 @@ class MainActivity : ComponentActivity() {
             checkLocationPermission = checkLocationPermission,
             locationProvider = fusedLocationClient,
             locationPermissionRequest = locationPermissionRequest,
+            onConnectedStateChange = { connectedState ->
+                if (connectedState is ConnectedState.Disconnected) {
+                    navController.navigate(route = PhoneRoute.LandingScreen)
+                } else if (navController.currentDestination?.route?.contains(
+                        PhoneRoute.LandingScreen::class.qualifiedName.toString()
+                    ) == true
+                ) {
+                    navController.navigate(route = PhoneRoute.ManageTrips)
+                }
+            },
         )
 
         handleIntent(intent, true)
