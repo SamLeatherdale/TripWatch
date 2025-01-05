@@ -2,8 +2,10 @@ package com.samleatherdale.tripwatch.phone.ui.activity.main
 
 import android.util.Log
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -13,7 +15,6 @@ import com.samleatherdale.tripwatch.common.model.MessagePayload
 
 @Composable
 fun PhoneRouter(
-    startDestination: PhoneRoute,
     navController: NavHostController,
     model: PhoneSettingsModel,
     sendRequest: (path: String, byteArray: ByteArray) -> Unit,
@@ -40,21 +41,29 @@ fun PhoneRouter(
             // TODO: Force a sync here so we have model data
             // If manage trips isn't on the back stack,
             // we can't go there directly as we won't have model data for it
-            model.setConnectedState(ConnectedState.Disconnected)
+            navController.goBackToLandingScreen()
         }
-    }
-    if (model.wearableConnected !is ConnectedState.Connected) {
-        return LandingScreen(
-            model = model,
-            onConnect = onConnect,
-            onRemoteInstall = onRemoteInstall,
-            isInstalled = isInstalled
-        )
     }
     NavHost(
         navController = navController,
-        startDestination = startDestination
+        startDestination = PhoneRoute.LandingScreen,
     ) {
+        composable<PhoneRoute.LandingScreen> {
+            LaunchedEffect(Unit) {
+                val startDestination = model.startDestination
+                if (startDestination != null) {
+                    navController.navigate(startDestination)
+                    // Prevent an infinite loop every time we return to the start destination
+                    model.startDestination = null
+                }
+            }
+            LandingScreen(
+                model = model,
+                onConnect = onConnect,
+                onRemoteInstall = onRemoteInstall,
+                isInstalled = isInstalled
+            )
+        }
         composable<PhoneRoute.ManageTrips> {
             PhoneManageTripScreen(
                 model = model,
@@ -122,6 +131,14 @@ fun PhoneRouter(
                     goBackToManageTrips()
                 }
             )
+        }
+    }
+}
+
+fun NavController.goBackToLandingScreen() {
+    navigate(route = PhoneRoute.LandingScreen) {
+        popUpTo(PhoneRoute.LandingScreen) {
+            inclusive = true
         }
     }
 }
