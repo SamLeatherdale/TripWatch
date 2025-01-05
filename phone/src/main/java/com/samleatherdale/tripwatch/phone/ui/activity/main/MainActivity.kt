@@ -8,9 +8,12 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.browser.customtabs.CustomTabsIntent
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
@@ -92,6 +95,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         this.installSplashScreen()
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
         addOnNewIntentListener { intent -> handleIntent(intent, false) }
@@ -165,37 +169,44 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    CheckSupportsWear(
-                        doCheck = suspend {
-                            capabilityClient.getAllCapabilities(
-                                CapabilityClient.FILTER_REACHABLE
-                            ).await()
-                        },
-                        onExit = { this@MainActivity.finish() }
+                    // Need padding one level down so the background colour from above fills under the padding
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .safeDrawingPadding()
                     ) {
-                        WhatsNewModal()
-                        PhoneRouter(
-                            startDestination = startDestination,
-                            navController = localNavController,
-                            model = model,
-                            sendRequest = ::sendRequest,
-                            onRemoteInstall = ::openPlayStoreOnWearable,
-                            appHelper = appHelper,
-                            onPickFileLocal = {
-                                // Dropbox doesn't support specific MIME types, so we'll just use */*
-                                openFileRequest.launch("*/*")
+                        CheckSupportsWear(
+                            doCheck = suspend {
+                                capabilityClient.getAllCapabilities(
+                                    CapabilityClient.FILTER_REACHABLE
+                                ).await()
                             },
-                            onPickFileWeb = {
-                                val url =
-                                    "https://tripwatch.samleatherdale.com/import" + ("?debug".takeIf {
-                                        BuildConfig.DEBUG
-                                    } ?: "")
-                                val customTabIntent = CustomTabsIntent.Builder()
-                                    .setShareState(CustomTabsIntent.SHARE_STATE_OFF)
-                                    .build()
-                                customTabIntent.launchUrl(this, Uri.parse(url))
-                            }
-                        )
+                            onExit = { this@MainActivity.finish() }
+                        ) {
+                            WhatsNewModal()
+                            PhoneRouter(
+                                startDestination = startDestination,
+                                navController = localNavController,
+                                model = model,
+                                sendRequest = ::sendRequest,
+                                onRemoteInstall = ::openPlayStoreOnWearable,
+                                appHelper = appHelper,
+                                onPickFileLocal = {
+                                    // Dropbox doesn't support specific MIME types, so we'll just use */*
+                                    openFileRequest.launch("*/*")
+                                },
+                                onPickFileWeb = {
+                                    val url =
+                                        "https://tripwatch.samleatherdale.com/import" + ("?debug".takeIf {
+                                            BuildConfig.DEBUG
+                                        } ?: "")
+                                    val customTabIntent = CustomTabsIntent.Builder()
+                                        .setShareState(CustomTabsIntent.SHARE_STATE_OFF)
+                                        .build()
+                                    customTabIntent.launchUrl(this@MainActivity, Uri.parse(url))
+                                }
+                            )
+                        }
                     }
                 }
             }
