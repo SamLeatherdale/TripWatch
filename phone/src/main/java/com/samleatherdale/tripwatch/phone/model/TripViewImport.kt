@@ -119,9 +119,9 @@ data class TripViewSegment(
         const val MIN_VALID_ID_LENGTH = 6
         fun mock(
             dst: String = "Destination",
-            dstId: String = "1234",
+            dstId: String = "123456",
             src: String = "Source",
-            srcId: String = "4321",
+            srcId: String = "654321",
             timetable: String = "syd-trains"
         ) = TripViewSegment(
             dst, dstId, src, srcId, src, srcId, dst, dstId, timetable

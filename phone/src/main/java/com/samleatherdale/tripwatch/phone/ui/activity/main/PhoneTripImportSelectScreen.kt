@@ -1,5 +1,6 @@
 package com.samleatherdale.tripwatch.phone.ui.activity.main
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -29,18 +30,21 @@ import com.samleatherdale.tripwatch.phone.ui.TrackedScreen
 import com.samleatherdale.tripwatch.phone.ui.components.StopIcon
 import com.samleatherdale.tripwatch.phone.ui.theme.PhonePreview
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 
 @Composable
 fun PhoneTripImportSelectScreen(
     trips: List<TripViewItem.Trip>?,
     importError: String?,
-    onImportTrips: (List<TripViewItem.Trip>) -> Unit,
+    onImportTrips: (List<TripViewItem.Trip>) -> Job,
     onBack: () -> Unit,
 ) {
     val selected = remember {
         mutableStateMapOf<TripViewItem.Trip, Boolean>()
     }
     val showDialog = remember { mutableStateOf(true) }
+    val submitting = remember { mutableStateOf(false) }
     TrackedScreen(name = "TripImportSelectScreen")
 
     if (trips == null) {
@@ -128,13 +132,25 @@ fun PhoneTripImportSelectScreen(
                     )
                 }
                 IconButton(onClick = {
-                    onImportTrips(trips.filter { selected.getOrDefault(it, false) })
+                    submitting.value = true
+                    onImportTrips(trips.filter {
+                        selected.getOrDefault(
+                            it,
+                            false
+                        )
+                    }).invokeOnCompletion { submitting.value = false }
                 }) {
-                    Icon(
-                        modifier = iconButtonModifier,
-                        imageVector = Icons.Default.Check,
-                        contentDescription = "Import selected trips"
-                    )
+                    if (submitting.value) {
+                        CircularProgressIndicator(
+                            modifier = iconButtonModifier,
+                        )
+                    } else {
+                        Icon(
+                            modifier = iconButtonModifier,
+                            imageVector = Icons.Default.Check,
+                            contentDescription = "Import selected trips"
+                        )
+                    }
                 }
             }
         }
@@ -171,7 +187,11 @@ private fun Trip(
             checked = selected,
             onCheckedChange = onSelectedChange,
         )
-        Column {
+        Column(
+            modifier = Modifier
+                .clickable(onClick = { onSelectedChange(!selected) })
+                .weight(1f)
+        ) {
             trip.segments.forEach {
                 TripSegment(it.src, it.getTransportMode(), it.isSrcSupported())
             }
@@ -251,8 +271,8 @@ private fun PhoneTripImportSelectPreview() {
         PhoneTripImportSelectScreen(
             trips = mockTrips,
             importError = null,
-            onImportTrips = {},
-            onBack = {}
+            onImportTrips = { NonCancellable },
+            onBack = {},
         )
     }
 }
@@ -264,7 +284,7 @@ private fun PhoneTripImportSelectPreviewEmpty() {
         PhoneTripImportSelectScreen(
             trips = null,
             importError = null,
-            onImportTrips = {},
+            onImportTrips = { NonCancellable },
             onBack = {}
         )
     }
@@ -277,7 +297,7 @@ private fun PhoneTripImportSelectPreviewError() {
         PhoneTripImportSelectScreen(
             trips = null,
             importError = "Failed to download file",
-            onImportTrips = {},
+            onImportTrips = { NonCancellable },
             onBack = {}
         )
     }

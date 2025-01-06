@@ -38,10 +38,13 @@ fun PhoneRouter(
                 inclusive = false
             )
         ) {
-            // TODO: Force a sync here so we have model data
-            // If manage trips isn't on the back stack,
-            // we can't go there directly as we won't have model data for it
-            navController.goBackToLandingScreen()
+            if (model.payload != null) {
+                // We should have data here because we waited for the payload to load
+                navController.navigate(PhoneRoute.ManageTrips)
+            } else {
+                // This should never happen, but if it does, we should go back to the landing screen
+                navController.goBackToLandingScreen()
+            }
         }
     }
     NavHost(
@@ -124,8 +127,9 @@ fun PhoneRouter(
                 trips = model.tripViewImportTrips,
                 importError = model.tripViewImportError,
                 onImportTrips = {
-                    model.importTrips(it)
-                    goBackToManageTrips()
+                    model.importTrips(it, {
+                        goBackToManageTrips()
+                    })
                 },
                 onBack = {
                     goBackToManageTrips()

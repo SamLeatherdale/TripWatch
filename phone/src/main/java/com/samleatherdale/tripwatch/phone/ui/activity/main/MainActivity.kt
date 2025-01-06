@@ -244,8 +244,8 @@ class MainActivity : ComponentActivity() {
         byteArray: ByteArray,
         showSyncInProgress: Boolean = true,
         callback: ((bytes: ByteArray) -> Unit)? = null
-    ) {
-        lifecycleScope.launch {
+    ): Job {
+        return lifecycleScope.launch {
             try {
                 if (showSyncInProgress) {
                     model.syncsInProgress++
