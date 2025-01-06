@@ -39,20 +39,37 @@ class SettingsActivity : ComponentActivity() {
             capabilityClient,
             messageClient,
             preferences,
-            lifecycleScope
+            lifecycleScope,
+            "Settings",
         ) { model.refreshPreferences() }
     }
 
     companion object {
         const val TAG = "WearSettingsActivity"
         const val EXTRA_START_DESTINATION = "startDestination"
+        var createdInstances = 0
+        var resumedInstances = 0
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        Log.v(TAG, "onDestroy")
+        createdInstances--
+        Log.v(TAG, "onDestroy ($createdInstances instances active)")
+
         messageClient.removeRpcService(rpcService)
         rpcService.sendCloseMessage()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        resumedInstances--
+        Log.v(TAG, "onPause ($resumedInstances instances active)")
+    }
+
+    override fun onResume() {
+        super.onResume()
+        resumedInstances++
+        Log.v(TAG, "onResume ($resumedInstances instances active)")
     }
 
     private fun navigateFromIntent(intent: Intent, navigate: Boolean = false): SettingsScreenRoute {
@@ -68,6 +85,9 @@ class SettingsActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        createdInstances++
+        Log.v(TAG, "onCreate ($createdInstances instances active)")
+
         val startRoute = navigateFromIntent(intent)
         container = AppContainer(this)
 

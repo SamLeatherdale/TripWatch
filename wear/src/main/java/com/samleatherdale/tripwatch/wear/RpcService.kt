@@ -24,11 +24,10 @@ class RpcService(
     private val messageClient: MessageClient,
     private val preferences: Preferences,
     private val lifecycleScope: LifecycleCoroutineScope,
-    private val refreshPreferences: () -> Unit
+    parentActivityName: String,
+    private val refreshPreferences: () -> Unit,
 ) : MessageClient.RpcService {
-    companion object {
-        const val TAG = "WearRpcService"
-    }
+    private val TAG = "WearRpc[$parentActivityName]"
 
     fun sendCloseMessage() {
         sendMessage(
