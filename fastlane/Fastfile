@@ -23,10 +23,10 @@
 default_platform(:android)
 
 platform :android do
-  desc "Runs all the tests"
+  desc "Runs tests and linting"
   lane :test do
-    # gradle(task: "lintLiteDebug") # Currently failing
     gradle(task: "testLiteDebugUnitTest")
+    gradle(task: "lintLiteDebug")
   end
 
   desc "Build a phone bundle"
