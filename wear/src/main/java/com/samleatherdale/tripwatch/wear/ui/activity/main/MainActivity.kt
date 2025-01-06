@@ -65,7 +65,8 @@ class MainActivity : FragmentActivity() {
             capabilityClient,
             messageClient,
             preferences,
-            lifecycleScope
+            lifecycleScope,
+            "Main"
         ) {
             if (model.refreshPreferences()) {
                 model.getTrips()
@@ -76,11 +77,15 @@ class MainActivity : FragmentActivity() {
     companion object {
         const val TAG = "MainActivity"
         const val EXTRA_START_DESTINATION = "startDestination"
+        var createdInstances = 0
+        var resumedInstances = 0
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         this.installSplashScreen()
         super.onCreate(savedInstanceState)
+        createdInstances++
+        Log.v(TAG, "onCreate ($createdInstances instances created)")
 
         // Global app init
         AlarmBroadcastReceiver.createAlarmChannel(this)
@@ -151,7 +156,9 @@ class MainActivity : FragmentActivity() {
 
     override fun onResume() {
         super.onResume()
-        Log.v(TAG, "onResume")
+        resumedInstances++
+        Log.v(TAG, "onResume ($resumedInstances instances active)")
+
         val refreshed = model.refreshPreferences()
         val didClearTrip = model.clearStaleTrip()
         model.enableTimerAndFetch(force = refreshed || didClearTrip)
@@ -159,13 +166,17 @@ class MainActivity : FragmentActivity() {
 
     override fun onPause() {
         super.onPause()
-        Log.v(TAG, "onPause")
+        resumedInstances--
+        Log.v(TAG, "onPause ($resumedInstances instances active)")
+
         model.disableTimer()
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        Log.v(TAG, "onDestroy")
+        createdInstances--
+        Log.v(TAG, "onDestroy ($createdInstances instances created)")
+
         messageClient.removeRpcService(rpcService)
         rpcService.sendCloseMessage()
     }

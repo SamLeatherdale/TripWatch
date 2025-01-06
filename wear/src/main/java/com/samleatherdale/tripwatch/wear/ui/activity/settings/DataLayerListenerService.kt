@@ -6,12 +6,16 @@ import com.google.android.gms.tasks.Task
 import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.WearableListenerService
 import com.samleatherdale.tripwatch.common.model.MessagePayload.Companion.START_ACTIVITY_PATH
+import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 
 class DataLayerListenerService : WearableListenerService() {
+    companion object {
+        private const val TAG = "DataLayerListenerService"
+    }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -20,6 +24,18 @@ class DataLayerListenerService : WearableListenerService() {
 
         when (path) {
             START_ACTIVITY_PATH -> {
+                if (MainActivity.createdInstances > 0 || SettingsActivity.createdInstances > 0) {
+                    Log.v(
+                        TAG,
+                        "Received START_ACTIVITY_PATH, but ${
+                            if (SettingsActivity.createdInstances > 0) "SettingsActivity" else "MainActivity"
+                        } is already running"
+                    )
+                    return Tasks.forResult(byteArrayOf())
+                }
+                Log.v(
+                    TAG, "Received START_ACTIVITY_PATH, launching SettingsActivity"
+                )
                 startActivity(
                     Intent(this, SettingsActivity::class.java)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

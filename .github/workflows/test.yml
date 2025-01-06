@@ -26,3 +26,9 @@ jobs:
           WEAR_GOOGLE_SERVICES_JSON: ${{ secrets.WEAR_GOOGLE_SERVICES_JSON }}
       - run: .github/scripts/lint-changelog.sh
       - run: fastlane test
+      - name: Upload lint results
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: "**/build/reports/*.html"
+          retention-days: 14

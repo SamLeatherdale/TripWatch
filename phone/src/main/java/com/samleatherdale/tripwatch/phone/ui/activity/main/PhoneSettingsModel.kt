@@ -25,6 +25,7 @@ import com.samleatherdale.tripwatch.common.network.AppContainer
 import com.samleatherdale.tripwatch.phone.PhoneApp
 import com.samleatherdale.tripwatch.phone.model.TripViewImport
 import com.samleatherdale.tripwatch.phone.model.TripViewItem
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
@@ -71,7 +72,7 @@ interface PhoneSettingsModelInterface {
 
 class PhoneSettingsModel(
     private val container: AppContainer,
-    private val sendRequest: (path: String, byteArray: ByteArray, callback: (response: ByteArray) -> Unit) -> Unit,
+    private val sendRequest: (path: String, byteArray: ByteArray, callback: (response: ByteArray) -> Unit) -> Job,
     private val locationPermissionRequest: ActivityResultLauncher<Array<String>>,
     private val checkLocationPermission: () -> Int,
     override val checkGps: () -> Boolean,
@@ -180,13 +181,14 @@ class PhoneSettingsModel(
         }
     }
 
-    fun importTrips(trips: List<TripViewItem.Trip>) {
+    fun importTrips(trips: List<TripViewItem.Trip>, callback: () -> Unit): Job {
         val savedTrips = trips.map { it.toSavedTrip() }
-        sendRequest(
+        return sendRequest(
             MessagePayload.PATH_IMPORT_TRIPS,
             Json.encodeToString(savedTrips).toByteArray()
         ) {
             tryLoadPayload(it)
+            callback()
         }
     }
 
@@ -363,7 +365,7 @@ class PhoneSettingsModel(
             val tripViewImport = json.decodeFromString<TripViewImport>(file)
             tripViewImportTrips = tripViewImport.getTripList()
             return true
-        } catch (e: SerializationException) {
+        } catch (_: SerializationException) {
             tripViewImportError = "Failed to decode import file."
         }
         return false
