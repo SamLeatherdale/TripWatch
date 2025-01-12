@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
@@ -70,15 +71,32 @@ fun TripList(
 ) {
     val savedTrip = model.savedTrip
     val scheduledTrip = model.scheduledTrip
+
+    val hasSavedTrip = savedTrip != null
+    val isScheduled = scheduledTrip?.isScheduleActive() == true
     val isArrival = scheduledTrip?.isScheduleActive() == true && !scheduledTrip.isDeparture
 
+    val keyTripTitle = "trip_list_title"
+    val keyGetMore = "trip_list_get_more"
+    val keySavedTrip = "trip_list_saved_trip"
+    val keyScheduledTrip = "trip_list_scheduled_trip"
+
+    val staticListItemCount = listOfNotNull(
+        keyTripTitle,
+        if (hasSavedTrip) keySavedTrip else null,
+        if (isScheduled) keyScheduledTrip else null,
+        keyGetMore,
+    ).size
+
     LaunchedEffect(savedTrip?.journey?.getId()) {
+        var scrollTo = staticListItemCount
         if (savedTrip != null) {
             val index = journeys.indexOfFirst { it.getId() == savedTrip.journey.getId() }
             if (index >= 0) {
-                state.animateScrollToItem(index)
+                scrollTo += index
             }
         }
+        state.scrollToItem(scrollTo)
     }
 
     ScalingLazyColumnWithRotary(
@@ -88,8 +106,14 @@ fun TripList(
         verticalArrangement = Arrangement.spacedBy(4.dp, alignment = Alignment.CenterVertically),
         state = state,
     ) {
-        if (savedTrip != null) {
-            item(key = "trip_list_clear") {
+        item(key = keyTripTitle) {
+            Text(
+                text = "${journeys.size} trips found",
+                textAlign = TextAlign.Center,
+            )
+        }
+        if (hasSavedTrip) {
+            item(key = keySavedTrip) {
                 SelectClearTripChip(
                     scheduledTripSettings = savedTrip.scheduleSettings,
                     isSelected = true,
@@ -99,12 +123,12 @@ fun TripList(
                 )
             }
         }
-        if (scheduledTrip?.isScheduleActive() == true) {
-            item(key = "trip_list_schedule") {
+        if (isScheduled) {
+            item(key = keyScheduledTrip) {
                 SetScheduleChip(scheduledTrip = scheduledTrip)
             }
         }
-        item {
+        item(key = keyGetMore) {
             val loadIsPrev = !isArrival
             GetMoreChip(
                 isTop = true,
