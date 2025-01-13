@@ -8,6 +8,7 @@ import com.samleatherdale.tripwatch.common.model.MessagePayload
 import com.samleatherdale.tripwatch.common.model.SavedTrip
 import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
 import com.samleatherdale.tripwatch.common.model.WearHelloPayload
+import com.samleatherdale.tripwatch.wear.BackgroundRefreshWorker
 import com.samleatherdale.tripwatch.wear.util.Preferences
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -38,7 +39,7 @@ class DataLayerListenerService : WearableListenerService() {
         if (path == MessagePayload.PhonePing.path) {
             return Tasks.forResult(byteArrayOf())
         } else if (path == MessagePayload.PhoneHello.path) {
-            return Tasks.forResult(getWearHelloPayload())
+            // Default to sending the hello payload
         } else if (path.startsWith(MessagePayload.AddTrip.path)
             || path.startsWith(MessagePayload.UpdateTrip.path)
         ) {
@@ -56,7 +57,6 @@ class DataLayerListenerService : WearableListenerService() {
                 }
                 preferences.addRecentStops(trip.stops)
             }
-            return Tasks.forResult(getWearHelloPayload())
         } else if (path.startsWith(MessagePayload.SelectTrip.path)
             || path.startsWith(MessagePayload.DeleteTrip.path)
         ) {
@@ -74,19 +74,21 @@ class DataLayerListenerService : WearableListenerService() {
                     preferences.clearTrip(trip)
                 }
             }
-            return Tasks.forResult(getWearHelloPayload())
         } else if (path.startsWith(MessagePayload.ImportTrips.path)) {
             val trips: List<SavedTrip> = Json.decodeFromString(data)
             preferences.addTrips(trips)
-            return Tasks.forResult(getWearHelloPayload())
         } else if (path.startsWith(MessagePayload.UpdateSchedule.path)) {
             val schedule: ScheduledTripSettings? = Json.decodeFromString(data)
             preferences.setScheduledTrip(schedule)
-            return Tasks.forResult(getWearHelloPayload())
         } else {
             Log.w(DataLayerListenerService::class.toString(), "Unknown path $path")
+            return Tasks.forResult(byteArrayOf())
         }
-        return Tasks.forResult(byteArrayOf())
+
+        if (MessagePayload.findPath(path)?.requiresRefresh == true) {
+            BackgroundRefreshWorker.scheduleImmediate()
+        }
+        return Tasks.forResult(getWearHelloPayload())
     }
 
     private fun getWearHelloPayload(): ByteArray {

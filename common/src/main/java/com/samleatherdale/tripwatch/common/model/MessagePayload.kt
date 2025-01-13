@@ -22,7 +22,7 @@ sealed class MessagePayload(val path: String, val requiresRefresh: Boolean = fal
     companion object {
         // Objects may not be initialized when the companion object is initialized
         // https://www.reddit.com/r/androiddev/comments/wpng29/companion_object_initialized_list_gives_npe_when/
-        val all
+        private val all
             get() = listOf(
                 WearHello,
                 WearClose,
@@ -35,6 +35,8 @@ sealed class MessagePayload(val path: String, val requiresRefresh: Boolean = fal
                 ImportTrips,
                 UpdateSchedule
             )
+
+        fun findPath(path: String) = all.find { path.startsWith(it.path) }
     }
 }
 

@@ -37,6 +37,7 @@ class BackgroundRefreshWorker(
     companion object {
         private const val TAG = "BackgroundRefreshWorker"
         private const val UNIQUE_WORK_NAME = "backgroundTripRefresh"
+        private const val UNIQUE_WORK_NAME_IMMEDIATE = "backgroundTripRefreshImmediate"
 
         fun scheduleOrCancel(interval: Int?) {
             val workManager = WorkManager
@@ -67,6 +68,22 @@ class BackgroundRefreshWorker(
             workManager.enqueueUniquePeriodicWork(
                 UNIQUE_WORK_NAME,
                 ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE,
+                workRequest
+            )
+        }
+
+        fun scheduleImmediate() {
+            Log.d(TAG, "Scheduling immediate background refresh")
+            val workManager = WorkManager
+                .getInstance(WearApp.getInstance().applicationContext)
+
+            val workRequest = OneTimeWorkRequest.Builder(BackgroundRefreshWorker::class.java)
+                .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                .build()
+
+            workManager.enqueueUniqueWork(
+                UNIQUE_WORK_NAME_IMMEDIATE,
+                ExistingWorkPolicy.REPLACE,
                 workRequest
             )
         }

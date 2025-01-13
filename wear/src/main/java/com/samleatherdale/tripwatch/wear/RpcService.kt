@@ -69,7 +69,7 @@ class RpcService(
     override fun onRequest(nodeId: String, path: String, bytes: ByteArray): Task<ByteArray> {
         Log.d(TAG, path)
 
-        val message = MessagePayload.all.find { path.startsWith(it.path) }
+        val message = MessagePayload.findPath(path)
         if (message?.requiresRefresh == true) {
             // Wait for the DataLayerListenerService to finish processing the message, then refresh the preferences
             lifecycleScope.launch {
