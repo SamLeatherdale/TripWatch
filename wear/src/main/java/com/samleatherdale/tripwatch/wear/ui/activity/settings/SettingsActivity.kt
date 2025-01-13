@@ -3,7 +3,6 @@ package com.samleatherdale.tripwatch.wear.ui.activity.settings
 import android.Manifest
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -47,30 +46,13 @@ class SettingsActivity : ComponentActivity() {
     companion object {
         const val TAG = "WearSettingsActivity"
         const val EXTRA_START_DESTINATION = "startDestination"
-        var createdInstances = 0
-        var resumedInstances = 0
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        createdInstances--
-        Log.v(TAG, "onDestroy ($createdInstances instances active)")
-
         messageClient.removeRpcService(rpcService)
-        rpcService.sendCloseMessage()
     }
 
-    override fun onPause() {
-        super.onPause()
-        resumedInstances--
-        Log.v(TAG, "onPause ($resumedInstances instances active)")
-    }
-
-    override fun onResume() {
-        super.onResume()
-        resumedInstances++
-        Log.v(TAG, "onResume ($resumedInstances instances active)")
-    }
 
     private fun navigateFromIntent(intent: Intent, navigate: Boolean = false): SettingsScreenRoute {
         val start = intent.getStringExtra(EXTRA_START_DESTINATION)
@@ -85,8 +67,6 @@ class SettingsActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        createdInstances++
-        Log.v(TAG, "onCreate ($createdInstances instances active)")
 
         val startRoute = navigateFromIntent(intent)
         container = AppContainer(this)

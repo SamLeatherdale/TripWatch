@@ -136,13 +136,22 @@ class PhoneSettingsModel(
         val path = messageEvent.path
         Log.d("PhoneMsgRecv", path)
         when (path) {
-            MessagePayload.PATH_WEAR_HELLO -> {
+            MessagePayload.WearHello.path -> {
                 tryLoadPayload(messageEvent.data)
             }
 
-            MessagePayload.PATH_WEAR_CLOSE -> {
+            MessagePayload.WearClose.path -> {
                 setConnectedState(ConnectedState.Disconnected)
             }
+        }
+    }
+
+    fun tryConnect() {
+        sendRequest(
+            MessagePayload.PhoneHello.path,
+            byteArrayOf()
+        ) {
+            tryLoadPayload(it)
         }
     }
 
@@ -165,7 +174,7 @@ class PhoneSettingsModel(
 
     override fun selectTrip(trip: SavedTrip) {
         sendRequest(
-            "${MessagePayload.PATH_SELECT_TRIP}/${trip.getId()}",
+            "${MessagePayload.SelectTrip.path}/${trip.getId()}",
             byteArrayOf()
         ) {
             tryLoadPayload(it)
@@ -174,7 +183,7 @@ class PhoneSettingsModel(
 
     override fun addTrip(trip: SavedTrip) {
         sendRequest(
-            MessagePayload.PATH_ADD_TRIP,
+            MessagePayload.AddTrip.path,
             Json.encodeToString(trip).toByteArray()
         ) {
             tryLoadPayload(it)
@@ -184,7 +193,7 @@ class PhoneSettingsModel(
     fun importTrips(trips: List<TripViewItem.Trip>, callback: () -> Unit): Job {
         val savedTrips = trips.map { it.toSavedTrip() }
         return sendRequest(
-            MessagePayload.PATH_IMPORT_TRIPS,
+            MessagePayload.ImportTrips.path,
             Json.encodeToString(savedTrips).toByteArray()
         ) {
             tryLoadPayload(it)
@@ -194,7 +203,7 @@ class PhoneSettingsModel(
 
     override fun updateTrip(trip: SavedTrip, id: String?) {
         sendRequest(
-            "${MessagePayload.PATH_UPDATE_TRIP}${if (id != null) "/$id" else ""}",
+            "${MessagePayload.UpdateTrip.path}${if (id != null) "/$id" else ""}",
             Json.encodeToString(trip).toByteArray()
         ) {
             tryLoadPayload(it)
@@ -203,7 +212,7 @@ class PhoneSettingsModel(
 
     override fun deleteTrip(trip: SavedTrip) {
         sendRequest(
-            "${MessagePayload.PATH_DELETE_TRIP}/${trip.getId()}",
+            "${MessagePayload.DeleteTrip.path}/${trip.getId()}",
             byteArrayOf()
         ) {
             tryLoadPayload(it)
@@ -212,7 +221,7 @@ class PhoneSettingsModel(
 
     override fun updateScheduleSettings(settings: ScheduledTripSettings?) {
         sendRequest(
-            MessagePayload.PATH_UPDATE_SCHEDULE,
+            MessagePayload.UpdateSchedule.path,
             Json.encodeToString(settings).toByteArray()
         ) {
             tryLoadPayload(it)

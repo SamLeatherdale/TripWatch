@@ -1,61 +1,95 @@
 package com.samleatherdale.tripwatch.wear.ui.activity.settings
 
-import android.content.Intent
 import android.util.Log
 import com.google.android.gms.tasks.Task
 import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.WearableListenerService
-import com.samleatherdale.tripwatch.common.model.MessagePayload.Companion.START_ACTIVITY_PATH
-import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivity
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import com.samleatherdale.tripwatch.common.model.MessagePayload
+import com.samleatherdale.tripwatch.common.model.SavedTrip
+import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
+import com.samleatherdale.tripwatch.common.model.WearHelloPayload
+import com.samleatherdale.tripwatch.wear.util.Preferences
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 class DataLayerListenerService : WearableListenerService() {
+    private val preferences by lazy { Preferences() }
+
     companion object {
         private const val TAG = "DataLayerListenerService"
-    }
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        fun getWearHelloPayload(preferences: Preferences): ByteArray {
+            return Json.encodeToString(
+                WearHelloPayload(
+                    currentTrip = preferences.getCurrentTrip(),
+                    savedTrips = preferences.getSavedTrips(),
+                    scheduledTrip = preferences.getScheduledTrip(),
+                    recentStops = preferences.getRecentStops()
+                )
+            ).toByteArray()
+        }
+    }
 
     override fun onRequest(nodeId: String, path: String, message: ByteArray): Task<ByteArray> {
         super.onRequest(nodeId, path, message)
+        val data = String(message)
 
-        when (path) {
-            START_ACTIVITY_PATH -> {
-                if (MainActivity.createdInstances > 0 || SettingsActivity.createdInstances > 0) {
-                    Log.v(
-                        TAG,
-                        "Received START_ACTIVITY_PATH, but ${
-                            if (SettingsActivity.createdInstances > 0) "SettingsActivity" else "MainActivity"
-                        } is already running"
-                    )
-                    return Tasks.forResult(byteArrayOf())
+        Log.v(TAG, "Received $path")
+        if (path == MessagePayload.PhonePing.path) {
+            return Tasks.forResult(byteArrayOf())
+        } else if (path == MessagePayload.PhoneHello.path) {
+            return Tasks.forResult(getWearHelloPayload())
+        } else if (path.startsWith(MessagePayload.AddTrip.path)
+            || path.startsWith(MessagePayload.UpdateTrip.path)
+        ) {
+            val trip = Json.decodeFromString<SavedTrip>(data)
+            val parts = path.split("/")
+            val tripId = parts.getOrNull(2)
+
+            if (path.startsWith(MessagePayload.AddTrip.path)) {
+                preferences.addTrip(trip)
+            } else {
+                tripId?.let {
+                    preferences.updateTrip(trip, tripId)
+                } ?: run {
+                    preferences.setCurrentTrip(trip)
                 }
-                Log.v(
-                    TAG, "Received START_ACTIVITY_PATH, launching SettingsActivity"
-                )
-                startActivity(
-                    Intent(this, SettingsActivity::class.java)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                        .putExtra(
-                            SettingsActivity.EXTRA_START_DESTINATION,
-                            SettingsScreenRoute.serialize(SettingsScreenRoute.ManageTrips)
-                        )
-                )
+                preferences.addRecentStops(trip.stops)
             }
+            return Tasks.forResult(getWearHelloPayload())
+        } else if (path.startsWith(MessagePayload.SelectTrip.path)
+            || path.startsWith(MessagePayload.DeleteTrip.path)
+        ) {
+            val parts = path.split("/")
+            val tripId = parts.getOrNull(2)
+            val trip = preferences.getSavedTrips().firstOrNull { it.getId() == tripId }
 
-            else -> {
-                Log.w(DataLayerListenerService::class.toString(), "Unknown path $path")
+            if (trip == null) {
+                Log.e(TAG, "Unknown trip: $tripId")
             }
+            trip?.let {
+                if (path.startsWith(MessagePayload.SelectTrip.path)) {
+                    preferences.setCurrentTrip(trip)
+                } else {
+                    preferences.clearTrip(trip)
+                }
+            }
+            return Tasks.forResult(getWearHelloPayload())
+        } else if (path.startsWith(MessagePayload.ImportTrips.path)) {
+            val trips: List<SavedTrip> = Json.decodeFromString(data)
+            preferences.addTrips(trips)
+            return Tasks.forResult(getWearHelloPayload())
+        } else if (path.startsWith(MessagePayload.UpdateSchedule.path)) {
+            val schedule: ScheduledTripSettings? = Json.decodeFromString(data)
+            preferences.setScheduledTrip(schedule)
+            return Tasks.forResult(getWearHelloPayload())
+        } else {
+            Log.w(DataLayerListenerService::class.toString(), "Unknown path $path")
         }
         return Tasks.forResult(byteArrayOf())
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        scope.cancel()
+    private fun getWearHelloPayload(): ByteArray {
+        return getWearHelloPayload(preferences)
     }
 }

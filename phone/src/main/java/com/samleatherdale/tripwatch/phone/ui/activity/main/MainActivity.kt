@@ -71,7 +71,7 @@ class MainActivity : ComponentActivity() {
         pingWatchJob?.cancel()
         pingWatchJob = lifecycleScope.launch {
             if (model.wearableConnected is ConnectedState.Connected) {
-                sendRequest(MessagePayload.PATH_PHONE_PING, byteArrayOf(), false)
+                sendRequest(MessagePayload.PhonePing.path, byteArrayOf(), false)
             }
         }
     }
@@ -189,7 +189,6 @@ class MainActivity : ComponentActivity() {
                             PhoneRouter(
                                 navController = localNavController,
                                 model = model,
-                                sendRequest = ::sendRequest,
                                 onRemoteInstall = ::openPlayStoreOnWearable,
                                 appHelper = appHelper,
                                 onPickFileLocal = {
@@ -252,15 +251,17 @@ class MainActivity : ComponentActivity() {
                 }
                 val nodes = capabilityClient
                     .getCapability(
-                        MessagePayload.CAPABILITY_WEAR,
+                        MessagePayload.Capability.WEAR,
                         CapabilityClient.FILTER_REACHABLE
                     )
                     .await()
                     .nodes
 
                 if (nodes.isEmpty()) {
+                    Log.w(TAG, "No nodes available to send request to")
                     throw CancellationException()
                 } else {
+                    Log.d(TAG, "Phone sent $path")
                     // Send a message to all nodes in parallel
                     withTimeout(10.seconds) {
                         nodes.map { node ->
@@ -268,6 +269,7 @@ class MainActivity : ComponentActivity() {
                                 try {
                                     val response =
                                         messageClient.sendRequest(node.id, path, byteArray).await()
+                                    Log.d(TAG, "Phone received response for $path")
                                     callback?.invoke(response)
                                 } catch (e: ApiException) {
                                     throw if (e.status.statusCode == Status.RESULT_TIMEOUT.statusCode) {
@@ -278,8 +280,6 @@ class MainActivity : ComponentActivity() {
                             }
                         }.awaitAll()
                     }
-
-                    Log.d(TAG, "Phone sent $path")
                 }
 
             } catch (cancellationException: CancellationException) {

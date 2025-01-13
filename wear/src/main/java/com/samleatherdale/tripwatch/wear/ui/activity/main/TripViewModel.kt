@@ -263,6 +263,7 @@ class TripViewModel(
     private val singlePermissionRequest: ActivityResultLauncher<String>,
     private val checkPermission: (String) -> Int,
     override var prefsLastEdited: String = "",
+    private val notifyRpcUpdate: () -> Unit
 ) :
     ViewModel(), TripViewModelInterface {
     companion object {
@@ -392,10 +393,12 @@ class TripViewModel(
         preferences.setCurrentTrip(trip)
         refreshPreferences()
         getTrips()
+        notifyRpcUpdate()
     }
 
     fun addRecentStops(stops: List<GenericStopFinderLocation>) {
         preferences.addRecentStops(stops)
+        notifyRpcUpdate()
     }
 
     override fun reverseTrip() {
@@ -403,6 +406,7 @@ class TripViewModel(
         preferences.reverseTrip()
         refreshPreferences()
         getTrips()
+        notifyRpcUpdate()
     }
 
     private fun setIsNavigation(newIsNavigation: Boolean) {
