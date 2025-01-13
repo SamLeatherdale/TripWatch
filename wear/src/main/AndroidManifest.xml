@@ -59,7 +59,6 @@
                 <action android:name="com.google.android.gms.wearable.REQUEST_RECEIVED" />
                 <data
                     android:host="*"
-                    android:pathPrefix="/start-activity"
                     android:scheme="wear" />
             </intent-filter>
         </service>

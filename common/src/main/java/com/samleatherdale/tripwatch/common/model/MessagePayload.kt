@@ -2,21 +2,41 @@ package com.samleatherdale.tripwatch.common.model
 
 import kotlinx.serialization.Serializable
 
-class MessagePayload {
-    companion object {
-        const val START_ACTIVITY_PATH = "/start-activity"
-        const val PATH_WEAR_HELLO = "/wear-hello"
-        const val PATH_WEAR_CLOSE = "/wear-close"
-        const val PATH_PHONE_PING = "/phone-ping"
-        const val PATH_SELECT_TRIP = "/select-trip"
-        const val PATH_ADD_TRIP = "/add-trip"
-        const val PATH_UPDATE_TRIP = "/update-trip"
-        const val PATH_DELETE_TRIP = "/delete-trip"
-        const val PATH_IMPORT_TRIPS = "/import-trips"
-        const val PATH_UPDATE_SCHEDULE = "/update-schedule"
+sealed class MessagePayload(val path: String, val requiresRefresh: Boolean = false) {
+    object WearHello : MessagePayload("/wear-hello")
+    object WearClose : MessagePayload("/wear-close")
+    object PhoneHello : MessagePayload("/start-activity")
+    object PhonePing : MessagePayload("/phone-ping")
+    object SelectTrip : MessagePayload("/select-trip", true)
+    object AddTrip : MessagePayload("/add-trip")
+    object UpdateTrip : MessagePayload("/update-trip", true)
+    object DeleteTrip : MessagePayload("/delete-trip")
+    object ImportTrips : MessagePayload("/import-trips")
+    object UpdateSchedule : MessagePayload("/update-schedule", true)
 
-        const val CAPABILITY_WEAR = "wear"
-        const val CAPABILITY_MOBILE = "mobile"
+    object Capability {
+        const val WEAR = "wear"
+        const val MOBILE = "mobile"
+    }
+
+    companion object {
+        // Objects may not be initialized when the companion object is initialized
+        // https://www.reddit.com/r/androiddev/comments/wpng29/companion_object_initialized_list_gives_npe_when/
+        private val all
+            get() = listOf(
+                WearHello,
+                WearClose,
+                PhoneHello,
+                PhonePing,
+                SelectTrip,
+                AddTrip,
+                UpdateTrip,
+                DeleteTrip,
+                ImportTrips,
+                UpdateSchedule
+            )
+
+        fun findPath(path: String) = all.find { path.startsWith(it.path) }
     }
 }
 

@@ -87,7 +87,7 @@ private fun WatchedTripInfoDialog(
         title = {},
         message = {
             Text(
-                "Watching a trip causes the trip list to display trips starting from when the trip was watched, or the trip's departure time.",
+                "When a trip is watched, the trip list will only display trips around that trip's departure time.",
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(4.dp))

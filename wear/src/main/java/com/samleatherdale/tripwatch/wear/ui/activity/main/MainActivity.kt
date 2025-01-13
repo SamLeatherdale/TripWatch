@@ -8,7 +8,6 @@ package com.samleatherdale.tripwatch.wear.ui.activity.main
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.CompositionLocalProvider
@@ -77,15 +76,11 @@ class MainActivity : FragmentActivity() {
     companion object {
         const val TAG = "MainActivity"
         const val EXTRA_START_DESTINATION = "startDestination"
-        var createdInstances = 0
-        var resumedInstances = 0
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         this.installSplashScreen()
         super.onCreate(savedInstanceState)
-        createdInstances++
-        Log.v(TAG, "onCreate ($createdInstances instances created)")
 
         // Global app init
         AlarmBroadcastReceiver.createAlarmChannel(this)
@@ -121,6 +116,7 @@ class MainActivity : FragmentActivity() {
             preferences = preferences,
             singlePermissionRequest = singlePermissionRequest,
             checkPermission = checkPermission,
+            notifyRpcUpdate = { rpcService.sendWearHello(null) }
         )
         setContent {
             navController = rememberSwipeDismissableNavController()
@@ -156,8 +152,6 @@ class MainActivity : FragmentActivity() {
 
     override fun onResume() {
         super.onResume()
-        resumedInstances++
-        Log.v(TAG, "onResume ($resumedInstances instances active)")
 
         val refreshed = model.refreshPreferences()
         val didClearTrip = model.clearStaleTrip()
@@ -166,19 +160,14 @@ class MainActivity : FragmentActivity() {
 
     override fun onPause() {
         super.onPause()
-        resumedInstances--
-        Log.v(TAG, "onPause ($resumedInstances instances active)")
 
         model.disableTimer()
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        createdInstances--
-        Log.v(TAG, "onDestroy ($createdInstances instances created)")
 
         messageClient.removeRpcService(rpcService)
-        rpcService.sendCloseMessage()
     }
 }
 

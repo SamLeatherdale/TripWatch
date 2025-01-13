@@ -1,12 +1,12 @@
 [versions]
 # App version
-phoneVersionCode = "1100"
-phoneVersionName = "1.26.4"
-wearVersionCode = "103"
-wearVersionName = "1.26.4"
+phoneVersionCode = "1101"
+phoneVersionName = "1.27.0"
+wearVersionCode = "104"
+wearVersionName = "1.27.0"
 # Plugins
 # https://developer.android.com/build/releases/gradle-plugin
-androidGradlePlugin = "8.7.3"
+androidGradlePlugin = "8.8.0"
 # https://github.com/google/desugar_jdk_libs/blob/master/CHANGELOG.md
 desugarJdkLibs = "2.1.4"
 # https://kotlinlang.org/docs/releases.html#release-details

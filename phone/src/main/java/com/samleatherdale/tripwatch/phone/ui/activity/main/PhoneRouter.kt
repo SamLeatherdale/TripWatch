@@ -11,13 +11,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.google.android.horologist.datalayer.phone.PhoneDataLayerAppHelper
-import com.samleatherdale.tripwatch.common.model.MessagePayload
 
 @Composable
 fun PhoneRouter(
     navController: NavHostController,
     model: PhoneSettingsModel,
-    sendRequest: (path: String, byteArray: ByteArray) -> Unit,
     onRemoteInstall: () -> Unit,
     onPickFileLocal: () -> Unit,
     onPickFileWeb: () -> Unit,
@@ -26,10 +24,7 @@ fun PhoneRouter(
     val nodes by appHelper.connectedAndInstalledNodes.collectAsStateWithLifecycle(setOf())
     val isInstalled = nodes.isNotEmpty()
     val onConnect = {
-        sendRequest(
-            MessagePayload.START_ACTIVITY_PATH,
-            byteArrayOf()
-        )
+        model.tryConnect()
     }
 
     fun goBackToManageTrips() {

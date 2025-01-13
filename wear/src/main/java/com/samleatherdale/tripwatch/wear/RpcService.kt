@@ -7,17 +7,11 @@ import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.MessageClient
 import com.samleatherdale.tripwatch.common.model.MessagePayload
-import com.samleatherdale.tripwatch.common.model.SavedTrip
-import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
-import com.samleatherdale.tripwatch.common.model.WearHelloPayload
+import com.samleatherdale.tripwatch.wear.ui.activity.settings.DataLayerListenerService
 import com.samleatherdale.tripwatch.wear.util.Preferences
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import kotlinx.coroutines.tasks.await
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
+import kotlin.time.Duration.Companion.milliseconds
 
 class RpcService(
     private val capabilityClient: CapabilityClient,
@@ -29,21 +23,13 @@ class RpcService(
 ) : MessageClient.RpcService {
     private val TAG = "WearRpc[$parentActivityName]"
 
-    fun sendCloseMessage() {
-        sendMessage(
-            MessagePayload.PATH_WEAR_CLOSE,
-            byteArrayOf(),
-            null
-        )
-    }
-
     private fun sendMessage(path: String, byteArray: ByteArray, nodeId: String?) {
         lifecycleScope.launch {
             try {
                 val nodeIds = if (nodeId != null) listOf(nodeId) else {
                     capabilityClient
                         .getCapability(
-                            MessagePayload.CAPABILITY_MOBILE,
+                            MessagePayload.Capability.MOBILE,
                             CapabilityClient.FILTER_REACHABLE
                         )
                         .await()
@@ -73,82 +59,28 @@ class RpcService(
     fun sendWearHello(nodeId: String?) {
         Log.d(TAG, "Sending wear hello")
         sendMessage(
-            MessagePayload.PATH_WEAR_HELLO,
-            getWearHelloPayload(),
+            MessagePayload.WearHello.path,
+            DataLayerListenerService.getWearHelloPayload(preferences),
             nodeId
         )
     }
 
-    private fun getWearHelloPayload(): ByteArray {
-        return Json.encodeToString(
-            WearHelloPayload(
-                currentTrip = preferences.getCurrentTrip(),
-                savedTrips = preferences.getSavedTrips(),
-                scheduledTrip = preferences.getScheduledTrip(),
-                recentStops = preferences.getRecentStops()
-            )
-        ).toByteArray()
-    }
 
     override fun onRequest(nodeId: String, path: String, bytes: ByteArray): Task<ByteArray> {
-        val data = String(bytes)
         Log.d(TAG, path)
-        if (path == MessagePayload.PATH_PHONE_PING) {
-            Log.v(TAG, "Phone ping received")
-        } else if (path == MessagePayload.START_ACTIVITY_PATH) {
-            sendWearHello(nodeId)
-        } else if (path.startsWith(MessagePayload.PATH_ADD_TRIP)
-            || path.startsWith(MessagePayload.PATH_UPDATE_TRIP)
-        ) {
-            val trip = Json.decodeFromString<SavedTrip>(data)
-            val parts = path.split("/")
-            val tripId = parts.getOrNull(2)
 
-            if (path.startsWith(MessagePayload.PATH_ADD_TRIP)) {
-                preferences.addTrip(trip)
-            } else {
-                tripId?.let {
-                    preferences.updateTrip(trip, tripId)
-                } ?: run {
-                    preferences.setCurrentTrip(trip)
-                }
-                preferences.addRecentStops(trip.stops)
+        val message = MessagePayload.findPath(path)
+        if (message?.requiresRefresh == true) {
+            // Wait for the DataLayerListenerService to finish processing the message, then refresh the preferences
+            lifecycleScope.launch {
+                delay(200.milliseconds)
+                refreshPreferences()
             }
-            refreshPreferences()
-            return Tasks.forResult(getWearHelloPayload())
-        } else if (path.startsWith(MessagePayload.PATH_SELECT_TRIP)
-            || path.startsWith(MessagePayload.PATH_DELETE_TRIP)
-        ) {
-            val parts = path.split("/")
-            val tripId = parts.getOrNull(2)
-            val trip = preferences.getSavedTrips().firstOrNull { it.getId() == tripId }
-
-            if (trip == null) {
-                Log.e(TAG, "Unknown trip: $tripId")
-            }
-            trip?.let {
-                if (path.startsWith(MessagePayload.PATH_SELECT_TRIP)) {
-                    preferences.setCurrentTrip(trip)
-                } else {
-                    preferences.clearTrip(trip)
-                }
-            }
-            refreshPreferences()
-            return Tasks.forResult(getWearHelloPayload())
-        } else if (path.startsWith(MessagePayload.PATH_IMPORT_TRIPS)) {
-            val trips: List<SavedTrip> = Json.decodeFromString(data)
-            preferences.addTrips(trips)
-            refreshPreferences()
-            return Tasks.forResult(getWearHelloPayload())
-        } else if (path.startsWith(MessagePayload.PATH_UPDATE_SCHEDULE)) {
-            val schedule: ScheduledTripSettings? = Json.decodeFromString(data)
-            preferences.setScheduledTrip(schedule)
-            refreshPreferences()
-            return Tasks.forResult(getWearHelloPayload())
-        } else {
+        } else if (message == null) {
             Log.e(TAG, "Unknown path: $path")
         }
 
-        return Tasks.forResult(byteArrayOf())
+        // This RPC request doesn't return a response
+        return Tasks.forCanceled()
     }
 }
