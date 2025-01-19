@@ -1,7 +1,7 @@
 [versions]
 # App version
-phoneVersionCode = "1102"
-phoneVersionName = "1.27.1"
+phoneVersionCode = "1103"
+phoneVersionName = "1.27.2"
 wearVersionCode = "105"
 wearVersionName = "1.27.1"
 # Plugins

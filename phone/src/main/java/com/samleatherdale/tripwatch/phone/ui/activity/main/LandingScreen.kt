@@ -21,6 +21,7 @@ import com.samleatherdale.tripwatch.common.theme.launcherBackgroundColor
 import com.samleatherdale.tripwatch.phone.R
 import com.samleatherdale.tripwatch.phone.ui.TrackedScreen
 import com.samleatherdale.tripwatch.phone.ui.components.CenterRow
+import com.samleatherdale.tripwatch.phone.ui.components.FooterSupportLinks
 import com.samleatherdale.tripwatch.phone.ui.components.MaybeOutlinedButton
 import com.samleatherdale.tripwatch.phone.ui.components.screenPadding
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
@@ -39,67 +40,74 @@ fun LandingScreen(
 
     val disconnected = model.wearableConnected is ConnectedState.Disconnected
     val isStep1Active = !isInstalled
-    Column(
-        modifier = screenPadding,
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center
-        ) {
-            Icon(
-                imageVector = AppIcon,
-                contentDescription = "App icon",
-                tint = colorResource(id = R.color.icon_primary),
-                modifier = Modifier
-                    .size(72.dp)
-                    .background(launcherBackgroundColor, CircleShape)
-                    .padding(12.dp)
-            )
-        }
 
-        Text(text = "Welcome to the TripWatch companion app.")
-        Text(text = "This app allows you to control your watch app, such as managing trips, right from your phone.")
-        Text(text = "Get started by opening the TripWatch app on your WearOS watch, and then open the settings menu.")
-        StepRow(text = "1", completed = isInstalled) {
-            MaybeOutlinedButton(
-                isOutlined = !isStep1Active,
+    Column(
+        modifier = screenPadding.fillMaxHeight(),
+        verticalArrangement = Arrangement.SpaceBetween
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                onClick = onRemoteInstall,
+                horizontalArrangement = Arrangement.Center
             ) {
                 Icon(
-                    imageVector = Download,
-                    contentDescription = "Install app",
-                    modifier = buttonIconModifier
+                    imageVector = AppIcon,
+                    contentDescription = "App icon",
+                    tint = colorResource(id = R.color.icon_primary),
+                    modifier = Modifier
+                        .size(72.dp)
+                        .background(launcherBackgroundColor, CircleShape)
+                        .padding(12.dp)
                 )
-                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                Text(text = "${if (isInstalled) "Update" else "Install"} app on watch")
             }
-        }
-        StepRow(text = "2") {
-            MaybeOutlinedButton(
-                isOutlined = !isInstalled,
-                modifier = Modifier.fillMaxWidth(),
-                onClick = onConnect,
-            ) {
-                if (model.syncsInProgress > 0) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        strokeWidth = 1.dp,
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-                } else {
+
+            Text(text = "Welcome to the TripWatch companion app.")
+            Text(text = "This app allows you to control your watch app, such as managing trips, right from your phone.")
+            Text(text = "Get started by opening the TripWatch app on your WearOS watch, and then open the settings menu.")
+            StepRow(text = "1", completed = isInstalled) {
+                MaybeOutlinedButton(
+                    isOutlined = !isStep1Active,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onRemoteInstall,
+                ) {
                     Icon(
-                        imageVector = if (disconnected) WatchOff else Watch,
-                        contentDescription = "Reverse",
+                        imageVector = Download,
+                        contentDescription = "Install app",
                         modifier = buttonIconModifier
                     )
+                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                    Text(text = "${if (isInstalled) "Update" else "Install"} app on watch")
                 }
+            }
+            StepRow(text = "2") {
+                MaybeOutlinedButton(
+                    isOutlined = !isInstalled,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onConnect,
+                ) {
+                    if (model.syncsInProgress > 0) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 1.dp,
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                    } else {
+                        Icon(
+                            imageVector = if (disconnected) WatchOff else Watch,
+                            contentDescription = "Reverse",
+                            modifier = buttonIconModifier
+                        )
+                    }
 
-                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                Text(text = if (disconnected) "Reconnect to watch" else "Connect to watch")
+                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                    Text(text = if (disconnected) "Reconnect to watch" else "Connect to watch")
+                }
             }
         }
+
+        FooterSupportLinks()
     }
 }
 
