@@ -1,5 +1,10 @@
 package com.samleatherdale.tripwatch.wear.ui.activity.settings
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,6 +15,7 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -22,12 +28,10 @@ import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
+import androidx.wear.remote.interactions.RemoteActivityHelper
 import com.samleatherdale.tripwatch.common.model.getIncludedModes
 import com.samleatherdale.tripwatch.common.model.isScheduleActive
-import com.samleatherdale.tripwatch.common.myiconpack.Commute
-import com.samleatherdale.tripwatch.common.myiconpack.CreditCard
-import com.samleatherdale.tripwatch.common.myiconpack.PinLocation
-import com.samleatherdale.tripwatch.common.myiconpack.Schedule
+import com.samleatherdale.tripwatch.common.myiconpack.*
 import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.components.AutoscrollText
@@ -35,6 +39,9 @@ import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRota
 import com.samleatherdale.tripwatch.wear.ui.components.TransportIcon
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
+import com.samleatherdale.tripwatch.wear.util.recordException
+import kotlinx.coroutines.guava.asDeferred
+import kotlinx.coroutines.launch
 
 private val iconModifier = Modifier.size(24.dp)
 
@@ -44,6 +51,8 @@ fun MainSettingsScreen(
     state: ScalingLazyListState,
     model: SettingsViewModelInterface,
 ) {
+    val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
     val itemManageTrips = SettingsMenuItem.create(
         navController = navController,
         R.string.label_manage_trips,
@@ -74,6 +83,14 @@ fun MainSettingsScreen(
         SettingsScreenRoute.Fare,
         CreditCard
     )
+    val itemHelp = SettingsMenuItem.create(
+        R.string.label_help,
+        Help,
+    ) {
+        coroutineScope.launch {
+            launchHelp(context)
+        }
+    }
     val itemDeveloper = SettingsMenuItem.create(
         navController = navController,
         R.string.label_developer,
@@ -209,6 +226,23 @@ fun MainSettingsScreen(
                 }
             )
         }
+        item(key = "settingsHelp") {
+            Chip(
+                modifier = menuItemModifier,
+                onClick = itemHelp.clickHandler,
+                label = {
+                    Text(text = itemHelp.name, maxLines = 1)
+                },
+                colors = primaryBg,
+                icon = {
+                    Icon(
+                        imageVector = itemHelp.icon,
+                        contentDescription = itemHelp.name,
+                        modifier = iconModifier
+                    )
+                }
+            )
+        }
         if (BuildConfig.DEBUG) {
             item(key = "settingsDeveloper") {
                 Chip(
@@ -254,6 +288,45 @@ fun MainSettingsScreen(
                 colors = surfaceBg,
                 onClick = { }
             )
+        }
+    }
+}
+
+class RemoteUnavailableException(
+    val status: Int
+) : RuntimeException("Remote activity unavailable")
+
+suspend fun launchHelp(context: Context) {
+    val url = "https://samleatherdale.com/tripwatch/help"
+    val helper = RemoteActivityHelper(context)
+    val intent = Intent(Intent.ACTION_VIEW).apply {
+        data = Uri.parse(url)
+        addCategory(Intent.CATEGORY_BROWSABLE)
+    }
+
+    try {
+        helper.availabilityStatus.collect {
+            if (it == RemoteActivityHelper.STATUS_UNAVAILABLE || it == RemoteActivityHelper.STATUS_TEMPORARILY_UNAVAILABLE) {
+                throw RemoteUnavailableException(it)
+            } else {
+                helper.startRemoteActivity(intent).asDeferred().await()
+                Toast.makeText(context, "Opening help on phone", Toast.LENGTH_SHORT)
+                    .show()
+            }
+        }
+    } catch (e: Throwable) {
+        Log.e("MainSettingsScreen", "Failed to start remote activity", e)
+        if (e !is RemoteUnavailableException) {
+            recordException(e)
+        }
+        // Try to start the activity locally
+        try {
+            context.startActivity(intent)
+        } catch (e: Throwable) {
+            recordException(e)
+            Log.e("MainSettingsScreen", "Failed to start local activity", e)
+            Toast.makeText(context, "Unable to open help on phone or watch", Toast.LENGTH_SHORT)
+                .show()
         }
     }
 }

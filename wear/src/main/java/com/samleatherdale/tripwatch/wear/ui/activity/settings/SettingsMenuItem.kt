@@ -34,5 +34,16 @@ data class SettingsMenuItem(
             icon = icon,
             clickHandler = { navController.navigate(screen) }
         )
+
+        @Composable
+        fun create(
+            menuNameResource: Int,
+            icon: ImageVector,
+            clickHandler: () -> Unit,
+        ) = SettingsMenuItem(
+            name = stringResource(menuNameResource),
+            icon = icon,
+            clickHandler = clickHandler
+        )
     }
 }

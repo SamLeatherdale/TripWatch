@@ -1,0 +1,6 @@
+• New feature: Background auto refresh (enable in settings)
+• New feature: Schedule trips from the phone app
+• In-app "What's new" and "Help" experiences
+• Added support for Android 15 and Wear OS 5
+• Improved phone connection with watch
+• Improved complication display with no data

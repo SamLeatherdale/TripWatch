@@ -118,6 +118,7 @@ dependencies {
     implementation(libs.androidx.wear.protolayout)
     implementation(libs.androidx.wear.protolayout.expression)
     implementation(libs.androidx.wear.protolayout.material)
+    implementation(libs.androidx.wear.remote.interactions)
     implementation(libs.androidx.wear.tiles.material)
     implementation(libs.androidx.wear.tiles.tooling.preview)
     implementation(libs.androidx.wear.tooling.preview)

@@ -206,20 +206,23 @@ private fun StatusBar(
             }
         }
 
-        OutlinedButton(
-            onClick = {
-                model.setConnectedState(ConnectedState.Initial)
-            },
-        ) {
-            Icon(
-                imageVector = WatchOff,
-                contentDescription = "Disconnect",
-                modifier = buttonIconModifier
-            )
-            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-            Text(text = "Disconnect")
-        }
+        Row {
+            HelpButton()
 
+            OutlinedButton(
+                onClick = {
+                    model.setConnectedState(ConnectedState.Initial)
+                },
+            ) {
+                Icon(
+                    imageVector = WatchOff,
+                    contentDescription = "Disconnect",
+                    modifier = buttonIconModifier
+                )
+                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                Text(text = "Disconnect")
+            }
+        }
     }
 }
 

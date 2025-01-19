@@ -58,4 +58,8 @@ private val content: Map<Int, List<String>> = mapOf(
         "Background refresh is now supported.",
         "Enable it in settings."
     ),
+    105 to listOf(
+        "A link to help documentation has been added.",
+        "Check it out in settings."
+    ),
 )
