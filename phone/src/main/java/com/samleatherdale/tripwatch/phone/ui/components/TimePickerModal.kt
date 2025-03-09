@@ -1,6 +1,5 @@
 package com.samleatherdale.tripwatch.phone.ui.components
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.*
@@ -27,14 +26,16 @@ fun TimePickerModal(
         initialMinute = initialTime?.minute ?: currentTime.get(Calendar.MINUTE),
     )
 
-    AlertDialog(
+    TimePickerDialog(
         onDismissRequest = onDismiss,
-        dismissButton = {
+        // TODO: These are deliberately backwards until the library fixes the ordering
+        // https://issuetracker.google.com/issues/401594952
+        confirmButton = {
             TextButton(onClick = { onDismiss() }) {
                 Text("Dismiss")
             }
         },
-        confirmButton = {
+        dismissButton = {
             TextButton(onClick = {
                 onTimeSelected(
                     LocalTime.of(
@@ -46,22 +47,20 @@ fun TimePickerModal(
                 Text("OK")
             }
         },
-        text = {
-            Column {
-                Text(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 20.dp),
-                    text = "Select time",
-                    style = MaterialTheme.typography.labelMedium
-                )
-                TimePicker(
-                    state = timePickerState,
-                )
-            }
-
+        title = {
+            Text(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 20.dp),
+                text = "Select time",
+                style = MaterialTheme.typography.labelMedium
+            )
         }
-    )
+    ) {
+        TimePicker(
+            state = timePickerState,
+        )
+    }
 }
 
 @Preview(showBackground = true, device = previewDevice)
