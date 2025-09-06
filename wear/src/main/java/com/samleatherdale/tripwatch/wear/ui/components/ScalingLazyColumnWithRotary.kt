@@ -3,16 +3,12 @@ package com.samleatherdale.tripwatch.wear.ui.components
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.ExperimentalWearFoundationApi
 import androidx.wear.compose.foundation.lazy.*
-import androidx.wear.compose.foundation.rememberActiveFocusRequester
 import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
 
 @OptIn(ExperimentalWearFoundationApi::class)
@@ -20,7 +16,6 @@ import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
 fun ScalingLazyColumnWithRotary(
     state: ScalingLazyListState,
     modifier: Modifier = Modifier,
-    focusRequester: FocusRequester = rememberActiveFocusRequester(),
     reverseLayout: Boolean = false,
     snap: Boolean = true,
     horizontalAlignment: Alignment.Horizontal = Alignment.CenterHorizontally,
@@ -36,7 +31,7 @@ fun ScalingLazyColumnWithRotary(
         state = state
     ) else ScrollableDefaults.flingBehavior()
     ScalingLazyColumn(
-        modifier = modifier.focusRequester(focusRequester),
+        modifier = modifier,
         state = state,
         reverseLayout = reverseLayout,
         scalingParams = ScalingLazyColumnDefaults.scalingParams(),
@@ -49,7 +44,4 @@ fun ScalingLazyColumnWithRotary(
         ),
         content = content
     )
-    LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
-    }
 }

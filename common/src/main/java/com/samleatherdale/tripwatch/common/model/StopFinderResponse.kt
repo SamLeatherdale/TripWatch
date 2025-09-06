@@ -4,6 +4,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class StopFinderResponse(
+    val systemMessages: List<TripPlannerSystemMessage> = listOf(),
     val locations: List<StopFinderLocation>
 )
 
@@ -14,5 +15,5 @@ data class StopFinderLocation(
     val disassembledName: String,
     val type: String,
     val matchQuality: Int,
-    val productClasses: List<Int> = listOf(),
+    val modes: List<Int> = listOf(),
 )

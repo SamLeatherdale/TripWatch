@@ -18,7 +18,7 @@ class TFNSWTripPlannerRepository(
 ) : TripPlannerRepository {
     companion object {
         private const val TAG = "NetworkTFNSWApi"
-        private const val TFNSW_API_VERSION = "10.6.14.22"
+        private const val TFNSW_API_VERSION = "10.6.21.17"
     }
 
     override suspend fun getTrips(
@@ -239,21 +239,22 @@ class TFNSWTripPlannerRepository(
                 "version" to TFNSW_API_VERSION,
                 "outputFormat" to "rapidJSON",
                 "TfNSWSF" to "true",
-                "type_sf" to "stop",
+                "TfNSWSFStopsOnly" to "true",
+                "type_sf" to "any",
                 "name_sf" to search
             )
         )
         var locations = if (excludedModes.isNotEmpty()) {
             val includedModes = getIncludedModes(excludedModes).map { it.value }
             response.locations.filter { location ->
-                location.productClasses.any { includedModes.contains(it) }
+                location.modes.any { includedModes.contains(it) }
             }
         } else {
             response.locations
         }
         locations = locations.sortedWith { o1, o2 ->
-            if (o1.productClasses.size != o2.productClasses.size) {
-                o2.productClasses.size - o1.productClasses.size
+            if (o1.modes.size != o2.modes.size) {
+                o2.modes.size - o1.modes.size
             } else {
                 o2.matchQuality - o1.matchQuality
             }
@@ -264,7 +265,7 @@ class TFNSWTripPlannerRepository(
                 GenericStopFinderLocation(
                     it.id,
                     it.name,
-                    it.productClasses
+                    it.modes
                 )
             },
             initialLength = response.locations.size,
