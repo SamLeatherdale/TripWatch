@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.concurrent.futures.await
 import androidx.navigation.NavHostController
 import androidx.wear.compose.foundation.lazy.AutoCenteringParams
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
@@ -40,7 +41,6 @@ import com.samleatherdale.tripwatch.wear.ui.components.TransportIcon
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 import com.samleatherdale.tripwatch.wear.util.recordException
-import kotlinx.coroutines.guava.asDeferred
 import kotlinx.coroutines.launch
 
 private val iconModifier = Modifier.size(24.dp)
@@ -309,7 +309,7 @@ suspend fun launchHelp(context: Context) {
             if (it == RemoteActivityHelper.STATUS_UNAVAILABLE || it == RemoteActivityHelper.STATUS_TEMPORARILY_UNAVAILABLE) {
                 throw RemoteUnavailableException(it)
             } else {
-                helper.startRemoteActivity(intent).asDeferred().await()
+                helper.startRemoteActivity(intent).await()
                 Toast.makeText(context, "Opening help on phone", Toast.LENGTH_SHORT)
                     .show()
             }

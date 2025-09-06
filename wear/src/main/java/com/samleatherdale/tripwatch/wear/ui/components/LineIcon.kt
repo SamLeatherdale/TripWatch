@@ -198,6 +198,7 @@ private fun getTransportIconPlaceholder(text: String, padding: Int = 0): Placeho
                 fontWeight = fontWeight,
                 lineHeight = lineHeight,
             ),
+            annotations = listOf(),
             density = LocalDensity.current,
             fontFamilyResolver = createFontFamilyResolver(LocalContext.current)
         )

@@ -130,8 +130,7 @@ class MainActivity : FragmentActivity() {
                         WearAppRouter(
                             startRoute = navigateFromIntent(intent),
                             model = model,
-                            navHostController = navController,
-                            ambientUpdate = ambientUpdate
+                            navHostController = navController
                         )
                     }
                 }
