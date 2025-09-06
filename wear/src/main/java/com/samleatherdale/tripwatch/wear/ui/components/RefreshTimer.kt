@@ -10,7 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.CircularProgressIndicator
 import androidx.wear.compose.material.MaterialTheme
@@ -32,7 +32,7 @@ fun RefreshTimer(
     val animatedPercentage = remember(lastRefresh) {
         Animatable(initialValue = 0f)
     }
-    val isRound = LocalContext.current.resources.configuration.isScreenRound
+    val isRound = LocalConfiguration.current.isScreenRound
     LaunchedEffect(lastRefresh) {
         val remaining = (durationMillis - elapsed).coerceAtLeast(0).toInt()
         val target = elapsed / durationMillis.toFloat()

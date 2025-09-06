@@ -6,7 +6,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.*
 import com.samleatherdale.tripwatch.common.myiconpack.NoSignal
@@ -26,7 +26,7 @@ fun RefreshButton(
         enabled = !isLoading,
         colors = ButtonDefaults.primaryButtonColors(backgroundColor = refreshBg)
     ) {
-        if (isLoading && !LocalContext.current.resources.configuration.isScreenRound) {
+        if (isLoading && !LocalConfiguration.current.isScreenRound) {
             CircularProgressIndicator(
                 modifier = Modifier.size(24.dp),
                 strokeWidth = 2.dp,
