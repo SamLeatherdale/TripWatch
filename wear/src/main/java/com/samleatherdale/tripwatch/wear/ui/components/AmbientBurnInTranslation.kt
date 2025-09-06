@@ -7,8 +7,7 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.wear.ambient.AmbientLifecycleObserver.AmbientDetails
 import com.google.android.horologist.compose.ambient.AmbientState
-import com.google.android.horologist.compose.ambient.AmbientStateUpdate
-import com.samleatherdale.tripwatch.wear.ui.activity.isAmbient
+import com.google.android.horologist.compose.ambient.LocalAmbientState
 import kotlin.random.Random
 
 /**
@@ -27,10 +26,9 @@ const val BURN_IN_OFFSET_PX = 10
  * @see <a href="https://github.com/android/wear-os-samples/blob/main/AlwaysOnKotlin/compose/src/main/java/com/example/android/wearable/wear/alwayson/AlwaysOnScreen.kt">AlwaysOnKotlin</a>
  */
 fun Modifier.burnInTranslation(
-    ambientUpdate: AmbientStateUpdate,
 ): Modifier = composed {
-    val translationX = rememberBurnInTranslation(ambientUpdate)
-    val translationY = rememberBurnInTranslation(ambientUpdate)
+    val translationX = rememberBurnInTranslation()
+    val translationY = rememberBurnInTranslation()
 
     this
         .graphicsLayer {
@@ -41,18 +39,21 @@ fun Modifier.burnInTranslation(
 
 @Composable
 private fun rememberBurnInTranslation(
-    update: AmbientStateUpdate,
-): Float =
-    remember(
+): Float {
+    val update = LocalAmbientState.current
+    return remember(
         update,
-        if (update.isAmbient()) update.changeTimeMillis else null
+        if (update is AmbientState.Ambient) update.updateTimeMillis else null
     ) {
-        when (val ambientState = update.ambientState) {
-            AmbientState.Interactive -> 0f
-            is AmbientState.Ambient -> if (ambientState.ambientDetails?.burnInProtectionRequired == true) {
+        when (update) {
+            is AmbientState.Interactive -> 0f
+            is AmbientState.Ambient -> if (update.burnInProtectionRequired) {
                 Random.nextInt(-BURN_IN_OFFSET_PX, BURN_IN_OFFSET_PX + 1).toFloat()
             } else {
                 0f
             }
+
+            AmbientState.Inactive -> 0f
         }
     }
+}

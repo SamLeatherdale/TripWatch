@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.io.FileInputStream
 import java.util.Properties
 
@@ -17,6 +18,11 @@ val env = Properties().apply {
 
 kotlin {
     jvmToolchain(21)
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+        optIn.add("kotlin.RequiresOptIn")
+        optIn.add("com.google.android.horologist.annotations.ExperimentalHorologistApi")
+    }
 }
 
 android {
@@ -29,12 +35,12 @@ android {
         }
     }
     namespace = "com.samleatherdale.tripwatch.wear"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.samleatherdale.tripwatch"
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 36
         versionCode = libs.versions.wearVersionCode.map { it.toInt() }.get()
         versionName = libs.versions.wearVersionName.get()
         vectorDrawables {
@@ -73,15 +79,8 @@ android {
 
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-    kotlinOptions {
-        jvmTarget = "11"
-        freeCompilerArgs += listOf(
-            "-opt-in=kotlin.RequiresOptIn",
-            "-opt-in=com.google.android.horologist.annotations.ExperimentalHorologistApi",
-        )
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures {
         compose = true
@@ -97,6 +96,9 @@ android {
 dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 
+
+    val composeBom = platform(libs.androidx.compose.bom)
+    implementation(composeBom)
     implementation(libs.bundles.shared)
     implementation(platform(libs.kotlin.bom))
     implementation(project(":common"))
@@ -136,9 +138,11 @@ dependencies {
 
     // Tests
     testImplementation(kotlin("test"))
+    testImplementation(composeBom)
     testImplementation(libs.junit)
     testImplementation(libs.mockK)
     testImplementation(libs.kotlinx.coroutines.test)
+    androidTestImplementation(composeBom)
     androidTestImplementation(libs.androidx.compose.ui.test)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)

@@ -1,4 +1,5 @@
 import com.google.protobuf.gradle.proto
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.io.FileInputStream
 import java.util.Properties
 
@@ -26,14 +27,18 @@ val openApiSpecs = mapOf(
 
 kotlin {
     jvmToolchain(21)
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+        optIn.add("kotlinx.serialization.ExperimentalSerializationApi")
+    }
 }
 
 android {
     namespace = "com.samleatherdale.tripwatch.common"
-    compileSdk = 35
+    compileSdk = 36
 
     lint {
-        targetSdk = 35
+        targetSdk = 36
     }
     defaultConfig {
         minSdk = 26
@@ -66,14 +71,8 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-    kotlinOptions {
-        jvmTarget = "11"
-        freeCompilerArgs += listOf(
-            "-opt-in=kotlinx.serialization.ExperimentalSerializationApi"
-        )
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures {
         compose = true
@@ -165,6 +164,8 @@ protobuf {
 }
 
 dependencies {
+    val composeBom = platform(libs.androidx.compose.bom)
+    implementation(composeBom)
     implementation(platform(libs.kotlin.bom))
     implementation(libs.bundles.shared)
     implementation(libs.retrofit.protobuf) {
@@ -176,7 +177,9 @@ dependencies {
 
     // Tests
     testImplementation(kotlin("test"))
+    testImplementation(composeBom)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(composeBom)
 }

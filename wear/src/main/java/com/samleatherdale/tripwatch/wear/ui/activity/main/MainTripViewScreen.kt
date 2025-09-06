@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
@@ -13,7 +12,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.rotary.onRotaryScrollEvent
 import androidx.compose.ui.platform.LocalContext
@@ -23,12 +21,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.wear.compose.foundation.ExperimentalWearFoundationApi
-import androidx.wear.compose.foundation.RequestFocusWhenActive
-import androidx.wear.compose.foundation.rememberActiveFocusRequester
+import androidx.wear.compose.foundation.pager.rememberPagerState
+import androidx.wear.compose.foundation.requestFocusOnHierarchyActive
 import androidx.wear.compose.material.*
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
-import com.google.android.horologist.compose.ambient.AmbientState
-import com.google.android.horologist.compose.ambient.AmbientStateUpdate
+import com.google.android.horologist.compose.ambient.LocalAmbientState
 import com.google.android.horologist.compose.pager.PagerScreen
 import com.samleatherdale.tripwatch.common.model.MockSavedTripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.SavedTrip
@@ -43,7 +40,6 @@ import com.samleatherdale.tripwatch.common.util.getRelativeTimeString
 import com.samleatherdale.tripwatch.common.util.getRunningRelativeText
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.model.TripUiState
-import com.samleatherdale.tripwatch.wear.ui.activity.isAmbient
 import com.samleatherdale.tripwatch.wear.ui.activity.settings.SettingsActivity
 import com.samleatherdale.tripwatch.wear.ui.components.CenterColumn
 import com.samleatherdale.tripwatch.wear.ui.components.PagerScrollHandler
@@ -60,10 +56,9 @@ import java.time.ZonedDateTime
 fun MainTripViewScreen(
     model: TripViewModelInterface,
     navHostController: NavHostController,
-    ambientUpdate: AmbientStateUpdate = AmbientStateUpdate(AmbientState.Interactive)
 ) {
     TrackedScreen(name = "MainTripViewScreen".takeUnless {
-        ambientUpdate.isAmbient()
+        LocalAmbientState.current.isAmbient
     } ?: "MainTripViewScreenAmbient")
 
     val uiState = model.tripListState
@@ -93,18 +88,8 @@ fun MainTripViewScreen(
     })
     val coroutineScope = rememberCoroutineScope()
     val pagerScrollHandler = remember { PagerScrollHandler(pagerState, coroutineScope) }
-    val focusRequester = rememberActiveFocusRequester()
-    val modifier = Modifier
-        .onRotaryScrollEvent {
-            coroutineScope.launch {
-                pagerScrollHandler.scrollBy(it.verticalScrollPixels)
-            }
-            true
-        }
-        .focusRequester(focusRequester)
-        .focusable()
 
-    PagerScreen(modifier = modifier, state = pagerState) { idx ->
+    PagerScreen(state = pagerState) { idx ->
         val legIdx = legIndexes.getOrNull(idx).takeIf { model.isNavigation }
         val currentJourney = if (idx == 0 || model.isNavigation) {
             currentTrip
@@ -114,11 +99,19 @@ fun MainTripViewScreen(
                 tripList.getOrNull(idx - 1) // Subtract one for the current trip
             )
         }
-        Box {
-            RequestFocusWhenActive(focusRequester = focusRequester)
+        Box(
+            modifier = Modifier
+                .requestFocusOnHierarchyActive()
+                .onRotaryScrollEvent {
+                    coroutineScope.launch {
+                        pagerScrollHandler.scrollBy(it.verticalScrollPixels)
+                    }
+                    true
+                }
+                .focusable()
+        ) {
             MainTripViewPage(
                 model = model,
-                ambientUpdate = ambientUpdate,
                 isFirstPage = idx == 0,
                 onBackFirstPage = {
                     coroutineScope.launch {
@@ -165,9 +158,9 @@ private fun MainTripViewPage(
     onClickNavigation: () -> Unit = {},
     currentJourney: JourneyWithSource,
     journeyDetails: JourneyDetails?,
-    ambientUpdate: AmbientStateUpdate
 ) {
     val context = LocalContext.current
+    val ambientState = LocalAmbientState.current
     val iconModifier = Modifier.size(24.dp)
     val buttonRowHeight = 36.dp
 
@@ -196,7 +189,7 @@ private fun MainTripViewPage(
             .fillMaxSize()
             .background(color = MaterialTheme.colors.background)
             .padding(top = 8.dp, bottom = 12.dp)
-            .burnInTranslation(ambientUpdate = ambientUpdate),
+            .burnInTranslation(),
         verticalArrangement = Arrangement.Center
     ) {
         Column(
@@ -213,7 +206,7 @@ private fun MainTripViewPage(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (ambientUpdate.isAmbient()) {
+                if (ambientState.isAmbient) {
                     if (uiState is TripUiState.Success) {
                         Text(
                             text = "Last updated ${getRelativeTimeString(uiState.fetchTime)}",
@@ -257,7 +250,7 @@ private fun MainTripViewPage(
                     journey = journey,
                     journeyDetails = journeyDetails,
                     isFirstPage = isFirstPage,
-                    isAmbient = ambientUpdate.isAmbient(),
+                    isAmbient = ambientState.isAmbient,
                 )
             } else if (model.isLoading) {
                 StopName(
@@ -265,7 +258,7 @@ private fun MainTripViewPage(
                 )
                 Text(
                     text = stringResource(R.string.loading),
-                    color = if (ambientUpdate.isAmbient()) Color.Unspecified else MaterialTheme.colors.secondary,
+                    color = if (ambientState.isAmbient) Color.Unspecified else MaterialTheme.colors.secondary,
                 )
                 StopName(
                     name = model.currentTrip.destination?.shortName() ?: "All departures",
@@ -293,7 +286,7 @@ private fun MainTripViewPage(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (ambientUpdate.isAmbient()) {
+                if (ambientState.isAmbient) {
                     if (journeyDetails != null) {
                         Text(
                             text = getRunningRelativeText(

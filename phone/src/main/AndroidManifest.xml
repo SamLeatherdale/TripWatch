@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:tools="http://schemas.android.com/tools"
+    xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-feature
         android:name="android.hardware.location"
@@ -25,7 +26,8 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <intent-filter>
+            <!-- Ignore missing data filter as we don't need to send data from the web link -->
+            <intent-filter tools:ignore="AppLinkUrlError">
                 <action android:name="com.samleatherdale.tripwatch.action.IMPORT" />
 
                 <category android:name="android.intent.category.DEFAULT" />

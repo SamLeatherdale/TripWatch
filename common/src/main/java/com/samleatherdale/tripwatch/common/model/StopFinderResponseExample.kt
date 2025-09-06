@@ -8,7 +8,7 @@ private val decoder = Json {
 
 fun getStopFinderResponseExample(): List<GenericStopFinderLocation> {
     return decoder.decodeFromString<List<StopFinderLocation>>(stopFinderExampleJson)
-        .map { GenericStopFinderLocation(it.id, it.name, it.productClasses) }
+        .map { GenericStopFinderLocation(it.id, it.name, it.modes) }
 }
 
 const val stopFinderExampleJson = """

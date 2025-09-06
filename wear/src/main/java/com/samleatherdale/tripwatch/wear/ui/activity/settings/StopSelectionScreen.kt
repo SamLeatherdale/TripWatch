@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.sp
 import androidx.wear.compose.foundation.ExperimentalWearFoundationApi
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
-import androidx.wear.compose.foundation.rememberActiveFocusRequester
 import androidx.wear.compose.material.*
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
@@ -56,7 +55,6 @@ fun StopSelectionScreen(
     val iconModifier = Modifier.size(24.dp)
     val stopFinderState = model.stopFinderState
     val focusManager = LocalFocusManager.current
-    val focusRequester = rememberActiveFocusRequester()
     val textField = remember { mutableStateOf("") }
 
     var staticListItemCount = 0
@@ -71,7 +69,6 @@ fun StopSelectionScreen(
             .background(color = MaterialTheme.colors.background),
         verticalArrangement = Arrangement.spacedBy(4.dp, alignment = Alignment.CenterVertically),
         state = state,
-        focusRequester = focusRequester
     ) {
         item(key = keyLabel) {
             Text(text = "Search ${label.firstToLower()}")
@@ -205,7 +202,6 @@ fun StopSelectionScreen(
         LaunchedEffect(stopFinderState.timestamp) {
             if (stopFinderState.response.locations.isNotEmpty()) {
                 state.animateScrollToItem(staticListItemCount + 1, 0)
-                focusRequester.requestFocus()
             }
         }
     }
