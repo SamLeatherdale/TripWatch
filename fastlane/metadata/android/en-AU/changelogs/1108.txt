@@ -1,0 +1,2 @@
+• Added support for Android 16 and Wear OS 6
+• Fixed issue with stop search not returning any results
