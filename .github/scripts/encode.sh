@@ -55,7 +55,7 @@ decode_files() {
     local var_name
     var_name=$(translate_var_name "$file")
     local encoded_content
-    encoded_content=$(eval echo "\$$var_name" 2>/dev/null || echo "")
+    encoded_content="${!var_name:-}"
     if [ -n "$encoded_content" ]; then
       if [ "$test_mode" = true ]; then
         echo "Decoded content for $file:"
