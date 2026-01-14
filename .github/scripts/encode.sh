@@ -49,7 +49,7 @@ decode_files() {
     local var_name
     var_name=$(translate_var_name "$file")
     local encoded_content
-    encoded_content=$(eval echo "\$$var_name")
+    encoded_content=$(eval echo "\$$var_name" 2>/dev/null || echo "")
     if [ -n "$encoded_content" ]; then
       if [ "$test_mode" = true ]; then
         echo "Decoded content for $file:"
@@ -63,8 +63,7 @@ decode_files() {
         echo "Decoded content written to $out_file"
       fi
     else
-      echo "Environment variable $var_name is not set."
-      exit 1
+      echo "Skipping $file (environment variable $var_name not set)"
     fi
   done
 }
