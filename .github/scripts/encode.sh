@@ -1,6 +1,15 @@
 #!/bin/bash
 set -euo pipefail
 
+# Cross-platform base64 encode (no line wrapping)
+base64_encode() {
+  if [[ "$OSTYPE" == "darwin"* ]]; then
+    base64 -i "$1"
+  else
+    base64 -w 0 "$1"
+  fi
+}
+
 # Hardcoded list of files
 files=(
     "env.properties"
@@ -28,16 +37,13 @@ encode_files() {
       local var_name
       var_name=$(translate_var_name "$file")
       local encoded_content
-      encoded_content=$(base64 -w 0 "$file")
+      encoded_content=$(base64_encode "$file")
       echo "$encoded_content" > "out/$var_name"
       echo "Encoded content written to out/$var_name"
-      # Also save to GitHub Actions
-      gh secret set "$var_name" -b "$encoded_content"
       # Also save to environment variable
       export "$var_name"="$encoded_content"
     else
-      echo "File $file does not exist."
-      exit 1
+      echo "Skipping $file (file does not exist)."
     fi
   done
 }
