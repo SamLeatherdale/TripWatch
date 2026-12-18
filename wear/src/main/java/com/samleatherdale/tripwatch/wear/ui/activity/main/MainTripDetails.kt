@@ -1,6 +1,8 @@
 package com.samleatherdale.tripwatch.wear.ui.activity.main
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -11,7 +13,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.takeOrElse
 import androidx.wear.compose.material.Icon
+import androidx.wear.compose.material.LocalContentColor
+import androidx.wear.compose.material.LocalTextStyle
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
@@ -86,13 +91,28 @@ private fun NextEventTime(
         }
         return
     }
-    Text(
+    val baseStyle = LocalTextStyle.current
+    val fallbackColor = LocalContentColor.current
+    BasicText(
         modifier = Modifier.fillMaxWidth(),
-        textAlign = TextAlign.Center,
-        color = if (isError || isAmbient || (journeyDetails.onFinalLeg && !info.isUpcoming)) Color.Unspecified else info.color.fg,
         text = "${journeyDetails.verb.firstToLower()} ${info.relTime}",
-        fontSize = fontSize,
-        fontWeight = FontWeight.SemiBold
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = 13.sp,
+            maxFontSize = fontSize,
+            stepSize = 0.5.sp
+        ),
+        style = baseStyle.copy(
+            textAlign = TextAlign.Center,
+            color = if (isError || isAmbient || (journeyDetails.onFinalLeg && !info.isUpcoming)) {
+                fallbackColor
+            } else {
+                info.color.fg
+            },
+            fontSize = fontSize,
+            fontWeight = FontWeight.SemiBold
+        )
     )
 }
 
@@ -156,13 +176,23 @@ fun StopName(
     isMuted: Boolean = false,
     textAlign: TextAlign? = null
 ) {
-    Text(
+    val baseStyle = LocalTextStyle.current
+    val maxFontSize = baseStyle.fontSize.takeOrElse { 15.sp }
+    val minFontSize = minOf(11f, maxFontSize.value - 0.5f).coerceAtLeast(8f).sp
+    BasicText(
         modifier = modifier,
         text = name,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        color = if (isMuted) Color.Gray else Color.White,
-        textAlign = textAlign
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = minFontSize,
+            maxFontSize = maxFontSize,
+            stepSize = 0.5.sp
+        ),
+        style = baseStyle.copy(
+            color = if (isMuted) Color.Gray else Color.White,
+            textAlign = textAlign ?: TextAlign.Unspecified
+        )
     )
 }
 

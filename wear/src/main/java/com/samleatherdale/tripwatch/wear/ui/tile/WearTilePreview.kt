@@ -1,8 +1,5 @@
 package com.samleatherdale.tripwatch.wear.ui.tile
 
-
-import androidx.wear.protolayout.ResourceBuilders
-import androidx.wear.tiles.RequestBuilders
 import androidx.wear.tiles.tooling.preview.Preview
 import androidx.wear.tooling.preview.devices.WearDevices
 
@@ -28,9 +25,3 @@ annotation class WearTilePreviewSquare
 @WearTilePreviewLarge
 @WearTilePreviewSquare
 annotation class WearTilePreviewAll
-
-internal val onTilePreviewResourceRequest = { request: RequestBuilders.ResourcesRequest ->
-    ResourceBuilders.Resources.Builder()
-        .apply(getResources)
-        .build()
-}

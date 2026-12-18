@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<complications>
+    <complication
+        type="SHORT_TEXT"
+        monochromaticImage="@drawable/ambient_train"
+        smallImage="@drawable/train"
+        smallImageType="icon">
+        <text>
+            <plain value="5m" valueType="string" />
+        </text>
+        <title>
+            <plain value="Depart" valueType="string" />
+        </title>
+    </complication>
+    <complication
+        type="LONG_TEXT"
+        monochromaticImage="@drawable/ambient_train"
+        smallImage="@drawable/train"
+        smallImageType="icon">
+        <text>
+            <plain value="Depart: 5m" valueType="string" />
+        </text>
+        <title>
+            <plain value="Next" valueType="string" />
+        </title>
+    </complication>
+</complications>

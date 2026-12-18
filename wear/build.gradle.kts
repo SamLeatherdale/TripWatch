@@ -38,7 +38,11 @@ android {
         }
     }
     namespace = "com.samleatherdale.tripwatch.wear"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "com.samleatherdale.tripwatch"
@@ -123,6 +127,7 @@ dependencies {
     implementation(libs.androidx.wear.protolayout)
     implementation(libs.androidx.wear.protolayout.expression)
     implementation(libs.androidx.wear.protolayout.material)
+    implementation(libs.androidx.wear.protolayout.material3)
     implementation(libs.androidx.wear.remote.interactions)
     implementation(libs.androidx.wear.tiles.material)
     implementation(libs.androidx.wear.tiles.tooling.preview)

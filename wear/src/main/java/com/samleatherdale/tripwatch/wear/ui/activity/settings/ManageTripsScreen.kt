@@ -309,7 +309,7 @@ private fun SavedTripChip(
                 LocalTextStyle provides MaterialTheme.typography.caption2
             ) {
                 Column {
-                    trip.stops.mapIndexed { stopIdx, stop ->
+                    trip.stops.forEachIndexed { stopIdx, stop ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically

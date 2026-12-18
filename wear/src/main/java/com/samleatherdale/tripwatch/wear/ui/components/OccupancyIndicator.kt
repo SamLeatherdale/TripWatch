@@ -28,7 +28,7 @@ fun OccupancyIndicatorRow(
         modifier = Modifier.padding(top = 2.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        cars.asReversed().mapIndexed { index, occupancyStatus ->
+        cars.asReversed().forEachIndexed { index, occupancyStatus ->
             OccupancyIndicator(
                 status = occupancyStatus,
                 clip = index == cars.lastIndex

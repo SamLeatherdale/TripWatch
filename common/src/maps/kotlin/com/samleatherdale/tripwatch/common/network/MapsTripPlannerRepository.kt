@@ -9,13 +9,13 @@ import com.google.android.libraries.places.api.Places
 import com.google.android.libraries.places.api.model.CircularBounds
 import com.google.android.libraries.places.api.model.Place.Field
 import com.google.android.libraries.places.api.net.SearchNearbyRequest
-import com.google.android.libraries.places.ktx.api.net.searchByTextRequest
+import com.google.android.libraries.places.api.net.kotlin.searchByTextRequest
 import com.samleatherdale.tripwatch.common.BuildConfig
 import com.samleatherdale.tripwatch.common.model.*
 import kotlinx.coroutines.tasks.await
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
-import org.openapitools.client.maps.DirectionsAPI
+import org.openapitools.client.maps.DirectionsAPIApi
 import org.openapitools.client.maps.infrastructure.ApiClient
 import org.openapitools.client.maps.models.DirectionsStatus
 import java.io.IOException
@@ -31,7 +31,7 @@ class MapsTripPlannerRepository(
     companion object {
         val placeFields = listOf(
             Field.ID,
-            Field.NAME,
+            Field.DISPLAY_NAME,
             Field.PRIMARY_TYPE,
             Field.TYPES
         )
@@ -72,7 +72,7 @@ class MapsTripPlannerRepository(
 
     private val directionsService by lazy {
         ApiClient("https://maps.googleapis.com", okHttpClientBuilder = httpClient).createService(
-            DirectionsAPI::class.java
+            DirectionsAPIApi::class.java
         )
     }
 
@@ -89,7 +89,7 @@ class MapsTripPlannerRepository(
                 origin = "place_id:$fromStop",
                 destination = "place_id:$toStop",
                 alternatives = true,
-                mode = DirectionsAPI.ModeDirections.transit,
+                mode = DirectionsAPIApi.ModeDirections.transit,
                 departureTime = departureTime,
                 arrivalTime = arrivalTime,
                 // Some fields have defaults set for some reason
@@ -159,7 +159,7 @@ class MapsTripPlannerRepository(
                     LOCATION_RADIUS.toDouble()
                 ),
                 placeFields + listOf(
-                    Field.LAT_LNG,
+                    Field.LOCATION,
                 )
             ).build()
         ).await()

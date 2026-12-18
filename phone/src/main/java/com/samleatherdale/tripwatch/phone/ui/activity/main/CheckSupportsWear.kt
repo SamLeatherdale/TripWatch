@@ -22,7 +22,7 @@ fun CheckSupportsWear(
     var error by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
         supportsWear = try {
-            doCheck()
+            val _ = doCheck()
             true
         } catch (e: Exception) {
             error = e.localizedMessage

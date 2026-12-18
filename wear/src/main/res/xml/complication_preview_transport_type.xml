@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<complications>
+    <complication
+        type="MONOCHROMATIC_IMAGE"
+        monochromaticImage="@drawable/ambient_train" />
+    <complication
+        type="SMALL_IMAGE"
+        smallImage="@drawable/train"
+        smallImageType="icon" />
+    <complication
+        type="SHORT_TEXT"
+        monochromaticImage="@drawable/ambient_train"
+        smallImage="@drawable/train"
+        smallImageType="icon">
+        <text>
+            <plain value="T1" valueType="string" />
+        </text>
+        <title>
+            <plain value="Train" valueType="string" />
+        </title>
+    </complication>
+    <complication
+        type="LONG_TEXT"
+        monochromaticImage="@drawable/ambient_train"
+        smallImage="@drawable/train"
+        smallImageType="icon">
+        <text>
+            <plain value="T1 Western Line" valueType="string" />
+        </text>
+        <title>
+            <plain value="Train" valueType="string" />
+        </title>
+    </complication>
+</complications>

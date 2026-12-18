@@ -303,7 +303,7 @@ private fun TripCard(
                     .fillMaxWidth()
                     .padding(vertical = 4.dp),
             )
-            trip.stops.mapIndexed { stopIdx, stop ->
+            trip.stops.forEachIndexed { stopIdx, stop ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,

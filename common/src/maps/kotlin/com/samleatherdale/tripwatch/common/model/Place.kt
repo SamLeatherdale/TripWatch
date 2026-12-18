@@ -13,7 +13,7 @@ fun fromPlaces(places: List<Place>): GenericStopFinderResponse {
 
 fun fromPlace(place: Place): GenericStopFinderLocation? {
     val id = place.id ?: return null
-    val name = place.name ?: return null
+    val name = place.displayName ?: return null
     return GenericStopFinderLocation(
         id,
         name,
