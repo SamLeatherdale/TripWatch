@@ -1,5 +1,6 @@
 package com.samleatherdale.tripwatch.wear
 
+import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -7,10 +8,12 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.os.Build
 import android.util.Log
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.samleatherdale.tripwatch.common.model.AlarmSettings
 import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivity
@@ -158,6 +161,28 @@ class AlarmBroadcastReceiver : BroadcastReceiver() {
         return launchIntent
     }
 
+    private fun postFallbackNotification(
+        context: Context,
+        alarmId: String,
+        message: String,
+        destination: String?,
+    ) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        createAlarmChannel(context)
+        val notification = AlarmRingService
+            .buildBaseNotificationBuilder(context, alarmId, message, destination)
+            .setAutoCancel(true)
+            .build()
+        val notificationManager =
+            context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        notificationManager.notify(AlarmRingService.NOTIFICATION_ID, notification)
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         Log.v(TAG, "Received alarm broadcast")
 
@@ -177,13 +202,14 @@ class AlarmBroadcastReceiver : BroadcastReceiver() {
         }
         preferences.setAlarms(alarm.removeFromList(alarms) + listOf(alarm.setHasAlerted(true)))
 
-        val message = intent.getStringExtra(EXTRA_ALARM_MESSAGE)
+        val message = intent.getStringExtra(EXTRA_ALARM_MESSAGE) ?: "Trip alarm"
         val destination = intent.getStringExtra(MainActivity.EXTRA_START_DESTINATION)
         // One ongoing TripWatch notification, posted by the foreground service.
-        // On devices that still allow a background activity start, the activity
-        // opens as well. On Android 17 the activity start is blocked and this
-        // notification is what stays on screen.
-        AlarmRingService.start(context, alarmId, message, destination)
+        // Fall back to a plain notification if an inexact alarm cannot start
+        // the foreground service from the background.
+        if (!AlarmRingService.start(context, alarmId, message, destination)) {
+            postFallbackNotification(context, alarmId, message, destination)
+        }
 
         try {
             context.startActivity(

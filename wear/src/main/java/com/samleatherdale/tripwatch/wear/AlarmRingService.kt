@@ -54,7 +54,7 @@ class AlarmRingService : Service() {
             startForeground(NOTIFICATION_ID, notification)
         }
         startRinging()
-        return START_STICKY
+        return START_NOT_STICKY
     }
 
     override fun onDestroy() {
@@ -67,30 +67,14 @@ class AlarmRingService : Service() {
         message: String,
         destination: String?,
     ): Notification {
-        val launch = Intent(this, MainActivity::class.java)
-            .setData(AlarmBroadcastReceiver.createAlarmLaunchUri(alarmId).toUri())
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            .putExtra(MainActivity.EXTRA_START_DESTINATION, destination)
-        val contentIntent = PendingIntent.getActivity(
-            this,
-            0,
-            launch,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
         val dismissIntent = PendingIntent.getService(
             this,
             1,
             Intent(this, AlarmRingService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        return NotificationCompat.Builder(this, AlarmBroadcastReceiver.ALARM_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle("TripWatch Alarm")
-            .setContentText(message)
-            .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
+        return buildBaseNotificationBuilder(this, alarmId, message, destination)
             .setOngoing(true)
-            .setContentIntent(contentIntent)
             .setDeleteIntent(dismissIntent)
             .addAction(0, "Stop", dismissIntent)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
@@ -177,15 +161,47 @@ class AlarmRingService : Service() {
         var isRinging: Boolean = false
             private set
 
-        fun start(context: Context, alarmId: String, message: String?, destination: String?) {
+        fun buildBaseNotificationBuilder(
+            context: Context,
+            alarmId: String,
+            message: String,
+            destination: String?,
+        ): NotificationCompat.Builder {
+            val launch = Intent(context, MainActivity::class.java)
+                .setData(AlarmBroadcastReceiver.createAlarmLaunchUri(alarmId).toUri())
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(MainActivity.EXTRA_START_DESTINATION, destination)
+            val contentIntent = PendingIntent.getActivity(
+                context,
+                0,
+                launch,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            return NotificationCompat.Builder(context, AlarmBroadcastReceiver.ALARM_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setContentTitle("TripWatch Alarm")
+                .setContentText(message)
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setContentIntent(contentIntent)
+        }
+
+        fun start(
+            context: Context,
+            alarmId: String,
+            message: String?,
+            destination: String?,
+        ): Boolean {
             val intent = Intent(context, AlarmRingService::class.java)
                 .putExtra(AlarmBroadcastReceiver.EXTRA_ALARM_ID, alarmId)
                 .putExtra(AlarmBroadcastReceiver.EXTRA_ALARM_MESSAGE, message)
                 .putExtra(MainActivity.EXTRA_START_DESTINATION, destination)
-            try {
+            return try {
                 androidx.core.content.ContextCompat.startForegroundService(context, intent)
+                true
             } catch (e: Exception) {
                 Log.w(TAG, "Could not start the alarm foreground service", e)
+                false
             }
         }
 
