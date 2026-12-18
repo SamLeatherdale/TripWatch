@@ -50,7 +50,11 @@ kotlin {
 
 android {
     namespace = "com.samleatherdale.tripwatch.common"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     lint {
         targetSdk = 37
@@ -96,9 +100,8 @@ openApiValidate {
 }
 
 // Generate multiple specs: https://github.com/OpenAPITools/openapi-generator/issues/5571
-// Built-in Kotlin only accepts generated sources through the variant API, and
-// OpenAPI's outputDir is a String property, so copy the Kotlin tree into a
-// DirectoryProperty the variant can depend on.
+// Built-in Kotlin only accepts generated sources through the variant API, so copy
+// only the Kotlin source tree (excluding docs/build files) into a DirectoryProperty.
 val openApiSourceTasks = openApiSpecs.map { (pkg, spec) ->
     val pkgName = "org.openapitools.client.$pkg"
     val generateTask =
@@ -109,11 +112,10 @@ val openApiSourceTasks = openApiSpecs.map { (pkg, spec) ->
             packageName.set(pkgName)
             inputSpec.set(spec)
             outputDir.set(
-                layout.buildDirectory.dir("generated/openapi/$pkg").map { it.asFile.path }
+                layout.buildDirectory.dir("generated/openapi/$pkg")
             )
             configOptions.set(
                 mapOf(
-                    "apiSuffix" to "",
                     "packageName" to pkgName,
                     "library" to "jvm-retrofit2",
                     "idea" to "true",

@@ -1,0 +1,4 @@
+• Updated libraries and runtime dependencies for improved performance and reliability
+• Improved Wear Tiles loading with Material 3 styling and faster inline resource handling
+• Added static complication previews and compact departure time formatting
+• Improved text auto-sizing for long station names and transport badges

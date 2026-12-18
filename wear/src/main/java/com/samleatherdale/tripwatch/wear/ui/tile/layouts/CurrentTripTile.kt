@@ -3,17 +3,18 @@ package com.samleatherdale.tripwatch.wear.ui.tile.layouts
 import android.content.Context
 import androidx.compose.ui.graphics.toArgb
 import androidx.wear.protolayout.ColorBuilders.ColorProp
-import androidx.wear.protolayout.DeviceParametersBuilders.DeviceParameters
 import androidx.wear.protolayout.DimensionBuilders
 import androidx.wear.protolayout.LayoutElementBuilders.*
 import androidx.wear.protolayout.ModifiersBuilders
-import androidx.wear.protolayout.material.Button
-import androidx.wear.protolayout.material.ButtonColors
+import androidx.wear.protolayout.layout.androidImageResource
+import androidx.wear.protolayout.layout.imageResource
 import androidx.wear.protolayout.material.Text
 import androidx.wear.protolayout.material.Typography
 import androidx.wear.protolayout.material.layouts.EdgeContentLayout
-import androidx.wear.tiles.tooling.preview.TilePreviewData
-import androidx.wear.tiles.tooling.preview.TilePreviewHelper
+import androidx.wear.protolayout.material3.MaterialScope
+import androidx.wear.protolayout.material3.icon
+import androidx.wear.protolayout.material3.iconButton
+import com.samleatherdale.tripwatch.common.R
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.TripPlannerTransportation
 import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
@@ -31,9 +32,7 @@ import com.samleatherdale.tripwatch.wear.ui.tile.*
 import com.samleatherdale.tripwatch.wear.ui.tile.components.*
 import java.time.ZonedDateTime
 
-fun currentTripLayout(
-    context: Context,
-    deviceParameters: DeviceParameters,
+fun MaterialScope.currentTripLayout(
     trip: TripPlannerJourney,
     journeyDetails: JourneyDetails,
     isSelected: Boolean,
@@ -60,7 +59,7 @@ fun currentTripLayout(
             .build()
     )
     column.addContent(
-        infoRow(context, trip, isNavigating)
+        infoRow(trip, isNavigating)
     )
     column.addContent(
         Spacer.Builder()
@@ -68,13 +67,13 @@ fun currentTripLayout(
             .build()
     )
     column.addContent(
-        stopRow(context, journeyDetails.fromInfo.name, journeyDetails.fromInfo.transport)
+        stopRow(journeyDetails.fromInfo.name, journeyDetails.fromInfo.transport)
     )
     column.addContent(
         timeRow(context, journeyDetails.timeEst, journeyDetails.verb.firstToLower())
     )
     column.addContent(
-        stopRow(context, journeyDetails.toInfo.name, journeyDetails.toInfo.transport)
+        stopRow(journeyDetails.toInfo.name, journeyDetails.toInfo.transport)
     )
     column.addContent(
         Spacer.Builder()
@@ -82,17 +81,16 @@ fun currentTripLayout(
             .build()
     )
     column.addContent(
-        buttonRow(context, deviceParameters, trip.getId(), isSelected)
+        buttonRow(trip.getId(), isSelected)
     )
-    return EdgeContentLayout.Builder(deviceParameters)
+    return EdgeContentLayout.Builder(deviceConfiguration)
         .setResponsiveContentInsetEnabled(true)
         .setEdgeContent(
             column.build()
         ).build()
 }
 
-private fun stopRow(
-    context: Context,
+private fun MaterialScope.stopRow(
     name: String,
     transportation: TripPlannerTransportation?
 ): LayoutElement {
@@ -101,7 +99,7 @@ private fun stopRow(
     val mode = transportation?.getTransportMode()
     if (mode?.icon != null) {
         row.addContent(
-            modeIcon(mode)
+            modeIcon(protoLayoutScope, mode)
         )
     } else if (transportation != null) {
         row.addContent(
@@ -167,72 +165,82 @@ private fun timeRow(
         .build()
 }
 
-private fun buttonRow(
-    context: Context,
-    deviceParameters: DeviceParameters,
+private fun MaterialScope.buttonRow(
     tripId: String,
     isSelected: Boolean
 ): LayoutElement {
     val buttonSize = DimensionBuilders.dp(32f)
     val iconSize = DimensionBuilders.dp(20f)
-    val buttonColors = ButtonColors.primaryButtonColors(buttonColors)
-    val selectedButtonColors = ButtonColors.primaryButtonColors(selectedButtonColors)
     val buttonCount = 3
     val spacerWidth =
-        (deviceParameters.screenWidthDp - (buttonSize.value * buttonCount)) / buttonCount / 2
+        (deviceConfiguration.screenWidthDp - (buttonSize.value * buttonCount)) / buttonCount / 2
     val spacer = Spacer.Builder()
         .setWidth(DimensionBuilders.dp(spacerWidth))
         .build()
     return Row.Builder()
         .addContent(
-            Button.Builder(
-                context,
-                getLaunchActivityClickable(context, MainActivityRoute.TripList)
+            iconButton(
+                onClick = getLaunchActivityClickable(context, MainActivityRoute.TripList),
+                width = buttonSize,
+                height = buttonSize,
+                colors = m3ButtonColors,
+                iconContent = {
+                    icon(
+                        resource = imageResource(androidImageResource(R.drawable.list)),
+                        width = iconSize,
+                        height = iconSize,
+                    )
+                }
             )
-                .setSize(buttonSize)
-                .setButtonColors(buttonColors)
-                .setIconContent(RESOURCE_LIST, iconSize)
-                .build()
         )
         .addContent(spacer)
         .addContent(
-            Button.Builder(
-                context,
-                getLaunchActivityClickable(
+            iconButton(
+                onClick = getLaunchActivityClickable(
                     context,
                     MainActivityRoute.TripDetails(tripId)
-                )
+                ),
+                width = buttonSize,
+                height = buttonSize,
+                colors = m3ButtonColors.takeUnless { isSelected } ?: m3SelectedButtonColors,
+                iconContent = {
+                    icon(
+                        resource = imageResource(androidImageResource(R.drawable.route)),
+                        width = iconSize,
+                        height = iconSize,
+                    )
+                }
             )
-                .setSize(buttonSize)
-                .setButtonColors(buttonColors.takeUnless { isSelected } ?: selectedButtonColors)
-                .setIconContent(RESOURCE_ROUTE, iconSize)
-                .build()
         )
-        .addContent(spacer).addContent(
-            Button.Builder(
-                context,
-                getLaunchActivityClickable(context, activity = SettingsActivity::class.java)
+        .addContent(spacer)
+        .addContent(
+            iconButton(
+                onClick = getLaunchActivityClickable(context, activity = SettingsActivity::class.java),
+                width = buttonSize,
+                height = buttonSize,
+                colors = m3ButtonColors,
+                iconContent = {
+                    icon(
+                        resource = imageResource(androidImageResource(R.drawable.settings)),
+                        width = iconSize,
+                        height = iconSize,
+                    )
+                }
             )
-                .setSize(buttonSize)
-                .setButtonColors(buttonColors)
-                .setIconContent(RESOURCE_SETTINGS, iconSize)
-                .build()
         ).build()
-
 }
 
-private fun infoRow(
-    context: Context,
+private fun MaterialScope.infoRow(
     trip: TripPlannerJourney,
     isNavigating: Boolean
 ): LayoutElement {
     val iconSize = DimensionBuilders.dp(20f)
     return Row.Builder()
         .addContent(
-            Image.Builder()
+            Image.Builder(protoLayoutScope)
                 .setWidth(iconSize)
                 .setHeight(iconSize)
-                .setResourceId(RESOURCE_DEPART)
+                .setImageResource(imageResource(androidImageResource(R.drawable.departure)))
                 .build()
         )
         .addContent(
@@ -256,10 +264,10 @@ private fun infoRow(
                 .build()
         )
         .addContent(
-            Image.Builder()
+            Image.Builder(protoLayoutScope)
                 .setWidth(iconSize)
                 .setHeight(iconSize)
-                .setResourceId(RESOURCE_ARRIVE)
+                .setImageResource(imageResource(androidImageResource(R.drawable.arrive_location)))
                 .build()
         )
         .addContent(
@@ -300,19 +308,11 @@ val journeyDetails = trip.getAllLegInfo(trip.getLegsWithChangeovers()).map {
 }
 
 @WearTilePreviewAll
-private fun currentTripTilePreview(context: Context) = TilePreviewData(
-    onTileResourceRequest = onTilePreviewResourceRequest,
-    onTileRequest = { request ->
-        TilePreviewHelper.singleTimelineEntryTileBuilder(
-            currentTripLayout(
-                context = context,
-                deviceParameters = request.deviceConfiguration,
-                trip = trip,
-                journeyDetails = journeyDetails[0],
-                isSelected = true,
-                isNavigating = true
-            )
-        ).build()
-    })
-
-
+private fun currentTripTilePreview(context: Context) = TilePreviewDataCompat.singleEntry(context) {
+    currentTripLayout(
+        trip = trip,
+        journeyDetails = journeyDetails[0],
+        isSelected = true,
+        isNavigating = true
+    )
+}

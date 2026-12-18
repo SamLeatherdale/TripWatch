@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<complications>
+    <complication
+        type="SHORT_TEXT"
+        monochromaticImage="@drawable/ambient_train"
+        smallImage="@drawable/train"
+        smallImageType="icon">
+        <text>
+            <plain value="25m" valueType="string" />
+        </text>
+        <title>
+            <plain value="Arrive" valueType="string" />
+        </title>
+    </complication>
+    <complication
+        type="LONG_TEXT"
+        monochromaticImage="@drawable/ambient_train"
+        smallImage="@drawable/train"
+        smallImageType="icon">
+        <text>
+            <plain value="25m / 45m" valueType="string" />
+        </text>
+        <title>
+            <plain value="Arrive" valueType="string" />
+        </title>
+    </complication>
+    <complication
+        type="RANGED_VALUE"
+        min="0"
+        value="25"
+        max="45"
+        monochromaticImage="@drawable/ambient_train"
+        smallImage="@drawable/train"
+        smallImageType="icon">
+        <text>
+            <plain value="25m" valueType="string" />
+        </text>
+        <title>
+            <plain value="Arrive" valueType="string" />
+        </title>
+    </complication>
+</complications>

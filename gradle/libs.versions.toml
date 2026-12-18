@@ -1,78 +1,78 @@
 [versions]
 # App version
-phoneVersionCode = "1109"
-phoneVersionName = "1.29.0"
-wearVersionCode = "109"
-wearVersionName = "1.29.0"
+phoneVersionCode = "1110"
+phoneVersionName = "1.30.0"
+wearVersionCode = "110"
+wearVersionName = "1.30.0"
 # Plugins
 # https://developer.android.com/build/releases/gradle-plugin
 androidGradlePlugin = "9.5.3"
 # https://github.com/google/desugar_jdk_libs/blob/master/CHANGELOG.md
 desugarJdkLibs = "2.1.5"
 # https://kotlinlang.org/docs/releases.html#release-details
-kotlin = "2.2.10"
+kotlin = "2.5.0"
 googleServices = "4.6.0"
 firebaseCrashlytics = "3.0.8"
 # Libraries
 # https://developer.android.com/jetpack/androidx/releases/activity
-activityCompose = "1.10.1"
+activityCompose = "1.13.1"
 # https://developer.android.com/jetpack/androidx/releases/core
-androidxCore = '1.17.0'
-androidxCoreSplashscreen = "1.2.0-rc01"
+androidxCore = '1.20.0'
+androidxCoreSplashscreen = "1.2.0"
 # https://developer.android.com/jetpack/androidx/releases/browser
-browser = "1.9.0"
+browser = "1.10.0"
 # https://developer.android.com/jetpack/androidx/releases/compose
-composeBom = '2025.08.01'
+composeBom = '2026.12.00'
 # https://developer.android.com/jetpack/androidx/releases/datastore
-datastorePreferences = "1.1.7"
+datastorePreferences = "1.3.0"
 espressoCore = "3.7.0"
-firebase = "34.2.0"
-fragment = "1.8.9"
+firebase = "35.3.0"
+fragment = "1.9.2"
 # https://github.com/google/horologist/releases
 horologist = '0.7.15'
 junit = "4.13.2"
 junitAndroidx = "1.3.0"
-kotlinx = '1.10.2'
+kotlinx = '1.11.0'
 # https://developer.android.com/jetpack/androidx/releases/lifecycle
 lifecycleRuntime = "2.11.1"
 # https://developer.android.com/jetpack/androidx/releases/compose-material3
-material3 = "1.4.0-beta03"
+material3 = "1.5.0"
 # https://github.com/googlemaps/android-places-ktx/releases
-mapsPlacesKtx = "3.2.0"
-mapsPlaces = "3.5.0"
-mockK = "1.14.5"
+mapsPlacesKtx = "5.0.0"
+mapsPlaces = "6.1.0"
+mockK = "1.14.13"
 # https://developer.android.com/jetpack/androidx/releases/navigation
-navigationCompose = "2.9.3"
-okhttp = "4.12.0"
+navigationCompose = "2.10.2"
+okhttp = "5.5.1"
 # https://github.com/OpenAPITools/openapi-generator/releases
-openapi = "7.9.0"
+openapi = "7.28.0"
 # https://developers.google.com/android/guides/setup
 playServicesCodeScanner = "16.1.0"
-playServicesLocation = "21.3.0"
-playServicesWearable = "19.0.0"
+playServicesLocation = "21.4.0"
+playServicesWearable = "20.0.1"
 # https://mvnrepository.com/artifact/com.google.protobuf/protobuf-javalite
-protobuf = '4.28.3'
+protobuf = '4.37.1'
 # https://github.com/google/protobuf-gradle-plugin/releases
 protobufPlugin = '0.10.1'
 # https://github.com/square/retrofit/releases
-retrofit = '2.11.0'
+retrofit = '3.0.0'
 # https://github.com/Kotlin/kotlinx.serialization/releases
-serializationJson = '1.9.0'
+serializationJson = '1.13.0'
 # https://developer.android.com/jetpack/androidx/releases/wear
-wear = "1.3.0"
+wear = "1.4.0"
 # https://developer.android.com/jetpack/androidx/releases/wear-compose
-wearCompose = "1.5.0"
+wearCompose = "1.7.2"
 # https://developer.android.com/jetpack/androidx/releases/wear-protolayout
-wearProtolayout = "1.3.0"
+wearProtolayout = "1.4.2"
 # https://developer.android.com/jetpack/androidx/releases/wear
-wearRemoteInteractions = "1.1.0"
+wearRemoteInteractions = "1.2.0"
 # https://developer.android.com/jetpack/androidx/releases/wear-tiles
-wearTiles = "1.5.0"
+wearTiles = "1.6.2"
 wearToolingPreview = "1.0.0"
 # https://developer.android.com/jetpack/androidx/releases/wear-watchface
-wearWatchface = "1.2.1"
+wearWatchface = "1.3.0"
 # https://developer.android.com/jetpack/androidx/releases/work
-workManager = "2.10.3"
+workManager = "2.12.0"
 
 [libraries]
 # Android and Kotlin
@@ -101,6 +101,7 @@ androidx-wear-compose-navigation = { module = "androidx.wear.compose:compose-nav
 androidx-wear-protolayout = { module = "androidx.wear.protolayout:protolayout", version.ref = "wearProtolayout" }
 androidx-wear-protolayout-expression = { module = "androidx.wear.protolayout:protolayout-expression", version.ref = "wearProtolayout" }
 androidx-wear-protolayout-material = { module = "androidx.wear.protolayout:protolayout-material", version.ref = "wearProtolayout" }
+androidx-wear-protolayout-material3 = { module = "androidx.wear.protolayout:protolayout-material3", version.ref = "wearProtolayout" }
 androidx-wear-remote-interactions = { module = "androidx.wear:wear-remote-interactions", version.ref = "wearRemoteInteractions" }
 androidx-wear-tiles-material = { module = "androidx.wear.tiles:tiles-material", version.ref = "wearTiles" }
 androidx-wear-tiles-tooling = { module = "androidx.wear.tiles:tiles-tooling", version.ref = "wearTiles" }

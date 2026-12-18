@@ -82,6 +82,9 @@
             <meta-data
                 android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
                 android:value="60" />
+            <meta-data
+                android:name="com.google.android.wearable.complications.STATIC_PREVIEW_DATA"
+                android:resource="@xml/complication_preview_absolute_departure" />
         </service>
         <service
             android:name=".ui.complication.PlatformComplicationService"
@@ -99,6 +102,9 @@
             <meta-data
                 android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
                 android:value="60" />
+            <meta-data
+                android:name="com.google.android.wearable.complications.STATIC_PREVIEW_DATA"
+                android:resource="@xml/complication_preview_platform" />
         </service>
         <service
             android:name=".ui.complication.RelativeDepartureTimeComplicationService"
@@ -116,6 +122,9 @@
             <meta-data
                 android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
                 android:value="60" />
+            <meta-data
+                android:name="com.google.android.wearable.complications.STATIC_PREVIEW_DATA"
+                android:resource="@xml/complication_preview_relative_departure" />
         </service>
         <service
             android:name=".ui.complication.TransportTypeComplicationService"
@@ -133,6 +142,9 @@
             <meta-data
                 android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
                 android:value="60" />
+            <meta-data
+                android:name="com.google.android.wearable.complications.STATIC_PREVIEW_DATA"
+                android:resource="@xml/complication_preview_transport_type" />
         </service>
         <service
             android:name=".ui.complication.TripProgressComplicationService"
@@ -150,6 +162,9 @@
             <meta-data
                 android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
                 android:value="60" />
+            <meta-data
+                android:name="com.google.android.wearable.complications.STATIC_PREVIEW_DATA"
+                android:resource="@xml/complication_preview_trip_progress" />
         </service>
 
         <receiver android:name=".AlarmBroadcastReceiver" />

@@ -2,10 +2,9 @@ package com.samleatherdale.tripwatch.wear.ui.tile
 
 import androidx.compose.ui.graphics.toArgb
 import androidx.wear.protolayout.ColorBuilders
-import androidx.wear.protolayout.ResourceBuilders
-import androidx.wear.protolayout.material.Colors
-import com.samleatherdale.tripwatch.common.R
-import com.samleatherdale.tripwatch.common.model.TransportMode
+import androidx.wear.protolayout.material3.ButtonColors
+import androidx.wear.protolayout.material3.ColorScheme
+import androidx.wear.protolayout.types.LayoutColor
 import com.samleatherdale.tripwatch.common.theme.Green500
 import com.samleatherdale.tripwatch.common.theme.trainColor
 
@@ -16,55 +15,27 @@ internal const val onSurface = 0xFFFFFFFF.toInt()
 internal val primaryProp = ColorBuilders.ColorProp.Builder(primary).build()
 internal val surfaceProp = ColorBuilders.ColorProp.Builder(surface).build()
 internal val onSurfaceProp = ColorBuilders.ColorProp.Builder(onSurface).build()
-internal val buttonColors: Colors = Colors(
-    primary,
-    onPrimary,
-    surface,
-    onSurface
-)
-internal val selectedButtonColors: Colors = Colors(
-    Green500.toArgb(),
-    onSurface,
-    surface,
-    onSurface
+
+internal val primaryLayoutColor = LayoutColor(primary)
+internal val onPrimaryLayoutColor = LayoutColor(onPrimary)
+internal val surfaceLayoutColor = LayoutColor(surface)
+internal val onSurfaceLayoutColor = LayoutColor(onSurface)
+
+internal val tileColorScheme = ColorScheme(
+    primary = primaryLayoutColor,
+    onPrimary = onPrimaryLayoutColor,
+    surfaceContainer = surfaceLayoutColor,
+    onSurface = onSurfaceLayoutColor,
 )
 
-const val RESOURCE_LIST = "list"
-const val RESOURCE_ROUTE = "route"
-const val RESOURCE_SETTINGS = "settings"
-const val RESOURCE_DEPART = "depart"
-const val RESOURCE_ARRIVE = "arrive"
-internal val getResources: ResourceBuilders.Resources.Builder.() -> Unit = {
-    listOf(
-        TransportMode.WALK,
-        TransportMode.CHANGE,
-        TransportMode.WAIT
-    ).forEach {
-        addIdToImageMapping(
-            it.name,
-            ResourceBuilders.ImageResource.Builder()
-                .setAndroidResourceByResId(
-                    ResourceBuilders.AndroidImageResourceByResId.Builder()
-                        .setResourceId(it.drawable)
-                        .build()
-                ).build()
-        )
-    }
-    mapOf(
-        Pair(RESOURCE_LIST, R.drawable.list),
-        Pair(RESOURCE_ROUTE, R.drawable.route),
-        Pair(RESOURCE_SETTINGS, R.drawable.settings),
-        Pair(RESOURCE_DEPART, R.drawable.departure),
-        Pair(RESOURCE_ARRIVE, R.drawable.arrive_location),
-    ).forEach { (id, resourceId) ->
-        addIdToImageMapping(
-            id,
-            ResourceBuilders.ImageResource.Builder()
-                .setAndroidResourceByResId(
-                    ResourceBuilders.AndroidImageResourceByResId.Builder()
-                        .setResourceId(resourceId)
-                        .build()
-                ).build()
-        )
-    }
-}
+internal val m3ButtonColors = ButtonColors(
+    containerColor = primaryLayoutColor,
+    iconColor = onPrimaryLayoutColor,
+    labelColor = onPrimaryLayoutColor,
+)
+
+internal val m3SelectedButtonColors = ButtonColors(
+    containerColor = LayoutColor(Green500.toArgb()),
+    iconColor = onSurfaceLayoutColor,
+    labelColor = onSurfaceLayoutColor,
+)

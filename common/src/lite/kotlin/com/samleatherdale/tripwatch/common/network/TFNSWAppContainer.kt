@@ -10,7 +10,7 @@ import okhttp3.OkHttpClient
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import okhttp3.logging.HttpLoggingInterceptor
-import org.openapitools.client.tfnsw.Default
+import org.openapitools.client.tfnsw.DefaultApi
 import org.openapitools.client.tfnsw.infrastructure.ApiClient
 import retrofit2.Converter
 import retrofit2.Retrofit
@@ -98,8 +98,8 @@ class AppContainer(context: Context) : IAppContainer {
         retrofitJson.create(TFNSWTripPlannerService::class.java)
     }
 
-    private val openApiService: Default by lazy {
-        openApiClient.createService(Default::class.java)
+    private val openApiService: DefaultApi by lazy {
+        openApiClient.createService(DefaultApi::class.java)
     }
 
     private val realtimeService: TFNSWRealtimeService by lazy {

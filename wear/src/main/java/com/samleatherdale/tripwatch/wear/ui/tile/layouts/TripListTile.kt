@@ -3,7 +3,6 @@ package com.samleatherdale.tripwatch.wear.ui.tile.layouts
 import android.content.Context
 import androidx.compose.ui.graphics.toArgb
 import androidx.wear.protolayout.ColorBuilders.ColorProp
-import androidx.wear.protolayout.DeviceParametersBuilders.DeviceParameters
 import androidx.wear.protolayout.DimensionBuilders
 import androidx.wear.protolayout.LayoutElementBuilders
 import androidx.wear.protolayout.LayoutElementBuilders.Column
@@ -16,8 +15,7 @@ import androidx.wear.protolayout.material.ChipColors
 import androidx.wear.protolayout.material.Text
 import androidx.wear.protolayout.material.Typography
 import androidx.wear.protolayout.material.layouts.EdgeContentLayout
-import androidx.wear.tiles.tooling.preview.TilePreviewData
-import androidx.wear.tiles.tooling.preview.TilePreviewHelper
+import androidx.wear.protolayout.material3.MaterialScope
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
@@ -29,9 +27,7 @@ import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivityRoute
 import com.samleatherdale.tripwatch.wear.ui.tile.*
 import com.samleatherdale.tripwatch.wear.ui.tile.components.*
 
-fun tripListLayout(
-    context: Context,
-    deviceParameters: DeviceParameters,
+fun MaterialScope.tripListLayout(
     trips: List<TripPlannerJourney>,
     selectedTrip: TripPlannerJourney?
 ): LayoutElement {
@@ -50,7 +46,7 @@ fun tripListLayout(
     trips.forEachIndexed { index, it ->
         val isSelected = it.getId() == selectedTrip?.getId()
         column.addContent(
-            tileChip(context, deviceParameters, it, isSelected)
+            tileChip(it, isSelected)
         )
         if (index < trips.lastIndex) {
             column.addContent(
@@ -60,16 +56,14 @@ fun tripListLayout(
             )
         }
     }
-    return EdgeContentLayout.Builder(deviceParameters)
+    return EdgeContentLayout.Builder(deviceConfiguration)
         .setResponsiveContentInsetEnabled(true)
         .setEdgeContent(
             column.build()
         ).build()
 }
 
-private fun tileChip(
-    context: Context,
-    deviceParameters: DeviceParameters,
+private fun MaterialScope.tileChip(
     trip: TripPlannerJourney,
     isSelected: Boolean
 ): LayoutElement {
@@ -127,7 +121,7 @@ private fun tileChip(
                 )
             } else if (it.transportation.isWalk()) {
                 row.addContent(
-                    modeIcon(TransportMode.WALK)
+                    modeIcon(protoLayoutScope, TransportMode.WALK)
                 )
             } else {
                 row.addContent(
@@ -182,7 +176,7 @@ private fun tileChip(
     return Chip.Builder(
         context,
         getLaunchActivityClickable(context, MainActivityRoute.TripDetails(trip.getId())),
-        deviceParameters,
+        deviceConfiguration,
     )
         .setWidth(DimensionBuilders.ExpandedDimensionProp.Builder().build())
         .setChipColors(
@@ -202,35 +196,27 @@ private fun tileChip(
 }
 
 @WearTilePreviewAll
-private fun tripListTilePreview(context: Context) = TilePreviewData(
-    onTileResourceRequest = onTilePreviewResourceRequest,
-    onTileRequest = { request ->
-        val trips = getTripPlannerResponseExample().mapIndexed { index, trip ->
-            if (index == 1) {
-                trip.copy(
-                    legs = trip.legs.mapIndexed { legIdx, leg ->
-                        if (legIdx == 1) {
-                            leg.copy(
-                                transportation = walkTransportation
-                            )
-                        } else {
-                            leg
-                        }
+private fun tripListTilePreview(context: Context) = TilePreviewDataCompat.singleEntry(context) {
+    val trips = getTripPlannerResponseExample().mapIndexed { index, trip ->
+        if (index == 1) {
+            trip.copy(
+                legs = trip.legs.mapIndexed { legIdx, leg ->
+                    if (legIdx == 1) {
+                        leg.copy(
+                            transportation = walkTransportation
+                        )
+                    } else {
+                        leg
                     }
-                )
-            } else {
-                trip
-            }
-        }
-        val selectedTrip = trips.first()
-        TilePreviewHelper.singleTimelineEntryTileBuilder(
-            tripListLayout(
-                context = context,
-                deviceParameters = request.deviceConfiguration,
-                trips = trips,
-                selectedTrip = selectedTrip
+                }
             )
-        ).build()
+        } else {
+            trip
+        }
     }
-)
-
+    val selectedTrip = trips.first()
+    tripListLayout(
+        trips = trips,
+        selectedTrip = selectedTrip
+    )
+}

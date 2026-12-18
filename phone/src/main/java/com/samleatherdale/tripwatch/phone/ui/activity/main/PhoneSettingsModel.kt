@@ -147,7 +147,7 @@ class PhoneSettingsModel(
     }
 
     fun tryConnect() {
-        sendRequest(
+        val _ = sendRequest(
             MessagePayload.PhoneHello.path,
             byteArrayOf()
         ) {
@@ -173,7 +173,7 @@ class PhoneSettingsModel(
     }
 
     override fun selectTrip(trip: SavedTrip) {
-        sendRequest(
+        val _ = sendRequest(
             "${MessagePayload.SelectTrip.path}/${trip.getId()}",
             byteArrayOf()
         ) {
@@ -182,7 +182,7 @@ class PhoneSettingsModel(
     }
 
     override fun addTrip(trip: SavedTrip) {
-        sendRequest(
+        val _ = sendRequest(
             MessagePayload.AddTrip.path,
             Json.encodeToString(trip).toByteArray()
         ) {
@@ -202,7 +202,7 @@ class PhoneSettingsModel(
     }
 
     override fun updateTrip(trip: SavedTrip, id: String?) {
-        sendRequest(
+        val _ = sendRequest(
             "${MessagePayload.UpdateTrip.path}${if (id != null) "/$id" else ""}",
             Json.encodeToString(trip).toByteArray()
         ) {
@@ -211,7 +211,7 @@ class PhoneSettingsModel(
     }
 
     override fun deleteTrip(trip: SavedTrip) {
-        sendRequest(
+        val _ = sendRequest(
             "${MessagePayload.DeleteTrip.path}/${trip.getId()}",
             byteArrayOf()
         ) {
@@ -220,7 +220,7 @@ class PhoneSettingsModel(
     }
 
     override fun updateScheduleSettings(settings: ScheduledTripSettings?) {
-        sendRequest(
+        val _ = sendRequest(
             MessagePayload.UpdateSchedule.path,
             Json.encodeToString(settings).toByteArray()
         ) {
@@ -354,7 +354,7 @@ class PhoneSettingsModel(
 
             override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
                 if (response.isSuccessful) {
-                    val body = response.body?.string()
+                    val body = response.body.string().ifEmpty { null }
                     if (body != null) {
                         importFile(body)
                     } else {

@@ -3,8 +3,8 @@ package com.samleatherdale.tripwatch.common.network
 import android.util.Log
 import com.samleatherdale.tripwatch.common.exception.TransportApiException
 import com.samleatherdale.tripwatch.common.model.*
-import org.openapitools.client.tfnsw.Default
-import org.openapitools.client.tfnsw.Default.*
+import org.openapitools.client.tfnsw.DefaultApi
+import org.openapitools.client.tfnsw.DefaultApi.*
 import org.openapitools.client.tfnsw.models.DepartureMonitorResponseStopEventProperties
 import retrofit2.HttpException
 import java.time.LocalDateTime
@@ -14,7 +14,7 @@ import java.util.UUID
 
 class TFNSWTripPlannerRepository(
     private val apiService: TFNSWTripPlannerService,
-    private val openApiClient: Default
+    private val openApiClient: DefaultApi
 ) : TripPlannerRepository {
     companion object {
         private const val TAG = "NetworkTFNSWApi"

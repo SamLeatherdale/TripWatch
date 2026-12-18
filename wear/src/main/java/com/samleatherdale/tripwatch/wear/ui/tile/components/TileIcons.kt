@@ -5,6 +5,9 @@ import androidx.wear.protolayout.ColorBuilders
 import androidx.wear.protolayout.DimensionBuilders
 import androidx.wear.protolayout.LayoutElementBuilders
 import androidx.wear.protolayout.ModifiersBuilders
+import androidx.wear.protolayout.ProtoLayoutScope
+import androidx.wear.protolayout.layout.androidImageResource
+import androidx.wear.protolayout.layout.imageResource
 import androidx.wear.protolayout.material.Text
 import androidx.wear.protolayout.material.Typography
 import com.samleatherdale.tripwatch.common.model.TransportMode
@@ -42,12 +45,13 @@ fun platformIcon(
 }
 
 fun modeIcon(
+    scope: ProtoLayoutScope,
     mode: TransportMode
 ): LayoutElementBuilders.Image {
-    return LayoutElementBuilders.Image.Builder()
+    return LayoutElementBuilders.Image.Builder(scope)
         .setWidth(DimensionBuilders.dp(18f))
         .setHeight(DimensionBuilders.dp(18f))
-        .setResourceId(mode.name)
+        .setImageResource(imageResource(androidImageResource(mode.drawable)))
         .build()
 }
 

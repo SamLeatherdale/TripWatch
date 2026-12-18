@@ -5,7 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -15,6 +17,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.*
 import androidx.compose.ui.text.font.FontWeight
@@ -123,12 +126,20 @@ fun TransportIcon(
                 modifier = Modifier.size(11.dp)
             )
         } else {
-            Text(
-                lineHeight = lineHeight,
+            BasicText(
                 text = text,
-                fontSize = fontSize,
-                fontWeight = fontWeight,
-                color = Color.White
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = 6.sp,
+                    maxFontSize = fontSize,
+                    stepSize = 0.5.sp
+                ),
+                style = TextStyle(
+                    lineHeight = lineHeight,
+                    fontSize = fontSize,
+                    fontWeight = fontWeight,
+                    color = Color.White
+                )
             )
         }
     }
@@ -200,7 +211,10 @@ private fun getTransportIconPlaceholder(text: String, padding: Int = 0): Placeho
             ),
             annotations = listOf(),
             density = LocalDensity.current,
-            fontFamilyResolver = createFontFamilyResolver(LocalContext.current)
+            fontFamilyResolver = createFontFamilyResolver(LocalContext.current),
+            placeholders = listOf(),
+            softWrap = false,
+            defaultLocaleList = LocalLocaleList.current
         )
     }
 

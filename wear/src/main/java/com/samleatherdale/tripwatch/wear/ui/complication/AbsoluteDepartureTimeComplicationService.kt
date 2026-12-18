@@ -1,19 +1,24 @@
 package com.samleatherdale.tripwatch.wear.ui.complication
 
+import android.text.format.DateFormat
 import android.util.Log
 import androidx.wear.watchface.complications.data.*
+import androidx.wear.watchface.complications.data.formatting.ComplicationTextFormatting
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import com.samleatherdale.tripwatch.common.util.formatUserTime
 import com.samleatherdale.tripwatch.wear.WearApp
+import java.time.LocalDate
 import java.time.LocalTime
-import java.time.temporal.Temporal
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.util.Locale
 
 class AbsoluteDepartureTimeComplicationService : TripWatchComplicationService() {
     override fun getPreviewData(type: ComplicationType): ComplicationData {
-        val time = formatComplicationTime(LocalTime.of(10, 6))
+        val sampleTime = LocalTime.of(10, 6).atDate(LocalDate.now()).atZone(ZoneId.systemDefault())
         return when (type) {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(
-                text = PlainComplicationText.Builder(time).build(),
+                text = PlainComplicationText.Builder(formatShortComplicationTime(sampleTime)).build(),
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION)
                     .build()
             )
@@ -22,7 +27,7 @@ class AbsoluteDepartureTimeComplicationService : TripWatchComplicationService() 
                 .setMonochromaticImage(getMonoPreviewIcon())
                 .build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
-                text = PlainComplicationText.Builder("Depart: $time").build(),
+                text = PlainComplicationText.Builder("Depart: ${formatComplicationTime(sampleTime)}").build(),
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION)
                     .build()
             )
@@ -43,7 +48,7 @@ class AbsoluteDepartureTimeComplicationService : TripWatchComplicationService() 
         return when (request.complicationType) {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(
                 text = PlainComplicationText.Builder(
-                    formatComplicationTime(time)
+                    formatShortComplicationTime(time)
                 ).build(),
                 contentDescription = PlainComplicationText.Builder(DESCRIPTION)
                     .build()
@@ -80,7 +85,17 @@ class AbsoluteDepartureTimeComplicationService : TripWatchComplicationService() 
         private const val DESCRIPTION =
             "Absolute departure time of upcoming or selected service."
 
-        fun formatComplicationTime(time: Temporal): String {
+        fun formatShortComplicationTime(time: ZonedDateTime): String {
+            val context = WearApp.getInstance()
+            val formatting = ComplicationTextFormatting(Locale.getDefault())
+            return formatting.getFormattedTimeForShortText(
+                time.toInstant().toEpochMilli(),
+                android.icu.util.TimeZone.getTimeZone(time.zone.id),
+                DateFormat.is24HourFormat(context)
+            ) ?: formatComplicationTime(time)
+        }
+
+        fun formatComplicationTime(time: ZonedDateTime): String {
             return formatUserTime(context = WearApp.getInstance(), time = time, suffix = false)
         }
     }
