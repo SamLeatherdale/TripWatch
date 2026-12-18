@@ -9,9 +9,9 @@ import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
 import android.media.RingtoneManager
-import android.net.Uri
 import android.os.Build
 import android.util.Log
+import androidx.core.net.toUri
 import com.samleatherdale.tripwatch.common.model.AlarmSettings
 import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivity
 import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivityRoute
@@ -70,7 +70,7 @@ class AlarmBroadcastReceiver : BroadcastReceiver() {
         private fun getAlarmIntent(alarm: AlarmSettings): PendingIntent {
             val context = WearApp.getInstance().applicationContext
             val handleAlarmIntent = Intent(context, AlarmBroadcastReceiver::class.java)
-                .setData(Uri.parse(createAlarmBroadcastUri(alarm.alarmId)))
+                .setData(createAlarmBroadcastUri(alarm.alarmId).toUri())
                 .putExtra(EXTRA_ALARM_ID, alarm.alarmId)
                 .putExtra(
                     EXTRA_ALARM_MESSAGE,
@@ -106,7 +106,7 @@ class AlarmBroadcastReceiver : BroadcastReceiver() {
             ) {
                 Log.v(TripViewModel.TAG, "Setting alarm for $alarmTime ($alarmId)")
                 val editAlarmIntent = Intent(context, MainActivity::class.java)
-                    .setData(Uri.parse(createAlarmEditUri(alarmId)))
+                    .setData(createAlarmEditUri(alarmId).toUri())
                     .putExtra(
                         MainActivity.EXTRA_START_DESTINATION,
                         MainActivityRoute.serialize(
@@ -148,7 +148,7 @@ class AlarmBroadcastReceiver : BroadcastReceiver() {
         goToDestination: Boolean
     ): Intent {
         val launchIntent = Intent(context, MainActivity::class.java)
-            .setData(Uri.parse(uri))
+            .setData(uri.toUri())
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
         if (goToDestination) {

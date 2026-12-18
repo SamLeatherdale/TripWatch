@@ -15,6 +15,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.net.toUri
 import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivity
 import com.samleatherdale.tripwatch.wear.ui.util.infiniteVibrate
 
@@ -67,7 +68,7 @@ class AlarmRingService : Service() {
         destination: String?,
     ): Notification {
         val launch = Intent(this, MainActivity::class.java)
-            .setData(android.net.Uri.parse(AlarmBroadcastReceiver.createAlarmLaunchUri(alarmId)))
+            .setData(AlarmBroadcastReceiver.createAlarmLaunchUri(alarmId).toUri())
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             .putExtra(MainActivity.EXTRA_START_DESTINATION, destination)
         val contentIntent = PendingIntent.getActivity(
