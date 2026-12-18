@@ -17,6 +17,8 @@ jobs:
           distribution: "temurin"
           java-version-file: .java-version
       - uses: gradle/actions/setup-gradle@v5
+      - name: Create local.properties
+        run: echo "sdk.dir=$ANDROID_HOME" > local.properties
       - run: .github/scripts/encode.sh decode
         env:
           # Only secrets needed for debug builds

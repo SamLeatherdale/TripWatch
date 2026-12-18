@@ -19,6 +19,8 @@ jobs:
         with:
           ruby-version: "3.4"
           bundler-cache: true
+      - name: Create local.properties
+        run: echo "sdk.dir=$ANDROID_HOME" > local.properties
       - run: .github/scripts/encode.sh decode
         env:
           ENV_PROPERTIES: ${{ secrets.ENV_PROPERTIES }}
