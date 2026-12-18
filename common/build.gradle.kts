@@ -1,4 +1,14 @@
+import com.android.build.api.variant.BuildConfigField
 import com.google.protobuf.gradle.proto
+import org.gradle.api.DefaultTask
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.DuplicatesStrategy
+import org.gradle.api.tasks.AbstractCopyTask
+import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.api.tasks.TaskAction
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.io.FileInputStream
 import java.util.Properties
@@ -6,7 +16,6 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.compose.compiler)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.plugin.serialization)
     alias(libs.plugins.google.maps.secrets)
     alias(libs.plugins.google.protobuf)
@@ -35,18 +44,16 @@ kotlin {
 
 android {
     namespace = "com.samleatherdale.tripwatch.common"
-    compileSdk = 36
+    compileSdk = 37
 
     lint {
-        targetSdk = 36
+        targetSdk = 37
     }
     defaultConfig {
         minSdk = 26
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
-
-        buildConfigField("String", "API_KEY", apiKey)
     }
 
     buildTypes {
@@ -60,6 +67,7 @@ android {
     }
     buildFeatures {
         buildConfig = true
+        compose = true
     }
     flavorDimensions += "transitapi"
     productFlavors {
@@ -74,23 +82,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    buildFeatures {
-        compose = true
-    }
-    sourceSets {
-        getByName("main") {
-            java {
-                openApiSpecs.forEach { set ->
-                    srcDir(
-                        layout.buildDirectory.dir("generated/openapi/${set.key}/src/main/kotlin")
-                            .map { it.asFile.path })
-                }
-            }
-            proto {
-                srcDir("src/main/proto")
-            }
-        }
-    }
 }
 
 openApiValidate {
@@ -99,51 +90,69 @@ openApiValidate {
 }
 
 // Generate multiple specs: https://github.com/OpenAPITools/openapi-generator/issues/5571
-openApiSpecs.forEach { (pkg, spec) ->
+// Built-in Kotlin only accepts generated sources through the variant API, and
+// OpenAPI's outputDir is a String property, so copy the Kotlin tree into a
+// DirectoryProperty the variant can depend on.
+val openApiSourceTasks = openApiSpecs.map { (pkg, spec) ->
     val pkgName = "org.openapitools.client.$pkg"
-    val buildDir =
-        layout.buildDirectory.dir("generated/openapi/${pkg}").map { it.asFile.path }
-    tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("openApiGenerate_$pkg") {
-        generatorName.set("kotlin")
-        cleanupOutput.set(true)
-        apiPackage.set(pkgName)
-        packageName.set(pkgName)
-        inputSpec.set(spec)
-        outputDir.set(buildDir)
-        configOptions.set(
-            mapOf(
-                "apiSuffix" to "",
-                "packageName" to pkgName,
-                "library" to "jvm-retrofit2",
-                "idea" to "true",
-                "useCoroutines" to "true",
-                "serializationLibrary" to "kotlinx_serialization",
-                "sourceFolder" to "src/main/kotlin"
+    val generateTask =
+        tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("openApiGenerate_$pkg") {
+            generatorName.set("kotlin")
+            cleanupOutput.set(true)
+            apiPackage.set(pkgName)
+            packageName.set(pkgName)
+            inputSpec.set(spec)
+            outputDir.set(
+                layout.buildDirectory.dir("generated/openapi/$pkg").map { it.asFile.path }
             )
+            configOptions.set(
+                mapOf(
+                    "apiSuffix" to "",
+                    "packageName" to pkgName,
+                    "library" to "jvm-retrofit2",
+                    "idea" to "true",
+                    "useCoroutines" to "true",
+                    "serializationLibrary" to "kotlinx_serialization",
+                    "sourceFolder" to "src/main/kotlin"
+                )
+            )
+        }
+    val syncTask = tasks.register<OpenApiKotlinSources>("syncOpenApiSources_$pkg") {
+        dependsOn(generateTask)
+        generatedKotlin.set(layout.buildDirectory.dir("generated/openapi/$pkg/src/main/kotlin"))
+        kotlinSources.set(layout.buildDirectory.dir("generated/openapi-sources/$pkg"))
+    }
+    pkg to syncTask
+}.toMap()
+
+androidComponents {
+    onVariants { variant ->
+        variant.buildConfigFields?.put(
+            "API_KEY",
+            BuildConfigField(
+                type = "String",
+                value = apiKey,
+                comment = "TfNSW Open Data API key",
+            ),
         )
+        variant.sources.kotlin?.addGeneratedSourceDirectory(
+            openApiSourceTasks.getValue("tfnsw")
+        ) { it.kotlinSources }
+        if (variant.productFlavors.any { it.second == "maps" }) {
+            variant.sources.kotlin?.addGeneratedSourceDirectory(
+                openApiSourceTasks.getValue("maps")
+            ) { it.kotlinSources }
+        }
     }
 }
 
-afterEvaluate {
-    listOf(
-        "compileLiteDebugKotlin",
-        "compileLiteReleaseKotlin",
-        "compileMapsDebugKotlin",
-        "compileMapsReleaseKotlin"
-    ).forEach {
-        tasks.named(it) {
-            dependsOn(tasks.named("openApiGenerate_tfnsw"))
-        }
+// Gradle 9 fails Copy tasks that see the same proto twice. Flavor source sets
+// inherit src/main/proto, so the file is packaged once from main and again
+// from the flavor. The copies are identical.
+tasks.withType<AbstractCopyTask>().configureEach {
+    if (name.contains("ProtoResources")) {
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
     }
-    listOf(
-        "compileMapsDebugKotlin",
-        "compileMapsReleaseKotlin"
-    ).forEach {
-        tasks.named(it) {
-            dependsOn(tasks.named("openApiGenerate_maps"))
-        }
-    }
-
 }
 
 protobuf {
@@ -159,6 +168,27 @@ protobuf {
                     option("lite")
                 }
             }
+        }
+    }
+}
+
+abstract class OpenApiKotlinSources : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val generatedKotlin: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val kotlinSources: DirectoryProperty
+
+    @TaskAction
+    fun copySources() {
+        val dest = kotlinSources.get().asFile
+        dest.deleteRecursively()
+        val src = generatedKotlin.get().asFile
+        if (src.exists()) {
+            src.copyRecursively(dest)
+        } else {
+            dest.mkdirs()
         }
     }
 }

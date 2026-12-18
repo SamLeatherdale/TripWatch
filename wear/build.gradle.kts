@@ -5,7 +5,6 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.plugin.serialization)
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics.plugin)
@@ -35,12 +34,12 @@ android {
         }
     }
     namespace = "com.samleatherdale.tripwatch.wear"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.samleatherdale.tripwatch"
         minSdk = 26
-        targetSdk = 36
+        targetSdk = 37
         versionCode = libs.versions.wearVersionCode.map { it.toInt() }.get()
         versionName = libs.versions.wearVersionName.get()
         vectorDrawables {
