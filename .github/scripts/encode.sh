@@ -13,6 +13,7 @@ base64_encode() {
 # Hardcoded list of files
 files=(
     "env.properties"
+    "signing.properties"
     "keystore.jks"
     "fastlane/iam-key.json"
     "phone/google-services.json"

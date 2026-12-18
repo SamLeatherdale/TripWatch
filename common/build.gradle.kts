@@ -17,17 +17,23 @@ plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.kotlin.plugin.serialization)
-    alias(libs.plugins.google.maps.secrets)
     alias(libs.plugins.google.protobuf)
     alias(libs.plugins.openapi.generator)
 }
 
 val envFile = rootProject.file("env.properties")
 val env = Properties().apply {
-    load(FileInputStream(envFile))
+    FileInputStream(envFile).use(::load)
 }
 
 val apiKey: String = env.getProperty("API_KEY")
+
+val mapsProps = Properties().apply {
+    listOf(rootProject.file("maps.properties"), rootProject.file("local.properties"))
+        .firstOrNull { it.exists() }
+        ?.let { FileInputStream(it).use(::load) }
+}
+val mapsApiKey: String = mapsProps.getProperty("MAPS_API_KEY", "").trim().trim('"')
 
 val openApiSpecs = mapOf(
     "tfnsw" to "${projectDir}/src/main/openapi/trip-planner.yaml",
@@ -35,7 +41,7 @@ val openApiSpecs = mapOf(
 )
 
 kotlin {
-    jvmToolchain(21)
+    jvmToolchain(25)
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
         optIn.add("kotlinx.serialization.ExperimentalSerializationApi")
@@ -139,6 +145,14 @@ androidComponents {
             openApiSourceTasks.getValue("tfnsw")
         ) { it.kotlinSources }
         if (variant.productFlavors.any { it.second == "maps" }) {
+            variant.buildConfigFields?.put(
+                "MAPS_API_KEY",
+                BuildConfigField(
+                    type = "String",
+                    value = "\"$mapsApiKey\"",
+                    comment = "Google Maps API key",
+                ),
+            )
             variant.sources.kotlin?.addGeneratedSourceDirectory(
                 openApiSourceTasks.getValue("maps")
             ) { it.kotlinSources }

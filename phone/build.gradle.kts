@@ -10,13 +10,15 @@ plugins {
     alias(libs.plugins.firebase.crashlytics.plugin)
 }
 
-val envFile = rootProject.file("env.properties")
-val env = Properties().apply {
-    load(FileInputStream(envFile))
+val signingProps = Properties().apply {
+    listOf(rootProject.file("env.properties"), rootProject.file("signing.properties"))
+        .filter { it.exists() }
+        .forEach { file -> FileInputStream(file).use(::load) }
 }
+val keystoreFile = signingProps.getProperty("KEY_STORE_FILE")?.takeIf { it.isNotBlank() }
 
 kotlin {
-    jvmToolchain(21)
+    jvmToolchain(25)
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
         optIn.add("kotlin.RequiresOptIn")
@@ -26,11 +28,13 @@ kotlin {
 
 android {
     signingConfigs {
-        create("release") {
-            storeFile = file(env.getProperty("KEY_STORE_FILE"))
-            storePassword = env.getProperty("KEY_STORE_PASSWORD")
-            keyAlias = env.getProperty("KEY_STORE_ALIAS")
-            keyPassword = env.getProperty("KEY_PASSWORD")
+        if (keystoreFile != null) {
+            create("release") {
+                storeFile = file(keystoreFile)
+                storePassword = signingProps.getProperty("KEY_STORE_PASSWORD")
+                keyAlias = signingProps.getProperty("KEY_STORE_ALIAS")
+                keyPassword = signingProps.getProperty("KEY_PASSWORD")
+            }
         }
     }
     namespace = "com.samleatherdale.tripwatch.phone"
@@ -59,7 +63,7 @@ android {
                 "proguard-rules.pro",
                 "../common/consumer-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.findByName("release")
         }
         debug {
             applicationIdSuffix = ".debug"

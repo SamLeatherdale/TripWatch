@@ -40,7 +40,6 @@ material3 = "1.4.0-beta03"
 # https://github.com/googlemaps/android-places-ktx/releases
 mapsPlacesKtx = "3.2.0"
 mapsPlaces = "3.5.0"
-mapsSecrets = "2.0.1"
 mockK = "1.14.5"
 # https://developer.android.com/jetpack/androidx/releases/navigation
 navigationCompose = "2.9.3"
@@ -117,7 +116,6 @@ google-firebase-analytics = { module = "com.google.firebase:firebase-analytics" 
 google-firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 google-maps-places = { module = "com.google.android.libraries.places:places", version.ref = "mapsPlaces" }
 google-maps-places-ktx = { module = "com.google.maps.android:places-ktx", version.ref = "mapsPlacesKtx" }
-google-maps-secrets = { module = "com.google.android.libraries.mapsplatform.secrets-gradle-plugin:secrets-gradle-plugin", version.ref = "mapsSecrets" }
 horologist-datalayer = { module = 'com.google.android.horologist:horologist-datalayer', version.ref = 'horologist' }
 horologist-composables = { module = 'com.google.android.horologist:horologist-composables', version.ref = 'horologist' }
 horologist-compose-layout = { module = 'com.google.android.horologist:horologist-compose-layout', version.ref = 'horologist' }
@@ -149,7 +147,6 @@ android-application = { id = "com.android.application", version.ref = "androidGr
 android-library = { id = "com.android.library", version.ref = "androidGradlePlugin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-plugin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
-google-maps-secrets = { id = "com.google.android.libraries.mapsplatform.secrets-gradle-plugin" }
 google-protobuf = { id = "com.google.protobuf", version.ref = "protobufPlugin" }
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 firebase-crashlytics-plugin = { id = "com.google.firebase.crashlytics", version.ref = "firebaseCrashlytics" }

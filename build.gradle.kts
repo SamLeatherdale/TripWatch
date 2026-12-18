@@ -6,8 +6,3 @@ plugins {
     alias(libs.plugins.google.services) apply false
     alias(libs.plugins.firebase.crashlytics.plugin) apply false
 }
-buildscript {
-    dependencies {
-        classpath(libs.google.maps.secrets)
-    }
-}

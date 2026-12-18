@@ -19,11 +19,10 @@ jobs:
         with:
           ruby-version: "3.4"
           bundler-cache: true
-      - name: Create local.properties
-        run: echo "sdk.dir=$ANDROID_HOME" > local.properties
       - run: .github/scripts/encode.sh decode
         env:
           ENV_PROPERTIES: ${{ secrets.ENV_PROPERTIES }}
+          SIGNING_PROPERTIES: ${{ secrets.SIGNING_PROPERTIES }}
           FASTLANE_IAM_KEY_JSON: ${{ secrets.FASTLANE_IAM_KEY_JSON }}
           KEYSTORE_JKS: ${{ secrets.KEYSTORE_JKS }}
           PHONE_GOOGLE_SERVICES_JSON: ${{ secrets.PHONE_GOOGLE_SERVICES_JSON }}
