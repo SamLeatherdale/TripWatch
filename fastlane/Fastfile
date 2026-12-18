@@ -22,6 +22,72 @@
 
 default_platform(:android)
 
+@repo_root = File.expand_path("..", Dir.pwd)
+
+def release_targets
+  {
+    phone: {
+      track: "internal",
+      version_key: "phoneVersionCode",
+      task: "phone:bundleLiteRelease",
+      aab: File.join(@repo_root, "phone/build/outputs/bundle/liteRelease/phone-lite-release.aab")
+    },
+    wear: {
+      track: "wear:internal",
+      version_key: "wearVersionCode",
+      task: "wear:bundleLiteRelease",
+      aab: File.join(@repo_root, "wear/build/outputs/bundle/liteRelease/wear-lite-release.aab")
+    }
+  }
+end
+
+def read_version_code(key)
+  versions_toml = File.read(File.join(@repo_root, "gradle/libs.versions.toml"))
+  match = versions_toml.match(/^\s*#{Regexp.escape(key)}\s*=\s*["'](\d+)["']/)
+  UI.user_error!("Could not find #{key} in gradle/libs.versions.toml") unless match
+  match[1].to_i
+end
+
+def target_version_code(target)
+  env_version = ENV["VERSION_CODE"]
+  return env_version.to_i if env_version && !env_version.empty?
+
+  read_version_code(target[:version_key])
+end
+
+def needs_publish?(target)
+  current_version = target_version_code(target)
+  publish_version = google_play_track_version_codes(
+    track: target[:track]
+  ).first.to_i
+
+  UI.message("Track '#{target[:track]}' - Published: #{publish_version}, Current: #{current_version}")
+  if publish_version >= current_version
+    UI.important("Version code already published on '#{target[:track]}', skipping upload")
+    return false
+  end
+
+  true
+end
+
+def upload_bundle(target, sync_listing: true)
+  supply_options = {
+    track: target[:track],
+    aab: target[:aab],
+    skip_upload_apk: true
+  }
+
+  if sync_listing
+    supply_options[:sync_image_upload] = true
+  else
+    supply_options[:skip_upload_metadata] = true
+    supply_options[:skip_upload_images] = true
+    supply_options[:skip_upload_screenshots] = true
+  end
+
+  supply(supply_options)
+end
+
 platform :android do
   desc "Runs tests and linting"
   lane :test do
@@ -47,47 +113,36 @@ platform :android do
     )
   end
 
-  desc "Upload a phone bundle to internal track on Google Play"
-  lane :internalPhone do
-    # Convert current version to integer
-    current_version = ENV["VERSION_CODE"].to_i
-    publish_version = google_play_track_version_codes(
-      track: "internal"
-    ).first
-
-    UI.message("Published: #{publish_version}, Current: #{current_version}")
-    if publish_version >= current_version
-      UI.important("Version code already published, skipping upload")
+  desc "Build pending bundles in one Gradle invocation and upload them to internal tracks"
+  lane :release do
+    pending = release_targets.values.select { |target| needs_publish?(target) }
+    if pending.empty?
+      UI.important("All targets already published, skipping build and upload")
       next
     end
 
+    gradle(tasks: pending.map { |target| target[:task] })
+
+    pending.each_with_index do |target, index|
+      upload_bundle(target, sync_listing: index.zero?)
+    end
+  end
+
+  desc "Upload a phone bundle to internal track on Google Play"
+  lane :internalPhone do
+    target = release_targets[:phone]
+    next unless needs_publish?(target)
+
     buildPhone
-    supply(
-      track: "internal",
-      skip_upload_apk: true,
-      sync_image_upload: true
-    )
+    upload_bundle(target, sync_listing: true)
   end
 
   desc "Upload a wear bundle to internal track on Google Play"
   lane :internalWear do
-    # Convert current version to integer
-    current_version = ENV["VERSION_CODE"].to_i
-    publish_version = google_play_track_version_codes(
-      track: "wear:internal"
-    ).first
-
-    UI.message("Published: #{publish_version}, Current: #{current_version}")
-    if publish_version >= current_version
-      UI.important("Version code already published, skipping upload")
-      next
-    end
+    target = release_targets[:wear]
+    next unless needs_publish?(target)
 
     buildWear
-    supply(
-      track: "wear:internal",
-      skip_upload_apk: true,
-      sync_image_upload: true
-    )
+    upload_bundle(target, sync_listing: true)
   end
 end

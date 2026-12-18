@@ -4,12 +4,16 @@ on:
   push:
     branches:
       - main
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   release:
     runs-on: ubuntu-latest
     environment: production
     steps:
       - uses: actions/checkout@v7
+      - run: .github/scripts/lint-changelog.sh
       - uses: actions/setup-java@v6
         with:
           distribution: "temurin"
@@ -27,5 +31,4 @@ jobs:
           KEYSTORE_JKS: ${{ secrets.KEYSTORE_JKS }}
           PHONE_GOOGLE_SERVICES_JSON: ${{ secrets.PHONE_GOOGLE_SERVICES_JSON }}
           WEAR_GOOGLE_SERVICES_JSON: ${{ secrets.WEAR_GOOGLE_SERVICES_JSON }}
-      - run: .github/scripts/lint-changelog.sh
       - run: .github/scripts/release.sh
