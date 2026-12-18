@@ -88,9 +88,13 @@ class AbsoluteDepartureTimeComplicationService : TripWatchComplicationService() 
         fun formatShortComplicationTime(time: ZonedDateTime): String {
             val context = WearApp.getInstance()
             val formatting = ComplicationTextFormatting(Locale.getDefault())
+            val icuZoneId = when (val zone = time.zone) {
+                is java.time.ZoneOffset -> if (zone.totalSeconds == 0) "UTC" else "GMT${zone.id}"
+                else -> zone.id
+            }
             return formatting.getFormattedTimeForShortText(
                 time.toInstant().toEpochMilli(),
-                android.icu.util.TimeZone.getTimeZone(time.zone.id),
+                android.icu.util.TimeZone.getTimeZone(icuZoneId),
                 DateFormat.is24HourFormat(context)
             ) ?: formatComplicationTime(time)
         }

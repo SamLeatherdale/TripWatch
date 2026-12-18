@@ -146,8 +146,15 @@ class PhoneSettingsModel(
         }
     }
 
+    @IgnorableReturnValue
+    private fun dispatchRequest(
+        path: String,
+        byteArray: ByteArray,
+        callback: (response: ByteArray) -> Unit
+    ): Job = sendRequest(path, byteArray, callback)
+
     fun tryConnect() {
-        val _ = sendRequest(
+        dispatchRequest(
             MessagePayload.PhoneHello.path,
             byteArrayOf()
         ) {
@@ -173,7 +180,7 @@ class PhoneSettingsModel(
     }
 
     override fun selectTrip(trip: SavedTrip) {
-        val _ = sendRequest(
+        dispatchRequest(
             "${MessagePayload.SelectTrip.path}/${trip.getId()}",
             byteArrayOf()
         ) {
@@ -182,7 +189,7 @@ class PhoneSettingsModel(
     }
 
     override fun addTrip(trip: SavedTrip) {
-        val _ = sendRequest(
+        dispatchRequest(
             MessagePayload.AddTrip.path,
             Json.encodeToString(trip).toByteArray()
         ) {
@@ -192,7 +199,7 @@ class PhoneSettingsModel(
 
     fun importTrips(trips: List<TripViewItem.Trip>, callback: () -> Unit): Job {
         val savedTrips = trips.map { it.toSavedTrip() }
-        return sendRequest(
+        return dispatchRequest(
             MessagePayload.ImportTrips.path,
             Json.encodeToString(savedTrips).toByteArray()
         ) {
@@ -202,7 +209,7 @@ class PhoneSettingsModel(
     }
 
     override fun updateTrip(trip: SavedTrip, id: String?) {
-        val _ = sendRequest(
+        dispatchRequest(
             "${MessagePayload.UpdateTrip.path}${if (id != null) "/$id" else ""}",
             Json.encodeToString(trip).toByteArray()
         ) {
@@ -211,7 +218,7 @@ class PhoneSettingsModel(
     }
 
     override fun deleteTrip(trip: SavedTrip) {
-        val _ = sendRequest(
+        dispatchRequest(
             "${MessagePayload.DeleteTrip.path}/${trip.getId()}",
             byteArrayOf()
         ) {
@@ -220,7 +227,7 @@ class PhoneSettingsModel(
     }
 
     override fun updateScheduleSettings(settings: ScheduledTripSettings?) {
-        val _ = sendRequest(
+        dispatchRequest(
             MessagePayload.UpdateSchedule.path,
             Json.encodeToString(settings).toByteArray()
         ) {
