@@ -55,3 +55,6 @@ fastlane/report.xml
 # Environment variables
 env.properties
 maps.properties
+
+# Local scratch, including emulator screenshots
+/tmp/

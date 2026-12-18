@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.zIndex
 import androidx.navigation.NavHostController
 import androidx.navigation.toRoute
@@ -18,6 +19,7 @@ import com.google.android.horologist.compose.nav.SwipeDismissableNavHost
 import com.google.android.horologist.compose.nav.composable
 import com.samleatherdale.tripwatch.common.model.AlarmSettings
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
+import com.samleatherdale.tripwatch.wear.AlarmRingService
 import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.ui.components.RefreshTimer
 import com.samleatherdale.tripwatch.wear.ui.components.listStartCentered
@@ -386,8 +388,9 @@ fun WearAppRouter(
                 }
             }
 
-            composable<MainActivityRoute.RingAlarm> { context ->
-                val ringAlarm = context.toRoute<MainActivityRoute.RingAlarm>()
+            composable<MainActivityRoute.RingAlarm> { entry ->
+                val ringAlarm = entry.toRoute<MainActivityRoute.RingAlarm>()
+                val appContext = LocalContext.current
                 // Fetch alarm even if it has already fired
                 val alarm = model.alarms.firstOrNull {
                     it.alarmId == ringAlarm.alarmId
@@ -400,6 +403,7 @@ fun WearAppRouter(
                         RingAlarmScreen(
                             alarm = alarm,
                             onDismiss = {
+                                AlarmRingService.stop(appContext)
                                 navHostController.popBackStack()
                             },
                             isAmbient = ambientState.isAmbient

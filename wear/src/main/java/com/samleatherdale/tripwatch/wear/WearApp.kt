@@ -58,9 +58,10 @@ class WearApp : Application() {
             return
         }
         try {
-            startActivity(Intent().apply {
-                action = Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM
-                data = Uri.fromParts("package", packageName, null)
+            // Wear OS 7.1 settings calls Uri.getQueryParameter on the intent data.
+            // Uri.fromParts("package", id, null) is opaque, so that call crashes
+            // the settings activity and the user is bounced straight back.
+            startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             })
             // Display this after starting activity so we only see it if the activity launch succeeds

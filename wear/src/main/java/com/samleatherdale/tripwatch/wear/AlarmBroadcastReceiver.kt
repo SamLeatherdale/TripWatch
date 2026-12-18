@@ -1,6 +1,5 @@
 package com.samleatherdale.tripwatch.wear
 
-import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -8,13 +7,11 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import android.util.Log
-import androidx.core.app.ActivityCompat
-import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
 import com.samleatherdale.tripwatch.common.model.AlarmSettings
 import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivity
 import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivityRoute
@@ -24,7 +21,8 @@ import com.samleatherdale.tripwatch.wear.util.Preferences
 class AlarmBroadcastReceiver : BroadcastReceiver() {
     companion object {
         private const val TAG = "AlarmBroadcastReceiver"
-        const val ALARM_CHANNEL_ID = "alarm"
+        const val ALARM_CHANNEL_ID = "alarm_alert"
+        private val LEGACY_ALARM_CHANNEL_IDS = listOf("alarm", "alarm_ring")
         private const val ALARM_CHANNEL_NAME = "Alarms"
         private const val ALARM_CHANNEL_DESCRIPTION = "Alarms for before a trip departs or arrives."
         const val EXTRA_ALARM_ID = "alarmId"
@@ -32,16 +30,34 @@ class AlarmBroadcastReceiver : BroadcastReceiver() {
         private const val BASE_URI = "https://samleatherdale.com/tripwatch"
 
         fun createAlarmChannel(context: Context) {
+            val notificationManager: NotificationManager =
+                context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            // Drop the old channel, which played a one-shot sound. Deleting and
+            // recreating the same id is asynchronous, so the ringing channel is new.
+            LEGACY_ALARM_CHANNEL_IDS.forEach { notificationManager.deleteNotificationChannel(it) }
+            if (notificationManager.getNotificationChannel(ALARM_CHANNEL_ID) != null) {
+                return
+            }
+            val alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
             val channel = NotificationChannel(
                 ALARM_CHANNEL_ID,
                 ALARM_CHANNEL_NAME,
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 description = ALARM_CHANNEL_DESCRIPTION
+                // The system repeats this sound while the notification is insistent.
+                // App-played audio is muted on Android 17 when the ringing service
+                // is started from the background.
+                setSound(
+                    alarmUri,
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build()
+                )
+                enableVibration(false)
             }
-            // Register the channel with the system
-            val notificationManager: NotificationManager =
-                context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.createNotificationChannel(channel)
         }
 
@@ -161,43 +177,25 @@ class AlarmBroadcastReceiver : BroadcastReceiver() {
         }
         preferences.setAlarms(alarm.removeFromList(alarms) + listOf(alarm.setHasAlerted(true)))
 
-        // Send a notification if the app is not running
-        // https://developer.android.com/training/notify-user/build-notification
         val message = intent.getStringExtra(EXTRA_ALARM_MESSAGE)
-        val builder = NotificationCompat.Builder(context, ALARM_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle("TripWatch Alarm")
-            .setContentText(message)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setContentIntent(
-                PendingIntent.getActivity(
+        val destination = intent.getStringExtra(MainActivity.EXTRA_START_DESTINATION)
+        // One ongoing TripWatch notification, posted by the foreground service.
+        // On devices that still allow a background activity start, the activity
+        // opens as well. On Android 17 the activity start is blocked and this
+        // notification is what stays on screen.
+        AlarmRingService.start(context, alarmId, message, destination)
+
+        try {
+            context.startActivity(
+                createLaunchIntent(
                     context,
-                    0,
-                    createLaunchIntent(context, intent, createAlarmNotificationUri(alarmId), false),
-                    PendingIntent.FLAG_IMMUTABLE
+                    intent,
+                    createAlarmLaunchUri(alarmId),
+                    true
                 )
             )
-            .setAutoCancel(true)
-
-        with(NotificationManagerCompat.from(context)) {
-            if (ActivityCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.POST_NOTIFICATIONS
-                ) == PackageManager.PERMISSION_GRANTED
-            ) {
-                notify(System.currentTimeMillis().toInt(), builder.build())
-            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not open the alarm screen", e)
         }
-
-        // Try to launch the main activity, only works if the app is running
-        // https://developer.android.com/guide/components/activities/background-starts
-        context.startActivity(
-            createLaunchIntent(
-                context,
-                intent,
-                createAlarmLaunchUri(alarmId),
-                true
-            )
-        )
     }
 }
