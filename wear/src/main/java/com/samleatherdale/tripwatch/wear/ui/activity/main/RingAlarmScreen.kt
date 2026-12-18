@@ -15,12 +15,12 @@ import com.samleatherdale.tripwatch.common.model.AlarmSettings
 import com.samleatherdale.tripwatch.common.model.getParraTrip
 import com.samleatherdale.tripwatch.common.model.getT1Leg
 import com.samleatherdale.tripwatch.common.myiconpack.Alarm
+import com.samleatherdale.tripwatch.wear.AlarmRingService
 import com.samleatherdale.tripwatch.wear.ui.components.CenterRow
 import com.samleatherdale.tripwatch.wear.ui.components.ConfirmationDialog
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
-import com.samleatherdale.tripwatch.wear.ui.util.infiniteVibrate
 
 @Composable
 fun RingAlarmScreen(
@@ -30,10 +30,11 @@ fun RingAlarmScreen(
 ) {
     TrackedScreen(name = "RingAlarmScreen")
     val context = LocalContext.current
-    DisposableEffect(alarm.tripId) {
-        val cancelVibration = infiniteVibrate(context)
+    DisposableEffect(alarm.alarmId) {
         onDispose {
-            cancelVibration()
+            if (AlarmRingService.isRinging) {
+                AlarmRingService.stop(context)
+            }
         }
     }
     ConfirmationDialog(

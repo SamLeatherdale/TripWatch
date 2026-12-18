@@ -4,19 +4,19 @@ on:
   pull_request:
     branches:
       - main
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: "temurin"
           java-version-file: .java-version
-          cache: "gradle"
-      # https://developer.android.com/tools/variables
-      - name: Create local.properties
-        run: echo "sdk.dir=$ANDROID_HOME" > local.properties
+      - uses: gradle/actions/setup-gradle@v5
       - run: .github/scripts/encode.sh decode
         env:
           # Only secrets needed for debug builds
@@ -24,10 +24,13 @@ jobs:
           PHONE_GOOGLE_SERVICES_JSON: ${{ secrets.PHONE_GOOGLE_SERVICES_JSON }}
           WEAR_GOOGLE_SERVICES_JSON: ${{ secrets.WEAR_GOOGLE_SERVICES_JSON }}
       - run: .github/scripts/lint-changelog.sh
-      - run: fastlane test
-      - name: Upload lint results
-        uses: actions/upload-artifact@v4
+      - run: ./gradlew testLiteDebugUnitTest lintLiteDebug
+      - name: Upload test and lint results
+        if: always()
+        uses: actions/upload-artifact@v7
         with:
           name: test-results
-          path: "**/build/reports/*.html"
+          path: |
+            **/build/reports/lint-results-*.html
+            **/build/reports/tests/**
           retention-days: 14

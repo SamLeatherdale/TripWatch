@@ -9,12 +9,12 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
+import android.media.AudioAttributes
+import android.media.RingtoneManager
 import android.os.Build
 import android.util.Log
-import androidx.core.app.ActivityCompat
-import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import com.samleatherdale.tripwatch.common.model.AlarmSettings
 import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivity
 import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivityRoute
@@ -24,7 +24,8 @@ import com.samleatherdale.tripwatch.wear.util.Preferences
 class AlarmBroadcastReceiver : BroadcastReceiver() {
     companion object {
         private const val TAG = "AlarmBroadcastReceiver"
-        const val ALARM_CHANNEL_ID = "alarm"
+        const val ALARM_CHANNEL_ID = "alarm_alert"
+        private val LEGACY_ALARM_CHANNEL_IDS = listOf("alarm", "alarm_ring")
         private const val ALARM_CHANNEL_NAME = "Alarms"
         private const val ALARM_CHANNEL_DESCRIPTION = "Alarms for before a trip departs or arrives."
         const val EXTRA_ALARM_ID = "alarmId"
@@ -32,16 +33,34 @@ class AlarmBroadcastReceiver : BroadcastReceiver() {
         private const val BASE_URI = "https://samleatherdale.com/tripwatch"
 
         fun createAlarmChannel(context: Context) {
+            val notificationManager: NotificationManager =
+                context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            // Drop the old channel, which played a one-shot sound. Deleting and
+            // recreating the same id is asynchronous, so the ringing channel is new.
+            LEGACY_ALARM_CHANNEL_IDS.forEach { notificationManager.deleteNotificationChannel(it) }
+            if (notificationManager.getNotificationChannel(ALARM_CHANNEL_ID) != null) {
+                return
+            }
+            val alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
             val channel = NotificationChannel(
                 ALARM_CHANNEL_ID,
                 ALARM_CHANNEL_NAME,
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 description = ALARM_CHANNEL_DESCRIPTION
+                // The system repeats this sound while the notification is insistent.
+                // App-played audio is muted on Android 17 when the ringing service
+                // is started from the background.
+                setSound(
+                    alarmUri,
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build()
+                )
+                enableVibration(false)
             }
-            // Register the channel with the system
-            val notificationManager: NotificationManager =
-                context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.createNotificationChannel(channel)
         }
 
@@ -54,7 +73,7 @@ class AlarmBroadcastReceiver : BroadcastReceiver() {
         private fun getAlarmIntent(alarm: AlarmSettings): PendingIntent {
             val context = WearApp.getInstance().applicationContext
             val handleAlarmIntent = Intent(context, AlarmBroadcastReceiver::class.java)
-                .setData(Uri.parse(createAlarmBroadcastUri(alarm.alarmId)))
+                .setData(createAlarmBroadcastUri(alarm.alarmId).toUri())
                 .putExtra(EXTRA_ALARM_ID, alarm.alarmId)
                 .putExtra(
                     EXTRA_ALARM_MESSAGE,
@@ -90,7 +109,7 @@ class AlarmBroadcastReceiver : BroadcastReceiver() {
             ) {
                 Log.v(TripViewModel.TAG, "Setting alarm for $alarmTime ($alarmId)")
                 val editAlarmIntent = Intent(context, MainActivity::class.java)
-                    .setData(Uri.parse(createAlarmEditUri(alarmId)))
+                    .setData(createAlarmEditUri(alarmId).toUri())
                     .putExtra(
                         MainActivity.EXTRA_START_DESTINATION,
                         MainActivityRoute.serialize(
@@ -132,7 +151,7 @@ class AlarmBroadcastReceiver : BroadcastReceiver() {
         goToDestination: Boolean
     ): Intent {
         val launchIntent = Intent(context, MainActivity::class.java)
-            .setData(Uri.parse(uri))
+            .setData(uri.toUri())
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
         if (goToDestination) {
@@ -140,6 +159,28 @@ class AlarmBroadcastReceiver : BroadcastReceiver() {
             launchIntent.putExtra(MainActivity.EXTRA_START_DESTINATION, destination)
         }
         return launchIntent
+    }
+
+    private fun postFallbackNotification(
+        context: Context,
+        alarmId: String,
+        message: String,
+        destination: String?,
+    ) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        createAlarmChannel(context)
+        val notification = AlarmRingService
+            .buildBaseNotificationBuilder(context, alarmId, message, destination)
+            .setAutoCancel(true)
+            .build()
+        val notificationManager =
+            context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        notificationManager.notify(AlarmRingService.NOTIFICATION_ID, notification)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -161,43 +202,26 @@ class AlarmBroadcastReceiver : BroadcastReceiver() {
         }
         preferences.setAlarms(alarm.removeFromList(alarms) + listOf(alarm.setHasAlerted(true)))
 
-        // Send a notification if the app is not running
-        // https://developer.android.com/training/notify-user/build-notification
-        val message = intent.getStringExtra(EXTRA_ALARM_MESSAGE)
-        val builder = NotificationCompat.Builder(context, ALARM_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle("TripWatch Alarm")
-            .setContentText(message)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setContentIntent(
-                PendingIntent.getActivity(
-                    context,
-                    0,
-                    createLaunchIntent(context, intent, createAlarmNotificationUri(alarmId), false),
-                    PendingIntent.FLAG_IMMUTABLE
-                )
-            )
-            .setAutoCancel(true)
-
-        with(NotificationManagerCompat.from(context)) {
-            if (ActivityCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.POST_NOTIFICATIONS
-                ) == PackageManager.PERMISSION_GRANTED
-            ) {
-                notify(System.currentTimeMillis().toInt(), builder.build())
-            }
+        val message = intent.getStringExtra(EXTRA_ALARM_MESSAGE) ?: "Trip alarm"
+        val destination = intent.getStringExtra(MainActivity.EXTRA_START_DESTINATION)
+        // One ongoing TripWatch notification, posted by the foreground service.
+        // Fall back to a plain notification if an inexact alarm cannot start
+        // the foreground service from the background.
+        if (!AlarmRingService.start(context, alarmId, message, destination)) {
+            postFallbackNotification(context, alarmId, message, destination)
         }
 
-        // Try to launch the main activity, only works if the app is running
-        // https://developer.android.com/guide/components/activities/background-starts
-        context.startActivity(
-            createLaunchIntent(
-                context,
-                intent,
-                createAlarmLaunchUri(alarmId),
-                true
+        try {
+            context.startActivity(
+                createLaunchIntent(
+                    context,
+                    intent,
+                    createAlarmLaunchUri(alarmId),
+                    true
+                )
             )
-        )
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not open the alarm screen", e)
+        }
     }
 }

@@ -143,7 +143,9 @@ class MainActivity : FragmentActivity() {
         return start?.let {
             val route = MainActivityRoute.deserialize(it)
             if (navigate) {
-                navController.navigate(route)
+                navController.navigate(route) {
+                    launchSingleTop = true
+                }
             }
             route
         }
