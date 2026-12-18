@@ -1,0 +1,2 @@
+• Added support for Android 17 and Wear OS 7
+• Alarms keep ringing in the background and can be stopped from the notification

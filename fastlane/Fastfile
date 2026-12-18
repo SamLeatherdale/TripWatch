@@ -58,7 +58,7 @@ platform :android do
     UI.message("Published: #{publish_version}, Current: #{current_version}")
     if publish_version >= current_version
       UI.important("Version code already published, skipping upload")
-      exit(0)
+      next
     end
 
     buildPhone
@@ -80,7 +80,7 @@ platform :android do
     UI.message("Published: #{publish_version}, Current: #{current_version}")
     if publish_version >= current_version
       UI.important("Version code already published, skipping upload")
-      exit(0)
+      next
     end
 
     buildWear
