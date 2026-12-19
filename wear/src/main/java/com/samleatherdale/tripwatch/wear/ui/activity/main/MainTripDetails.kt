@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.takeOrElse
@@ -245,6 +246,62 @@ private fun CancelledPreview() {
                 journeyDetails = journeyDetails,
                 isFirstPage = true,
                 isAmbient = false
+            )
+        }
+    }
+}
+
+@Preview(
+    device = "id:wearos_small_round",
+    backgroundColor = 0xff000000,
+    showBackground = true,
+    fontScale = 1.3f,
+    group = "AutoSize"
+)
+@Composable
+private fun LongNamesLargeFontPreview() {
+    val journey = getParraTrip()
+    val model = MockTripViewModel(
+        tripListState = TripUiState.Success(listOf(journey)),
+    )
+    val base = model.getJourneyDetails(journey)
+    val journeyDetails = base.copy(
+        fromInfo = base.fromInfo.copy(
+            name = "Westpoint Blacktown via Parramatta, Platform 16"
+        ),
+        toInfo = base.toInfo.copy(
+            name = "Central Station Grand Concourse, Platform 25"
+        )
+    )
+    AppThemeBg {
+        SpacedColumn {
+            MainTripDetails(
+                model = model,
+                journey = journey,
+                journeyDetails = journeyDetails,
+                isFirstPage = true,
+                isAmbient = false
+            )
+        }
+    }
+}
+
+@WearPreview
+@Composable
+private fun AmbientPreview() {
+    val journey = getParraTrip()
+    val model = MockTripViewModel(
+        tripListState = TripUiState.Success(listOf(journey)),
+    )
+    val journeyDetails = model.getJourneyDetails(journey)
+    AppThemeBg {
+        SpacedColumn {
+            MainTripDetails(
+                model = model,
+                journey = journey,
+                journeyDetails = journeyDetails,
+                isFirstPage = true,
+                isAmbient = true
             )
         }
     }

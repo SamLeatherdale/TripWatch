@@ -1,3 +1,14 @@
+import org.gradle.api.DefaultTask
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.ListProperty
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputFile
+import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.OutputFile
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.api.tasks.TaskAction
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.io.FileInputStream
 import java.util.Properties
@@ -93,6 +104,11 @@ android {
         compose = true
         buildConfig = true
     }
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -150,10 +166,83 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.mockK)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
     androidTestImplementation(composeBom)
     androidTestImplementation(libs.androidx.compose.ui.test)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     // https://developer.android.com/training/wearables/tiles/preview
     debugImplementation(libs.androidx.wear.tiles.tooling)
+}
+
+abstract class VerifyAapt2Resources : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val shrunkResources: RegularFileProperty
+
+    @get:Internal
+    abstract val sdkDirectory: DirectoryProperty
+
+    @get:Input
+    abstract val requiredSnippets: ListProperty<String>
+
+    @get:OutputFile
+    abstract val reportFile: RegularFileProperty
+
+    @TaskAction
+    fun verify() {
+        val buildToolsDir = sdkDirectory.get().asFile.resolve("build-tools")
+        val aapt2 = buildToolsDir.listFiles()
+            ?.filter { it.isDirectory }
+            ?.sortedByDescending { it.name }
+            ?.flatMap { dir -> listOf(dir.resolve("aapt2"), dir.resolve("aapt2.exe")) }
+            ?.firstOrNull { it.isFile }
+            ?: error("Could not find aapt2 under $buildToolsDir")
+
+        val process = ProcessBuilder(aapt2.absolutePath, "dump", "resources", shrunkResources.get().asFile.absolutePath)
+            .redirectErrorStream(true)
+            .start()
+        val output = process.inputStream.bufferedReader().use { it.readText() }
+        val exitCode = process.waitFor()
+        check(exitCode == 0) { "aapt2 dump resources failed ($exitCode):\n$output" }
+
+        val missing = requiredSnippets.get().filterNot { output.contains(it) }
+        check(missing.isEmpty()) {
+            "Missing required resources in ${shrunkResources.get().asFile.name} (check res/raw/keep.xml):\n" +
+                missing.joinToString("\n") { " - $it" }
+        }
+        reportFile.get().asFile.apply {
+            parentFile.mkdirs()
+            writeText("Verified ${requiredSnippets.get().size} resource entries in ${shrunkResources.get().asFile.name}\n")
+        }
+    }
+}
+
+val verifyLiteReleaseResources = tasks.register<VerifyAapt2Resources>("verifyLiteReleaseResources") {
+    dependsOn("minifyLiteReleaseWithR8")
+    shrunkResources.set(
+        layout.buildDirectory.file(
+            "intermediates/shrunk_resources_proto_format/liteRelease/minifyLiteReleaseWithR8/shrunk-resources-proto-format-lite-release.ap_"
+        )
+    )
+    sdkDirectory.set(androidComponents.sdkComponents.sdkDirectory)
+    requiredSnippets.set(
+        listOf(
+            "array/android_wear_capabilities",
+            "\"wear\"",
+            "\"data_layer_app_helper_device_watch\"",
+            "xml/complication_preview_absolute_departure",
+            "xml/complication_preview_platform",
+            "xml/complication_preview_relative_departure",
+            "xml/complication_preview_transport_type",
+            "xml/complication_preview_trip_progress",
+            "drawable/tile_current_trip_preview",
+            "drawable/tile_trip_list_preview",
+        )
+    )
+    reportFile.set(layout.buildDirectory.file("reports/verify-resources/liteRelease.txt"))
+}
+
+tasks.matching { it.name == "assembleLiteRelease" || it.name == "bundleLiteRelease" }.configureEach {
+    finalizedBy(verifyLiteReleaseResources)
 }

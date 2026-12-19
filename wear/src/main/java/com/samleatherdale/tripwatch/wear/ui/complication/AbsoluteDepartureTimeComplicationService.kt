@@ -85,16 +85,17 @@ class AbsoluteDepartureTimeComplicationService : TripWatchComplicationService() 
         private const val DESCRIPTION =
             "Absolute departure time of upcoming or selected service."
 
+        fun toIcuTimeZoneId(zone: ZoneId): String = when (zone) {
+            is java.time.ZoneOffset -> if (zone.totalSeconds == 0) "UTC" else "GMT${zone.id}"
+            else -> zone.id
+        }
+
         fun formatShortComplicationTime(time: ZonedDateTime): String {
             val context = WearApp.getInstance()
             val formatting = ComplicationTextFormatting(Locale.getDefault())
-            val icuZoneId = when (val zone = time.zone) {
-                is java.time.ZoneOffset -> if (zone.totalSeconds == 0) "UTC" else "GMT${zone.id}"
-                else -> zone.id
-            }
             return formatting.getFormattedTimeForShortText(
                 time.toInstant().toEpochMilli(),
-                android.icu.util.TimeZone.getTimeZone(icuZoneId),
+                android.icu.util.TimeZone.getTimeZone(toIcuTimeZoneId(time.zone)),
                 DateFormat.is24HourFormat(context)
             ) ?: formatComplicationTime(time)
         }

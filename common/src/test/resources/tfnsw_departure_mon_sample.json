@@ -1,0 +1,219 @@
+{
+  "version": "10.6.21.17",
+  "locations": [
+    {
+      "id": "215020",
+      "isGlobalId": true,
+      "name": "Parramatta Station, Parramatta",
+      "disassembledName": "Parramatta Station",
+      "coord": [
+        -33.81749,
+        151.005325
+      ],
+      "type": "stop",
+      "matchQuality": 100000,
+      "isBest": true,
+      "parent": {
+        "id": "placeID:95346013:1",
+        "name": "Parramatta",
+        "type": "locality"
+      },
+      "assignedStops": [
+        {
+          "id": "215020",
+          "isGlobalId": true,
+          "name": "Parramatta Station, Parramatta",
+          "disassembledName": "Parramatta Station",
+          "type": "stop",
+          "coord": [
+            -33.81749,
+            151.005325
+          ],
+          "parent": {
+            "name": "Parramatta",
+            "type": "locality"
+          },
+          "connectingMode": 100,
+          "properties": {
+            "stopId": "10101229"
+          },
+          "modes": [
+            1,
+            5,
+            7,
+            11
+          ]
+        }
+      ],
+      "properties": {
+        "stopId": "10101229"
+      }
+    }
+  ],
+  "stopEvents": [
+    {
+      "realtimeStatus": [
+        "MONITORED"
+      ],
+      "isRealtimeControlled": true,
+      "location": {
+        "id": "2150138",
+        "isGlobalId": true,
+        "name": "Parramatta Station, Stand A4, Parramatta",
+        "disassembledName": "Parramatta Station, Stand A4, Parramatta",
+        "type": "platform",
+        "coord": [
+          -33.817996,
+          151.005554
+        ],
+        "properties": {
+          "occupancy": "MANY_SEATS",
+          "stopId": "10101229",
+          "area": "14",
+          "platform": "A4",
+          "platformName": "Parramatta Station, Stand A4",
+          "plannedPlatformName": "Parramatta Station, Stand A4"
+        },
+        "parent": {
+          "id": "215020",
+          "isGlobalId": true,
+          "name": "Parramatta Station, Stand A4, Parramatta",
+          "disassembledName": "Parramatta Station, Stand A4",
+          "type": "stop",
+          "parent": {
+            "name": "Parramatta",
+            "type": "locality"
+          },
+          "properties": {
+            "stopId": "10101229"
+          }
+        }
+      },
+      "departureTimePlanned": "2026-12-19T04:25:00Z",
+      "departureTimeBaseTimetable": "2026-12-19T04:25:00Z",
+      "departureTimeEstimated": "2026-12-19T04:24:59Z",
+      "transportation": {
+        "id": "nsw:14601: :H:sj2",
+        "name": "Sydney Buses Network 601",
+        "disassembledName": "601",
+        "number": "601",
+        "description": "Parramatta to Rouse Hill Station via Hills Showground",
+        "product": {
+          "id": 5,
+          "class": 5,
+          "name": "Sydney Buses Network",
+          "iconId": 5
+        },
+        "operator": {
+          "id": "2504",
+          "name": "CDC NSW R4"
+        },
+        "destination": {
+          "id": "10101501",
+          "name": "Rouse Hill Station",
+          "type": "stop"
+        },
+        "properties": {
+          "isTTB": true,
+          "tripCode": 179,
+          "lineDisplay": "LINE",
+          "globalId": "3002",
+          "gtfsTripId": "3002.nsw-14-601.1.TA.143.sj2"
+        },
+        "origin": {
+          "id": "10101229",
+          "name": "Parramatta Station, Parramatta",
+          "type": "stop"
+        },
+        "iconId": 5
+      },
+      "properties": {
+        "WheelchairAccess": "true",
+        "RealtimeTripId": "2707865",
+        "pbyb": "1"
+      }
+    },
+    {
+      "realtimeStatus": [
+        "MONITORED"
+      ],
+      "isRealtimeControlled": true,
+      "location": {
+        "id": "2150109",
+        "isGlobalId": true,
+        "name": "Parramatta Station, Stand B4, Parramatta",
+        "disassembledName": "Parramatta Station, Stand B4, Parramatta",
+        "type": "platform",
+        "coord": [
+          -33.818065,
+          151.005395
+        ],
+        "properties": {
+          "occupancy": "MANY_SEATS",
+          "stopId": "10101229",
+          "area": "18",
+          "platform": "B4",
+          "platformName": "Parramatta Station, Stand B4",
+          "plannedPlatformName": "Parramatta Station, Stand B4"
+        },
+        "parent": {
+          "id": "215020",
+          "isGlobalId": true,
+          "name": "Parramatta Station, Stand B4, Parramatta",
+          "disassembledName": "Parramatta Station, Stand B4",
+          "type": "stop",
+          "parent": {
+            "name": "Parramatta",
+            "type": "locality"
+          },
+          "properties": {
+            "stopId": "10101229"
+          }
+        }
+      },
+      "departureTimePlanned": "2026-12-19T04:25:00Z",
+      "departureTimeBaseTimetable": "2026-12-19T04:25:00Z",
+      "departureTimeEstimated": "2026-12-19T04:24:59Z",
+      "transportation": {
+        "id": "nsw:14660: :H:sj2",
+        "name": "Sydney Buses Network 660",
+        "disassembledName": "660",
+        "number": "660",
+        "description": "Parramatta to Castle Hill via Crestwood",
+        "product": {
+          "id": 5,
+          "class": 5,
+          "name": "Sydney Buses Network",
+          "iconId": 5
+        },
+        "operator": {
+          "id": "2504",
+          "name": "CDC NSW R4"
+        },
+        "destination": {
+          "id": "10101506",
+          "name": "Castle Hill Station",
+          "type": "stop"
+        },
+        "properties": {
+          "isTTB": true,
+          "tripCode": 111,
+          "lineDisplay": "LINE",
+          "globalId": "3002",
+          "gtfsTripId": "3002.nsw-14-660.1.TA.108.sj2"
+        },
+        "origin": {
+          "id": "10101229",
+          "name": "Parramatta Station, Parramatta",
+          "type": "stop"
+        },
+        "iconId": 5
+      },
+      "properties": {
+        "WheelchairAccess": "true",
+        "RealtimeTripId": "2709272",
+        "pbyb": "1"
+      }
+    }
+  ]
+}

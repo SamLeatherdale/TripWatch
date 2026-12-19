@@ -1,9 +1,9 @@
 [versions]
 # App version
-phoneVersionCode = "1110"
-phoneVersionName = "1.30.0"
-wearVersionCode = "110"
-wearVersionName = "1.30.0"
+phoneVersionCode = "1111"
+phoneVersionName = "1.30.1"
+wearVersionCode = "111"
+wearVersionName = "1.30.1"
 # Plugins
 # https://developer.android.com/build/releases/gradle-plugin
 androidGradlePlugin = "9.5.3"
@@ -56,6 +56,8 @@ protobuf = '4.37.1'
 protobufPlugin = '0.10.1'
 # https://github.com/square/retrofit/releases
 retrofit = '3.0.0'
+# https://github.com/robolectric/robolectric/releases
+robolectric = "4.18.1"
 # https://github.com/Kotlin/kotlinx.serialization/releases
 serializationJson = '1.13.0'
 # https://developer.android.com/jetpack/androidx/releases/wear
@@ -142,6 +144,7 @@ retrofit = { module = 'com.squareup.retrofit2:retrofit', version.ref = 'retrofit
 retrofit-protobuf = { module = 'com.squareup.retrofit2:converter-protobuf', version.ref = 'retrofit' }
 retrofit-scalars = { module = 'com.squareup.retrofit2:converter-scalars', version.ref = 'retrofit' }
 retrofit-serialization = { module = 'com.squareup.retrofit2:converter-kotlinx-serialization', version.ref = 'retrofit' }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }

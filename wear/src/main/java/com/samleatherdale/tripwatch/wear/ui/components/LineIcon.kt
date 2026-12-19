@@ -23,6 +23,7 @@ import androidx.compose.ui.text.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -266,6 +267,25 @@ private fun AnnotatedStringPreview() {
                     )
                 )
             }
+    }
+}
+
+@Preview(
+    device = "id:wearos_small_round",
+    backgroundColor = 0xff000000,
+    showBackground = true,
+    fontScale = 1.5f,
+    group = "AutoSize"
+)
+@Composable
+private fun BadgeAutoSizeLargeFontPreview() {
+    CenterColumn {
+        CenterRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            TransportIcon(color = trainColor, text = "T1")
+            TransportIcon(color = trainColor, text = "M1")
+            TransportIcon(color = trainColor, text = "N100")
+            PlatformIcon(text = "P16")
+        }
     }
 }
 

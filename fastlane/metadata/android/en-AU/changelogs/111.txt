@@ -1,0 +1,2 @@
+• Fixed phone-to-watch connection and detection in release builds
+• Improved complication short-time formatting and preview test coverage
