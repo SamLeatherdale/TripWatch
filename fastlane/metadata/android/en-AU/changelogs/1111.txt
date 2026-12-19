@@ -1,0 +1,3 @@
+• Added support for Android 17
+• Fixed Walk, Wait, and Change badge icon contrast in light mode
+• Improved performance and reliability

@@ -85,6 +85,7 @@ fun TransportIcon(
             Icon(
                 imageVector = icon,
                 contentDescription = text,
+                tint = Color.White,
                 modifier = Modifier.size(11.dp)
             )
         } else {
@@ -121,6 +122,19 @@ private fun TransportIconPreview() {
                     )
                 }
             }
+        }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xff000000, fontScale = 1.5f, group = "AutoSize")
+@Composable
+private fun BadgeAutoSizeLargeFontPreview() {
+    CenterRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        listOf("T1", "B1", "N100", "P16").forEach { label ->
+            TransportIcon(
+                color = TransportMode.TRAIN.color,
+                text = label
+            )
         }
     }
 }
