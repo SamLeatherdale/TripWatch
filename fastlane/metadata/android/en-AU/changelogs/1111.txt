@@ -1,2 +1,3 @@
-• Fixed phone-to-watch connection and detection in release builds
-• Fixed Walk/Wait/Change badge icon contrast in light mode
+• Added support for Android 17
+• Fixed Walk, Wait, and Change badge icon contrast in light mode
+• Improved performance and reliability
