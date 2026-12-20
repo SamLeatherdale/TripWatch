@@ -88,6 +88,20 @@ def upload_bundle(target, sync_listing: true)
   supply(supply_options)
 end
 
+def pending_target_keys
+  targets = release_targets
+  env_pending = ENV["PENDING_TARGETS"]
+  if env_pending
+    return env_pending.split(",").map(&:strip).reject(&:empty?).map do |name|
+      key = name.to_sym
+      UI.user_error!("Unknown release target '#{name}'") unless targets.key?(key)
+      key
+    end
+  end
+
+  targets.select { |_key, target| needs_publish?(target) }.keys
+end
+
 platform :android do
   desc "Runs tests and linting"
   lane :test do
@@ -113,9 +127,30 @@ platform :android do
     )
   end
 
+  desc "Check Google Play tracks and write pending release targets to GITHUB_OUTPUT"
+  lane :check_release do
+    pending_keys = release_targets.select { |_key, target| needs_publish?(target) }.keys
+    has_pending = !pending_keys.empty?
+
+    if has_pending
+      UI.message("Pending release targets: #{pending_keys.join(', ')}")
+    else
+      UI.important("All targets already published, skipping build and upload")
+    end
+
+    output_path = ENV["GITHUB_OUTPUT"]
+    if output_path && !output_path.empty?
+      File.open(output_path, "a") do |file|
+        file.puts("has_pending=#{has_pending}")
+        file.puts("pending_targets=#{pending_keys.join(',')}")
+      end
+    end
+  end
+
   desc "Build pending bundles in one Gradle invocation and upload them to internal tracks"
   lane :release do
-    pending = release_targets.values.select { |target| needs_publish?(target) }
+    targets = release_targets
+    pending = pending_target_keys.map { |key| targets.fetch(key) }
     if pending.empty?
       UI.important("All targets already published, skipping build and upload")
       next

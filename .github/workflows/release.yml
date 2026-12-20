@@ -12,14 +12,9 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - run: .github/scripts/lint-changelog.sh
-      - uses: actions/setup-java@v6
-        with:
-          distribution: "temurin"
-          java-version-file: .java-version
-      - uses: gradle/actions/setup-gradle@v5
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@v1.349.0
         with:
           ruby-version: "3.4"
           bundler-cache: true
@@ -31,4 +26,17 @@ jobs:
           KEYSTORE_JKS: ${{ secrets.KEYSTORE_JKS }}
           PHONE_GOOGLE_SERVICES_JSON: ${{ secrets.PHONE_GOOGLE_SERVICES_JSON }}
           WEAR_GOOGLE_SERVICES_JSON: ${{ secrets.WEAR_GOOGLE_SERVICES_JSON }}
+      - id: check
+        name: Check Play tracks for pending releases
+        run: bundle exec fastlane check_release
+      - uses: actions/setup-java@v6.3.0
+        if: steps.check.outputs.has_pending == 'true'
+        with:
+          distribution: "temurin"
+          java-version-file: .java-version
+      - uses: gradle/actions/setup-gradle@v6.5.0
+        if: steps.check.outputs.has_pending == 'true'
       - run: .github/scripts/release.sh
+        if: steps.check.outputs.has_pending == 'true'
+        env:
+          PENDING_TARGETS: ${{ steps.check.outputs.pending_targets }}

@@ -91,6 +91,7 @@ androidx-compose = { module = 'androidx.compose.ui:ui' }
 androidx-compose-icons = { module = 'androidx.compose.material:material-icons-core' }
 androidx-compose-ui-test = { module = 'androidx.compose.ui:ui-test-junit4' }
 androidx-compose-ui-tooling = { module = 'androidx.compose.ui:ui-tooling' }
+androidx-compose-ui-tooling-preview = { module = 'androidx.compose.ui:ui-tooling-preview' }
 androidx-compose-ui-test-manifest = { module = 'androidx.compose.ui:ui-test-manifest' }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycleRuntime" }
 androidx-lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "lifecycleRuntime" }
@@ -122,7 +123,6 @@ google-maps-places-ktx = { module = "com.google.maps.android:places-ktx", versio
 horologist-datalayer = { module = 'com.google.android.horologist:horologist-datalayer', version.ref = 'horologist' }
 horologist-composables = { module = 'com.google.android.horologist:horologist-composables', version.ref = 'horologist' }
 horologist-compose-layout = { module = 'com.google.android.horologist:horologist-compose-layout', version.ref = 'horologist' }
-horologist-compose-tools = { module = 'com.google.android.horologist:horologist-compose-tools', version.ref = 'horologist' }
 horologist-datalayer-phone = { module = 'com.google.android.horologist:horologist-datalayer-phone', version.ref = 'horologist' }
 horologist-datalayer-watch = { module = 'com.google.android.horologist:horologist-datalayer-watch', version.ref = 'horologist' }
 horologist-tiles = { module = 'com.google.android.horologist:horologist-tiles', version.ref = 'horologist' }
