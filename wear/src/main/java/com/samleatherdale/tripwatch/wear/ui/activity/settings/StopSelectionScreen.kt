@@ -5,8 +5,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.LocationOn
@@ -57,7 +58,7 @@ fun StopSelectionScreen(
     val iconModifier = Modifier.size(24.dp)
     val stopFinderState = model.stopFinderState
     val focusManager = LocalFocusManager.current
-    val textField = remember { mutableStateOf("") }
+    val searchState = rememberTextFieldState("")
     var showModeFilter by remember { mutableStateOf(false) }
     var searchExcludedModes by remember { mutableStateOf<Set<String>>(emptySet()) }
 
@@ -79,39 +80,37 @@ fun StopSelectionScreen(
         }
         item(key = keyTextInput) {
             BasicTextField(
-                value = textField.value,
-                onValueChange = { textField.value = it },
+                state = searchState,
                 keyboardOptions = KeyboardOptions.Default.copy(
                     imeAction = ImeAction.Search
                 ),
                 textStyle = TextStyle.Default.copy(
                     color = Color.White
                 ),
-                keyboardActions = KeyboardActions(
-                    onSearch = {
-                        onValueEnter(textField.value, searchExcludedModes)
-                        this.defaultKeyboardAction(ImeAction.Search)
-                        focusManager.moveFocus(focusDirection = FocusDirection.Exit)
-                    }
-                ),
-                singleLine = true
-            ) { innerTextField ->
-                Column {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .border(
-                                width = 2.dp,
-                                color = Color.White,
-                                shape = RoundedCornerShape(8.dp)
-                            )
-                            .padding(4.dp),
-                    ) {
-                        Icon(Icons.Default.Search, contentDescription = "Search")
-                        innerTextField()
+                onKeyboardAction = { performDefaultAction ->
+                    onValueEnter(searchState.text.toString(), searchExcludedModes)
+                    performDefaultAction()
+                    focusManager.moveFocus(focusDirection = FocusDirection.Exit)
+                },
+                lineLimits = TextFieldLineLimits.SingleLine,
+                decorator = { innerTextField ->
+                    Column {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .border(
+                                    width = 2.dp,
+                                    color = Color.White,
+                                    shape = RoundedCornerShape(8.dp)
+                                )
+                                .padding(4.dp),
+                        ) {
+                            Icon(Icons.Default.Search, contentDescription = "Search")
+                            innerTextField()
+                        }
                     }
                 }
-            }
+            )
         }
         val keyActions = "stopActions"
         staticListItemCount++
@@ -255,8 +254,8 @@ fun StopSelectionScreen(
             onSelectAny = {
                 searchExcludedModes = emptySet()
                 showModeFilter = false
-                if (textField.value.isNotBlank()) {
-                    onValueEnter(textField.value, emptySet())
+                if (searchState.text.isNotBlank()) {
+                    onValueEnter(searchState.text.toString(), emptySet())
                 }
             },
             onChange = { mode, on ->
@@ -272,8 +271,8 @@ fun StopSelectionScreen(
                     .toSet()
                 // Snap back to Any if every mode is deselected
                 searchExcludedModes = if (validModes.all { it in next }) emptySet() else next
-                if (textField.value.isNotBlank()) {
-                    onValueEnter(textField.value, searchExcludedModes)
+                if (searchState.text.isNotBlank()) {
+                    onValueEnter(searchState.text.toString(), searchExcludedModes)
                 }
             },
             onDone = { showModeFilter = false },

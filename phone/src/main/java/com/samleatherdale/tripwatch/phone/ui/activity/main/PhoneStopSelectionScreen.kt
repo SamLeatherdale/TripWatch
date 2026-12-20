@@ -324,14 +324,13 @@ private fun StopSelectionResults(
                 if (state.response.locations.isEmpty()) {
                     item {
                         ListItem(
-                            headlineContent = { Text("No results found.") },
                             leadingContent = {
                                 Icon(
                                     imageVector = Icons.Default.Info,
                                     contentDescription = "Info"
                                 )
                             }
-                        )
+                        ) { Text("No results found.") }
                     }
                 }
                 items(state.response.locations.size) {
@@ -347,9 +346,8 @@ private fun StopSelectionResults(
             is StopFinderState.Loading -> {
                 item {
                     ListItem(
-                        headlineContent = { Text(text = "Loading...") },
                         leadingContent = { CircularProgressIndicator() }
-                    )
+                    ) { Text(text = "Loading...") }
                 }
             }
 
@@ -358,7 +356,6 @@ private fun StopSelectionResults(
                     ListItem(
                         modifier = state.onClick?.let { Modifier.clickable(onClick = it) }
                             ?: Modifier,
-                        headlineContent = { Text(text = state.message ?: "Loading failed.") },
                         leadingContent = {
                             Icon(
                                 modifier = Modifier.size(18.dp),
@@ -367,7 +364,7 @@ private fun StopSelectionResults(
                                 tint = MaterialTheme.colorScheme.error
                             )
                         }
-                    )
+                    ) { Text(text = state.message ?: "Loading failed.") }
                 }
             }
 
@@ -411,13 +408,12 @@ private fun StopSelectionResult(
             enabled = true,
             onClick = { onSelect(item) }
         ),
-        headlineContent = { Text(headline) },
         supportingContent = subhead?.let { { Text(it) } },
         leadingContent = {
             val mode = getTransportMode(displayedModes)
             StopIcon(mode)
         }
-    )
+    ) { Text(headline) }
 }
 
 @Preview(showBackground = true, device = previewDevice)

@@ -9,6 +9,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
@@ -98,7 +101,8 @@ fun PhoneTripImportSelectScreen(
     val showAlreadyImported = remember { mutableStateOf(false) }
     val hideUnsupported = remember { mutableStateOf(false) }
     val submitting = remember { mutableStateOf(false) }
-    val searchQuery = remember { mutableStateOf("") }
+    val searchState = rememberTextFieldState("")
+    val searchQuery = searchState.text.toString()
     TrackedScreen(name = "TripImportSelectScreen")
 
     if (trips == null) {
@@ -129,12 +133,12 @@ fun PhoneTripImportSelectScreen(
         trips.filter { it.isDuplicateOf(existingTrips) }.toSet()
     }
 
-    val hasActiveFilter = searchQuery.value.isNotBlank() ||
+    val hasActiveFilter = searchQuery.isNotBlank() ||
         excludedModes.values.any { it } ||
         hideUnsupported.value
 
     val filteredTrips = trips.filter { trip ->
-        val matchesSearch = trip.matchesQuery(searchQuery.value)
+        val matchesSearch = trip.matchesQuery(searchQuery)
         val matchesDuplicate = showAlreadyImported.value || trip !in duplicateSet
         val matchesSupported = !hideUnsupported.value || trip.isSupported()
         val modes = trip.getTransportModes()
@@ -353,7 +357,7 @@ fun PhoneTripImportSelectScreen(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                    if (searchQuery.value.isEmpty()) {
+                    if (searchQuery.isEmpty()) {
                         Text(
                             "Search trips or stops",
                             style = MaterialTheme.typography.bodyMedium,
@@ -362,9 +366,8 @@ fun PhoneTripImportSelectScreen(
                         )
                     }
                     BasicTextField(
-                        value = searchQuery.value,
-                        onValueChange = { searchQuery.value = it },
-                        singleLine = true,
+                        state = searchState,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         textStyle = MaterialTheme.typography.bodyMedium.copy(
                             color = MaterialTheme.colorScheme.onSurface,
                         ),
@@ -374,9 +377,9 @@ fun PhoneTripImportSelectScreen(
                             .semantics { contentDescription = "Search trips or stops" },
                     )
                 }
-                if (searchQuery.value.isNotEmpty()) {
+                if (searchQuery.isNotEmpty()) {
                     IconButton(
-                        onClick = { searchQuery.value = "" },
+                        onClick = { searchState.clearText() },
                         modifier = Modifier.size(24.dp),
                     ) {
                         Icon(
@@ -434,7 +437,7 @@ fun PhoneTripImportSelectScreen(
 
         if (filteredTrips.isEmpty()) {
             val emptyMessage = when {
-                searchQuery.value.isNotBlank() -> "No trips match \"${searchQuery.value}\"."
+                searchQuery.isNotBlank() -> "No trips match \"$searchQuery\"."
                 !showAlreadyImported.value && duplicateSet.size == trips.size && trips.isNotEmpty() ->
                     "All trips are already imported."
                 else -> "No trips match the active filters."
@@ -449,7 +452,7 @@ fun PhoneTripImportSelectScreen(
                 sections.forEach { section ->
                     val groupName = section.groupName
                     val isCollapsed = groupName != null &&
-                        searchQuery.value.isBlank() &&
+                        searchQuery.isBlank() &&
                         collapsedGroups.getOrDefault(section.key, false)
 
                     if (groupName != null) {
