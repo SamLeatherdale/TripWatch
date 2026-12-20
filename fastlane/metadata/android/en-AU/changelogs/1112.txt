@@ -1,0 +1,6 @@
+• Added support for Android 17
+• Updated location search on phone to use the Android 17 one-tap location button
+• Improved location permission handling with a quick link to settings if blocked
+• Fixed trips getting stuck loading when returning to the app or switching themes
+• Fixed Walk, Wait, and Change badge icon contrast in light mode
+• Improved performance and reliability

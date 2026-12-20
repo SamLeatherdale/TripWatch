@@ -69,6 +69,7 @@ interface PhoneSettingsModelInterface {
     fun scanQrCode(context: Context)
     fun getStopsByCurrentLocation() {}
     fun onLocationPermissionDenied(permanentlyDenied: Boolean) {}
+    fun onLocationButtonError(error: Throwable, onRetry: () -> Unit) {}
     fun onResumeFromSettings() {}
 }
 
@@ -132,7 +133,15 @@ class PhoneSettingsModel(
         }
     }
 
+    private var connectAttemptJob: Job? = null
+    private var connectGeneration: Int = 0
+
     override fun setConnectedState(state: ConnectedState) {
+        if (state !is ConnectedState.Connected) {
+            connectGeneration++
+            connectAttemptJob?.cancel()
+            connectAttemptJob = null
+        }
         wearableConnected = state
         onConnectedStateChange(state)
     }
@@ -159,11 +168,15 @@ class PhoneSettingsModel(
     ): Job = sendRequest(path, byteArray, callback)
 
     fun tryConnect() {
-        dispatchRequest(
+        val generation = ++connectGeneration
+        connectAttemptJob?.cancel()
+        connectAttemptJob = dispatchRequest(
             MessagePayload.PhoneHello.path,
             byteArrayOf()
         ) {
-            tryLoadPayload(it)
+            if (generation == connectGeneration) {
+                tryLoadPayload(it)
+            }
         }
     }
 
@@ -258,6 +271,17 @@ class PhoneSettingsModel(
         )
     }
 
+    override fun onLocationButtonError(error: Throwable, onRetry: () -> Unit) {
+        stopFinderState = StopFinderState.Error(
+            Exception(error),
+            "Unable to load location button - tap to retry",
+            onClick = {
+                stopFinderState = StopFinderState.Initial
+                onRetry()
+            },
+        )
+    }
+
     override fun onResumeFromSettings() {
         if (awaitingLocationSettingsReturn) {
             awaitingLocationSettingsReturn = false
@@ -287,6 +311,10 @@ class PhoneSettingsModel(
             Log.e(
                 "LocationPermission",
                 e.message ?: "Attempted to access location without permission"
+            )
+            stopFinderState = StopFinderState.Error(
+                e,
+                "Location permission is required to find nearby stops.",
             )
         }
     }

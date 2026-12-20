@@ -25,6 +25,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
@@ -73,6 +75,7 @@ fun PhoneStopSelectionScreen(
     val scope = rememberCoroutineScope()
     var pendingSearch by remember { mutableStateOf<Job?>(null) }
     var value by remember { mutableStateOf(TextFieldValue("")) }
+    var locationButtonKey by remember { mutableIntStateOf(0) }
     val doSearch = {
         pendingSearch?.cancel()
         pendingSearch = scope.launch {
@@ -150,17 +153,23 @@ fun PhoneStopSelectionScreen(
                         )
                     ) {
                         if (model.checkGps()) {
-                            LocationButton(
-                                modifier = Modifier.size(48.dp),
-                                backgroundColor = MaterialTheme.colorScheme.primary,
-                                iconTint = MaterialTheme.colorScheme.onPrimary,
-                                textType = LocationButtonTextType.None,
-                                cornerRadius = 24.dp,
-                                pressedCornerRadius = 16.dp,
-                                clickablePadding = PaddingValues(4.dp),
-                                onError = { error ->
-                                    Log.e("LocationPermission", "LocationButton error", error)
-                                },
+                            key(locationButtonKey) {
+                                LocationButton(
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .semantics { contentDescription = "Use current location" },
+                                    backgroundColor = MaterialTheme.colorScheme.primary,
+                                    iconTint = MaterialTheme.colorScheme.onPrimary,
+                                    textType = LocationButtonTextType.None,
+                                    cornerRadius = 24.dp,
+                                    pressedCornerRadius = 16.dp,
+                                    clickablePadding = PaddingValues(4.dp),
+                                    onError = { error ->
+                                        Log.e("LocationPermission", "LocationButton error", error)
+                                        model.onLocationButtonError(error) {
+                                            locationButtonKey++
+                                        }
+                                    },
                                 onPermissionResult = { isGranted ->
                                     if (isGranted) {
                                         model.getStopsByCurrentLocation()
@@ -181,6 +190,7 @@ fun PhoneStopSelectionScreen(
                                     }
                                 }
                             )
+                            }
                         }
                         FilledIconButton(onClick = {
                             model.scanQrCode(context)

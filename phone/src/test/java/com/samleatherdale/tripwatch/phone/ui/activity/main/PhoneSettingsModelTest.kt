@@ -129,7 +129,10 @@ class PhoneSettingsModelTest {
         model.getStopsByCurrentLocation()
         advanceUntilIdle()
 
-        assertEquals(StopFinderState.Loading, model.stopFinderState)
+        assertTrue(
+            "Expected Error, got ${model.stopFinderState}",
+            model.stopFinderState is StopFinderState.Error
+        )
         coVerify(exactly = 0) { tripPlanner.getStopsByLocation(any(), any(), any()) }
     }
 
@@ -178,6 +181,47 @@ class PhoneSettingsModelTest {
         model.onResumeFromSettings()
 
         assertEquals(before, model.stopFinderState)
+    }
+
+    @Test
+    fun onLocationButtonError_setsTappableRetryErrorAndRunsRetry() {
+        var retried = false
+        model.onLocationButtonError(IllegalStateException("bind failed")) {
+            retried = true
+        }
+
+        val state = model.stopFinderState
+        assertTrue("Expected Error, got $state", state is StopFinderState.Error)
+        state as StopFinderState.Error
+        assertEquals("Unable to load location button - tap to retry", state.message)
+        state.onClick!!.invoke()
+        assertTrue(retried)
+        assertEquals(StopFinderState.Initial, model.stopFinderState)
+    }
+
+    @Test
+    fun tryConnect_afterDisconnect_ignoresLateResponse() {
+        var pendingCallback: ((ByteArray) -> Unit)? = null
+        val job = mockk<Job>(relaxed = true)
+        val connectedChanges = mutableListOf<ConnectedState>()
+        val reconnectModel = PhoneSettingsModel(
+            container = container,
+            sendRequest = { _, _, callback ->
+                pendingCallback = callback
+                job
+            },
+            checkGps = { true },
+            locationProvider = locationProvider,
+            onConnectedStateChange = { connectedChanges.add(it) },
+        )
+
+        reconnectModel.tryConnect()
+        reconnectModel.setConnectedState(ConnectedState.Initial)
+        pendingCallback!!.invoke("""{"currentTrip":{"stops":[]},"savedTrips":[],"recentStops":[]}""".toByteArray())
+
+        verify(exactly = 1) { job.cancel(null) }
+        assertEquals(ConnectedState.Initial, reconnectModel.wearableConnected)
+        assertEquals(listOf<ConnectedState>(ConnectedState.Initial), connectedChanges)
     }
 
     @Test
