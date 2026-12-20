@@ -22,7 +22,6 @@ import org.robolectric.annotation.Config
 import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = PhoneApp::class, sdk = [34])
@@ -60,12 +59,13 @@ class PhoneDataStoreAndWhatsNewTest {
         composeRule.onNodeWithText("Schedule trips from your phone")
             .performScrollTo()
             .assertIsDisplayed()
-        val persistedVersion = runBlocking {
-            withTimeout(5_000) {
-                app.dataStore.data.first {
-                    it[PREF_KEY_LAUNCHED_VERSION_CODE] == BuildConfig.VERSION_CODE
-                }[PREF_KEY_LAUNCHED_VERSION_CODE]
+        // Wait without blocking the main dispatcher so LaunchedEffect can finish persisting.
+        var persistedVersion: Int? = null
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            persistedVersion = runBlocking {
+                app.dataStore.data.first()[PREF_KEY_LAUNCHED_VERSION_CODE]
             }
+            persistedVersion == BuildConfig.VERSION_CODE
         }
         assertEquals(BuildConfig.VERSION_CODE, persistedVersion)
 
