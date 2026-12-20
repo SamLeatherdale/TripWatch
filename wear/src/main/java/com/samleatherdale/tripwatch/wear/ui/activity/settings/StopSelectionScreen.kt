@@ -29,9 +29,11 @@ import androidx.wear.compose.foundation.ExperimentalWearFoundationApi
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
+import androidx.wear.compose.material.dialog.Dialog
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
 import com.samleatherdale.tripwatch.common.model.getStopFinderResponseExample
+import com.samleatherdale.tripwatch.common.myiconpack.Commute
 import com.samleatherdale.tripwatch.common.myiconpack.History
 import com.samleatherdale.tripwatch.common.myiconpack.LocationOff
 import com.samleatherdale.tripwatch.common.myiconpack.OutlinedStar
@@ -47,7 +49,7 @@ import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 fun StopSelectionScreen(
     state: ScalingLazyListState,
     label: String,
-    onValueEnter: (search: String) -> Unit,
+    onValueEnter: (search: String, excludedModes: Set<String>) -> Unit,
     onSelect: (stop: GenericStopFinderLocation) -> Unit,
     model: SettingsViewModelInterface
 ) {
@@ -56,6 +58,8 @@ fun StopSelectionScreen(
     val stopFinderState = model.stopFinderState
     val focusManager = LocalFocusManager.current
     val textField = remember { mutableStateOf("") }
+    var showModeFilter by remember { mutableStateOf(false) }
+    var searchExcludedModes by remember { mutableStateOf<Set<String>>(emptySet()) }
 
     var staticListItemCount = 0
     val keyLabel = "stopLabel"
@@ -85,7 +89,7 @@ fun StopSelectionScreen(
                 ),
                 keyboardActions = KeyboardActions(
                     onSearch = {
-                        onValueEnter(textField.value)
+                        onValueEnter(textField.value, searchExcludedModes)
                         this.defaultKeyboardAction(ImeAction.Search)
                         focusManager.moveFocus(focusDirection = FocusDirection.Exit)
                     }
@@ -109,24 +113,48 @@ fun StopSelectionScreen(
                 }
             }
         }
-        if (model.checkGps()) {
-            val keyLocation = "stopLocation"
-            staticListItemCount++
-            item(key = keyLocation) {
-                CompactChip(
-                    colors = ChipDefaults.chipColors(backgroundColor = if (model.permissionDenied) MaterialTheme.colors.surface else MaterialTheme.colors.secondary),
-                    label = { Text(text = if (model.permissionDenied) "Location denied" else "Use location") },
-                    icon = {
+        val keyActions = "stopActions"
+        staticListItemCount++
+        item(key = keyActions) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (model.checkGps()) {
+                    Button(
+                        onClick = { model.initGetStopsByLocation(searchExcludedModes) },
+                        colors = ButtonDefaults.buttonColors(
+                            backgroundColor = if (model.permissionDenied) {
+                                MaterialTheme.colors.surface
+                            } else {
+                                MaterialTheme.colors.secondary
+                            }
+                        ),
+                    ) {
                         Icon(
                             imageVector = if (model.permissionDenied) LocationOff else Icons.Default.LocationOn,
-                            contentDescription = "Location",
-                            modifier = iconModifier
+                            contentDescription = if (model.permissionDenied) "Location denied" else "Use location",
+                            modifier = iconModifier,
                         )
-                    },
-                    onClick = {
-                        model.initGetStopsByLocation()
                     }
-                )
+                }
+                val hasModeFilter = searchExcludedModes.isNotEmpty()
+                Button(
+                    onClick = { showModeFilter = true },
+                    colors = ButtonDefaults.buttonColors(
+                        backgroundColor = if (hasModeFilter) {
+                            MaterialTheme.colors.primary
+                        } else {
+                            MaterialTheme.colors.surface
+                        }
+                    ),
+                ) {
+                    Icon(
+                        imageVector = Commute,
+                        contentDescription = "Filter by transit mode",
+                        modifier = iconModifier,
+                    )
+                }
             }
         }
 
@@ -149,7 +177,11 @@ fun StopSelectionScreen(
                     }
                 } else {
                     items(stopFinderState.response.locations.size) {
-                        StopItem(stop = stopFinderState.response.locations[it], onSelect = onSelect)
+                        StopItem(
+                            stop = stopFinderState.response.locations[it],
+                            excludedModes = searchExcludedModes,
+                            onSelect = onSelect,
+                        )
                     }
                 }
 
@@ -167,7 +199,12 @@ fun StopSelectionScreen(
 
             else -> {}
         }
-        val recentStops = GenericStopFinderLocation.sortStops(model.recentStops)
+        val recentStops = GenericStopFinderLocation.sortStops(model.recentStops).let { list ->
+            if (searchExcludedModes.isEmpty()) list
+            else list.filter { stop ->
+                stop.transportModes.isEmpty() || stop.transportModes.any { it.toString() !in searchExcludedModes }
+            }
+        }
         if (recentStops.isNotEmpty()) {
             item(key = "stop_recents") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -185,6 +222,7 @@ fun StopSelectionScreen(
         items(recentStops.size) {
             RecentStopItem(
                 stop = recentStops[it],
+                excludedModes = searchExcludedModes,
                 onSelect = onSelect,
                 onStar = model::addRecentStop
             )
@@ -205,16 +243,56 @@ fun StopSelectionScreen(
             }
         }
     }
+
+    Dialog(
+        showDialog = showModeFilter,
+        onDismissRequest = { showModeFilter = false },
+    ) {
+        val modeListState = rememberScalingLazyListState()
+        ModeSelectionScreen(
+            state = modeListState,
+            excludedModes = searchExcludedModes,
+            onSelectAny = {
+                searchExcludedModes = emptySet()
+                showModeFilter = false
+                if (textField.value.isNotBlank()) {
+                    onValueEnter(textField.value, emptySet())
+                }
+            },
+            onChange = { mode, on ->
+                val modeVal = mode.value.toString()
+                val next = if (on) {
+                    searchExcludedModes - modeVal
+                } else {
+                    searchExcludedModes + modeVal
+                }
+                val validModes = com.samleatherdale.tripwatch.common.model.getSelectableModes()
+                    .filter { it != com.samleatherdale.tripwatch.common.model.TransportMode.WALK }
+                    .map { it.value.toString() }
+                    .toSet()
+                // Snap back to Any if every mode is deselected
+                searchExcludedModes = if (validModes.all { it in next }) emptySet() else next
+                if (textField.value.isNotBlank()) {
+                    onValueEnter(textField.value, searchExcludedModes)
+                }
+            },
+            onDone = { showModeFilter = false },
+        )
+    }
 }
 
 @Composable
 fun StopItem(
     stop: GenericStopFinderLocation,
+    excludedModes: Set<String> = emptySet(),
     onSelect: (stop: GenericStopFinderLocation) -> Unit
 ) {
+    val displayedModes = stop.transportModes
+        .filter { it.toString() !in excludedModes }
+        .ifEmpty { stop.transportModes }
     Chip(
         modifier = Modifier.fillMaxWidth(),
-        colors = ChipDefaults.chipColors(backgroundColor = getStationColor(stop.transportModes)),
+        colors = ChipDefaults.chipColors(backgroundColor = getStationColor(displayedModes)),
         onClick = { onSelect(stop) },
         label = { StopItemLabel(stop) },
         secondaryLabel = stop.simpleNameParts().second?.let {
@@ -226,12 +304,16 @@ fun StopItem(
 @Composable
 fun RecentStopItem(
     stop: GenericStopFinderLocation,
+    excludedModes: Set<String> = emptySet(),
     onSelect: (stop: GenericStopFinderLocation) -> Unit,
     onStar: (stop: GenericStopFinderLocation) -> Unit,
 ) {
+    val displayedModes = stop.transportModes
+        .filter { it.toString() !in excludedModes }
+        .ifEmpty { stop.transportModes }
     SplitChip(
         modifier = Modifier.fillMaxWidth(),
-        colors = ToggleChipDefaults.splitToggleChipColors(backgroundColor = getStationColor(stop.transportModes)),
+        colors = ToggleChipDefaults.splitToggleChipColors(backgroundColor = getStationColor(displayedModes)),
         onClick = { onSelect(stop) },
         label = { StopItemLabel(stop) },
         secondaryLabel = stop.simpleNameParts().second?.let {
@@ -305,7 +387,7 @@ private fun StopSelectionPreviewEmpty() {
             ),
             label = "Origin",
             onSelect = { },
-            onValueEnter = { },
+            onValueEnter = { _, _ -> },
         )
     }
 }
@@ -321,7 +403,7 @@ private fun StopSelectionPreviewNoGps() {
             ),
             label = "Origin",
             onSelect = { },
-            onValueEnter = { },
+            onValueEnter = { _, _ -> },
         )
     }
 }
@@ -342,7 +424,7 @@ private fun StopSelectionPreviewResults() {
             ),
             label = "Origin",
             onSelect = { },
-            onValueEnter = { },
+            onValueEnter = { _, _ -> },
         )
     }
 }
@@ -360,7 +442,7 @@ private fun StopSelectionPreviewLoading() {
             ),
             label = "Origin",
             onSelect = { },
-            onValueEnter = { },
+            onValueEnter = { _, _ -> },
         )
     }
 }
@@ -376,7 +458,7 @@ private fun StopSelectionPreviewError() {
             ),
             label = "Origin",
             onSelect = { },
-            onValueEnter = { },
+            onValueEnter = { _, _ -> },
         )
     }
 }

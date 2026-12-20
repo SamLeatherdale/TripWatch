@@ -395,7 +395,12 @@ interface TripPlannerLocation {
     val hasRealtime: Boolean?
     val isSkipped: TripStatus
     fun resolveName(): String {
-        return disassembledName ?: name
+        val resolved = disassembledName ?: return name
+        return if (com.samleatherdale.tripwatch.common.util.formatStationName(resolved, true).isBlank()) {
+            name
+        } else {
+            resolved
+        }
     }
 }
 

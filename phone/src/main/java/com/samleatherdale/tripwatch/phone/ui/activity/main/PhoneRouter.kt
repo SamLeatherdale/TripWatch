@@ -142,6 +142,8 @@ fun PhoneRouter(
             PhoneTripImportSelectScreen(
                 trips = model.tripViewImportTrips,
                 importError = model.tripViewImportError,
+                isResolvingStops = model.tripViewResolvingStops,
+                existingTrips = model.payload?.savedTrips.orEmpty(),
                 onImportTrips = {
                     model.importTrips(it, {
                         goBackToManageTrips()

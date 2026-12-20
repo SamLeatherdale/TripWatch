@@ -65,12 +65,6 @@ fun MainSettingsScreen(
         SettingsScreenRoute.ScheduleTrip,
         Schedule
     )
-    val itemModes = SettingsMenuItem.create(
-        navController = navController,
-        R.string.label_modes,
-        SettingsScreenRoute.Modes,
-        Commute
-    )
     val itemRefresh = SettingsMenuItem.create(
         navController = navController,
         R.string.label_background_refresh,
@@ -152,31 +146,6 @@ fun MainSettingsScreen(
                     Icon(
                         imageVector = itemScheduleTrip.icon,
                         contentDescription = itemScheduleTrip.name,
-                        modifier = iconModifier
-                    )
-                }
-            )
-        }
-        item(key = "settingsTransitModes") {
-            Chip(
-                modifier = menuItemModifier,
-                onClick = itemModes.clickHandler,
-                label = {
-                    Text(text = itemModes.name, maxLines = 1)
-                },
-                secondaryLabel = {
-                    getIncludedModes(model.excludedModes).take(6)
-                        .forEach {
-                            TransportIcon(
-                                mode = it
-                            )
-                        }
-                },
-                colors = primaryBg,
-                icon = {
-                    Icon(
-                        imageVector = itemModes.icon,
-                        contentDescription = itemModes.name,
                         modifier = iconModifier
                     )
                 }

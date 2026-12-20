@@ -13,7 +13,9 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -22,9 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -35,15 +34,22 @@ import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.locationbutton.compose.LocationButton
 import androidx.core.locationbutton.compose.LocationButtonTextType
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
+import com.samleatherdale.tripwatch.common.model.TransportMode
+import com.samleatherdale.tripwatch.common.model.getSelectableModes
 import com.samleatherdale.tripwatch.common.model.getTransportMode
 import com.samleatherdale.tripwatch.common.model.mocks.*
+import com.samleatherdale.tripwatch.common.myiconpack.Commute
 import com.samleatherdale.tripwatch.common.myiconpack.History
 import com.samleatherdale.tripwatch.common.myiconpack.QrCodeScanner
 import com.samleatherdale.tripwatch.common.util.firstToLower
 import com.samleatherdale.tripwatch.phone.ui.TrackedScreen
 import com.samleatherdale.tripwatch.phone.ui.components.CenterRow
+import com.samleatherdale.tripwatch.phone.ui.components.ModeSelectionDropdown
 import com.samleatherdale.tripwatch.phone.ui.components.StopIcon
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
 import com.samleatherdale.tripwatch.phone.ui.theme.previewDevice
@@ -52,14 +58,13 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private val buttonIconModifier = Modifier.size(24.dp)
-
 private tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.findActivity()
     else -> null
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PhoneStopSelectionScreen(
     model: PhoneSettingsModelInterface,
@@ -76,10 +81,17 @@ fun PhoneStopSelectionScreen(
     val scope = rememberCoroutineScope()
     var pendingSearch by remember { mutableStateOf<Job?>(null) }
     var value by remember { mutableStateOf(TextFieldValue("")) }
-    val doSearch = {
+    var searchExcludedModes by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var showModeMenu by remember { mutableStateOf(false) }
+
+    val selectableModes = remember {
+        getSelectableModes().filter { it != TransportMode.WALK }
+    }
+
+    val doSearch: (Set<String>) -> Unit = { excluded ->
         pendingSearch?.cancel()
         pendingSearch = scope.launch {
-            model.getStops(value.text)
+            model.getStops(value.text, excluded)
         }
     }
 
@@ -103,7 +115,7 @@ fun PhoneStopSelectionScreen(
             pendingSearch?.cancel()
             pendingSearch = launch {
                 delay(300)
-                model.getStops(value.text)
+                model.getStops(value.text, searchExcludedModes)
             }
         }
     }
@@ -113,109 +125,200 @@ fun PhoneStopSelectionScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            TextField(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(searchFieldFocus),
-                placeholder = { Text(text = "Select ${placeholder.firstToLower()}") },
-                value = value,
-                onValueChange = {
-                    value = it
-                },
-                keyboardOptions = KeyboardOptions(
-                    imeAction = ImeAction.Search
-                ),
-                keyboardActions = KeyboardActions(
-                    onSearch = {
-                        doSearch()
-                    }
-                ),
-                singleLine = true,
-                leadingIcon = {
-                    IconButton(onClick = onClose) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Stop"
-                        )
-                    }
-                },
-                trailingIcon = {
-                    CenterRow(
-                        modifier = Modifier.padding(end = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(
-                            4.dp,
-                            Alignment.CenterHorizontally
-                        )
-                    ) {
-                        if (model.checkGps()) {
-                            LocationButton(
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .semantics { contentDescription = "Use current location" },
-                                backgroundColor = MaterialTheme.colorScheme.primary,
-                                iconTint = MaterialTheme.colorScheme.onPrimary,
-                                textType = LocationButtonTextType.None,
-                                cornerRadius = 24.dp,
-                                pressedCornerRadius = 16.dp,
-                                clickablePadding = PaddingValues(4.dp),
-                                onError = { error ->
-                                    Log.e("LocationPermission", "LocationButton error", error)
-                                    recordException(error)
-                                },
-                                onPermissionResult = { isGranted ->
-                                    if (isGranted) {
-                                        model.getStopsByCurrentLocation()
-                                    } else {
-                                        val activity = context.findActivity()
-                                        val shouldShowRationale = activity?.let {
-                                            ActivityCompat.shouldShowRequestPermissionRationale(
-                                                it,
-                                                Manifest.permission.ACCESS_FINE_LOCATION,
-                                            )
-                                        }
-                                        val permanentlyDenied = shouldShowRationale == false
-                                        Log.i(
-                                            "LocationPermission",
-                                            "Location permission denied (shouldShowRationale=$shouldShowRationale, permanentlyDenied=$permanentlyDenied)"
-                                        )
-                                        model.onLocationPermissionDenied(permanentlyDenied)
-                                    }
-                                }
-                            )
-                        }
-                        FilledIconButton(onClick = {
-                            model.scanQrCode(context)
-                        }) {
+        TextField(
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(searchFieldFocus),
+            placeholder = { Text(text = "Select ${placeholder.firstToLower()}") },
+            value = value,
+            onValueChange = { value = it },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { doSearch(searchExcludedModes) }),
+            singleLine = true,
+            leadingIcon = {
+                IconButton(onClick = onClose) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Back"
+                    )
+                }
+            },
+            trailingIcon = {
+                Row(
+                    modifier = Modifier.padding(end = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (value.text.isNotEmpty()) {
+                        IconButton(onClick = { value = TextFieldValue("") }) {
                             Icon(
-                                modifier = buttonIconModifier,
-                                imageVector = QrCodeScanner,
-                                contentDescription = "Scan QR Code"
+                                imageVector = Icons.Default.Close,
+                                contentDescription = "Clear search",
                             )
                         }
+                    }
+                    if (model.checkGps()) {
+                        LocationButton(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .semantics { contentDescription = "Use current location" },
+                            backgroundColor = MaterialTheme.colorScheme.primary,
+                            iconTint = MaterialTheme.colorScheme.onPrimary,
+                            textType = LocationButtonTextType.None,
+                            cornerRadius = 24.dp,
+                            pressedCornerRadius = 16.dp,
+                            clickablePadding = PaddingValues(4.dp),
+                            onError = { error ->
+                                Log.e("LocationPermission", "LocationButton error", error)
+                                recordException(error)
+                            },
+                            onPermissionResult = { isGranted ->
+                                if (isGranted) {
+                                    model.getStopsByCurrentLocation(searchExcludedModes)
+                                } else {
+                                    val activity = context.findActivity()
+                                    val shouldShowRationale = activity?.let {
+                                        ActivityCompat.shouldShowRequestPermissionRationale(
+                                            it,
+                                            Manifest.permission.ACCESS_FINE_LOCATION,
+                                        )
+                                    }
+                                    val permanentlyDenied = shouldShowRationale == false
+                                    Log.i(
+                                        "LocationPermission",
+                                        "Location permission denied (shouldShowRationale=$shouldShowRationale, permanentlyDenied=$permanentlyDenied)"
+                                    )
+                                    model.onLocationPermissionDenied(permanentlyDenied)
+                                }
+                            }
+                        )
                     }
                 }
+            },
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AssistChip(
+                onClick = { model.scanQrCode(context) },
+                label = { Text("Scan QR") },
+                leadingIcon = {
+                    Icon(
+                        imageVector = QrCodeScanner,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                },
             )
+
+            Box {
+                val activeFilterCount = selectableModes.count { it.value.toString() !in searchExcludedModes }
+                val hasFilter = searchExcludedModes.isNotEmpty()
+                FilterChip(
+                    selected = hasFilter,
+                    onClick = { showModeMenu = true },
+                    colors = FilterChipDefaults.filterChipColors(
+                        labelColor = MaterialTheme.colorScheme.onSurface,
+                        iconColor = MaterialTheme.colorScheme.onSurface,
+                    ),
+                    label = {
+                        Text(if (hasFilter) "Modes ($activeFilterCount)" else "Modes")
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Commute,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    },
+                )
+                ModeSelectionDropdown(
+                    expanded = showModeMenu,
+                    onDismissRequest = { showModeMenu = false },
+                    availableModes = selectableModes,
+                    excludedModes = searchExcludedModes,
+                    onSelectAny = {
+                        searchExcludedModes = emptySet()
+                        if (value.text.isNotBlank()) {
+                            doSearch(emptySet())
+                        }
+                    },
+                    onToggleMode = { mode, included ->
+                        val modeValue = mode.value.toString()
+                        val next = if (included) {
+                            searchExcludedModes - modeValue
+                        } else {
+                            searchExcludedModes + modeValue
+                        }
+                        val updated = if (selectableModes.all { it.value.toString() in next }) {
+                            emptySet()
+                        } else {
+                            next
+                        }
+                        searchExcludedModes = updated
+                        if (value.text.isNotBlank()) {
+                            doSearch(updated)
+                        }
+                    },
+                )
+            }
         }
+
         StopSelectionResults(
             state = model.stopFinderState,
+            excludedModes = searchExcludedModes,
             onSelect = onChange,
-            recentStops = recentStops
+            recentStops = recentStops,
         )
+    }
+}
+
+@Composable
+private fun SectionDivider(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    modifier: Modifier = Modifier,
+) {
+    CenterRow(modifier = modifier.fillMaxWidth()) {
+        HorizontalDivider(modifier = Modifier.weight(1f))
+        CenterRow(
+            modifier = Modifier.padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Icon(
+                modifier = Modifier.size(14.dp),
+                imageVector = icon,
+                contentDescription = label
+            )
+            Text(
+                text = label,
+                textAlign = TextAlign.Center,
+            )
+        }
+        HorizontalDivider(modifier = Modifier.weight(1f))
     }
 }
 
 @Composable
 private fun StopSelectionResults(
     state: StopFinderState,
+    excludedModes: Set<String>,
     recentStops: List<GenericStopFinderLocation>,
     onSelect: (stop: GenericStopFinderLocation) -> Unit,
 ) {
     LazyColumn {
+        if (state !is StopFinderState.Initial) {
+            item {
+                SectionDivider(
+                    label = "Search results",
+                    icon = Icons.Default.Search,
+                )
+            }
+        }
         when (state) {
             is StopFinderState.Success -> {
                 if (state.response.locations.isEmpty()) {
@@ -233,19 +336,19 @@ private fun StopSelectionResults(
                 }
                 items(state.response.locations.size) {
                     val item = state.response.locations[it]
-                    StopSelectionResult(item = item, onSelect = onSelect)
+                    StopSelectionResult(
+                        item = item,
+                        excludedModes = excludedModes,
+                        onSelect = onSelect,
+                    )
                 }
             }
 
             is StopFinderState.Loading -> {
                 item {
                     ListItem(
-                        headlineContent = {
-                            Text(text = "Loading...")
-                        },
-                        leadingContent = {
-                            CircularProgressIndicator()
-                        }
+                        headlineContent = { Text(text = "Loading...") },
+                        leadingContent = { CircularProgressIndicator() }
                     )
                 }
             }
@@ -255,9 +358,7 @@ private fun StopSelectionResults(
                     ListItem(
                         modifier = state.onClick?.let { Modifier.clickable(onClick = it) }
                             ?: Modifier,
-                        headlineContent = {
-                            Text(text = state.message ?: "Loading failed.")
-                        },
+                        headlineContent = { Text(text = state.message ?: "Loading failed.") },
                         leadingContent = {
                             Icon(
                                 modifier = Modifier.size(18.dp),
@@ -270,44 +371,27 @@ private fun StopSelectionResults(
                 }
             }
 
-            else -> {
+            else -> {}
+        }
+        val filteredRecents = if (excludedModes.isEmpty()) {
+            recentStops
+        } else {
+            recentStops.filter { stop ->
+                stop.transportModes.isEmpty() || stop.transportModes.any { it.toString() !in excludedModes }
             }
         }
-        if (recentStops.isNotEmpty()) {
+        if (filteredRecents.isNotEmpty()) {
             item {
-                CenterRow(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp.takeIf { state is StopFinderState.Initial } ?: 0.dp)
-                ) {
-                    HorizontalDivider(
-                        modifier = Modifier
-                            .weight(1f)
-                    )
-                    CenterRow(
-                        modifier = Modifier.padding(horizontal = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Icon(
-                            modifier = Modifier.size(14.dp),
-                            imageVector = History,
-                            contentDescription = "Recents"
-                        )
-                        Text(
-                            text = "Recents",
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                    HorizontalDivider(
-                        modifier = Modifier
-                            .weight(1f)
-                    )
-                }
+                SectionDivider(
+                    label = "Recents",
+                    icon = History,
+                    modifier = Modifier.padding(top = 8.dp.takeIf { state is StopFinderState.Initial } ?: 0.dp),
+                )
             }
         }
-        items(recentStops.size) {
-            val item = recentStops[it]
-            StopSelectionResult(item = item, onSelect = onSelect)
+        items(filteredRecents.size) {
+            val item = filteredRecents[it]
+            StopSelectionResult(item = item, excludedModes = excludedModes, onSelect = onSelect)
         }
     }
 }
@@ -315,9 +399,13 @@ private fun StopSelectionResults(
 @Composable
 private fun StopSelectionResult(
     item: GenericStopFinderLocation,
-    onSelect: (stop: GenericStopFinderLocation) -> Unit
+    excludedModes: Set<String>,
+    onSelect: (stop: GenericStopFinderLocation) -> Unit,
 ) {
     val (headline, subhead) = item.simpleNameParts()
+    val displayedModes = item.transportModes
+        .filter { it.toString() !in excludedModes }
+        .ifEmpty { item.transportModes }
     ListItem(
         modifier = Modifier.clickable(
             enabled = true,
@@ -326,7 +414,7 @@ private fun StopSelectionResult(
         headlineContent = { Text(headline) },
         supportingContent = subhead?.let { { Text(it) } },
         leadingContent = {
-            val mode = getTransportMode(item.transportModes)
+            val mode = getTransportMode(displayedModes)
             StopIcon(mode)
         }
     )
@@ -344,9 +432,7 @@ private fun StopSelectionPreview() {
                             stopParramatta,
                             stopStrathfield,
                             stopCentral,
-                            stopCentral.copy(
-                                transportModes = listOf()
-                            )
+                            stopCentral.copy(transportModes = listOf())
                         ),
                         3
                     ),
@@ -382,9 +468,7 @@ private fun StopSelectionExpandedPreview() {
             onChange = {},
             onClose = {},
             placeholder = "Destination",
-            recentStops = listOf(
-                stopHaymarket
-            )
+            recentStops = listOf(stopHaymarket)
         )
     }
 }

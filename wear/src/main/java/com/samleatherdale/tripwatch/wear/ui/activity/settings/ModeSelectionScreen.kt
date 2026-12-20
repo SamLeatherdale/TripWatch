@@ -2,19 +2,24 @@ package com.samleatherdale.tripwatch.wear.ui.activity.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.getSelectableModes
+import com.samleatherdale.tripwatch.common.myiconpack.Commute
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.components.TransportIcon
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
@@ -24,11 +29,18 @@ import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 @Composable
 fun ModeSelectionScreen(
     state: ScalingLazyListState,
-    excludedModes: Set<String>,
+    excludedModes: Set<String>?,
     onChange: (value: TransportMode, on: Boolean) -> Unit,
+    title: String = "Select modes",
+    availableModes: List<TransportMode> = getSelectableModes().filter { it != TransportMode.WALK },
+    isLoading: Boolean = false,
+    onSelectAny: (() -> Unit)? = null,
+    onDone: (() -> Unit)? = null,
 ) {
     TrackedScreen(name = "ModeSelectionScreen")
-    val modes = getSelectableModes()
+    val isAnySelected = excludedModes == null || excludedModes.isEmpty()
+    val currentExcluded = excludedModes ?: emptySet()
+
     ScalingLazyColumnWithRotary(
         modifier = Modifier
             .fillMaxSize()
@@ -40,15 +52,75 @@ fun ModeSelectionScreen(
         state = state
     ) {
         item(key = "settings_modes_title") {
-            Text(text = "Select modes")
+            Text(text = title, textAlign = TextAlign.Center)
         }
-        items(modes.size) {
-            val mode = modes[it]
-            ModeSelectionChip(
-                mode = mode,
-                onChange = onChange,
-                checked = !excludedModes.contains(mode.value.toString())
-            )
+        if (isLoading) {
+            item(key = "settings_modes_loading") {
+                Column(
+                    modifier = Modifier.padding(vertical = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    CircularProgressIndicator()
+                    Text("Loading modes...")
+                }
+            }
+        } else {
+            if (onSelectAny != null) {
+                item(key = "settings_modes_any") {
+                    ToggleChip(
+                        modifier = Modifier.fillMaxWidth(),
+                        checked = isAnySelected,
+                        onCheckedChange = { onSelectAny() },
+                        colors = ToggleChipDefaults.toggleChipColors(
+                            checkedStartBackgroundColor = MaterialTheme.colors.surface,
+                            checkedEndBackgroundColor = MaterialTheme.colors.surface,
+                            checkedToggleControlColor = Color.White,
+                            checkedContentColor = Color.White,
+                            uncheckedContentColor = Color.White,
+                        ),
+                        label = {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(
+                                    imageVector = Commute,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                                Text("Any")
+                            }
+                        },
+                        toggleControl = {
+                            RadioButton(selected = isAnySelected)
+                        },
+                    )
+                }
+            }
+            items(availableModes.size) {
+                val mode = availableModes[it]
+                ModeSelectionChip(
+                    mode = mode,
+                    onChange = onChange,
+                    checked = !currentExcluded.contains(mode.value.toString())
+                )
+            }
+        }
+        if (onDone != null) {
+            item(key = "settings_modes_done") {
+                Chip(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onDone,
+                    label = {
+                        Text(
+                            text = "Done",
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center,
+                        )
+                    },
+                )
+            }
         }
     }
 }
@@ -79,7 +151,6 @@ private fun ModeSelectionChip(
                 TransportIcon(mode = mode)
                 Text(mode.niceName)
             }
-
         },
         toggleControl = {
             Icon(
@@ -99,7 +170,9 @@ private fun ModeSelectionPreview() {
         ModeSelectionScreen(
             state = rememberScalingLazyListState(),
             excludedModes = setOf(),
-            onChange = { _, _ -> }
+            onChange = { _, _ -> },
+            onSelectAny = {},
+            onDone = {},
         )
     }
 }

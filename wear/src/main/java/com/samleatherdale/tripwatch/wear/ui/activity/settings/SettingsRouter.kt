@@ -53,8 +53,8 @@ fun SettingsRouter(
                         StopSelectionScreen(
                             state = scrollableState,
                             label = selectStop.stopType.getLabel(stopIdx),
-                            onValueEnter = {
-                                model.getStops(it)
+                            onValueEnter = { search, excludedModes ->
+                                model.getStops(search, excludedModes)
                             },
                             onSelect = {
                                 model.selectStop(selectStop.selectType, stopIdx, it)
@@ -108,19 +108,6 @@ fun SettingsRouter(
                                 )
                             },
                             time = model.scheduledTrip?.time
-                        )
-                    }
-                }
-
-                composable<SettingsScreenRoute.Modes> {
-                    val scrollableState = listStartCentered()
-                    ScreenScaffold(scrollState = scrollableState) {
-                        ModeSelectionScreen(
-                            state = scrollableState,
-                            excludedModes = model.excludedModes,
-                            onChange = { mode, on ->
-                                model.setTripMode(mode, on)
-                            }
                         )
                     }
                 }

@@ -63,6 +63,26 @@ fun getSelectableModes() = TransportMode.entries.filter { it.isSelectable }
 fun getIncludedModes(excludedModes: Set<String>) =
     getSelectableModes().filter { !excludedModes.contains(it.value.toString()) }
 
+/**
+ * Returns the sole selected mode for button icon/color display:
+ * - Excludes WALK when paired with a single transit mode (e.g. [BUS, WALK] -> BUS).
+ * - Returns WALK when WALK is the only active mode.
+ * - Returns null for "Any" (null exclusions) or when multiple transit modes are active.
+ */
+fun getSingleSelectedMode(
+    excludedModes: Set<String>?,
+    availableModes: List<TransportMode> = getSelectableModes(),
+): TransportMode? {
+    val excluded = excludedModes ?: return null
+    val active = availableModes.filter { it.value.toString() !in excluded }
+    val transitOnly = active.filter { it != TransportMode.WALK }
+    return when {
+        transitOnly.size == 1 -> transitOnly.single()
+        active.size == 1 -> active.single()
+        else -> null
+    }
+}
+
 fun getTransportMode(transport: TripPlannerTransportation): TransportMode? {
     if (transport.mode != null) {
         return transport.mode

@@ -61,7 +61,11 @@ interface SettingsViewModelInterface {
     fun addTrip()
     fun clearTrip(trip: SavedTrip)
     fun reverseTrip() {}
-    fun initGetStopsByLocation() {}
+    fun updateStopExcludedModes(stopIdx: Int, excludedModes: Set<String>?) {}
+    fun updateStopModes(stopIdx: Int, modes: List<Int>) {}
+    suspend fun fetchStopModes(stopId: String): List<Int>? = null
+    fun setTripMode(mode: TransportMode, on: Boolean) {}
+    fun initGetStopsByLocation(excludedModes: Set<String> = emptySet()) {}
     fun setScheduledTime(time: LocalTime) {
         val settings = scheduledTrip ?: ScheduledTripSettings()
         setScheduledTripSettings(settings.setModified().copy(time = time))
@@ -100,7 +104,7 @@ class SettingsViewModel(
     override var savedTrips: List<SavedTrip> by mutableStateOf(preferences.getSavedTrips())
     override var permissionDenied: Boolean by mutableStateOf(checkLocationPermission() == PermissionChecker.PERMISSION_DENIED)
 
-    fun getStops(search: String) {
+    fun getStops(search: String, excludedModes: Set<String> = emptySet()) {
         stopFinderState = StopFinderState.Loading
         viewModelScope.launch {
             stopFinderState = try {
@@ -143,11 +147,14 @@ class SettingsViewModel(
         }
     }
 
-    override fun initGetStopsByLocation() {
+    private var pendingLocationExcludedModes: Set<String> = emptySet()
+
+    override fun initGetStopsByLocation(excludedModes: Set<String>) {
+        pendingLocationExcludedModes = excludedModes
         val permission = checkLocationPermission()
         permissionDenied = permission == PermissionChecker.PERMISSION_DENIED
         if (permission == PermissionChecker.PERMISSION_GRANTED) {
-            getStopsByGps()
+            getStopsByGps(excludedModes)
         } else {
             multiPermissionRequest.launch(
                 arrayOf(
@@ -161,13 +168,13 @@ class SettingsViewModel(
     fun permissionResult(allowed: Boolean) {
         permissionDenied = !allowed
         if (allowed) {
-            getStopsByGps()
+            getStopsByGps(pendingLocationExcludedModes)
         } else if (checkLocationPermission() == PermissionChecker.PERMISSION_DENIED_APP_OP) {
             WearApp.getInstance().openPermissionSettings()
         }
     }
 
-    private fun getStopsByGps() {
+    private fun getStopsByGps(excludedModes: Set<String> = emptySet()) {
         stopFinderState = StopFinderState.Loading
         try {
             locationProvider.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
@@ -223,6 +230,49 @@ class SettingsViewModel(
         refreshPreferences()
     }
 
+    override fun updateStopExcludedModes(stopIdx: Int, excludedModes: Set<String>?) {
+        val current = preferences.getCurrentTrip()
+        val stop = current.stops.getOrNull(stopIdx) ?: return
+        val updated = current.applyStopUpdate(
+            StopSelectType.EDIT_STOP,
+            stopIdx,
+            stop.copy(excludedModes = excludedModes)
+        )
+        currentTrip = updated
+        preferences.setCurrentTrip(updated)
+        notifyRpcUpdate()
+        refreshPreferences()
+    }
+
+    override fun updateStopModes(stopIdx: Int, modes: List<Int>) {
+        val current = preferences.getCurrentTrip()
+        val stop = current.stops.getOrNull(stopIdx) ?: return
+        val updated = current.applyStopUpdate(
+            StopSelectType.EDIT_STOP,
+            stopIdx,
+            stop.copy(transportModes = modes, modesFetched = true)
+        )
+        currentTrip = updated
+        preferences.setCurrentTrip(updated)
+        notifyRpcUpdate()
+        refreshPreferences()
+    }
+
+    override suspend fun fetchStopModes(stopId: String): List<Int>? {
+        return try {
+            val response = container.tripPlanner.getStops(stopId, emptySet())
+            val match = response.locations.firstOrNull { it.id == stopId }
+                ?: response.locations.firstOrNull()
+            match?.transportModes?.takeIf { it.isNotEmpty() }
+        } catch (e: IOException) {
+            Log.e("SettingsViewModel", "Failed to fetch modes for $stopId: $e")
+            null
+        } catch (e: HttpException) {
+            Log.e("SettingsViewModel", "Failed to fetch modes for $stopId: $e")
+            null
+        }
+    }
+
     override fun addRecentStop(stop: GenericStopFinderLocation) {
         recentStops = preferences.addRecentStops(listOf(stop))
         notifyRpcUpdate()
@@ -251,7 +301,7 @@ class SettingsViewModel(
         notifyRpcUpdate()
     }
 
-    fun setTripMode(mode: TransportMode, on: Boolean) {
+    override fun setTripMode(mode: TransportMode, on: Boolean) {
         excludedModes = preferences.setTripMode(mode, on)
     }
 
