@@ -59,20 +59,10 @@ class TFNSWTripPlannerRepository(
                 )
             )
         }
-        return response.journeys.let {
-            if (excludedModes.contains(TransportMode.WALK.value.toString())) {
-                filterWalk(it)
-            } else {
-                it
-            }
-        }.initJourneys(scheduleSettings)
-    }
-
-    private fun filterWalk(journeys: List<TripPlannerJourney>): List<TripPlannerJourney> {
-        return journeys.filterNot {
-            // We have to apply getTrips afterwards since the API doesn't support it
-            it.legs.all { leg -> leg.transportation.isWalk() }
-        }
+        return filterWalkJourneys(
+            journeys = response.journeys,
+            walkExcluded = excludedModes.contains(TransportMode.WALK.value.toString()),
+        ).initJourneys(scheduleSettings)
     }
 
     override suspend fun getStopDepartures(
@@ -99,6 +89,9 @@ class TFNSWTripPlannerRepository(
             excludedMeans = ExcludedMeansTfnswDmRequest.checkbox.takeIf { excludedModes.isNotEmpty() },
             exclMOT1 = ExclMOT1TfnswDmRequest._1.takeIf {
                 excludedModes.contains(TransportMode.TRAIN.value.toString())
+            },
+            exclMOT2 = ExclMOT2TfnswDmRequest._1.takeIf {
+                excludedModes.contains(TransportMode.METRO.value.toString())
             },
             exclMOT4 = ExclMOT4TfnswDmRequest._1.takeIf {
                 excludedModes.contains(TransportMode.LIGHT_RAIL.value.toString())
@@ -263,9 +256,10 @@ class TFNSWTripPlannerRepository(
         return GenericStopFinderResponse(
             locations = locations.map {
                 GenericStopFinderLocation(
-                    it.id,
-                    it.name,
-                    it.modes
+                    id = it.id,
+                    name = it.name,
+                    transportModes = it.modes,
+                    modesFetched = true,
                 )
             },
             initialLength = response.locations.size,
@@ -327,4 +321,27 @@ class TFNSWTripPlannerRepository(
             initialLength = response.locations.size,
         )
     }
+}
+
+/**
+ * TfNSW /v1/tp/trip does not honor exclMOT_100, so walk filtering runs client-side per stop-pair:
+ * - When walk is excluded: drop all-walk journeys unconditionally, and prefer walk-free transit
+ *   journeys when any exist (falling back to transit journeys with connecting walks so
+ *   interchanges like Circular Quay -> Wynyard Platform 4 -> T1 still return results).
+ * - When walk is allowed: drop all-walk journeys whenever at least one transit alternative exists,
+ *   while keeping them if walking is the only option (e.g. stand-to-stand).
+ */
+internal fun filterWalkJourneys(
+    journeys: List<TripPlannerJourney>,
+    walkExcluded: Boolean,
+): List<TripPlannerJourney> {
+    val withTransit = journeys.filterNot { journey ->
+        journey.legs.all { it.transportation.isWalk() }
+    }
+    if (walkExcluded) {
+        return withTransit.filterNot { journey ->
+            journey.legs.any { it.transportation.isWalk() }
+        }.ifEmpty { withTransit }
+    }
+    return withTransit.ifEmpty { journeys }
 }

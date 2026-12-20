@@ -17,6 +17,10 @@ data class GenericStopFinderLocation(
     val nameForward: String = name,
     val idReverse: String? = null,
     val nameReverse: String? = null,
+    // Optional per-stop departing mode exclusions (null = inherit global preference; empty = allow all)
+    val excludedModes: Set<String>? = null,
+    // True once transportModes has been populated/verified from TfNSW stop_finder
+    val modesFetched: Boolean = false,
 ) {
     fun shortName() = formatStationName(name, true)
     fun simpleNameParts(): Pair<String, String?> {
@@ -34,10 +38,14 @@ data class GenericStopFinderLocation(
 
     fun getColor() = getTransportMode()?.color
 
-    fun isSupported() = idForward.length >= MIN_VALID_ID_LENGTH
+    fun isSupported() = isSupportedId(idForward)
 
     companion object {
-        const val MIN_VALID_ID_LENGTH = 6
+        private val TRIPVIEW_AGGREGATE_ID_REGEX = Regex("^10\\d{3}$")
+
+        fun isTripViewAggregateId(id: String): Boolean = TRIPVIEW_AGGREGATE_ID_REGEX.matches(id)
+
+        fun isSupportedId(id: String): Boolean = id.isNotBlank() && !isTripViewAggregateId(id)
 
         fun shortName(name: String): String {
             val parts = name.split(Pattern.compile(", ?")).toSet().toList()

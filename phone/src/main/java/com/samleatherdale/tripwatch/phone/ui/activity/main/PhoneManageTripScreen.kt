@@ -17,7 +17,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.samleatherdale.tripwatch.common.model.SavedTrip
 import com.samleatherdale.tripwatch.common.model.StopSelectType
+import com.samleatherdale.tripwatch.common.model.TransportMode
+import com.samleatherdale.tripwatch.common.model.getSelectableModes
+import com.samleatherdale.tripwatch.common.model.getSingleSelectedMode
 import com.samleatherdale.tripwatch.common.model.mocks.mockPayload
+import com.samleatherdale.tripwatch.common.myiconpack.Commute
 import com.samleatherdale.tripwatch.common.myiconpack.CompareArrowsVert
 import com.samleatherdale.tripwatch.common.myiconpack.Download
 import com.samleatherdale.tripwatch.common.myiconpack.WatchOff
@@ -304,12 +308,146 @@ private fun TripCard(
                     .padding(vertical = 4.dp),
             )
             trip.stops.forEachIndexed { stopIdx, stop ->
+                val isFinalDestination = trip.stops.size > 1 && stopIdx == trip.stops.lastIndex
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    val transportMode = stop.getTransportMode()
                     val color = stop.getColor()
+                    if (isFinalDestination) {
+                        Box(
+                            modifier = Modifier.size(48.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                modifier = Modifier.size(20.dp),
+                                imageVector = trip.getStopIcon(stopIdx),
+                                contentDescription = stop.name,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    } else {
+                        var showModeMenu by remember(tripId, stopIdx) { mutableStateOf(false) }
+                        var pendingExcludedModes by remember(tripId, stopIdx, stop.id) {
+                            mutableStateOf(stop.excludedModes)
+                        }
+                        var awaitingEcho by remember(tripId, stopIdx, stop.id) {
+                            mutableStateOf(false)
+                        }
+                        LaunchedEffect(stop.excludedModes) {
+                            if (!awaitingEcho || stop.excludedModes == pendingExcludedModes) {
+                                awaitingEcho = false
+                                pendingExcludedModes = stop.excludedModes
+                            }
+                        }
+                        var fetchedModes by remember(tripId, stopIdx, stop.id) {
+                            mutableStateOf<List<Int>?>(null)
+                        }
+                        var fetchFailed by remember(tripId, stopIdx, stop.id) { mutableStateOf(false) }
+                        val allSelectableModes = remember { getSelectableModes() }
+
+                        LaunchedEffect(showModeMenu, stop.id, stop.modesFetched) {
+                            if (showModeMenu && !stop.modesFetched && fetchedModes == null && !fetchFailed) {
+                                val fetched = model.fetchStopModes(stop.id)
+                                if (fetched != null) {
+                                    fetchedModes = fetched
+                                } else {
+                                    fetchFailed = true
+                                }
+                            }
+                        }
+
+                        val isLoadingModes = showModeMenu && !stop.modesFetched && fetchedModes == null && !fetchFailed
+                        val effectiveModes = when {
+                            stop.modesFetched && stop.transportModes.isNotEmpty() -> stop.transportModes
+                            fetchedModes != null -> fetchedModes!!
+                            else -> emptyList()
+                        }
+                        val availableModes = remember(effectiveModes, fetchFailed) {
+                            if (effectiveModes.isNotEmpty()) {
+                                allSelectableModes.filter {
+                                    it == TransportMode.WALK || it.value in effectiveModes
+                                }
+                            } else {
+                                allSelectableModes
+                            }
+                        }
+
+                        val singleSelectedMode = remember(pendingExcludedModes, availableModes) {
+                            getSingleSelectedMode(pendingExcludedModes, availableModes)
+                        }
+                        val modeButtonColor = singleSelectedMode?.color
+                            ?: MaterialTheme.colorScheme.outlineVariant
+                        val modeContentColor = if (singleSelectedMode != null) {
+                            Color.Black
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        }
+
+                        fun persistStopUpdate(newExcludedModes: Set<String>?) {
+                            pendingExcludedModes = newExcludedModes
+                            awaitingEcho = true
+                            val updatedStop = if (fetchedModes != null && !stop.modesFetched) {
+                                stop.copy(
+                                    excludedModes = newExcludedModes,
+                                    transportModes = fetchedModes!!,
+                                    modesFetched = true,
+                                )
+                            } else {
+                                stop.copy(excludedModes = newExcludedModes)
+                            }
+                            model.updateTrip(
+                                trip.applyStopUpdate(StopSelectType.EDIT_STOP, stopIdx, updatedStop),
+                                tripId,
+                            )
+                        }
+
+                        Box {
+                            FilledIconButton(
+                                onClick = { showModeMenu = true },
+                                colors = IconButtonDefaults.filledIconButtonColors(
+                                    containerColor = modeButtonColor,
+                                    contentColor = modeContentColor,
+                                ),
+                            ) {
+                                if (singleSelectedMode != null) {
+                                    TransportIcon(singleSelectedMode)
+                                } else {
+                                    Icon(
+                                        imageVector = Commute,
+                                        contentDescription = "Select departing modes",
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                            }
+                            ModeSelectionDropdown(
+                                expanded = showModeMenu,
+                                onDismissRequest = { showModeMenu = false },
+                                availableModes = availableModes,
+                                excludedModes = pendingExcludedModes,
+                                isLoading = isLoadingModes,
+                                onSelectAny = { persistStopUpdate(emptySet()) },
+                                onToggleMode = { mode, included ->
+                                    val modeValue = mode.value.toString()
+                                    val currentExcluded = pendingExcludedModes ?: emptySet()
+                                    val next = if (included) {
+                                        currentExcluded - modeValue
+                                    } else {
+                                        currentExcluded + modeValue
+                                    }
+                                    val updatedExcluded =
+                                        if (availableModes.all { it.value.toString() in next }) {
+                                            emptySet()
+                                        } else {
+                                            next
+                                        }
+                                    persistStopUpdate(updatedExcluded)
+                                },
+                            )
+                        }
+                    }
+
                     AlignButton(
                         onClick = {
                             onEditStop(
@@ -332,14 +470,6 @@ private fun TripCard(
                             modifier = Modifier.padding(8.dp),
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Icon(
-                                modifier = Modifier.size(18.dp),
-                                imageVector = trip.getStopIcon(stopIdx),
-                                contentDescription = stop.name
-                            )
-                            transportMode?.let {
-                                TransportIcon(it)
-                            }
                             Text(
                                 stop.shortName(),
                                 textDecoration = TextDecoration.LineThrough.takeUnless { stop.isSupported() })

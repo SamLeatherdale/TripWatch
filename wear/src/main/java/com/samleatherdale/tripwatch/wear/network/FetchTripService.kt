@@ -102,7 +102,7 @@ class FetchTripService(
                 listOf(
                     container.tripPlanner.getStopDepartures(
                         stopId = currentTrip.origin.id,
-                        excludedModes = preferences.getExcludedModes(),
+                        excludedModes = currentTrip.origin.excludedModes ?: emptySet(),
                         scheduleSettings = scheduleSettings,
                     )
                 )
@@ -116,7 +116,7 @@ class FetchTripService(
                                 tripCount = MAX_TRIP_COUNT,
                                 fromStop = it.first.id,
                                 toStop = it.second.id,
-                                excludedModes = preferences.getExcludedModes(),
+                                excludedModes = it.first.excludedModes ?: emptySet(),
                                 scheduleSettings = scheduleSettings,
                             ).sortedBy { it.getDepartureEst() }
                         }

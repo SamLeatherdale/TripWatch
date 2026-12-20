@@ -3,6 +3,7 @@ package com.samleatherdale.tripwatch.wear.util
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.SharedPreferences.Editor
+import com.samleatherdale.tripwatch.common.util.AppJson
 import android.util.Log
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.wear.WearApp
@@ -19,7 +20,6 @@ enum class PrefKey(val key: String) {
     CURRENT_TRIP("currentTrip"),
     RECENT_STOPS("recentStops"),
     SAVED_TRIPS("savedTrips"),
-    TRIP_MODES("tripModes"),
     FARE_TYPE("fareType"),
     REFRESH_INTERVAL("refreshInterval"),
     SCHEDULED_TRIP("scheduledTrip"),
@@ -58,7 +58,6 @@ interface PreferencesInterface {
     fun getSelectedTrip(): SavedTripPlannerJourney?
     fun getScheduledTrip(): ScheduledTripSettings?
     fun getCurrentTrip(): SavedTrip
-    fun getExcludedModes(): Set<String>
     fun getAlarms(): List<AlarmSettings>
     fun setAlarms(alarms: List<AlarmSettings>)
     fun selectTrip(savedTripPlannerJourney: SavedTripPlannerJourney?)
@@ -81,10 +80,6 @@ class Preferences : PreferencesInterface {
             .save()
         resetSelectedTrips()
     }
-
-    override fun getExcludedModes(): Set<String> = sharedPref.getStringSet(
-        PrefKey.TRIP_MODES.key, setOf()
-    ) ?: setOf()
 
     override fun getScheduledTrip(): ScheduledTripSettings? =
         tryGetJson(PrefKey.SCHEDULED_TRIP, null)
@@ -213,17 +208,6 @@ class Preferences : PreferencesInterface {
         }
     }
 
-    fun setTripMode(mode: TransportMode, on: Boolean): Set<String> {
-        val modes = getExcludedModes().toMutableSet()
-        if (on) {
-            modes.remove(mode.value.toString())
-        } else {
-            modes.add(mode.value.toString())
-        }
-        getEditor(true).putStringSet(PrefKey.TRIP_MODES.key, modes).save()
-        return modes
-    }
-
     fun getFareType(): FareType {
         return try {
             sharedPref.getString(PrefKey.FARE_TYPE.key, FareType.ADULT.name)
@@ -284,7 +268,7 @@ class Preferences : PreferencesInterface {
 
 inline fun <reified T> tryParseJson(json: String?, errMessage: String = ""): T? {
     return try {
-        return Json.decodeFromString(json ?: "")
+            return AppJson.decodeFromString(json ?: "")
     } catch (e: SerializationException) {
         Log.e("JSON Decoder", errMessage + e.toString())
         null

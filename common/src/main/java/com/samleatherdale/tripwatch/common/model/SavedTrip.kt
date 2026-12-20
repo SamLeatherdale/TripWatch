@@ -74,15 +74,23 @@ data class SavedTrip(
     }
 
     fun reverseStops(): SavedTrip {
+        val lastIdx = stops.lastIndex
         return this.copy(
-            stops = stops.reversed().map {
+            stops = stops.reversed().mapIndexed { idx, it ->
                 val reversed = !it.isReversed
                 val id = if (reversed) it.idReverse ?: it.idForward else it.idForward
                 val name = if (reversed) it.nameReverse ?: it.nameForward else it.nameForward
+                val legExcludedModes = if (idx < lastIdx) {
+                    stops[lastIdx - 1 - idx].excludedModes
+                } else {
+                    stops[lastIdx].excludedModes
+                }
                 it.copy(
                     id = id,
                     name = name,
-                    isReversed = reversed
+                    isReversed = reversed,
+                    excludedModes = legExcludedModes,
+                    modesFetched = it.modesFetched && id == it.id,
                 )
             },
             modified = LocalDateTime.now()

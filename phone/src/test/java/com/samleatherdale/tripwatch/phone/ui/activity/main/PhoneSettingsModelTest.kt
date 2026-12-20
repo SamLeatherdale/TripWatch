@@ -11,6 +11,10 @@ import com.samleatherdale.tripwatch.common.model.mocks.stopCentral
 import com.samleatherdale.tripwatch.common.network.AppContainer
 import com.samleatherdale.tripwatch.common.network.TripPlannerRepository
 import com.samleatherdale.tripwatch.phone.PhoneApp
+import com.samleatherdale.tripwatch.phone.model.ResolveTripViewStopsResponse
+import com.samleatherdale.tripwatch.phone.model.ResolvedTripViewStop
+import com.samleatherdale.tripwatch.phone.model.TripViewStopRef
+import com.samleatherdale.tripwatch.phone.model.TripViewStopResolver
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -234,5 +238,133 @@ class PhoneSettingsModelTest {
         )
         assertEquals(null, PhoneSettingsModel.parseStopIdFromQrUrl(null))
         assertEquals(null, PhoneSettingsModel.parseStopIdFromQrUrl(""))
+    }
+
+    @Test
+    fun importFile_resolvesAggregateStopsViaProxy() = runTest {
+        val resolver = mockk<TripViewStopResolver>()
+        coEvery {
+            resolver.resolveStops(listOf(TripViewStopRef("syd-buses", "10031")))
+        } returns ResolveTripViewStopsResponse(
+            stops = mapOf(
+                "syd-buses:10031" to ResolvedTripViewStop(
+                    timetable = "syd-buses",
+                    id = "10031",
+                    status = ResolvedTripViewStop.STATUS_RESOLVED,
+                    resolvedId = "214710",
+                )
+            )
+        )
+        val importModel = PhoneSettingsModel(
+            container = container,
+            sendRequest = { _, _, _ -> Job() },
+            checkGps = { true },
+            locationProvider = locationProvider,
+            onConnectedStateChange = {},
+            tripViewStopResolver = resolver,
+        )
+        val payload = """
+            {
+              "items": [
+                {
+                  "type": "trip",
+                  "segments": [
+                    {
+                      "src": "Seven Hills, Seven Hills Interchange",
+                      "srcId": "10031",
+                      "dst": "Parramatta",
+                      "dstId": "215020",
+                      "timetable": "syd-buses"
+                    }
+                  ]
+                }
+              ]
+            }
+        """.trimIndent()
+
+        assertTrue(importModel.importFile(payload))
+        assertTrue(importModel.tripViewResolvingStops)
+        advanceUntilIdle()
+
+        val imported = importModel.tripViewImportTrips!!.single()
+        assertEquals("214710", imported.segments.single().srcId)
+        assertTrue(imported.isSupported())
+        assertTrue(!importModel.tripViewResolvingStops)
+    }
+
+    @Test
+    fun importFile_withoutAggregateStops_skipsProxyResolver() = runTest {
+        val resolver = mockk<TripViewStopResolver>()
+        val importModel = PhoneSettingsModel(
+            container = container,
+            sendRequest = { _, _, _ -> Job() },
+            checkGps = { true },
+            locationProvider = locationProvider,
+            onConnectedStateChange = {},
+            tripViewStopResolver = resolver,
+        )
+        val payload = """
+            {
+              "items": [
+                {
+                  "type": "trip",
+                  "segments": [
+                    {
+                      "src": "Albury",
+                      "srcId": "26403",
+                      "dst": "Wagga Wagga",
+                      "dstId": "26502",
+                      "timetable": "syd-buses"
+                    }
+                  ]
+                }
+              ]
+            }
+        """.trimIndent()
+
+        assertTrue(importModel.importFile(payload))
+        assertTrue(!importModel.tripViewResolvingStops)
+        assertTrue(importModel.tripViewImportTrips!!.single().isSupported())
+        coVerify(exactly = 0) { resolver.resolveStops(any()) }
+    }
+
+    @Test
+    fun importFile_whenResolverFails_fallsBackToOriginalTrips() = runTest {
+        val resolver = mockk<TripViewStopResolver>()
+        coEvery { resolver.resolveStops(any()) } throws java.io.IOException("network error")
+        val importModel = PhoneSettingsModel(
+            container = container,
+            sendRequest = { _, _, _ -> Job() },
+            checkGps = { true },
+            locationProvider = locationProvider,
+            onConnectedStateChange = {},
+            tripViewStopResolver = resolver,
+        )
+        val payload = """
+            {
+              "items": [
+                {
+                  "type": "trip",
+                  "segments": [
+                    {
+                      "src": "Seven Hills, Seven Hills Interchange",
+                      "srcId": "10031",
+                      "dst": "Parramatta",
+                      "dstId": "215020",
+                      "timetable": "syd-buses"
+                    }
+                  ]
+                }
+              ]
+            }
+        """.trimIndent()
+
+        assertTrue(importModel.importFile(payload))
+        advanceUntilIdle()
+
+        val imported = importModel.tripViewImportTrips!!.single()
+        assertEquals("10031", imported.segments.single().srcId)
+        assertTrue(!imported.isSupported())
+        assertTrue(!importModel.tripViewResolvingStops)
     }
 }

@@ -21,7 +21,6 @@ import java.lang.reflect.Type
 class AppContainer(context: Context) : IAppContainer {
     companion object {
         private const val BASE_URL = "https://api.transport.nsw.gov.au"
-        private const val PROXY_BASE_URL = "https://tripwatch-proxy.samleatherdale.com"
     }
 
     private val apiKey = BuildConfig.API_KEY

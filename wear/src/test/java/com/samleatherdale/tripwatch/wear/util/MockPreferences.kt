@@ -10,7 +10,6 @@ class MockPreferences(
     private val selectedTrip: SavedTripPlannerJourney? = null,
     private val scheduledTrip: ScheduledTripSettings? = null,
     private val currentTrip: SavedTrip = DEFAULT_TRIP,
-    private val excludedModes: Set<String> = emptySet(),
     private val alarms: List<AlarmSettings> = emptyList()
 ) : PreferencesInterface {
     override fun getEditor(invalidate: Boolean): SharedPreferences.Editor =
@@ -21,8 +20,6 @@ class MockPreferences(
     override fun getScheduledTrip(): ScheduledTripSettings? = scheduledTrip
 
     override fun getCurrentTrip(): SavedTrip = currentTrip
-
-    override fun getExcludedModes(): Set<String> = excludedModes
 
     override fun getAlarms(): List<AlarmSettings> = alarms
 

@@ -44,9 +44,6 @@ sealed class SettingsScreenRoute {
     data object ScheduleTime : SettingsScreenRoute()
 
     @Serializable
-    data object Modes : SettingsScreenRoute()
-
-    @Serializable
     data object Refresh : SettingsScreenRoute()
 
     @Serializable

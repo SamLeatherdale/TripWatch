@@ -3085,6 +3085,16 @@ paths:
           name: exclMOT_1
           required: false
           type: string
+        - description: 'Excludes metro services from the departure monitor.  Must
+                    be used in conjunction with `excludedMeans=checkbox`
+
+                    '
+          enum:
+            - '1'
+          in: query
+          name: exclMOT_2
+          required: false
+          type: string
         - description: 'Excludes light rail services from the departure monitor.  Must
                     be used in conjunction with `excludedMeans=checkbox`
 

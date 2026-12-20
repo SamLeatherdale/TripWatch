@@ -1,6 +1,7 @@
 package com.samleatherdale.tripwatch.wear.ui.activity.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -9,6 +10,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -25,7 +27,10 @@ import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.SavedTrip
 import com.samleatherdale.tripwatch.common.model.StopSelectType
 import com.samleatherdale.tripwatch.common.model.TransportMode
+import com.samleatherdale.tripwatch.common.model.getSelectableModes
+import com.samleatherdale.tripwatch.common.model.getSingleSelectedMode
 import com.samleatherdale.tripwatch.common.model.mocks.mockSavedTrip
+import com.samleatherdale.tripwatch.common.myiconpack.Commute
 import com.samleatherdale.tripwatch.common.myiconpack.CompareArrowsVert
 import com.samleatherdale.tripwatch.common.theme.Red500
 import com.samleatherdale.tripwatch.common.util.firstToLower
@@ -56,6 +61,7 @@ fun ManageTripsScreen(
 
     var pendingClearTrip: SavedTrip? by remember { mutableStateOf(null) }
     var pendingClearStop: DeleteStopRequest? by remember { mutableStateOf(null) }
+    var editingModesTarget: EditingModesTarget? by remember { mutableStateOf(null) }
 
     var scrollCount: Int by remember { mutableIntStateOf(0) }
     var scrollTo: Int by remember { mutableIntStateOf(0) }
@@ -78,8 +84,10 @@ fun ManageTripsScreen(
         listItemCount += stops.size
         items(stops.size) { stopIdx ->
             val stop = stops[stopIdx]
+            val isFinalDestination = stops.size > 1 && stopIdx == stops.lastIndex
             SelectStopChip(
                 isDeletable = stops.size > 1,
+                isFinalDestination = isFinalDestination,
                 modifier = menuItemModifier,
                 stop = stop,
                 menuItem = SettingsMenuItem.create(
@@ -94,6 +102,13 @@ fun ManageTripsScreen(
                     ),
                     icon = currentTrip.getStopIcon(stopIdx)
                 ),
+                onEditModes = {
+                    editingModesTarget = EditingModesTarget(
+                        tripId = currentTrip.getId(),
+                        stopIdx = stopIdx,
+                        stopId = stop.id,
+                    )
+                },
                 onDelete = {
                     pendingClearStop = DeleteStopRequest(
                         stop = stop,
@@ -217,6 +232,124 @@ fun ManageTripsScreen(
             )
         }
     }
+    Dialog(
+        showDialog = editingModesTarget != null,
+        onDismissRequest = { editingModesTarget = null },
+    ) {
+        editingModesTarget?.let { target ->
+            val currentMatch = currentTrip.getId() == target.tripId
+            val stop = if (currentMatch) {
+                stops.getOrNull(target.stopIdx)?.takeIf { it.id == target.stopId }
+            } else null
+            if (stop != null) {
+                StopModeSelectionDialog(
+                    stop = stop,
+                    onFetchModes = { model.fetchStopModes(stop.id) },
+                    onModesFetched = { fetched ->
+                        model.updateStopModes(
+                            stopIdx = target.stopIdx,
+                            modes = fetched,
+                            expectedTripId = target.tripId,
+                            expectedStopId = target.stopId,
+                        )
+                    },
+                    onUpdateExcludedModes = { updated ->
+                        model.updateStopExcludedModes(
+                            stopIdx = target.stopIdx,
+                            excludedModes = updated,
+                            expectedTripId = target.tripId,
+                            expectedStopId = target.stopId,
+                        )
+                    },
+                    onDismiss = { editingModesTarget = null },
+                )
+            } else {
+                LaunchedEffect(target) { editingModesTarget = null }
+            }
+        }
+    }
+}
+
+private data class EditingModesTarget(
+    val tripId: String,
+    val stopIdx: Int,
+    val stopId: String,
+)
+
+@Composable
+private fun StopModeSelectionDialog(
+    stop: GenericStopFinderLocation,
+    onFetchModes: suspend () -> List<Int>?,
+    onModesFetched: (List<Int>) -> Unit,
+    onUpdateExcludedModes: (Set<String>?) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val allSelectableModes = remember { getSelectableModes() }
+    var fetchedModes by remember(stop.id) { mutableStateOf<List<Int>?>(null) }
+    var fetchFailed by remember(stop.id) { mutableStateOf(false) }
+
+    LaunchedEffect(stop.id, stop.modesFetched) {
+        if (!stop.modesFetched && fetchedModes == null && !fetchFailed) {
+            val fetched = onFetchModes()
+            if (fetched != null) {
+                fetchedModes = fetched
+            } else {
+                fetchFailed = true
+            }
+        }
+    }
+
+    val isLoading = !stop.modesFetched && fetchedModes == null && !fetchFailed
+    val effectiveModes = when {
+        stop.modesFetched && stop.transportModes.isNotEmpty() -> stop.transportModes
+        fetchedModes != null -> fetchedModes!!
+        else -> emptyList()
+    }
+    val availableModes = remember(effectiveModes, fetchFailed) {
+        if (effectiveModes.isNotEmpty()) {
+            allSelectableModes.filter {
+                it == TransportMode.WALK || it.value in effectiveModes
+            }
+        } else {
+            allSelectableModes
+        }
+    }
+
+    fun applySelection(newExcluded: Set<String>?) {
+        if (fetchedModes != null && !stop.modesFetched) {
+            onModesFetched(fetchedModes!!)
+        }
+        onUpdateExcludedModes(newExcluded)
+    }
+
+    val listState = rememberScalingLazyListState()
+    ModeSelectionScreen(
+        state = listState,
+        title = "Departing modes",
+        availableModes = availableModes,
+        excludedModes = stop.excludedModes,
+        isLoading = isLoading,
+        onSelectAny = {
+            applySelection(emptySet())
+            onDismiss()
+        },
+        onChange = { mode, nowChecked ->
+            val modeValue = mode.value.toString()
+            val currentExcluded = stop.excludedModes ?: emptySet()
+            val next = if (nowChecked) {
+                currentExcluded - modeValue
+            } else {
+                currentExcluded + modeValue
+            }
+            val updated = if (availableModes.all { it.value.toString() in next }) {
+                emptySet()
+            } else {
+                next
+            }
+            applySelection(updated)
+        },
+        onDone = onDismiss,
+    )
 }
 
 private data class DeleteStopRequest(
@@ -232,42 +365,144 @@ private fun SelectStopChip(
     stop: GenericStopFinderLocation,
     menuItem: SettingsMenuItem,
     isDeletable: Boolean,
+    isFinalDestination: Boolean,
+    onEditModes: () -> Unit,
     onDelete: () -> Unit
 ) {
     val color = stop.getColor() ?: MaterialTheme.colors.surface
-    SplitChip(
-        modifier = modifier,
-        label = {
-            StopItemLabel(stop)
-        },
-        secondaryLabel = stop.simpleNameParts().second?.let {
-            {
-                StopItemSecondaryLabel(
-                    text = it,
-                    strikethrough = !stop.isSupported()
+    if (isFinalDestination) {
+        SplitChip(
+            modifier = modifier,
+            label = {
+                StopItemLabel(stop)
+            },
+            secondaryLabel = stop.simpleNameParts().second?.let {
+                {
+                    StopItemSecondaryLabel(
+                        text = it,
+                        strikethrough = !stop.isSupported()
+                    )
+                }
+            },
+            onClick = menuItem.clickHandler,
+            colors = ToggleChipDefaults.splitToggleChipColors(
+                backgroundColor = color,
+                contentColor = contentColorFor(color),
+                splitBackgroundOverlayColor = MaterialTheme.colors.error
+            ),
+            icon = {
+                Icon(
+                    imageVector = menuItem.icon,
+                    contentDescription = menuItem.name,
+                    modifier = iconModifier
+                )
+            },
+            onClickSecondary = {
+                if (isDeletable) {
+                    onDelete()
+                }
+            },
+            secondaryControl = if (isDeletable) {
+                {
+                    Icon(
+                        modifier = Modifier.size(20.dp),
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Delete",
+                        tint = Color.White
+                    )
+                }
+            } else null
+        )
+        return
+    }
+
+    val allSelectableModes = remember { getSelectableModes() }
+    val availableModes = remember(stop.modesFetched, stop.transportModes) {
+        if (stop.modesFetched && stop.transportModes.isNotEmpty()) {
+            allSelectableModes.filter {
+                it == TransportMode.WALK || it.value in stop.transportModes
+            }
+        } else {
+            allSelectableModes
+        }
+    }
+    val singleSelectedMode = remember(stop.excludedModes, availableModes) {
+        getSingleSelectedMode(stop.excludedModes, availableModes)
+    }
+
+    // Single unified 3-split chip matching SplitChipDefaults exactly:
+    // [32dp grey tappable mode handle | stop label | 32dp delete handle]
+    val clipShape = MaterialTheme.shapes.small
+    val handleWidth = SplitChipDefaults.secondaryWidth
+    Row(
+        modifier = modifier
+            .height(SplitChipDefaults.height)
+            .clip(clipShape),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .width(handleWidth)
+                .fillMaxHeight()
+                .background(MaterialTheme.colors.surface)
+                .clickable(onClick = onEditModes),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (singleSelectedMode != null) {
+                TransportIcon(mode = singleSelectedMode)
+            } else {
+                Icon(
+                    imageVector = Commute,
+                    contentDescription = "Departing modes",
+                    modifier = Modifier.size(18.dp),
+                    tint = Color.White,
                 )
             }
-        },
-        onClick = menuItem.clickHandler,
-        colors = ToggleChipDefaults.splitToggleChipColors(
-            backgroundColor = color,
-            contentColor = contentColorFor(color),
-            splitBackgroundOverlayColor = MaterialTheme.colors.error
-        ),
-        icon = {
-            Icon(
-                imageVector = menuItem.icon,
-                contentDescription = menuItem.name,
-                modifier = iconModifier
-            )
-        },
-        onClickSecondary = {
-            if (isDeletable) {
-                onDelete()
+        }
+        Box(
+            modifier = Modifier
+                .width(1.dp)
+                .fillMaxHeight()
+                .background(Color.Black.copy(alpha = 0.25f))
+        )
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .background(color)
+                .clickable(onClick = menuItem.clickHandler)
+                .padding(start = 8.dp, end = SplitChipDefaults.secondaryControlSpacing, top = 6.dp, bottom = 6.dp),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Column(verticalArrangement = Arrangement.Center) {
+                CompositionLocalProvider(
+                    LocalContentColor provides contentColorFor(color),
+                    LocalTextStyle provides MaterialTheme.typography.button,
+                ) {
+                    StopItemLabel(stop)
+                }
+                stop.simpleNameParts().second?.let {
+                    CompositionLocalProvider(
+                        LocalContentColor provides contentColorFor(color),
+                        LocalTextStyle provides MaterialTheme.typography.caption2,
+                    ) {
+                        StopItemSecondaryLabel(
+                            text = it,
+                            strikethrough = !stop.isSupported()
+                        )
+                    }
+                }
             }
-        },
-        secondaryControl = if (isDeletable) {
-            {
+        }
+        if (isDeletable) {
+            Box(
+                modifier = Modifier
+                    .width(handleWidth)
+                    .fillMaxHeight()
+                    .background(MaterialTheme.colors.error)
+                    .clickable(onClick = onDelete),
+                contentAlignment = Alignment.Center,
+            ) {
                 Icon(
                     modifier = Modifier.size(20.dp),
                     imageVector = Icons.Default.Delete,
@@ -275,8 +510,8 @@ private fun SelectStopChip(
                     tint = Color.White
                 )
             }
-        } else null
-    )
+        }
+    }
 }
 
 @Composable

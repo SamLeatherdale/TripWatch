@@ -82,6 +82,6 @@ class WearApp : Application() {
     fun getAlarmManager() = getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
     fun supportsGps(): Boolean {
-        return packageManager.hasSystemFeature(PackageManager.FEATURE_LOCATION_GPS)
+        return packageManager.hasSystemFeature(PackageManager.FEATURE_LOCATION)
     }
 }

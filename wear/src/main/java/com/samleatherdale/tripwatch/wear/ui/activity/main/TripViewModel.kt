@@ -540,7 +540,7 @@ class TripViewModel(
             val departTime = trip.getDepartureEst().minusMinutes(2)
             savedTrip = SavedTripPlannerJourney(
                 journey = trip,
-                excludedModes = preferences.getExcludedModes(),
+                excludedModes = currentTrip.origin.excludedModes ?: emptySet(),
                 scheduleSettings = trip.fetchedWithSchedule.takeIf { trip.isDepartureInFuture() }
                     ?: ScheduledTripSettings(
                         isDeparture = true,

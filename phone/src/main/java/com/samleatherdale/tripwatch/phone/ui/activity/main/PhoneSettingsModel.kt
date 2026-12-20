@@ -20,8 +20,12 @@ import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.model.mocks.mockPayload
 import com.samleatherdale.tripwatch.common.network.AppContainer
 import com.samleatherdale.tripwatch.phone.PhoneApp
+import com.samleatherdale.tripwatch.phone.model.ProxyTripViewStopResolver
 import com.samleatherdale.tripwatch.phone.model.TripViewImport
 import com.samleatherdale.tripwatch.phone.model.TripViewItem
+import com.samleatherdale.tripwatch.phone.model.TripViewStopResolver
+import com.samleatherdale.tripwatch.phone.model.applyStopResolutions
+import com.samleatherdale.tripwatch.phone.model.collectCandidateStops
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerializationException
@@ -61,13 +65,14 @@ interface PhoneSettingsModelInterface {
     val checkGps: () -> Boolean
     fun updateScheduleSettings(settings: ScheduledTripSettings?)
     fun setConnectedState(state: ConnectedState)
-    suspend fun getStops(search: String)
+    suspend fun getStops(search: String, excludedModes: Set<String> = emptySet())
+    suspend fun fetchStopModes(stopId: String): List<Int>? = null
     fun selectTrip(trip: SavedTrip)
     fun addTrip(trip: SavedTrip)
     fun updateTrip(trip: SavedTrip, id: String?)
     fun deleteTrip(trip: SavedTrip)
     fun scanQrCode(context: Context)
-    fun getStopsByCurrentLocation() {}
+    fun getStopsByCurrentLocation(excludedModes: Set<String> = emptySet()) {}
     fun onLocationPermissionDenied(permanentlyDenied: Boolean) {}
     fun onResumeFromSettings() {}
 }
@@ -78,6 +83,7 @@ class PhoneSettingsModel(
     override val checkGps: () -> Boolean,
     private val locationProvider: FusedLocationProviderClient,
     private val onConnectedStateChange: (state: ConnectedState) -> Unit,
+    private val tripViewStopResolver: TripViewStopResolver? = null,
 ) :
     ViewModel(),
     MessageClient.OnMessageReceivedListener,
@@ -89,6 +95,12 @@ class PhoneSettingsModel(
     var startDestination: PhoneRoute? = null
     var tripViewImportTrips: List<TripViewItem.Trip>? by mutableStateOf(null)
     var tripViewImportError: String? by mutableStateOf(null)
+    var tripViewResolvingStops: Boolean by mutableStateOf(false)
+    private var tripViewImportGeneration = 0
+
+    private val stopResolver: TripViewStopResolver by lazy {
+        tripViewStopResolver ?: ProxyTripViewStopResolver(client)
+    }
 
     private val json: Json by lazy {
         Json { ignoreUnknownKeys = true }
@@ -114,21 +126,34 @@ class PhoneSettingsModel(
         }
     }
 
-    override suspend fun getStops(search: String) {
-        stopFinderState.let { state ->
-            if (state is StopFinderState.Success && state.search == search) {
-                return@getStops
-            }
-        }
+    override suspend fun getStops(search: String, excludedModes: Set<String>) {
         stopFinderState = StopFinderState.Loading
         stopFinderState = try {
-            StopFinderState.Success(container.tripPlanner.getStops(search, setOf()), search)
+            StopFinderState.Success(
+                container.tripPlanner.getStops(search, excludedModes),
+                search
+            )
         } catch (e: IOException) {
             Log.e(TAG, e.toString())
             StopFinderState.Error(e)
         } catch (e: HttpException) {
             Log.e(TAG, e.toString())
             StopFinderState.Error(e)
+        }
+    }
+
+    override suspend fun fetchStopModes(stopId: String): List<Int>? {
+        return try {
+            val response = container.tripPlanner.getStops(stopId, emptySet())
+            val match = response.locations.firstOrNull { it.id == stopId }
+                ?: response.locations.firstOrNull()
+            match?.transportModes?.takeIf { it.isNotEmpty() }
+        } catch (e: IOException) {
+            Log.e(TAG, "Failed to fetch modes for $stopId: $e")
+            null
+        } catch (e: HttpException) {
+            Log.e(TAG, "Failed to fetch modes for $stopId: $e")
+            null
         }
     }
 
@@ -183,7 +208,7 @@ class PhoneSettingsModel(
         val data = String(bytes)
         Log.d(TAG, "Received payload\n$data")
         try {
-            payload = Json.decodeFromString<WearHelloPayload>(data)
+            payload = json.decodeFromString<WearHelloPayload>(data)
             setConnectedState(ConnectedState.Connected())
         } catch (e: IllegalArgumentException) {
             Log.e(TAG, e.toString())
@@ -252,8 +277,8 @@ class PhoneSettingsModel(
         }
     }
 
-    override fun getStopsByCurrentLocation() {
-        getStopsByGps()
+    override fun getStopsByCurrentLocation(excludedModes: Set<String>) {
+        getStopsByGps(excludedModes)
     }
 
     private var awaitingLocationSettingsReturn = false
@@ -277,7 +302,7 @@ class PhoneSettingsModel(
         }
     }
 
-    private fun getStopsByGps() {
+    private fun getStopsByGps(excludedModes: Set<String> = emptySet()) {
         stopFinderState = StopFinderState.Loading
         try {
             locationProvider.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
@@ -287,7 +312,7 @@ class PhoneSettingsModel(
                         getStopsByLocation(
                             latitude = location.latitude.toString(),
                             longitude = location.longitude.toString(),
-                            excludedModes = setOf()
+                            excludedModes = excludedModes
                         )
                     } else {
                         stopFinderState =
@@ -395,10 +420,44 @@ class PhoneSettingsModel(
 
     fun importFile(file: String): Boolean {
         try {
+            val generation = ++tripViewImportGeneration
             val tripViewImport = json.decodeFromString<TripViewImport>(file)
-            tripViewImportTrips = tripViewImport.getTripList()
+            val trips = tripViewImport.getTripList()
+            tripViewImportError = null
+            val candidates = trips.collectCandidateStops()
+            if (candidates.isEmpty()) {
+                tripViewResolvingStops = false
+                tripViewImportTrips = trips
+                return true
+            }
+
+            tripViewImportTrips = null
+            tripViewResolvingStops = true
+            viewModelScope.launch {
+                try {
+                    val response = stopResolver.resolveStops(candidates)
+                    if (generation == tripViewImportGeneration) {
+                        tripViewImportTrips = trips.applyStopResolutions(response.stops)
+                    }
+                } catch (e: IOException) {
+                    Log.e(TAG, "Failed to resolve TripView stops: $e")
+                    if (generation == tripViewImportGeneration) {
+                        tripViewImportTrips = trips
+                    }
+                } catch (e: SerializationException) {
+                    Log.e(TAG, "Failed to decode TripView stop resolutions: $e")
+                    if (generation == tripViewImportGeneration) {
+                        tripViewImportTrips = trips
+                    }
+                } finally {
+                    if (generation == tripViewImportGeneration) {
+                        tripViewResolvingStops = false
+                    }
+                }
+            }
             return true
         } catch (_: SerializationException) {
+            tripViewResolvingStops = false
             tripViewImportError = "Failed to decode import file."
         }
         return false
@@ -418,7 +477,7 @@ class MockPhoneSettingsModel(
 
     override fun setConnectedState(state: ConnectedState) = throw NotImplementedError()
 
-    override suspend fun getStops(search: String) = throw NotImplementedError()
+    override suspend fun getStops(search: String, excludedModes: Set<String>) = throw NotImplementedError()
 
     override fun selectTrip(trip: SavedTrip) = throw NotImplementedError()
 
