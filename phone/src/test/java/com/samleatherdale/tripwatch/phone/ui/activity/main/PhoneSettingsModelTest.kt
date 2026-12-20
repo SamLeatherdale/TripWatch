@@ -184,22 +184,6 @@ class PhoneSettingsModelTest {
     }
 
     @Test
-    fun onLocationButtonError_setsTappableRetryErrorAndRunsRetry() {
-        var retried = false
-        model.onLocationButtonError(IllegalStateException("bind failed")) {
-            retried = true
-        }
-
-        val state = model.stopFinderState
-        assertTrue("Expected Error, got $state", state is StopFinderState.Error)
-        state as StopFinderState.Error
-        assertEquals("Unable to load location button - tap to retry", state.message)
-        state.onClick!!.invoke()
-        assertTrue(retried)
-        assertEquals(StopFinderState.Initial, model.stopFinderState)
-    }
-
-    @Test
     fun tryConnect_afterDisconnect_ignoresLateResponse() {
         var pendingCallback: ((ByteArray) -> Unit)? = null
         val job = mockk<Job>(relaxed = true)

@@ -47,6 +47,7 @@ import com.samleatherdale.tripwatch.phone.ui.components.CenterRow
 import com.samleatherdale.tripwatch.phone.ui.components.StopIcon
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
 import com.samleatherdale.tripwatch.phone.ui.theme.previewDevice
+import com.samleatherdale.tripwatch.phone.util.recordException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -75,7 +76,6 @@ fun PhoneStopSelectionScreen(
     val scope = rememberCoroutineScope()
     var pendingSearch by remember { mutableStateOf<Job?>(null) }
     var value by remember { mutableStateOf(TextFieldValue("")) }
-    var locationButtonKey by remember { mutableIntStateOf(0) }
     val doSearch = {
         pendingSearch?.cancel()
         pendingSearch = scope.launch {
@@ -153,23 +153,20 @@ fun PhoneStopSelectionScreen(
                         )
                     ) {
                         if (model.checkGps()) {
-                            key(locationButtonKey) {
-                                LocationButton(
-                                    modifier = Modifier
-                                        .size(48.dp)
-                                        .semantics { contentDescription = "Use current location" },
-                                    backgroundColor = MaterialTheme.colorScheme.primary,
-                                    iconTint = MaterialTheme.colorScheme.onPrimary,
-                                    textType = LocationButtonTextType.None,
-                                    cornerRadius = 24.dp,
-                                    pressedCornerRadius = 16.dp,
-                                    clickablePadding = PaddingValues(4.dp),
-                                    onError = { error ->
-                                        Log.e("LocationPermission", "LocationButton error", error)
-                                        model.onLocationButtonError(error) {
-                                            locationButtonKey++
-                                        }
-                                    },
+                            LocationButton(
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .semantics { contentDescription = "Use current location" },
+                                backgroundColor = MaterialTheme.colorScheme.primary,
+                                iconTint = MaterialTheme.colorScheme.onPrimary,
+                                textType = LocationButtonTextType.None,
+                                cornerRadius = 24.dp,
+                                pressedCornerRadius = 16.dp,
+                                clickablePadding = PaddingValues(4.dp),
+                                onError = { error ->
+                                    Log.e("LocationPermission", "LocationButton error", error)
+                                    recordException(error)
+                                },
                                 onPermissionResult = { isGranted ->
                                     if (isGranted) {
                                         model.getStopsByCurrentLocation()
@@ -190,7 +187,6 @@ fun PhoneStopSelectionScreen(
                                     }
                                 }
                             )
-                            }
                         }
                         FilledIconButton(onClick = {
                             model.scanQrCode(context)

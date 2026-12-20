@@ -69,7 +69,6 @@ interface PhoneSettingsModelInterface {
     fun scanQrCode(context: Context)
     fun getStopsByCurrentLocation() {}
     fun onLocationPermissionDenied(permanentlyDenied: Boolean) {}
-    fun onLocationButtonError(error: Throwable, onRetry: () -> Unit) {}
     fun onResumeFromSettings() {}
 }
 
@@ -267,17 +266,6 @@ class PhoneSettingsModel(
             onClick = {
                 awaitingLocationSettingsReturn = true
                 PhoneApp.getInstance().openPermissionSettings()
-            },
-        )
-    }
-
-    override fun onLocationButtonError(error: Throwable, onRetry: () -> Unit) {
-        stopFinderState = StopFinderState.Error(
-            Exception(error),
-            "Unable to load location button - tap to retry",
-            onClick = {
-                stopFinderState = StopFinderState.Initial
-                onRetry()
             },
         )
     }
