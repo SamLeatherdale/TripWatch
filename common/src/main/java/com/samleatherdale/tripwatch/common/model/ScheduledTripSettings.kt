@@ -80,3 +80,14 @@ data class ScheduledTripSettings(
 fun ScheduledTripSettings?.isScheduleActive(): Boolean {
     return this?.isActive ?: false
 }
+
+fun ScheduledTripSettings?.isArrivalSchedule(): Boolean {
+    return this.isScheduleActive() && this?.isDeparture == false
+}
+
+fun getEffectiveSchedule(
+    selectedTrip: SavedTripPlannerJourney?,
+    scheduledTrip: ScheduledTripSettings?,
+): ScheduledTripSettings? {
+    return selectedTrip?.scheduleSettings ?: scheduledTrip?.takeIf { it.isActive }
+}

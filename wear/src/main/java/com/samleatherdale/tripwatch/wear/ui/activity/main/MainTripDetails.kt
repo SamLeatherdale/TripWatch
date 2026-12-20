@@ -42,7 +42,7 @@ import java.time.Duration
 @Composable
 fun MainTripDetails(
     model: TripViewModelInterface,
-    isFirstPage: Boolean,
+    isCurrentPage: Boolean,
     journey: TripPlannerJourney,
     journeyDetails: JourneyDetails,
     isAmbient: Boolean
@@ -51,7 +51,7 @@ fun MainTripDetails(
         info = journeyDetails.fromInfo,
         isNavigation = model.isNavigation,
         isAmbient = isAmbient,
-        isFirstPage = isFirstPage
+        isCurrentPage = isCurrentPage
     )
     NextEventTime(
         journeyDetails,
@@ -65,7 +65,7 @@ fun MainTripDetails(
         info = journeyDetails.toInfo,
         isNavigation = model.isNavigation,
         isAmbient = isAmbient,
-        isFirstPage = isFirstPage
+        isCurrentPage = isCurrentPage
     )
 }
 
@@ -122,7 +122,7 @@ fun StopInfo(
     info: NavigationInfo,
     isNavigation: Boolean,
     isAmbient: Boolean,
-    isFirstPage: Boolean
+    isCurrentPage: Boolean
 ) {
     val platform = getPlatformName(info.name)
     val name = formatStationName(info.name, platform.isNotEmpty())
@@ -153,7 +153,7 @@ fun StopInfo(
             StopName(
                 name = name,
                 modifier = Modifier.widthIn(max = maximumWidth - 80.dp),
-                isMuted = !isFirstPage
+                isMuted = !isCurrentPage
             )
             if (platform.isNotEmpty()) {
                 Box(modifier = Modifier.padding(start = 4.dp)) {
@@ -223,7 +223,7 @@ private fun MainPreview() {
                 model = model,
                 journey = journey,
                 journeyDetails = journeyDetails,
-                isFirstPage = false,
+                isCurrentPage = false,
                 isAmbient = false
             )
         }
@@ -244,7 +244,7 @@ private fun CancelledPreview() {
                 model = model,
                 journey = journey,
                 journeyDetails = journeyDetails,
-                isFirstPage = true,
+                isCurrentPage = true,
                 isAmbient = false
             )
         }
@@ -279,7 +279,7 @@ private fun LongNamesLargeFontPreview() {
                 model = model,
                 journey = journey,
                 journeyDetails = journeyDetails,
-                isFirstPage = true,
+                isCurrentPage = true,
                 isAmbient = false
             )
         }
@@ -300,7 +300,7 @@ private fun AmbientPreview() {
                 model = model,
                 journey = journey,
                 journeyDetails = journeyDetails,
-                isFirstPage = true,
+                isCurrentPage = true,
                 isAmbient = true
             )
         }

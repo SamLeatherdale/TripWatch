@@ -37,9 +37,9 @@ class FetchTripService(
         return result.map {
             val tempState = it.state
 
-            val scheduledTrip = preferences.getScheduledTrip()
+            val effectiveSchedule = getAnyActiveSchedule(selectedTrip)
             val journeys = tempState.journeys.sorted(
-                scheduledTrip.isScheduleActive() && scheduledTrip?.isDeparture == false,
+                effectiveSchedule.isArrivalSchedule(),
             )
             logUnknownTripTypes(journeys)
 
@@ -205,8 +205,7 @@ class FetchTripService(
     }
 
     private fun getAnyActiveSchedule(selectedTrip: SavedTripPlannerJourney?): ScheduledTripSettings? {
-        return selectedTrip?.scheduleSettings ?: preferences.getScheduledTrip()
-            ?.takeIf { it.isActive }
+        return getEffectiveSchedule(selectedTrip, preferences.getScheduledTrip())
     }
 
     private fun linkTrips(tripLists: List<List<TripPlannerJourney>>): List<TripPlannerJourney> {
