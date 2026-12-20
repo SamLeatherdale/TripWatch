@@ -136,6 +136,12 @@ internal fun resolvePageIndexAfterRefresh(
     return fallbackIndex.coerceIn(0, pages.lastIndex)
 }
 
+internal fun buildMainTripFocusKey(
+    isNavigation: Boolean,
+    hasTrips: Boolean,
+    watchedTripId: String?,
+): String = "$isNavigation:$hasTrips:${watchedTripId.orEmpty()}"
+
 @OptIn(ExperimentalWearFoundationApi::class)
 @Composable
 fun MainTripViewScreen(
@@ -163,7 +169,12 @@ fun MainTripViewScreen(
         legCount = legIndexes.size,
     )
 
-    val focusKey = "${model.isNavigation}:${journey?.getId().orEmpty()}"
+    val hasTrips = uiState is TripUiState.Success && uiState.journeys.isNotEmpty()
+    val focusKey = buildMainTripFocusKey(
+        isNavigation = model.isNavigation,
+        hasTrips = hasTrips,
+        watchedTripId = model.savedTrip?.journey?.getId(),
+    )
     key(focusKey) {
         val pagerState = rememberPagerState(
             initialPage = pagerData.currentPageIndex,

@@ -5,6 +5,7 @@ import com.samleatherdale.tripwatch.common.model.TripPlannerTransportationProper
 import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
 import com.samleatherdale.tripwatch.wear.model.TripUiState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
 class MainTripPagerDataTest {
@@ -190,6 +191,34 @@ class MainTripPagerDataTest {
                 lastViewedTripId = "trip-a",
                 fallbackIndex = 3,
             )
+        )
+    }
+
+    @Test
+    fun focusKeyIgnoresAutomaticCurrentTripChangesButTracksExplicitChanges() {
+        val beforeDeparture = buildMainTripFocusKey(
+            isNavigation = false,
+            hasTrips = true,
+            watchedTripId = null,
+        )
+        val afterDeparture = buildMainTripFocusKey(
+            isNavigation = false,
+            hasTrips = true,
+            watchedTripId = null,
+        )
+        assertEquals(beforeDeparture, afterDeparture)
+
+        assertNotEquals(
+            beforeDeparture,
+            buildMainTripFocusKey(isNavigation = false, hasTrips = false, watchedTripId = null)
+        )
+        assertNotEquals(
+            beforeDeparture,
+            buildMainTripFocusKey(isNavigation = false, hasTrips = true, watchedTripId = "trip-b")
+        )
+        assertNotEquals(
+            beforeDeparture,
+            buildMainTripFocusKey(isNavigation = true, hasTrips = true, watchedTripId = null)
         )
     }
 }
