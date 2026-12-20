@@ -1,8 +1,44 @@
 package com.samleatherdale.tripwatch.common.model
 
+import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
+import com.google.transit.realtime.GtfsRealtimeTrains.CarriageDescriptor.OccupancyStatus
 import kotlinx.serialization.json.Json
 import org.openapitools.client.tfnsw.models.TripRequestResponseJourneyLegStopInfoLink
 import java.time.ZonedDateTime
+
+private val mockCarriages = listOf(
+    OccupancyStatus.MANY_SEATS_AVAILABLE,
+    OccupancyStatus.MANY_SEATS_AVAILABLE,
+    OccupancyStatus.FEW_SEATS_AVAILABLE,
+    OccupancyStatus.STANDING_ROOM_ONLY,
+    OccupancyStatus.STANDING_ROOM_ONLY,
+    OccupancyStatus.FEW_SEATS_AVAILABLE,
+    OccupancyStatus.MANY_SEATS_AVAILABLE,
+    OccupancyStatus.MANY_SEATS_AVAILABLE,
+)
+
+private val mockAlerts = listOf(
+    TripPlannerAlert(
+        priority = AlertPriority.Normal.value,
+        id = "mock-warning",
+        infoLinks = listOf(
+            TripRequestResponseJourneyLegStopInfoLink(
+                content = "https://www.transportnsw.info/alerts#/trip",
+                subtitle = "Buses replace some late-night trains",
+            )
+        ),
+    ),
+    TripPlannerAlert(
+        priority = AlertPriority.Low.value,
+        id = "mock-info",
+        infoLinks = listOf(
+            TripRequestResponseJourneyLegStopInfoLink(
+                content = "https://www.transportnsw.info/alerts#/trip",
+                subtitle = "Quiet carriages in cars 1 and 8",
+            )
+        ),
+    ),
+)
 
 private val decoder = Json {
     ignoreUnknownKeys = true
@@ -48,18 +84,9 @@ fun mockJourneys(
                         } else null,
                     )
                 },
-                infos = AlertPriority.entries.map { priority ->
-                    TripPlannerAlert(
-                        priority = priority.value,
-                        id = priority.value,
-                        infoLinks = listOf(
-                            TripRequestResponseJourneyLegStopInfoLink(
-                                content = "https://www.transportnsw.info/alerts#/trip",
-                                subtitle = "Alert $priority",
-                            )
-                        ),
-                    )
-                }
+                carriages = mockCarriages,
+                occupancy = StopTimeUpdate.OccupancyStatus.FEW_SEATS_AVAILABLE,
+                infos = mockAlerts,
             )
         }
         if (idx == 1) {

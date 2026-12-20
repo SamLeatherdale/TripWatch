@@ -35,6 +35,7 @@ output.json
 phone/*/release
 wear/*/release
 /out/
+__pycache__
 
 # IntelliJ
 misc.xml

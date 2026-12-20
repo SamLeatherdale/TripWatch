@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.samleatherdale.tripwatch.phone.BuildConfig
 import com.samleatherdale.tripwatch.phone.PhoneApp
 import com.samleatherdale.tripwatch.phone.ui.activity.main.WhatsNewModal
@@ -52,7 +53,9 @@ class PhoneDataStoreAndWhatsNewTest {
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText("What's New").assertIsDisplayed()
-        composeRule.onNodeWithText("• Scheduling trips from the phone is now supported.")
+        composeRule.onNodeWithText("Per-stop mode filters").assertIsDisplayed()
+        composeRule.onNodeWithText("Schedule trips from your phone")
+            .performScrollTo()
             .assertIsDisplayed()
         val persistedVersion = runBlocking {
             withTimeout(5_000) {
