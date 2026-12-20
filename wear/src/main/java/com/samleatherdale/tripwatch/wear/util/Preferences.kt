@@ -3,6 +3,7 @@ package com.samleatherdale.tripwatch.wear.util
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.SharedPreferences.Editor
+import com.samleatherdale.tripwatch.common.util.AppJson
 import android.util.Log
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.wear.WearApp
@@ -284,7 +285,7 @@ class Preferences : PreferencesInterface {
 
 inline fun <reified T> tryParseJson(json: String?, errMessage: String = ""): T? {
     return try {
-        return Json.decodeFromString(json ?: "")
+            return AppJson.decodeFromString(json ?: "")
     } catch (e: SerializationException) {
         Log.e("JSON Decoder", errMessage + e.toString())
         null

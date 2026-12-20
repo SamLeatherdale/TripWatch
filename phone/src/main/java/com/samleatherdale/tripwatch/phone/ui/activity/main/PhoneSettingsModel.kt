@@ -208,7 +208,7 @@ class PhoneSettingsModel(
         val data = String(bytes)
         Log.d(TAG, "Received payload\n$data")
         try {
-            payload = Json.decodeFromString<WearHelloPayload>(data)
+            payload = json.decodeFromString<WearHelloPayload>(data)
             setConnectedState(ConnectedState.Connected())
         } catch (e: IllegalArgumentException) {
             Log.e(TAG, e.toString())

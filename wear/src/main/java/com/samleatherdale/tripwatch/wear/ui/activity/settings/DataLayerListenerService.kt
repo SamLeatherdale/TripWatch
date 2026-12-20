@@ -11,6 +11,7 @@ import com.samleatherdale.tripwatch.common.model.WearHelloPayload
 import com.samleatherdale.tripwatch.wear.BackgroundRefreshWorker
 import com.samleatherdale.tripwatch.wear.util.Preferences
 import kotlinx.serialization.encodeToString
+import com.samleatherdale.tripwatch.common.util.AppJson
 import kotlinx.serialization.json.Json
 
 class DataLayerListenerService : WearableListenerService() {
@@ -43,7 +44,7 @@ class DataLayerListenerService : WearableListenerService() {
         } else if (path.startsWith(MessagePayload.AddTrip.path)
             || path.startsWith(MessagePayload.UpdateTrip.path)
         ) {
-            val trip = Json.decodeFromString<SavedTrip>(data)
+            val trip = AppJson.decodeFromString<SavedTrip>(data)
             val parts = path.split("/")
             val tripId = parts.getOrNull(2)
 
@@ -75,10 +76,10 @@ class DataLayerListenerService : WearableListenerService() {
                 }
             }
         } else if (path.startsWith(MessagePayload.ImportTrips.path)) {
-            val trips: List<SavedTrip> = Json.decodeFromString(data)
+            val trips: List<SavedTrip> = AppJson.decodeFromString(data)
             preferences.addTrips(trips)
         } else if (path.startsWith(MessagePayload.UpdateSchedule.path)) {
-            val schedule: ScheduledTripSettings? = Json.decodeFromString(data)
+            val schedule: ScheduledTripSettings? = AppJson.decodeFromString(data)
             preferences.setScheduledTrip(schedule)
         } else {
             Log.w(DataLayerListenerService::class.toString(), "Unknown path $path")
