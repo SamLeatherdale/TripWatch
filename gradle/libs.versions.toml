@@ -1,9 +1,9 @@
 [versions]
 # App version
-phoneVersionCode = "1112"
-phoneVersionName = "1.31.0"
-wearVersionCode = "112"
-wearVersionName = "1.31.0"
+phoneVersionCode = "1113"
+phoneVersionName = "2026.12.0"
+wearVersionCode = "113"
+wearVersionName = "2026.12.0"
 # Plugins
 # https://developer.android.com/build/releases/gradle-plugin
 androidGradlePlugin = "9.5.3"
@@ -59,6 +59,8 @@ protobufPlugin = '0.10.1'
 retrofit = '3.0.0'
 # https://github.com/robolectric/robolectric/releases
 robolectric = "4.18.1"
+# https://github.com/takahirom/roborazzi/releases
+roborazzi = "1.82.0"
 # https://github.com/Kotlin/kotlinx.serialization/releases
 serializationJson = '1.13.0'
 # https://developer.android.com/jetpack/androidx/releases/wear
@@ -147,6 +149,9 @@ retrofit-protobuf = { module = 'com.squareup.retrofit2:converter-protobuf', vers
 retrofit-scalars = { module = 'com.squareup.retrofit2:converter-scalars', version.ref = 'retrofit' }
 retrofit-serialization = { module = 'com.squareup.retrofit2:converter-kotlinx-serialization', version.ref = 'retrofit' }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
+roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
+roborazzi-junit-rule = { module = "io.github.takahirom.roborazzi:roborazzi-junit-rule", version.ref = "roborazzi" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }
@@ -157,6 +162,7 @@ google-protobuf = { id = "com.google.protobuf", version.ref = "protobufPlugin" }
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 firebase-crashlytics-plugin = { id = "com.google.firebase.crashlytics", version.ref = "firebaseCrashlytics" }
 openapi-generator = { id = "org.openapi.generator", version.ref = "openapi" }
+roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
 
 [bundles]
 shared = [

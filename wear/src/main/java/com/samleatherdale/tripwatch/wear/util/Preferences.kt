@@ -7,8 +7,10 @@ import com.samleatherdale.tripwatch.common.util.AppJson
 import android.util.Log
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.wear.WearApp
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -63,6 +65,9 @@ interface PreferencesInterface {
     fun selectTrip(savedTripPlannerJourney: SavedTripPlannerJourney?)
 }
 
+// Shared single-threaded IO scope keeps DataStore writes strictly FIFO without blocking the main thread.
+private val preferencesIoScope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
+
 class Preferences : PreferencesInterface {
     private val prefName: String = WearApp.getInstance().packageName
     private val sharedPref: SharedPreferences =
@@ -97,9 +102,10 @@ class Preferences : PreferencesInterface {
     override fun selectTrip(savedTripPlannerJourney: SavedTripPlannerJourney?) {
         val json = decoder.encodeToString(savedTripPlannerJourney)
         getEditor(false).putString(PrefKey.SELECTED_TRIP.key, json).save()
-        // Also update in the model
-        runBlocking {
-            setDataStoreSelectedTripAsync(savedTripPlannerJourney?.journey)
+        // Also update in the model off the main thread
+        preferencesIoScope.launch {
+            dataStore.setSelectedTrip(savedTripPlannerJourney?.journey)
+            notifyUpdatedServices()
         }
     }
 
@@ -123,9 +129,11 @@ class Preferences : PreferencesInterface {
     }
 
     private fun resetSelectedTrips() {
-        runBlocking {
+        getEditor(true).save()
+        preferencesIoScope.launch {
             dataStore.setSelectedTrip(null)
-            clearCachedTrips()
+            dataStore.setCachedTrips(null)
+            notifyUpdatedServices()
         }
     }
 
@@ -133,17 +141,11 @@ class Preferences : PreferencesInterface {
         // Clears the cached trip list by invalidating prefs
         getEditor(true).save()
 
-        runBlocking {
+        preferencesIoScope.launch {
             dataStore.setCachedTrips(null)
             notifyUpdatedServices()
         }
     }
-
-    private suspend fun setDataStoreSelectedTripAsync(journey: TripPlannerJourney?) =
-        coroutineScope {
-            dataStore.setSelectedTrip(journey)
-            notifyUpdatedServices()
-        }
 
     fun getRecentStops(): MutableList<GenericStopFinderLocation> =
         tryGetJson(PrefKey.RECENT_STOPS, mutableListOf())

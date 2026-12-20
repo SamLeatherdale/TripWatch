@@ -1,19 +1,42 @@
 package com.samleatherdale.tripwatch.wear.ui.activity.main
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import androidx.wear.compose.foundation.lazy.ScalingLazyListState
+import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
+import androidx.wear.compose.material.Button
+import androidx.wear.compose.material.ButtonDefaults
+import androidx.wear.compose.material.Icon
+import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
+import com.samleatherdale.tripwatch.common.util.WhatsNewItem
 import com.samleatherdale.tripwatch.common.util.getLastViewedVersion
 import com.samleatherdale.tripwatch.common.util.getNewVersionMessages
 import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.WearApp
-import com.samleatherdale.tripwatch.wear.ui.components.ConfirmationDialog
+import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
+import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
+import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
+import com.samleatherdale.tripwatch.wear.ui.theme.success
 import com.samleatherdale.tripwatch.wear.util.dataStore
 import com.samleatherdale.tripwatch.wear.util.getLaunchedVersionCode
 import com.samleatherdale.tripwatch.wear.util.setLaunchedVersionCode
-
 
 @Composable
 fun WhatsNewModal() {
@@ -33,33 +56,123 @@ fun WhatsNewModal() {
 
     val messages = getNewVersionMessages(lastViewedVersion.intValue, content)
     if (!show.value || messages.isEmpty()) return
-    ConfirmationDialog(
-        // Avoid collision with refresh spinner
-        modifier = Modifier.zIndex(2f),
-        onClose = {
-            show.value = false
-        },
-        showDismiss = false,
-        title = { Text("What's New") },
-        message = {
-            Column {
-                messages.forEach { (_, lines) ->
-                    val line = lines.joinToString("\n   ")
-                    Text("• $line")
+    WhatsNewDialog(messages = messages, onClose = { show.value = false })
+}
+
+@Composable
+internal fun WhatsNewDialog(
+    messages: Map<Int, List<WhatsNewItem>>,
+    onClose: () -> Unit,
+    state: ScalingLazyListState = rememberScalingLazyListState(initialCenterItemIndex = 0),
+) {
+    val items = messages.values.flatten()
+    ScalingLazyColumnWithRotary(
+        modifier = Modifier
+            .zIndex(2f)
+            .fillMaxSize()
+            .background(MaterialTheme.colors.background)
+            .padding(horizontal = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        state = state,
+        snap = false,
+    ) {
+        item {
+            Text(
+                text = "What's New",
+                style = MaterialTheme.typography.title3,
+                color = MaterialTheme.colors.primary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(bottom = 2.dp),
+            )
+        }
+        items(items.size) { index ->
+            val item = items[index]
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color(0xFF202124), RoundedCornerShape(16.dp))
+                    .padding(horizontal = 12.dp, vertical = 9.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.body2,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colors.onSurface,
+                )
+                item.subtitle?.let { sub ->
+                    Text(
+                        text = sub,
+                        style = MaterialTheme.typography.caption2,
+                        color = Color(0xFFBDC1C6),
+                    )
                 }
             }
         }
-    )
+        item {
+            Button(
+                onClick = onClose,
+                modifier = Modifier.padding(top = 6.dp),
+                colors = ButtonDefaults.buttonColors(backgroundColor = MaterialTheme.colors.success),
+            ) {
+                Icon(imageVector = Icons.Filled.Check, contentDescription = "OK")
+            }
+        }
+    }
 }
 
+internal fun getWearWhatsNewMessages(lastViewedVersion: Int): Map<Int, List<WhatsNewItem>> =
+    getNewVersionMessages(lastViewedVersion, content)
+
 private const val firstStoredVersion = 100
-private val content: Map<Int, List<String>> = mapOf(
-    100 to listOf(
-        "Background refresh is now supported.",
-        "Enable it in settings."
+private val content: Map<Int, List<WhatsNewItem>> = mapOf(
+    113 to listOf(
+        WhatsNewItem(
+            title = "Per-stop mode filters",
+            subtitle = "Moved into stop search & trip setup, replacing global Settings.",
+        ),
+        WhatsNewItem(
+            title = "New app icon",
+            subtitle = "Updated color and themed monochrome icons.",
+        ),
+    ),
+    110 to listOf(
+        WhatsNewItem(
+            title = "Material 3 Wear Tiles",
+            subtitle = "Faster loading and compact complications.",
+        ),
+    ),
+    109 to listOf(
+        WhatsNewItem(
+            title = "Background alarms",
+            subtitle = "Keep ringing and stop from the notification.",
+        ),
+        WhatsNewItem(
+            title = "Android 17 & Wear OS 7",
+        ),
     ),
     105 to listOf(
-        "A link to help documentation has been added.",
-        "Check it out in settings."
+        WhatsNewItem(
+            title = "Help docs link",
+            subtitle = "Check it out in settings.",
+        ),
+    ),
+    100 to listOf(
+        WhatsNewItem(
+            title = "Background refresh",
+            subtitle = "Enable it in settings.",
+        ),
     ),
 )
+
+@WearPreview
+@Composable
+private fun WhatsNewUpgradeFrom108Preview() {
+    AppTheme {
+        WhatsNewDialog(
+            messages = getWearWhatsNewMessages(108),
+            onClose = {},
+        )
+    }
+}

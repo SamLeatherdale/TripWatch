@@ -2,8 +2,10 @@ package com.samleatherdale.tripwatch.phone.util
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.samleatherdale.tripwatch.phone.BuildConfig
 import com.samleatherdale.tripwatch.phone.PhoneApp
 import com.samleatherdale.tripwatch.phone.ui.activity.main.WhatsNewModal
@@ -20,7 +22,6 @@ import org.robolectric.annotation.Config
 import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = PhoneApp::class, sdk = [34])
@@ -49,17 +50,22 @@ class PhoneDataStoreAndWhatsNewTest {
         app.dataStore.setLaunchedVersionCode(1080)
 
         composeRule.setContent { WhatsNewModal() }
-        composeRule.waitForIdle()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithText("What's New").fetchSemanticsNodes().isNotEmpty()
+        }
 
         composeRule.onNodeWithText("What's New").assertIsDisplayed()
-        composeRule.onNodeWithText("• Scheduling trips from the phone is now supported.")
+        composeRule.onNodeWithText("Per-stop mode filters").assertIsDisplayed()
+        composeRule.onNodeWithText("Schedule trips from your phone")
+            .performScrollTo()
             .assertIsDisplayed()
-        val persistedVersion = runBlocking {
-            withTimeout(5_000) {
-                app.dataStore.data.first {
-                    it[PREF_KEY_LAUNCHED_VERSION_CODE] == BuildConfig.VERSION_CODE
-                }[PREF_KEY_LAUNCHED_VERSION_CODE]
+        // Wait without blocking the main dispatcher so LaunchedEffect can finish persisting.
+        var persistedVersion: Int? = null
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            persistedVersion = runBlocking {
+                app.dataStore.data.first()[PREF_KEY_LAUNCHED_VERSION_CODE]
             }
+            persistedVersion == BuildConfig.VERSION_CODE
         }
         assertEquals(BuildConfig.VERSION_CODE, persistedVersion)
 

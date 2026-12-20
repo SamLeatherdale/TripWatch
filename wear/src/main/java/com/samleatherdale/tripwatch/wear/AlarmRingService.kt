@@ -16,6 +16,7 @@ import android.os.Looper
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.net.toUri
+import com.samleatherdale.tripwatch.common.R as CommonR
 import com.samleatherdale.tripwatch.wear.ui.activity.main.MainActivity
 import com.samleatherdale.tripwatch.wear.ui.util.infiniteVibrate
 
@@ -178,7 +179,7 @@ class AlarmRingService : Service() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             return NotificationCompat.Builder(context, AlarmBroadcastReceiver.ALARM_CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setSmallIcon(CommonR.drawable.ic_notification)
                 .setContentTitle("TripWatch Alarm")
                 .setContentText(message)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)

@@ -18,7 +18,6 @@ public val MyIconPack.AllIcons: ____KtList<ImageVector>
             Alarm,
             AlarmOff,
             ApkInstall,
-            AppIcon,
             ArriveLocation,
             ArrowDown,
             Block,

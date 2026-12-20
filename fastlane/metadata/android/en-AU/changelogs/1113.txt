@@ -1,0 +1,6 @@
+• Fresh new app icon and themed monochrome icon
+• Added support for Android 17 and the one-tap location button
+• Improved TripView import with better stop matching, search, and selection
+• Per-stop transit mode filters in trip setup and stop search (replacing the global filter)
+• Better location permission prompts with a quick link to settings
+• Fixed trips getting stuck loading, light mode badge contrast, and rapid sync updates

@@ -1,0 +1,364 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
+  <defs>
+    
+    <clipPath id="train-body-clip">
+      <path d="M 3.4 35.0 C 3.4 26.0, 5.5 22.0, 11.2 17.8 C 14.2 15.6, 16.0 14.5, 19.5 14.5 H 54.9 C 58.4 14.5, 60.2 15.6, 63.2 17.8 C 68.9 22.0, 71.0 26.0, 71.0 35.0 V 72.0 L 70.6 81.5 C 69.9 90.2, 66.8 94.3, 60.2 94.3 H 14.2 C 7.6 94.3, 4.5 90.2, 3.8 81.5 L 3.4 72.0 Z" />
+    </clipPath>
+
+    
+    <clipPath id="dial-clip">
+      <circle cx="0" cy="0" r="24.0" />
+    </clipPath>
+
+    
+    <linearGradient id="orange-body" x1="0" y1="0" x2="1" y2="0.15">
+      <stop offset="0%" stop-color="#FF780E" />
+      <stop offset="28%" stop-color="#FA6300" />
+      <stop offset="75%" stop-color="#EF5A00" />
+      <stop offset="100%" stop-color="#D44C00" />
+    </linearGradient>
+
+    <linearGradient id="roof-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4A4F54" />
+      <stop offset="60%" stop-color="#2B2F33" />
+      <stop offset="100%" stop-color="#1E2124" />
+    </linearGradient>
+
+    <linearGradient id="visor-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#24292E" />
+      <stop offset="100%" stop-color="#14181B" />
+    </linearGradient>
+
+    <linearGradient id="glass-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3C4B56" />
+      <stop offset="55%" stop-color="#2B363F" />
+      <stop offset="100%" stop-color="#1E262C" />
+    </linearGradient>
+
+    <linearGradient id="dest-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFB938" />
+      <stop offset="100%" stop-color="#ED9413" />
+    </linearGradient>
+
+    <linearGradient id="silver-bumper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C8CFD6" />
+      <stop offset="35%" stop-color="#A6AEB6" />
+      <stop offset="80%" stop-color="#8A929A" />
+      <stop offset="100%" stop-color="#6F7780" />
+    </linearGradient>
+
+    <linearGradient id="silver-panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D1D7DD" />
+      <stop offset="100%" stop-color="#A3ACB5" />
+    </linearGradient>
+
+    <radialGradient id="headlight-grad" cx="45%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#FFFCE8" />
+      <stop offset="65%" stop-color="#FFE299" />
+      <stop offset="100%" stop-color="#DCA84E" />
+    </radialGradient>
+
+    
+    <linearGradient id="wood-top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5E3E28" />
+      <stop offset="100%" stop-color="#7B553A" />
+    </linearGradient>
+
+    <linearGradient id="wood-front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4A301E" />
+      <stop offset="100%" stop-color="#382315" />
+    </linearGradient>
+
+    <linearGradient id="rail-top" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8E969E" />
+      <stop offset="45%" stop-color="#D5DCE2" />
+      <stop offset="100%" stop-color="#7A828A" />
+    </linearGradient>
+
+    <linearGradient id="under-bumper-shadow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.48" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </linearGradient>
+
+    
+    <linearGradient id="bezel-grad" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="52%" stop-color="#F2F4F6" />
+      <stop offset="100%" stop-color="#DCE1E6" />
+    </linearGradient>
+
+    <radialGradient id="dial-grad" cx="42%" cy="35%" r="72%">
+      <stop offset="0%" stop-color="#FF7810" />
+      <stop offset="65%" stop-color="#F55E00" />
+      <stop offset="100%" stop-color="#D94900" />
+    </radialGradient>
+
+    
+    <radialGradient id="clock-drop-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="72%" stop-color="#000000" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  
+  <g id="artwork" transform="translate(31.43, 20.17) scale(0.607)">
+
+    
+    <g id="track">
+      
+      <path d="M 14.2 94.6 H 60.2 L 61.2 96.4 H 13.2 Z" fill="url(#wood-top)" />
+      <path d="M 13.2 96.4 H 61.2 V 97.5 H 13.2 Z" fill="url(#wood-front)" />
+
+      
+      <path d="M 11.2 98.4 H 63.2 L 64.5 100.6 H 9.9 Z" fill="url(#wood-top)" />
+      <path d="M 9.9 100.6 H 64.5 V 102.0 H 9.9 Z" fill="url(#wood-front)" />
+
+      
+      <g fill="#2C3034">
+        <path d="M 15.8 94.9 H 20.8 L 20.3 96.4 H 15.2 Z" />
+        <path d="M 53.6 94.9 H 58.6 L 59.2 96.4 H 54.1 Z" />
+        <path d="M 14.1 98.8 H 19.6 L 19.0 100.6 H 13.4 Z" />
+        <path d="M 54.8 98.8 H 60.3 L 61.0 100.6 H 55.4 Z" />
+      </g>
+
+      
+      <path d="M 16.5 93.8 L 20.6 93.8 L 17.6 103.8 L 12.2 103.8 Z" fill="#3A3F45" />
+      <path d="M 18.8 93.8 L 20.6 93.8 L 17.6 103.8 L 15.6 103.8 Z" fill="#25282C" />
+      <path d="M 17.5 93.8 L 19.3 93.8 L 16.0 103.8 L 13.9 103.8 Z" fill="url(#rail-top)" />
+
+      
+      <path d="M 53.8 93.8 L 57.9 93.8 L 62.2 103.8 L 56.8 103.8 Z" fill="#3A3F45" />
+      <path d="M 53.8 93.8 L 55.6 93.8 L 58.8 103.8 L 56.8 103.8 Z" fill="#25282C" />
+      <path d="M 55.1 93.8 L 56.9 93.8 L 60.5 103.8 L 58.4 103.8 Z" fill="url(#rail-top)" />
+
+      
+      <rect x="12.5" y="93.6" width="49.4" height="3.0" fill="url(#under-bumper-shadow)" />
+    </g>
+
+    
+    <g id="train">
+      
+      <path d="M 16.8 14.8 C 17.2 13.8, 17.8 13.6, 18.8 13.6 H 24.4 C 25.4 13.6, 26.0 13.9, 26.5 14.8 Z" fill="#454A4F" />
+
+      <g clip-path="url(#train-body-clip)">
+        
+        <rect x="2" y="14" width="71" height="82" fill="url(#orange-body)" />
+
+        
+        <path d="
+          M 5.6 34.5
+          C 5.6 25.5, 9.8 17.5, 17.8 14.2
+          H 56.6
+          C 64.6 17.5, 68.8 25.5, 68.8 34.5
+          Z
+        " fill="url(#roof-grad)" />
+
+        
+        <path d="
+          M 5.6 34.5
+          C 5.6 28.0, 9.0 24.8, 16.8 24.8
+          H 57.6
+          C 65.4 24.8, 68.8 28.0, 68.8 34.5
+          L 67.8 59.6
+          C 67.7 60.4, 67.1 60.8, 66.2 60.8
+          H 8.2
+          C 7.3 60.8, 6.7 60.4, 6.6 59.6
+          Z
+        " fill="url(#visor-grad)" />
+
+        
+        <circle cx="12.6" cy="29.2" r="1.65" fill="#434A51" />
+        <circle cx="12.2" cy="28.8" r="0.6" fill="#636C75" opacity="0.7" />
+        <rect x="19.4" y="27.0" width="22.0" height="4.4" rx="0.9" fill="url(#dest-grad)" />
+
+        
+        <rect x="20.9" y="34.5" width="20.0" height="25.9" rx="1.6" fill="none" stroke="#3D4349" stroke-width="0.45" />
+
+        
+        <g fill="url(#glass-grad)">
+          <rect x="7.8" y="36.0" width="11.0" height="22.4" rx="1.4" />
+          <rect x="21.8" y="36.0" width="18.2" height="22.4" rx="1.4" />
+          <rect x="42.8" y="36.0" width="18.0" height="22.4" rx="1.4" />
+        </g>
+
+        
+        <g fill="#FFFFFF">
+          <polygon points="7.8,56.5 18.8,43.0 18.8,58.4 7.8,58.4" opacity="0.08" />
+          <polygon points="7.8,42.5 13.5,36.0 16.5,36.0 7.8,46.0" opacity="0.07" />
+          <polygon points="21.8,50.5 34.5,36.0 40.0,36.0 21.8,57.2" opacity="0.09" />
+          <polygon points="42.8,53.0 52.0,42.5 55.5,42.5 42.8,57.0" opacity="0.08" />
+        </g>
+
+        
+        <g stroke="#14171A" stroke-linecap="round">
+          <line x1="34.3" y1="62.2" x2="36.6" y2="42.5" stroke-width="0.95" />
+          <line x1="36.1" y1="53.5" x2="36.9" y2="41.8" stroke-width="1.25" />
+        </g>
+        <circle cx="34.3" cy="62.2" r="0.9" fill="#14171A" />
+
+        
+        <path d="M 9.3 60.8 L 11.4 75.2" stroke="#B83E00" stroke-width="0.45" opacity="0.65" />
+        <path d="M 20.9 60.8 V 75.2" stroke="#B83E00" stroke-width="0.45" opacity="0.65" />
+        <path d="M 41.3 60.8 V 75.2" stroke="#B83E00" stroke-width="0.45" opacity="0.65" />
+        <path d="M 65.1 60.8 L 63.0 75.2" stroke="#B83E00" stroke-width="0.45" opacity="0.65" />
+
+        
+        <rect x="24.4" y="67.5" width="3.5" height="5.6" rx="0.6" fill="none" stroke="#B83E00" stroke-width="0.6" opacity="0.85" />
+
+        
+        <g>
+          <g fill="#EAECEF" stroke="#8C939A" stroke-width="0.35">
+            <circle cx="6.6" cy="63.6" r="1.4" />
+            <circle cx="6.8" cy="67.4" r="1.6" />
+            <circle cx="7.4" cy="71.6" r="1.8" />
+            <circle cx="67.8" cy="63.6" r="1.4" />
+            <circle cx="67.6" cy="67.4" r="1.6" />
+            <circle cx="67.0" cy="71.6" r="1.8" />
+          </g>
+        </g>
+
+        
+        <path d="
+          M 2.5 72.2
+          C 6.5 74.6, 13.5 75.4, 22.8 75.4
+          H 51.6
+          C 60.9 75.4, 67.9 74.6, 71.9 72.2
+          V 95.5
+          H 2.5
+          Z
+        " fill="url(#silver-bumper)" />
+
+        
+        <line x1="3.4" y1="78.8" x2="71.0" y2="78.8" stroke="#5E656D" stroke-width="0.45" opacity="0.7" />
+
+        
+        <path d="M 6.0 79.4 H 22.4 L 22.9 85.0 H 6.6 Z" fill="url(#silver-panel)" stroke="#676E76" stroke-width="0.35" />
+        <path d="M 52.0 79.4 H 68.4 L 67.8 85.0 H 51.5 Z" fill="url(#silver-panel)" stroke="#676E76" stroke-width="0.35" />
+
+        
+        <path d="
+          M 9.6 85.0
+          H 64.8
+          L 63.4 90.0
+          C 62.7 91.8, 61.2 92.4, 59.0 92.4
+          H 15.4
+          C 13.2 92.4, 11.7 91.8, 11.0 90.0
+          Z
+        " fill="#1C2024" />
+
+        
+        <path d="
+          M 22.4 75.4
+          H 52.0
+          L 50.6 89.2
+          C 50.2 91.2, 48.8 92.0, 46.6 92.0
+          H 27.8
+          C 25.6 92.0, 24.2 91.2, 23.8 89.2
+          Z
+        " fill="#16191D" />
+
+        
+        <rect x="23.5" y="75.8" width="27.4" height="3.8" rx="0.7" fill="#363B40" />
+        <line x1="24.2" y1="76.4" x2="50.2" y2="76.4" stroke="#575E66" stroke-width="0.5" opacity="0.7" />
+
+        
+        <g>
+          <rect x="31.5" y="82.2" width="11.4" height="6.8" rx="1.2" fill="#687078" />
+          <rect x="32.1" y="82.8" width="10.2" height="5.6" rx="0.9" fill="#7B838C" />
+          
+          <circle cx="35.1" cy="85.6" r="2.0" fill="#525860" />
+          <rect x="34.4" y="84.7" width="1.4" height="1.8" rx="0.3" fill="#23272B" />
+          
+          <rect x="37.8" y="83.9" width="3.8" height="3.4" rx="0.8" fill="#1D2024" />
+          
+          <line x1="29.6" y1="88.5" x2="36.2" y2="88.5" stroke="#565D65" stroke-width="1.05" stroke-linecap="round" />
+          <line x1="36.6" y1="87.6" x2="42.1" y2="92.7" stroke="#5B626A" stroke-width="1.15" stroke-linecap="round" />
+        </g>
+
+        
+        <g>
+          <circle cx="15.6" cy="88.5" r="3.1" fill="#0F1215" />
+          <circle cx="15.6" cy="88.5" r="2.2" fill="url(#headlight-grad)" />
+          <circle cx="58.8" cy="88.5" r="3.1" fill="#0F1215" />
+          <circle cx="58.8" cy="88.5" r="2.2" fill="url(#headlight-grad)" />
+        </g>
+
+        
+        <path d="M 10.5 92.4 H 63.9 V 94.6 H 10.5 Z" fill="#7A828A" opacity="0.5" />
+        <line x1="22.4" y1="75.4" x2="23.8" y2="92.0" stroke="#4D5359" stroke-width="0.45" opacity="0.6" />
+        <line x1="52.0" y1="75.4" x2="50.6" y2="92.0" stroke="#4D5359" stroke-width="0.45" opacity="0.6" />
+      </g>
+    </g>
+
+    
+    
+    <g id="clock-group" transform="translate(59.0, 27.0) scale(0.64)">
+      <circle cx="-1.2" cy="1.8" r="32.4" fill="url(#clock-drop-shadow)" />
+      <g id="clock">
+      
+      <circle cx="0" cy="0" r="28.6" fill="url(#bezel-grad)" />
+
+      
+      <circle cx="0" cy="0" r="24.0" fill="url(#dial-grad)" />
+
+      
+      <g clip-path="url(#dial-clip)">
+        <circle cx="0.7" cy="1.0" r="24.3" fill="none" stroke="#9C3100" stroke-width="1.8" opacity="0.28" />
+        <circle cx="0" cy="0" r="24.0" fill="none" stroke="#B83D00" stroke-width="0.6" opacity="0.35" />
+      </g>
+
+      
+      <g transform="translate(0.35, 0.55)" fill="#A83600" opacity="0.38">
+        <rect x="-0.9" y="-20.4" width="1.8" height="4.4" rx="0.9" transform="rotate(0)" />
+        <rect x="-0.9" y="-20.4" width="1.8" height="4.4" rx="0.9" transform="rotate(30)" />
+        <rect x="-0.9" y="-20.4" width="1.8" height="4.4" rx="0.9" transform="rotate(60)" />
+        <rect x="-0.9" y="-20.4" width="1.8" height="4.4" rx="0.9" transform="rotate(90)" />
+        <rect x="-0.9" y="-20.4" width="1.8" height="4.4" rx="0.9" transform="rotate(120)" />
+        <rect x="-0.9" y="-20.4" width="1.8" height="4.4" rx="0.9" transform="rotate(150)" />
+        <rect x="-0.9" y="-20.4" width="1.8" height="4.4" rx="0.9" transform="rotate(180)" />
+        <rect x="-0.9" y="-20.4" width="1.8" height="4.4" rx="0.9" transform="rotate(210)" />
+        <rect x="-0.9" y="-20.4" width="1.8" height="4.4" rx="0.9" transform="rotate(240)" />
+        <rect x="-0.9" y="-20.4" width="1.8" height="4.4" rx="0.9" transform="rotate(270)" />
+        <rect x="-0.9" y="-20.4" width="1.8" height="4.4" rx="0.9" transform="rotate(300)" />
+        <rect x="-0.9" y="-20.4" width="1.8" height="4.4" rx="0.9" transform="rotate(330)" />
+      </g>
+
+      
+      <g fill="#FFFFFF">
+        <rect x="-0.9" y="-20.4" width="1.8" height="4.4" rx="0.9" transform="rotate(0)" />
+        <rect x="-0.9" y="-20.4" width="1.8" height="4.4" rx="0.9" transform="rotate(30)" />
+        <rect x="-0.9" y="-20.4" width="1.8" height="4.4" rx="0.9" transform="rotate(60)" />
+        <rect x="-0.9" y="-20.4" width="1.8" height="4.4" rx="0.9" transform="rotate(90)" />
+        <rect x="-0.9" y="-20.4" width="1.8" height="4.4" rx="0.9" transform="rotate(120)" />
+        <rect x="-0.9" y="-20.4" width="1.8" height="4.4" rx="0.9" transform="rotate(150)" />
+        <rect x="-0.9" y="-20.4" width="1.8" height="4.4" rx="0.9" transform="rotate(180)" />
+        <rect x="-0.9" y="-20.4" width="1.8" height="4.4" rx="0.9" transform="rotate(210)" />
+        <rect x="-0.9" y="-20.4" width="1.8" height="4.4" rx="0.9" transform="rotate(240)" />
+        <rect x="-0.9" y="-20.4" width="1.8" height="4.4" rx="0.9" transform="rotate(270)" />
+        <rect x="-0.9" y="-20.4" width="1.8" height="4.4" rx="0.9" transform="rotate(300)" />
+        <rect x="-0.9" y="-20.4" width="1.8" height="4.4" rx="0.9" transform="rotate(330)" />
+      </g>
+
+      
+      <g transform="translate(0.4, 0.7)" opacity="0.38">
+        <g stroke="#A83600" stroke-linecap="round">
+          <line x1="0" y1="0" x2="-9.4" y2="-6.4" stroke-width="2.6" />
+          <line x1="0" y1="0" x2="10.8" y2="-10.0" stroke-width="2.4" />
+        </g>
+        <circle cx="0" cy="0" r="2.9" fill="#A83600" />
+      </g>
+
+      
+      <g stroke="#FFFFFF" stroke-linecap="round">
+        <line x1="0" y1="0" x2="-9.4" y2="-6.4" stroke-width="2.6" />
+        <line x1="0" y1="0" x2="10.8" y2="-10.0" stroke-width="2.4" />
+      </g>
+
+      
+      <circle cx="0" cy="0" r="2.9" fill="#FFFFFF" />
+      <circle cx="0" cy="0" r="1.3" fill="#F25C00" />
+    </g>
+    </g>
+
+  </g>
+</svg>

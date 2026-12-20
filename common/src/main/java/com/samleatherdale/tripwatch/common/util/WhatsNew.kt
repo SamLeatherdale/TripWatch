@@ -1,5 +1,10 @@
 package com.samleatherdale.tripwatch.common.util
 
+data class WhatsNewItem(
+    val title: String,
+    val subtitle: String? = null,
+)
+
 /**
  * For new app users, the last viewed version will be null.
  * Only if we're on the first version of the app that stores the version, we show what's new.
@@ -24,8 +29,8 @@ fun getLastViewedVersion(
  * @param lastViewedVersion The last viewed version of the app
  * @param messages The messages for each version
  */
-fun getNewVersionMessages(
+fun <T> getNewVersionMessages(
     lastViewedVersion: Int,
-    messages: Map<Int, List<String>>
-) =
+    messages: Map<Int, List<T>>
+): Map<Int, List<T>> =
     messages.filterKeys { it > lastViewedVersion }

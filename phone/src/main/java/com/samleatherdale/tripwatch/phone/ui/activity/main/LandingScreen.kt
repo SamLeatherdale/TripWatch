@@ -1,5 +1,6 @@
 package com.samleatherdale.tripwatch.phone.ui.activity.main
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -10,15 +11,16 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.samleatherdale.tripwatch.common.myiconpack.AppIcon
+import com.samleatherdale.tripwatch.common.R as CommonR
 import com.samleatherdale.tripwatch.common.myiconpack.Download
 import com.samleatherdale.tripwatch.common.myiconpack.Watch
 import com.samleatherdale.tripwatch.common.myiconpack.WatchOff
 import com.samleatherdale.tripwatch.common.theme.launcherBackgroundColor
-import com.samleatherdale.tripwatch.phone.R
 import com.samleatherdale.tripwatch.phone.ui.TrackedScreen
 import com.samleatherdale.tripwatch.phone.ui.components.CenterRow
 import com.samleatherdale.tripwatch.phone.ui.components.FooterSupportLinks
@@ -52,15 +54,20 @@ fun LandingScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center
             ) {
-                Icon(
-                    imageVector = AppIcon,
-                    contentDescription = "App icon",
-                    tint = colorResource(id = R.color.icon_primary),
+                Box(
                     modifier = Modifier
                         .size(72.dp)
-                        .background(launcherBackgroundColor, CircleShape)
-                        .padding(12.dp)
-                )
+                        .clip(CircleShape)
+                        .background(launcherBackgroundColor)
+                ) {
+                    Image(
+                        painter = painterResource(id = CommonR.drawable.ic_launcher_foreground),
+                        contentDescription = "App icon",
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .scale(1.5f)
+                    )
+                }
             }
 
             Text(text = "Welcome to the TripWatch companion app.")

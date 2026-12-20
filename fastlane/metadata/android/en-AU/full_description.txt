@@ -1,15 +1,20 @@
-TripWatch allows you to plan your trips on Sydney public transport, including trains, buses, ferries, light rail, and metro, all right from your Wear OS watch.
+Plan and track live trips across Sydney public transport — trains, metro, buses, ferries, and light rail — right from your Wear OS watch.
 
-Start by configuring your trip, then view a list of available trip options, with the ability to combine different modes of transport to get to your destination. 
+<b>Key Features</b>
+• Live departures & trip planning: Combine multiple modes and stops for complex routes, or pick a single stop to see all upcoming departures.
+• Watch & navigate: Keep an eye on delays at a glance, or enter navigation mode to follow every changeover from start to finish.
+• Per-stop mode filters: Choose which transport modes (train, metro, bus, ferry, light rail) depart from each stop.
+• Watch face complications & Tiles: Check your next departure without even opening the app.
+• Trip alarms: Get alerted before your service departs or arrives — alarms keep ringing in the background and can be dismissed from the notification.
+• Service alerts & vehicle info: See live service alerts, occupancy, and train/carriage details when available.
+• Nearby stops: Use location search to find transit stops around you when travelling somewhere new.
 
-You can set multiple stops for a complex route, or just a single departure stop to see all upcoming departures for that stop.
+<b>Phone Companion App</b>
+Manage trips on a bigger screen, search stops by name, location, or QR code, schedule trips for later, and import your saved trips from TripView.
 
-Select a trip to watch, to keep an eye on whether it's running late, or enter navigation mode to be guided through any changeovers on your journey from start to finish. 
+<b>Connectivity</b>
+Works standalone on LTE watches without a phone, or connects through your paired phone when offline.
 
-Keep track of your trip at a glance, with complications and tiles that can be added to your watch face and home screen.
-
-You can set an alarm to be alerted before your trip arrives or departs. You can also see any alerts that have been issued for problems being experienced on the network. 
-
-TripWatch is suitable for everyday commutes, or going somewhere new for the first time. Use the location feature to find nearby transit stops around you, if you're in an unfamiliar location.
-
-TripWatch can be used without a companion mobile phone if your watch has LTE support, otherwise it will use your phone's internet connection to check for transit updates.
+<b>Help & Source Code</b>
+Setup guide & tips: https://samleatherdale.com/tripwatch/help/
+TripWatch is open source: https://github.com/SamLeatherdale/TripWatch
