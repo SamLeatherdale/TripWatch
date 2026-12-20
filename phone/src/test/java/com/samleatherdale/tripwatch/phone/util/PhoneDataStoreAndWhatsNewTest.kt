@@ -19,6 +19,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 
 @RunWith(RobolectricTestRunner::class)
@@ -53,10 +54,12 @@ class PhoneDataStoreAndWhatsNewTest {
         composeRule.onNodeWithText("What's New").assertIsDisplayed()
         composeRule.onNodeWithText("• Scheduling trips from the phone is now supported.")
             .assertIsDisplayed()
-        val persistedVersion = withTimeout(5_000) {
-            app.dataStore.data.first {
-                it[PREF_KEY_LAUNCHED_VERSION_CODE] == BuildConfig.VERSION_CODE
-            }[PREF_KEY_LAUNCHED_VERSION_CODE]
+        val persistedVersion = runBlocking {
+            withTimeout(5_000) {
+                app.dataStore.data.first {
+                    it[PREF_KEY_LAUNCHED_VERSION_CODE] == BuildConfig.VERSION_CODE
+                }[PREF_KEY_LAUNCHED_VERSION_CODE]
+            }
         }
         assertEquals(BuildConfig.VERSION_CODE, persistedVersion)
 
