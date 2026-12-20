@@ -35,6 +35,8 @@ import com.samleatherdale.tripwatch.phone.PhoneApp
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
 import com.samleatherdale.tripwatch.phone.util.recordException
 import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
 import java.io.BufferedReader
 import java.io.InputStreamReader
@@ -50,6 +52,7 @@ class MainActivity : ComponentActivity() {
     private val capabilityClient by lazy { Wearable.getCapabilityClient(this) }
 
     private var pingWatchJob: Job? = null
+    private val sendRequestMutex = Mutex()
 
     private val appHelper by lazy {
         PhoneDataLayerAppHelper(
@@ -220,36 +223,38 @@ class MainActivity : ComponentActivity() {
                 if (showSyncInProgress) {
                     model.syncsInProgress++
                 }
-                val nodes = capabilityClient
-                    .getCapability(
-                        MessagePayload.Capability.WEAR,
-                        CapabilityClient.FILTER_REACHABLE
-                    )
-                    .await()
-                    .nodes
+                sendRequestMutex.withLock {
+                    val nodes = capabilityClient
+                        .getCapability(
+                            MessagePayload.Capability.WEAR,
+                            CapabilityClient.FILTER_REACHABLE
+                        )
+                        .await()
+                        .nodes
 
-                if (nodes.isEmpty()) {
-                    Log.w(TAG, "No nodes available to send request to")
-                    throw RequestTimeoutException("No nodes available")
-                } else {
-                    Log.d(TAG, "Phone sent $path")
-                    // Send a message to all nodes in parallel
-                    withTimeout(10.seconds) {
-                        nodes.map { node ->
-                            async {
-                                try {
-                                    val response =
-                                        messageClient.sendRequest(node.id, path, byteArray).await()
-                                    Log.d(TAG, "Phone received response for $path")
-                                    callback?.invoke(response)
-                                } catch (e: ApiException) {
-                                    throw if (e.status.statusCode == Status.RESULT_TIMEOUT.statusCode) {
-                                        RequestTimeoutException("Watch request timed out")
-                                    } else e
+                    if (nodes.isEmpty()) {
+                        Log.w(TAG, "No nodes available to send request to")
+                        throw RequestTimeoutException("No nodes available")
+                    } else {
+                        Log.d(TAG, "Phone sent $path")
+                        // Send a message to all nodes in parallel
+                        withTimeout(10.seconds) {
+                            nodes.map { node ->
+                                async {
+                                    try {
+                                        val response =
+                                            messageClient.sendRequest(node.id, path, byteArray).await()
+                                        Log.d(TAG, "Phone received response for $path")
+                                        callback?.invoke(response)
+                                    } catch (e: ApiException) {
+                                        throw if (e.status.statusCode == Status.RESULT_TIMEOUT.statusCode) {
+                                            RequestTimeoutException("Watch request timed out")
+                                        } else e
+                                    }
+
                                 }
-
-                            }
-                        }.awaitAll()
+                            }.awaitAll()
+                        }
                     }
                 }
 
