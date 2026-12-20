@@ -61,7 +61,7 @@ fun ManageTripsScreen(
 
     var pendingClearTrip: SavedTrip? by remember { mutableStateOf(null) }
     var pendingClearStop: DeleteStopRequest? by remember { mutableStateOf(null) }
-    var editingModesStopIdx: Int? by remember { mutableStateOf(null) }
+    var editingModesTarget: EditingModesTarget? by remember { mutableStateOf(null) }
 
     var scrollCount: Int by remember { mutableIntStateOf(0) }
     var scrollTo: Int by remember { mutableIntStateOf(0) }
@@ -103,7 +103,11 @@ fun ManageTripsScreen(
                     icon = currentTrip.getStopIcon(stopIdx)
                 ),
                 onEditModes = {
-                    editingModesStopIdx = stopIdx
+                    editingModesTarget = EditingModesTarget(
+                        tripId = currentTrip.getId(),
+                        stopIdx = stopIdx,
+                        stopId = stop.id,
+                    )
                 },
                 onDelete = {
                     pendingClearStop = DeleteStopRequest(
@@ -229,25 +233,48 @@ fun ManageTripsScreen(
         }
     }
     Dialog(
-        showDialog = editingModesStopIdx != null,
-        onDismissRequest = { editingModesStopIdx = null },
+        showDialog = editingModesTarget != null,
+        onDismissRequest = { editingModesTarget = null },
     ) {
-        editingModesStopIdx?.let { idx ->
-            val stop = stops.getOrNull(idx)
+        editingModesTarget?.let { target ->
+            val currentMatch = currentTrip.getId() == target.tripId
+            val stop = if (currentMatch) {
+                stops.getOrNull(target.stopIdx)?.takeIf { it.id == target.stopId }
+            } else null
             if (stop != null) {
                 StopModeSelectionDialog(
                     stop = stop,
                     onFetchModes = { model.fetchStopModes(stop.id) },
-                    onModesFetched = { fetched -> model.updateStopModes(idx, fetched) },
-                    onUpdateExcludedModes = { updated ->
-                        model.updateStopExcludedModes(idx, updated)
+                    onModesFetched = { fetched ->
+                        model.updateStopModes(
+                            stopIdx = target.stopIdx,
+                            modes = fetched,
+                            expectedTripId = target.tripId,
+                            expectedStopId = target.stopId,
+                        )
                     },
-                    onDismiss = { editingModesStopIdx = null },
+                    onUpdateExcludedModes = { updated ->
+                        model.updateStopExcludedModes(
+                            stopIdx = target.stopIdx,
+                            excludedModes = updated,
+                            expectedTripId = target.tripId,
+                            expectedStopId = target.stopId,
+                        )
+                    },
+                    onDismiss = { editingModesTarget = null },
                 )
+            } else {
+                LaunchedEffect(target) { editingModesTarget = null }
             }
         }
     }
 }
+
+private data class EditingModesTarget(
+    val tripId: String,
+    val stopIdx: Int,
+    val stopId: String,
+)
 
 @Composable
 private fun StopModeSelectionDialog(
@@ -303,7 +330,7 @@ private fun StopModeSelectionDialog(
         excludedModes = stop.excludedModes,
         isLoading = isLoading,
         onSelectAny = {
-            applySelection(null)
+            applySelection(emptySet())
             onDismiss()
         },
         onChange = { mode, nowChecked ->
@@ -315,7 +342,7 @@ private fun StopModeSelectionDialog(
                 currentExcluded + modeValue
             }
             val updated = if (availableModes.all { it.value.toString() in next }) {
-                null
+                emptySet()
             } else {
                 next
             }

@@ -61,8 +61,18 @@ interface SettingsViewModelInterface {
     fun addTrip()
     fun clearTrip(trip: SavedTrip)
     fun reverseTrip() {}
-    fun updateStopExcludedModes(stopIdx: Int, excludedModes: Set<String>?) {}
-    fun updateStopModes(stopIdx: Int, modes: List<Int>) {}
+    fun updateStopExcludedModes(
+        stopIdx: Int,
+        excludedModes: Set<String>?,
+        expectedTripId: String? = null,
+        expectedStopId: String? = null,
+    ) {}
+    fun updateStopModes(
+        stopIdx: Int,
+        modes: List<Int>,
+        expectedTripId: String? = null,
+        expectedStopId: String? = null,
+    ) {}
     suspend fun fetchStopModes(stopId: String): List<Int>? = null
     fun setTripMode(mode: TransportMode, on: Boolean) {}
     fun initGetStopsByLocation(excludedModes: Set<String> = emptySet()) {}
@@ -104,9 +114,12 @@ class SettingsViewModel(
     override var savedTrips: List<SavedTrip> by mutableStateOf(preferences.getSavedTrips())
     override var permissionDenied: Boolean by mutableStateOf(checkLocationPermission() == PermissionChecker.PERMISSION_DENIED)
 
+    private var stopSearchJob: kotlinx.coroutines.Job? = null
+
     fun getStops(search: String, excludedModes: Set<String> = emptySet()) {
         stopFinderState = StopFinderState.Loading
-        viewModelScope.launch {
+        stopSearchJob?.cancel()
+        stopSearchJob = viewModelScope.launch {
             stopFinderState = try {
                 StopFinderState.Success(
                     response = container.tripPlanner.getStops(search, excludedModes),
@@ -230,9 +243,16 @@ class SettingsViewModel(
         refreshPreferences()
     }
 
-    override fun updateStopExcludedModes(stopIdx: Int, excludedModes: Set<String>?) {
+    override fun updateStopExcludedModes(
+        stopIdx: Int,
+        excludedModes: Set<String>?,
+        expectedTripId: String?,
+        expectedStopId: String?,
+    ) {
         val current = preferences.getCurrentTrip()
+        if (expectedTripId != null && current.getId() != expectedTripId) return
         val stop = current.stops.getOrNull(stopIdx) ?: return
+        if (expectedStopId != null && stop.id != expectedStopId) return
         val updated = current.applyStopUpdate(
             StopSelectType.EDIT_STOP,
             stopIdx,
@@ -244,9 +264,16 @@ class SettingsViewModel(
         refreshPreferences()
     }
 
-    override fun updateStopModes(stopIdx: Int, modes: List<Int>) {
+    override fun updateStopModes(
+        stopIdx: Int,
+        modes: List<Int>,
+        expectedTripId: String?,
+        expectedStopId: String?,
+    ) {
         val current = preferences.getCurrentTrip()
+        if (expectedTripId != null && current.getId() != expectedTripId) return
         val stop = current.stops.getOrNull(stopIdx) ?: return
+        if (expectedStopId != null && stop.id != expectedStopId) return
         val updated = current.applyStopUpdate(
             StopSelectType.EDIT_STOP,
             stopIdx,

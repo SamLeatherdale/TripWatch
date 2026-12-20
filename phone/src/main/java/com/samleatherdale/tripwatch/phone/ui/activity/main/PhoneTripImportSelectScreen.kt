@@ -6,7 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -297,7 +297,11 @@ fun PhoneTripImportSelectScreen(
                             text = { Text(deselectLabel) },
                             leadingIcon = { Icon(MyIconPack.SelectNone, contentDescription = null) },
                             onClick = {
-                                filteredTrips.forEach { selected[it] = false }
+                                if (hasActiveFilter) {
+                                    filteredTrips.forEach { selected[it] = false }
+                                } else {
+                                    selected.clear()
+                                }
                                 showOverflowMenu.value = false
                             }
                         )
@@ -481,10 +485,10 @@ fun PhoneTripImportSelectScreen(
                     }
 
                     if (!isCollapsed) {
-                        items(
+                        itemsIndexed(
                             items = section.trips,
-                            key = { trip -> "${section.key}:${trip.uuid ?: trip.hashCode()}" },
-                        ) { trip ->
+                            key = { idx, _ -> "${section.key}:$idx" },
+                        ) { _, trip ->
                             Trip(
                                 trip = trip,
                                 selected = selected.getOrDefault(trip, false),

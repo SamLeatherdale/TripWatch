@@ -82,6 +82,7 @@ fun PhoneStopSelectionScreen(
     var pendingSearch by remember { mutableStateOf<Job?>(null) }
     var value by remember { mutableStateOf(TextFieldValue("")) }
     var searchExcludedModes by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var lastSearchWasLocation by remember { mutableStateOf(false) }
     var showModeMenu by remember { mutableStateOf(false) }
 
     val selectableModes = remember {
@@ -89,9 +90,17 @@ fun PhoneStopSelectionScreen(
     }
 
     val doSearch: (Set<String>) -> Unit = { excluded ->
+        lastSearchWasLocation = false
         pendingSearch?.cancel()
         pendingSearch = scope.launch {
             model.getStops(value.text, excluded)
+        }
+    }
+
+    val refreshActiveSearch: (Set<String>) -> Unit = { excluded ->
+        when {
+            value.text.isNotBlank() -> doSearch(excluded)
+            lastSearchWasLocation -> model.getStopsByCurrentLocation(excluded)
         }
     }
 
@@ -173,6 +182,7 @@ fun PhoneStopSelectionScreen(
                             },
                             onPermissionResult = { isGranted ->
                                 if (isGranted) {
+                                    lastSearchWasLocation = true
                                     model.getStopsByCurrentLocation(searchExcludedModes)
                                 } else {
                                     val activity = context.findActivity()
@@ -243,9 +253,7 @@ fun PhoneStopSelectionScreen(
                     excludedModes = searchExcludedModes,
                     onSelectAny = {
                         searchExcludedModes = emptySet()
-                        if (value.text.isNotBlank()) {
-                            doSearch(emptySet())
-                        }
+                        refreshActiveSearch(emptySet())
                     },
                     onToggleMode = { mode, included ->
                         val modeValue = mode.value.toString()
@@ -260,9 +268,7 @@ fun PhoneStopSelectionScreen(
                             next
                         }
                         searchExcludedModes = updated
-                        if (value.text.isNotBlank()) {
-                            doSearch(updated)
-                        }
+                        refreshActiveSearch(updated)
                     },
                 )
             }

@@ -61,6 +61,7 @@ fun StopSelectionScreen(
     val searchState = rememberTextFieldState("")
     var showModeFilter by remember { mutableStateOf(false) }
     var searchExcludedModes by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var lastSearchWasLocation by remember { mutableStateOf(false) }
 
     var staticListItemCount = 0
     val keyLabel = "stopLabel"
@@ -88,6 +89,7 @@ fun StopSelectionScreen(
                     color = Color.White
                 ),
                 onKeyboardAction = { performDefaultAction ->
+                    lastSearchWasLocation = false
                     onValueEnter(searchState.text.toString(), searchExcludedModes)
                     performDefaultAction()
                     focusManager.moveFocus(focusDirection = FocusDirection.Exit)
@@ -121,7 +123,10 @@ fun StopSelectionScreen(
             ) {
                 if (model.checkGps()) {
                     Button(
-                        onClick = { model.initGetStopsByLocation(searchExcludedModes) },
+                        onClick = {
+                            lastSearchWasLocation = true
+                            model.initGetStopsByLocation(searchExcludedModes)
+                        },
                         colors = ButtonDefaults.buttonColors(
                             backgroundColor = if (model.permissionDenied) {
                                 MaterialTheme.colors.surface
@@ -254,8 +259,9 @@ fun StopSelectionScreen(
             onSelectAny = {
                 searchExcludedModes = emptySet()
                 showModeFilter = false
-                if (searchState.text.isNotBlank()) {
-                    onValueEnter(searchState.text.toString(), emptySet())
+                when {
+                    searchState.text.isNotBlank() -> onValueEnter(searchState.text.toString(), emptySet())
+                    lastSearchWasLocation -> model.initGetStopsByLocation(emptySet())
                 }
             },
             onChange = { mode, on ->
@@ -271,8 +277,9 @@ fun StopSelectionScreen(
                     .toSet()
                 // Snap back to Any if every mode is deselected
                 searchExcludedModes = if (validModes.all { it in next }) emptySet() else next
-                if (searchState.text.isNotBlank()) {
-                    onValueEnter(searchState.text.toString(), searchExcludedModes)
+                when {
+                    searchState.text.isNotBlank() -> onValueEnter(searchState.text.toString(), searchExcludedModes)
+                    lastSearchWasLocation -> model.initGetStopsByLocation(searchExcludedModes)
                 }
             },
             onDone = { showModeFilter = false },

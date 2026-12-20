@@ -329,6 +329,18 @@ private fun TripCard(
                         }
                     } else {
                         var showModeMenu by remember(tripId, stopIdx) { mutableStateOf(false) }
+                        var pendingExcludedModes by remember(tripId, stopIdx, stop.id) {
+                            mutableStateOf(stop.excludedModes)
+                        }
+                        var awaitingEcho by remember(tripId, stopIdx, stop.id) {
+                            mutableStateOf(false)
+                        }
+                        LaunchedEffect(stop.excludedModes) {
+                            if (!awaitingEcho || stop.excludedModes == pendingExcludedModes) {
+                                awaitingEcho = false
+                                pendingExcludedModes = stop.excludedModes
+                            }
+                        }
                         var fetchedModes by remember(tripId, stopIdx, stop.id) {
                             mutableStateOf<List<Int>?>(null)
                         }
@@ -362,8 +374,8 @@ private fun TripCard(
                             }
                         }
 
-                        val singleSelectedMode = remember(stop.excludedModes, availableModes) {
-                            getSingleSelectedMode(stop.excludedModes, availableModes)
+                        val singleSelectedMode = remember(pendingExcludedModes, availableModes) {
+                            getSingleSelectedMode(pendingExcludedModes, availableModes)
                         }
                         val modeButtonColor = singleSelectedMode?.color
                             ?: MaterialTheme.colorScheme.outlineVariant
@@ -374,6 +386,8 @@ private fun TripCard(
                         }
 
                         fun persistStopUpdate(newExcludedModes: Set<String>?) {
+                            pendingExcludedModes = newExcludedModes
+                            awaitingEcho = true
                             val updatedStop = if (fetchedModes != null && !stop.modesFetched) {
                                 stop.copy(
                                     excludedModes = newExcludedModes,
@@ -411,12 +425,12 @@ private fun TripCard(
                                 expanded = showModeMenu,
                                 onDismissRequest = { showModeMenu = false },
                                 availableModes = availableModes,
-                                excludedModes = stop.excludedModes,
+                                excludedModes = pendingExcludedModes,
                                 isLoading = isLoadingModes,
-                                onSelectAny = { persistStopUpdate(null) },
+                                onSelectAny = { persistStopUpdate(emptySet()) },
                                 onToggleMode = { mode, included ->
                                     val modeValue = mode.value.toString()
-                                    val currentExcluded = stop.excludedModes ?: emptySet()
+                                    val currentExcluded = pendingExcludedModes ?: emptySet()
                                     val next = if (included) {
                                         currentExcluded - modeValue
                                     } else {
@@ -424,7 +438,7 @@ private fun TripCard(
                                     }
                                     val updatedExcluded =
                                         if (availableModes.all { it.value.toString() in next }) {
-                                            null
+                                            emptySet()
                                         } else {
                                             next
                                         }
