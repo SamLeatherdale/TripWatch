@@ -1,6 +1,8 @@
 package com.samleatherdale.tripwatch.phone.ui.activity.main
 
 import android.util.Log
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -62,7 +64,16 @@ fun PhoneRouter(
                 isInstalled = isInstalled
             )
         }
-        composable<PhoneRoute.ManageTrips> {
+        composable<PhoneRoute.ManageTrips>(
+            // Keep exitTransition so opening SelectStop animates smoothly; disable
+            // popEnterTransition to match SelectStop's instant close workaround.
+            popEnterTransition = { EnterTransition.None },
+        ) {
+            LaunchedEffect(Unit) {
+                if (model.payload == null) {
+                    model.tryConnect()
+                }
+            }
             PhoneManageTripScreen(
                 model = model,
                 onEditStop = {
@@ -73,7 +84,15 @@ fun PhoneRouter(
                 }
             )
         }
-        composable<PhoneRoute.SelectStop> { backStackEntry ->
+        // Workaround for androidx.core.locationbutton:locationbutton-compose 1.0.0-alpha01:
+        // RemoteLocationButton sets SurfaceView.setZOrderOnTop(true) and only calls
+        // LocationButtonSession.close() in onDispose, which waits until NavHost's exit
+        // transition finishes (~700 ms). Keep the enter animation but disable exit transitions
+        // so the remote overlay does not linger over ManageTrips on close.
+        composable<PhoneRoute.SelectStop>(
+            exitTransition = { ExitTransition.None },
+            popExitTransition = { ExitTransition.None },
+        ) { backStackEntry ->
             val selectStop = backStackEntry.toRoute<PhoneRoute.SelectStop>()
             val tripId = selectStop.tripId
             val stopIdx = selectStop.stopIdx
@@ -89,7 +108,9 @@ fun PhoneRouter(
 
             if (trip == null) {
                 Log.w("PhoneRouter", "Trip or stop was null, returning to manage trips")
-                goBackToManageTrips()
+                LaunchedEffect(Unit) {
+                    goBackToManageTrips()
+                }
             }
 
             trip?.let {
@@ -106,7 +127,7 @@ fun PhoneRouter(
                     onClose = {
                         goBackToManageTrips()
                     },
-                    recentStops = payload.recentStops
+                    recentStops = payload.recentStops,
                 )
             }
 

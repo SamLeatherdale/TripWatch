@@ -1,0 +1,80 @@
+package com.samleatherdale.tripwatch.phone.util
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import com.samleatherdale.tripwatch.phone.BuildConfig
+import com.samleatherdale.tripwatch.phone.PhoneApp
+import com.samleatherdale.tripwatch.phone.ui.activity.main.WhatsNewModal
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import androidx.datastore.preferences.core.edit
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+
+@RunWith(RobolectricTestRunner::class)
+@Config(application = PhoneApp::class, sdk = [34])
+class PhoneDataStoreAndWhatsNewTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val app: PhoneApp
+        get() = RuntimeEnvironment.getApplication() as PhoneApp
+
+    @Before
+    fun clearDataStore() = runTest {
+        app.dataStore.edit { it.clear() }
+    }
+
+    @Test
+    fun dataStore_readsNullInitiallyAndPersistsLaunchedVersionCode() = runTest {
+        assertNull(app.dataStore.getLaunchedVersionCode())
+
+        app.dataStore.setLaunchedVersionCode(1080)
+        assertEquals(1080, app.dataStore.getLaunchedVersionCode())
+    }
+
+    @Test
+    fun whatsNewModal_upgradeFrom1080_showsMessagesStoresCurrentVersionAndDismisses() = runTest {
+        app.dataStore.setLaunchedVersionCode(1080)
+
+        composeRule.setContent { WhatsNewModal() }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("What's New").assertIsDisplayed()
+        composeRule.onNodeWithText("• Scheduling trips from the phone is now supported.")
+            .assertIsDisplayed()
+        val persistedVersion = runBlocking {
+            withTimeout(5_000) {
+                app.dataStore.data.first {
+                    it[PREF_KEY_LAUNCHED_VERSION_CODE] == BuildConfig.VERSION_CODE
+                }[PREF_KEY_LAUNCHED_VERSION_CODE]
+            }
+        }
+        assertEquals(BuildConfig.VERSION_CODE, persistedVersion)
+
+        composeRule.onNodeWithText("OK").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("What's New").assertDoesNotExist()
+    }
+
+    @Test
+    fun whatsNewModal_whenAlreadyOnCurrentVersion_staysHidden() = runTest {
+        app.dataStore.setLaunchedVersionCode(BuildConfig.VERSION_CODE)
+
+        composeRule.setContent { WhatsNewModal() }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("What's New").assertDoesNotExist()
+    }
+}

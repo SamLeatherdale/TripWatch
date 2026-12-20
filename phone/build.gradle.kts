@@ -105,6 +105,11 @@ android {
         compose = true
         buildConfig = true
     }
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -124,6 +129,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.compose.icons)
     implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.core.locationbutton.compose)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.material3)
@@ -140,6 +146,10 @@ dependencies {
     testImplementation(kotlin("test"))
     testImplementation(composeBom)
     testImplementation(libs.junit)
+    testImplementation(libs.mockK)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.compose.ui.test)
     androidTestImplementation(composeBom)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

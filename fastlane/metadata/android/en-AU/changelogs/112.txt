@@ -1,0 +1,5 @@
+• Added support for Android 17 and Wear OS 7
+• Alarms now keep ringing in the background and can be stopped from the notification
+• Updated Wear Tiles with Material 3 styling and faster loading
+• Better handling of long station names, badges, and large text sizes
+• More compact departure times on complications

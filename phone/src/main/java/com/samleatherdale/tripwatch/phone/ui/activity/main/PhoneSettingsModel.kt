@@ -1,15 +1,12 @@
 package com.samleatherdale.tripwatch.phone.ui.activity.main
 
-import android.Manifest
 import android.content.Context
 import android.util.Log
 import android.widget.Toast
-import androidx.activity.result.ActivityResultLauncher
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.core.content.PermissionChecker
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.location.FusedLocationProviderClient
@@ -41,7 +38,11 @@ sealed interface StopFinderState {
         val timestamp: String = Date().time.toString()
     ) : StopFinderState
 
-    data class Error(val e: Exception, val message: String? = null) : StopFinderState
+    data class Error(
+        val e: Exception,
+        val message: String? = null,
+        val onClick: (() -> Unit)? = null,
+    ) : StopFinderState
     data object Loading : StopFinderState
     data object Initial : StopFinderState
 }
@@ -57,7 +58,6 @@ interface PhoneSettingsModelInterface {
     var stopFinderState: StopFinderState
     var syncsInProgress: Int
     var wearableConnected: ConnectedState
-    var permissionDenied: Boolean
     val checkGps: () -> Boolean
     fun updateScheduleSettings(settings: ScheduledTripSettings?)
     fun setConnectedState(state: ConnectedState)
@@ -67,14 +67,14 @@ interface PhoneSettingsModelInterface {
     fun updateTrip(trip: SavedTrip, id: String?)
     fun deleteTrip(trip: SavedTrip)
     fun scanQrCode(context: Context)
-    fun initGetStopsByLocation() {}
+    fun getStopsByCurrentLocation() {}
+    fun onLocationPermissionDenied(permanentlyDenied: Boolean) {}
+    fun onResumeFromSettings() {}
 }
 
 class PhoneSettingsModel(
     private val container: AppContainer,
     private val sendRequest: (path: String, byteArray: ByteArray, callback: (response: ByteArray) -> Unit) -> Job,
-    private val locationPermissionRequest: ActivityResultLauncher<Array<String>>,
-    private val checkLocationPermission: () -> Int,
     override val checkGps: () -> Boolean,
     private val locationProvider: FusedLocationProviderClient,
     private val onConnectedStateChange: (state: ConnectedState) -> Unit,
@@ -86,7 +86,6 @@ class PhoneSettingsModel(
     override var stopFinderState: StopFinderState by mutableStateOf(StopFinderState.Initial)
     override var syncsInProgress: Int by mutableIntStateOf(0)
     override var wearableConnected: ConnectedState by mutableStateOf(ConnectedState.Initial)
-    override var permissionDenied: Boolean by mutableStateOf(false)
     var startDestination: PhoneRoute? = null
     var tripViewImportTrips: List<TripViewItem.Trip>? by mutableStateOf(null)
     var tripViewImportError: String? by mutableStateOf(null)
@@ -107,6 +106,12 @@ class PhoneSettingsModel(
 
     companion object {
         const val TAG = "PhoneSettingsModel"
+        private val STOP_ID_REGEX = Regex("""\b(\d{5,})\b""")
+
+        internal fun parseStopIdFromQrUrl(url: String?): String? {
+            if (url == null) return null
+            return STOP_ID_REGEX.find(url)?.groupValues?.get(1)
+        }
     }
 
     override suspend fun getStops(search: String) {
@@ -127,7 +132,15 @@ class PhoneSettingsModel(
         }
     }
 
+    private var connectAttemptJob: Job? = null
+    private var connectGeneration: Int = 0
+
     override fun setConnectedState(state: ConnectedState) {
+        if (state !is ConnectedState.Connected) {
+            connectGeneration++
+            connectAttemptJob?.cancel()
+            connectAttemptJob = null
+        }
         wearableConnected = state
         onConnectedStateChange(state)
     }
@@ -154,11 +167,15 @@ class PhoneSettingsModel(
     ): Job = sendRequest(path, byteArray, callback)
 
     fun tryConnect() {
-        dispatchRequest(
+        val generation = ++connectGeneration
+        connectAttemptJob?.cancel()
+        connectAttemptJob = dispatchRequest(
             MessagePayload.PhoneHello.path,
             byteArrayOf()
         ) {
-            tryLoadPayload(it)
+            if (generation == connectGeneration) {
+                tryLoadPayload(it)
+            }
         }
     }
 
@@ -235,27 +252,28 @@ class PhoneSettingsModel(
         }
     }
 
-    override fun initGetStopsByLocation() {
-        val permission = checkLocationPermission()
-        permissionDenied = permission == PermissionChecker.PERMISSION_DENIED
-        if (permission == PermissionChecker.PERMISSION_GRANTED) {
-            getStopsByGps()
-        } else {
-            locationPermissionRequest.launch(
-                arrayOf(
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION
-                )
-            )
-        }
+    override fun getStopsByCurrentLocation() {
+        getStopsByGps()
     }
 
-    fun permissionResult(allowed: Boolean) {
-        permissionDenied = !allowed
-        if (allowed) {
-            getStopsByGps()
-        } else if (checkLocationPermission() == PermissionChecker.PERMISSION_DENIED_APP_OP) {
-            PhoneApp.getInstance().openPermissionSettings()
+    private var awaitingLocationSettingsReturn = false
+
+    override fun onLocationPermissionDenied(permanentlyDenied: Boolean) {
+        if (!permanentlyDenied) return
+        stopFinderState = StopFinderState.Error(
+            Exception("Location permission denied"),
+            "Location permission denied - tap to fix",
+            onClick = {
+                awaitingLocationSettingsReturn = true
+                PhoneApp.getInstance().openPermissionSettings()
+            },
+        )
+    }
+
+    override fun onResumeFromSettings() {
+        if (awaitingLocationSettingsReturn) {
+            awaitingLocationSettingsReturn = false
+            stopFinderState = StopFinderState.Initial
         }
     }
 
@@ -281,6 +299,10 @@ class PhoneSettingsModel(
             Log.e(
                 "LocationPermission",
                 e.message ?: "Attempted to access location without permission"
+            )
+            stopFinderState = StopFinderState.Error(
+                e,
+                "Location permission is required to find nearby stops.",
             )
         }
     }
@@ -320,17 +342,12 @@ class PhoneSettingsModel(
         val scanner = GmsBarcodeScanning.getClient(context, options)
         scanner.startScan()
             .addOnSuccessListener { barcode ->
-                val didMatch = barcode?.url?.url?.let { url ->
-                    val regex = Regex("(\\d+)").find(url)
-                    val match = regex?.groups?.get(1)?.value
-                    match?.let {
-                        viewModelScope.launch {
-                            getStops(it)
-                        }
-                        true
-                    } ?: false
-                } ?: false
-                if (!didMatch) {
+                val match = parseStopIdFromQrUrl(barcode?.url?.url)
+                if (match != null) {
+                    viewModelScope.launch {
+                        getStops(match)
+                    }
+                } else {
                     stopFinderState =
                         StopFinderState.Error(
                             Exception(),
@@ -394,7 +411,6 @@ class MockPhoneSettingsModel(
     override var stopFinderState: StopFinderState = StopFinderState.Initial,
     override var wearableConnected: ConnectedState = ConnectedState.Initial,
     override var syncsInProgress: Int = 0,
-    override var permissionDenied: Boolean = false,
     override val checkGps: () -> Boolean = { true },
 ) : PhoneSettingsModelInterface {
     override fun updateScheduleSettings(settings: ScheduledTripSettings?) =
