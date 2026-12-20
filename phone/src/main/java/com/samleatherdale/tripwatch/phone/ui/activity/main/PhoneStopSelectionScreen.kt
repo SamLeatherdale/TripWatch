@@ -1,5 +1,11 @@
 package com.samleatherdale.tripwatch.phone.ui.activity.main
 
+import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.util.Log
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -8,7 +14,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -17,17 +22,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
+import androidx.core.locationbutton.compose.LocationButton
+import androidx.core.locationbutton.compose.LocationButtonTextType
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
 import com.samleatherdale.tripwatch.common.model.getTransportMode
 import com.samleatherdale.tripwatch.common.model.mocks.*
 import com.samleatherdale.tripwatch.common.myiconpack.History
-import com.samleatherdale.tripwatch.common.myiconpack.LocationOff
 import com.samleatherdale.tripwatch.common.myiconpack.QrCodeScanner
 import com.samleatherdale.tripwatch.common.util.firstToLower
 import com.samleatherdale.tripwatch.phone.ui.TrackedScreen
@@ -41,17 +51,24 @@ import kotlinx.coroutines.launch
 
 private val buttonIconModifier = Modifier.size(24.dp)
 
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
 @Composable
 fun PhoneStopSelectionScreen(
     model: PhoneSettingsModelInterface,
     placeholder: String,
     onChange: (stop: GenericStopFinderLocation) -> Unit,
     onClose: () -> Unit,
-    recentStops: List<GenericStopFinderLocation>
+    recentStops: List<GenericStopFinderLocation>,
 ) {
     TrackedScreen(name = "StopSelectionScreen")
 
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val (searchFieldFocus) = remember { FocusRequester.createRefs() }
     val scope = rememberCoroutineScope()
     var pendingSearch by remember { mutableStateOf<Job?>(null) }
@@ -60,6 +77,18 @@ fun PhoneStopSelectionScreen(
         pendingSearch?.cancel()
         pendingSearch = scope.launch {
             model.getStops(value.text)
+        }
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                model.onResumeFromSettings()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
 
@@ -76,7 +105,11 @@ fun PhoneStopSelectionScreen(
         }
     }
 
-    Column {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -117,15 +150,37 @@ fun PhoneStopSelectionScreen(
                         )
                     ) {
                         if (model.checkGps()) {
-                            FilledIconButton(onClick = { model.initGetStopsByLocation() }) {
-                                val icon =
-                                    if (model.permissionDenied) LocationOff else Icons.Default.LocationOn
-                                Icon(
-                                    modifier = buttonIconModifier,
-                                    imageVector = icon,
-                                    contentDescription = icon.name
-                                )
-                            }
+                            LocationButton(
+                                modifier = Modifier.size(48.dp),
+                                backgroundColor = MaterialTheme.colorScheme.primary,
+                                iconTint = MaterialTheme.colorScheme.onPrimary,
+                                textType = LocationButtonTextType.None,
+                                cornerRadius = 24.dp,
+                                pressedCornerRadius = 16.dp,
+                                clickablePadding = PaddingValues(4.dp),
+                                onError = { error ->
+                                    Log.e("LocationPermission", "LocationButton error", error)
+                                },
+                                onPermissionResult = { isGranted ->
+                                    if (isGranted) {
+                                        model.getStopsByCurrentLocation()
+                                    } else {
+                                        val activity = context.findActivity()
+                                        val shouldShowRationale = activity?.let {
+                                            ActivityCompat.shouldShowRequestPermissionRationale(
+                                                it,
+                                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                            )
+                                        }
+                                        val permanentlyDenied = shouldShowRationale == false
+                                        Log.i(
+                                            "LocationPermission",
+                                            "Location permission denied (shouldShowRationale=$shouldShowRationale, permanentlyDenied=$permanentlyDenied)"
+                                        )
+                                        model.onLocationPermissionDenied(permanentlyDenied)
+                                    }
+                                }
+                            )
                         }
                         FilledIconButton(onClick = {
                             model.scanQrCode(context)
@@ -192,6 +247,8 @@ private fun StopSelectionResults(
             is StopFinderState.Error -> {
                 item {
                     ListItem(
+                        modifier = state.onClick?.let { Modifier.clickable(onClick = it) }
+                            ?: Modifier,
                         headlineContent = {
                             Text(text = state.message ?: "Loading failed.")
                         },
@@ -304,7 +361,6 @@ private fun StopSelectionExpandedPreview() {
     TripWatchTheme {
         PhoneStopSelectionScreen(
             model = MockPhoneSettingsModel(
-                permissionDenied = true,
                 stopFinderState = StopFinderState.Error(
                     Exception(),
                     "Failed to scan QR code"

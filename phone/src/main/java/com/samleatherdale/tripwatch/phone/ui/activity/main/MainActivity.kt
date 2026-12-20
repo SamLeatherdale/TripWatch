@@ -1,6 +1,5 @@
 package com.samleatherdale.tripwatch.phone.ui.activity.main
 
-import android.Manifest
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -8,7 +7,6 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.layout.Box
@@ -18,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
@@ -31,7 +30,6 @@ import com.google.android.horologist.data.WearDataLayerRegistry
 import com.google.android.horologist.datalayer.phone.PhoneDataLayerAppHelper
 import com.samleatherdale.tripwatch.common.model.MessagePayload
 import com.samleatherdale.tripwatch.common.network.AppContainer
-import com.samleatherdale.tripwatch.common.util.getPermissionStatus
 import com.samleatherdale.tripwatch.phone.BuildConfig
 import com.samleatherdale.tripwatch.phone.PhoneApp
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
@@ -94,32 +92,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         this.installSplashScreen()
-        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        WindowCompat.enableEdgeToEdge(window)
 
         addOnNewIntentListener { intent -> handleIntent(intent, false) }
 
         container = AppContainer(this)
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
-
-        val locationPermissionRequest = registerForActivityResult(
-            ActivityResultContracts.RequestMultiplePermissions()
-        ) { permissions ->
-            when {
-                permissions.getOrDefault(Manifest.permission.ACCESS_FINE_LOCATION, false) -> {
-                    model.permissionResult(true)
-                }
-
-                permissions.getOrDefault(Manifest.permission.ACCESS_COARSE_LOCATION, false) -> {
-                    model.permissionResult(true)
-                }
-
-                else -> {
-                    Toast.makeText(this, "Location permission denied!", Toast.LENGTH_SHORT).show()
-                    model.permissionResult(false)
-                }
-            }
-        }
 
         val openFileRequest = registerForActivityResult(
             ActivityResultContracts.GetContent()
@@ -130,12 +109,6 @@ class MainActivity : ComponentActivity() {
         }
 
         val checkGps = { PhoneApp.getInstance().supportsGps() }
-        val checkLocationPermission = {
-            getPermissionStatus(
-                this,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            )
-        }
 
         model = PhoneSettingsModel(
             container = container,
@@ -143,9 +116,7 @@ class MainActivity : ComponentActivity() {
                 sendRequest(path, byteArray, true, callback)
             },
             checkGps = checkGps,
-            checkLocationPermission = checkLocationPermission,
             locationProvider = fusedLocationClient,
-            locationPermissionRequest = locationPermissionRequest,
             onConnectedStateChange = { connectedState ->
                 if (connectedState !is ConnectedState.Connected) {
                     // If we disconnect, go back to the landing screen

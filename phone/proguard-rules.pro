@@ -23,3 +23,9 @@
 # https://stackoverflow.com/questions/78489838/unable-to-get-route-object-from-currentbackstackentry-in-compose-navigation-outs
 -keepnames class com.samleatherdale.tripwatch.phone.ui.activity.main.PhoneRoute
 -keepnames class * extends com.samleatherdale.tripwatch.phone.ui.activity.main.PhoneRoute
+
+# Play Console statically scans the release DEX for edge-to-edge enable calls.
+# R8 full mode inlines and removes them otherwise.
+-keep class androidx.core.view.WindowCompat {
+    public static void enableEdgeToEdge(android.view.Window);
+}

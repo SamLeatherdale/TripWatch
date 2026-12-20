@@ -15,9 +15,10 @@ googleServices = "4.6.0"
 firebaseCrashlytics = "3.0.8"
 # Libraries
 # https://developer.android.com/jetpack/androidx/releases/activity
-activityCompose = "1.13.1"
+activityCompose = "1.14.0-alpha03"
 # https://developer.android.com/jetpack/androidx/releases/core
 androidxCore = '1.20.0'
+androidxCoreLocationButton = "1.0.0-alpha01"
 androidxCoreSplashscreen = "1.2.0"
 # https://developer.android.com/jetpack/androidx/releases/browser
 browser = "1.10.0"
@@ -81,6 +82,7 @@ workManager = "2.12.0"
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 androidx-browser = { module = "androidx.browser:browser", version.ref = "browser" }
 androidx-core = { module = 'androidx.core:core-ktx', version.ref = 'androidxCore' }
+androidx-core-locationbutton-compose = { module = "androidx.core.locationbutton:locationbutton-compose", version.ref = "androidxCoreLocationButton" }
 androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "androidxCoreSplashscreen" }
 androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastorePreferences" }
 androidx-espresso-core = { module = "androidx.test.espresso:espresso-core", version.ref = "espressoCore" }
