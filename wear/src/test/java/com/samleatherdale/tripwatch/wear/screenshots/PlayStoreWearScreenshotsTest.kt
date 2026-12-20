@@ -1,8 +1,11 @@
 package com.samleatherdale.tripwatch.wear.screenshots
 
 import android.app.Application
+import android.content.ComponentName
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.test.core.app.ApplicationProvider
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.github.takahirom.roborazzi.RoborazziOptions
@@ -34,8 +37,11 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.LocalDate
@@ -56,7 +62,18 @@ import java.time.LocalTime
     sdk = [35],
 )
 class PlayStoreWearScreenshotsTest {
-    @get:Rule
+    // Register ComponentActivity under Robolectric so liteRelease tests do not need ui-test-manifest
+    @get:Rule(order = 0)
+    val registerComponentActivityRule = object : TestWatcher() {
+        override fun starting(description: Description) {
+            val app = ApplicationProvider.getApplicationContext<Application>()
+            Shadows.shadowOf(app.packageManager).addActivityIfNotPresent(
+                ComponentName(app.packageName, ComponentActivity::class.java.name)
+            )
+        }
+    }
+
+    @get:Rule(order = 1)
     val composeRule = createComposeRule()
 
     private val outputDir = "../fastlane/metadata/android/en-AU/images/wearScreenshots"

@@ -2,6 +2,7 @@ package com.samleatherdale.tripwatch.phone.util
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -50,7 +51,9 @@ class PhoneDataStoreAndWhatsNewTest {
         app.dataStore.setLaunchedVersionCode(1080)
 
         composeRule.setContent { WhatsNewModal() }
-        composeRule.waitForIdle()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithText("What's New").fetchSemanticsNodes().isNotEmpty()
+        }
 
         composeRule.onNodeWithText("What's New").assertIsDisplayed()
         composeRule.onNodeWithText("Per-stop mode filters").assertIsDisplayed()

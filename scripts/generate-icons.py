@@ -3,7 +3,7 @@
 512x512 Play Store / Fastlane PNGs from the canonical SVGs in art/.
 
 Dependencies:
-    pip install fonttools resvg-py
+    pip install fonttools resvg-py pillow
 
 Usage:
     python scripts/generate-icons.py
