@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build signed release bundles without uploading to Google Play"
+        type: boolean
+        default: true
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
@@ -12,14 +18,9 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - run: .github/scripts/lint-changelog.sh
-      - uses: actions/setup-java@v6
-        with:
-          distribution: "temurin"
-          java-version-file: .java-version
-      - uses: gradle/actions/setup-gradle@v5
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@v1.349.0
         with:
           ruby-version: "3.4"
           bundler-cache: true
@@ -31,4 +32,22 @@ jobs:
           KEYSTORE_JKS: ${{ secrets.KEYSTORE_JKS }}
           PHONE_GOOGLE_SERVICES_JSON: ${{ secrets.PHONE_GOOGLE_SERVICES_JSON }}
           WEAR_GOOGLE_SERVICES_JSON: ${{ secrets.WEAR_GOOGLE_SERVICES_JSON }}
-      - run: .github/scripts/release.sh
+      - id: check
+        name: Check Play tracks for pending releases
+        if: inputs.dry_run != true
+        run: bundle exec fastlane check_release
+      - uses: actions/setup-java@v6.3.0
+        if: inputs.dry_run == true || steps.check.outputs.has_pending == 'true'
+        with:
+          distribution: "temurin"
+          java-version-file: .java-version
+      - uses: gradle/actions/setup-gradle@v6.5.0
+        if: inputs.dry_run == true || steps.check.outputs.has_pending == 'true'
+      - name: Build release bundles (dry run)
+        if: inputs.dry_run == true
+        run: bundle exec fastlane build_release
+      - name: Build and upload pending releases
+        if: inputs.dry_run != true && steps.check.outputs.has_pending == 'true'
+        run: .github/scripts/release.sh
+        env:
+          PENDING_TARGETS: ${{ steps.check.outputs.pending_targets }}

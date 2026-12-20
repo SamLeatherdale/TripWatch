@@ -130,7 +130,7 @@ dependencies {
     }
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.icons)
-    implementation(libs.androidx.compose.ui.tooling)
+    implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.fragment.ktx)
@@ -153,7 +153,6 @@ dependencies {
     implementation(libs.play.services.location)
     implementation(libs.horologist.composables)
     implementation(libs.horologist.compose.layout)
-    implementation(libs.horologist.compose.tools)
     implementation(libs.horologist.datalayer.watch)
     implementation(libs.horologist.tiles)
     implementation(platform(libs.firebase.bom))
