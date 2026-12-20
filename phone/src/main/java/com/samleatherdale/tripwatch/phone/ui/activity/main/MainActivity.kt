@@ -230,7 +230,7 @@ class MainActivity : ComponentActivity() {
 
                 if (nodes.isEmpty()) {
                     Log.w(TAG, "No nodes available to send request to")
-                    throw CancellationException()
+                    throw RequestTimeoutException("No nodes available")
                 } else {
                     Log.d(TAG, "Phone sent $path")
                     // Send a message to all nodes in parallel
@@ -244,7 +244,7 @@ class MainActivity : ComponentActivity() {
                                     callback?.invoke(response)
                                 } catch (e: ApiException) {
                                     throw if (e.status.statusCode == Status.RESULT_TIMEOUT.statusCode) {
-                                        CancellationException()
+                                        RequestTimeoutException("Watch request timed out")
                                     } else e
                                 }
 
@@ -253,18 +253,12 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
+            } catch (cancellationException: TimeoutCancellationException) {
+                handleWatchTimeout(cancellationException)
+            } catch (requestTimeout: RequestTimeoutException) {
+                handleWatchTimeout(requestTimeout)
             } catch (cancellationException: CancellationException) {
-                if (model.wearableConnected !is ConnectedState.Disconnected) {
-                    Toast.makeText(
-                        applicationContext,
-                        "Unable to connect to watch, check app is installed".takeIf {
-                            model.wearableConnected is ConnectedState.Initial
-                        } ?: "App disconnected from watch",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-                model.setConnectedState(ConnectedState.Disconnected)
-                Log.w(TAG, "Sending RPC request to watch timed out: $cancellationException")
+                Log.d(TAG, "Cancelled RPC request $path: $cancellationException")
                 throw cancellationException
             } catch (exception: Exception) {
                 recordException(exception)
@@ -276,6 +270,22 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    private fun handleWatchTimeout(cause: Exception) {
+        if (model.wearableConnected !is ConnectedState.Disconnected) {
+            Toast.makeText(
+                applicationContext,
+                "Unable to connect to watch, check app is installed".takeIf {
+                    model.wearableConnected is ConnectedState.Initial
+                } ?: "App disconnected from watch",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+        model.setConnectedState(ConnectedState.Disconnected)
+        Log.w(TAG, "Sending RPC request to watch timed out: $cause")
+    }
+
+    private class RequestTimeoutException(message: String) : Exception(message)
 
     private fun openPlayStoreOnWearable() {
         lifecycleScope.async {
