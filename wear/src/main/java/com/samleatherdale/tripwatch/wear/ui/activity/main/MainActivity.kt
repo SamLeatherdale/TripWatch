@@ -11,6 +11,10 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
@@ -48,6 +52,7 @@ class MainActivity : FragmentActivity() {
     private lateinit var container: AppContainer
     private lateinit var navController: NavHostController
     private lateinit var model: TripViewModel
+    private var pendingRoute by mutableStateOf<MainActivityRoute?>(null)
 
     private val messageClient: MessageClient by lazy { Wearable.getMessageClient(this) }
     private val capabilityClient by lazy { Wearable.getCapabilityClient(this) }
@@ -132,6 +137,13 @@ class MainActivity : FragmentActivity() {
                             model = model,
                             navHostController = navController
                         )
+                        LaunchedEffect(pendingRoute) {
+                            val route = pendingRoute ?: return@LaunchedEffect
+                            pendingRoute = null
+                            navController.navigate(route) {
+                                launchSingleTop = true
+                            }
+                        }
                     }
                 }
             }
@@ -143,9 +155,7 @@ class MainActivity : FragmentActivity() {
         return start?.let {
             val route = MainActivityRoute.deserialize(it)
             if (navigate) {
-                navController.navigate(route) {
-                    launchSingleTop = true
-                }
+                pendingRoute = route
             }
             route
         }

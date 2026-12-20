@@ -97,6 +97,8 @@ data class AutoscrollProps(
                             },
                         )
                     )
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
                 } catch (e: RuntimeException) {
                     Firebase.crashlytics.setCustomKeys(
                         CustomKeysAndValues.Builder()

@@ -9,6 +9,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavHostController
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
@@ -28,6 +31,7 @@ class SettingsActivity : ComponentActivity() {
     private lateinit var navController: NavHostController
     private lateinit var container: AppContainer
     private lateinit var model: SettingsViewModel
+    private var pendingRoute by mutableStateOf<SettingsScreenRoute?>(null)
     private val fusedLocationClient: FusedLocationProviderClient by lazy {
         LocationServices.getFusedLocationProviderClient(this)
     }
@@ -59,7 +63,7 @@ class SettingsActivity : ComponentActivity() {
         return start?.let {
             val route = SettingsScreenRoute.deserialize(it)
             if (navigate) {
-                navController.navigate(route = route)
+                pendingRoute = route
             }
             route
         } ?: SettingsScreenRoute.Landing
@@ -128,6 +132,11 @@ class SettingsActivity : ComponentActivity() {
                     model = model,
                     startRoute = startRoute
                 )
+                LaunchedEffect(pendingRoute) {
+                    val route = pendingRoute ?: return@LaunchedEffect
+                    pendingRoute = null
+                    navController.navigate(route = route)
+                }
             }
         }
     }
