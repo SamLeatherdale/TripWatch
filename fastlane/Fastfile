@@ -147,6 +147,11 @@ platform :android do
     end
   end
 
+  desc "Build both release bundles without checking Play tracks or uploading"
+  lane :build_release do
+    gradle(tasks: release_targets.values.map { |target| target[:task] })
+  end
+
   desc "Build pending bundles in one Gradle invocation and upload them to internal tracks"
   lane :release do
     targets = release_targets
