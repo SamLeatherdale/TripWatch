@@ -42,7 +42,6 @@ sealed interface StopFinderState {
 interface SettingsViewModelInterface {
     var stopFinderState: StopFinderState
     var currentTrip: SavedTrip
-    var excludedModes: Set<String>
     var fareType: FareType
     var scheduledTrip: ScheduledTripSettings?
     var refreshInterval: Int?
@@ -74,7 +73,6 @@ interface SettingsViewModelInterface {
         expectedStopId: String? = null,
     ) {}
     suspend fun fetchStopModes(stopId: String): List<Int>? = null
-    fun setTripMode(mode: TransportMode, on: Boolean) {}
     fun initGetStopsByLocation(excludedModes: Set<String> = emptySet()) {}
     fun setScheduledTime(time: LocalTime) {
         val settings = scheduledTrip ?: ScheduledTripSettings()
@@ -106,7 +104,6 @@ class SettingsViewModel(
     /** The mutable State that stores the status of the most recent request */
     override var stopFinderState: StopFinderState by mutableStateOf(StopFinderState.Initial)
     override var currentTrip: SavedTrip by mutableStateOf(preferences.getCurrentTrip())
-    override var excludedModes: Set<String> by mutableStateOf(preferences.getExcludedModes())
     override var fareType: FareType by mutableStateOf(preferences.getFareType())
     override var refreshInterval: Int? by mutableStateOf(preferences.getRefreshInterval())
     override var scheduledTrip: ScheduledTripSettings? by mutableStateOf(preferences.getScheduledTrip())
@@ -328,10 +325,6 @@ class SettingsViewModel(
         notifyRpcUpdate()
     }
 
-    override fun setTripMode(mode: TransportMode, on: Boolean) {
-        excludedModes = preferences.setTripMode(mode, on)
-    }
-
     fun setFare(fare: FareType) {
         fareType = fare
         preferences.setFareType(fare)
@@ -372,7 +365,6 @@ class MockSettingsViewModel(
             DEFAULT_DESTINATION
         )
     ),
-    override var excludedModes: Set<String> = setOf(),
     override var fareType: FareType = FareType.ADULT,
     override var refreshInterval: Int? = refreshIntervals.keys.firstOrNull(),
     override var scheduledTrip: ScheduledTripSettings? = null,
