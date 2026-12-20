@@ -74,7 +74,7 @@ fun TripList(
 
     val hasSavedTrip = savedTrip != null
     val isScheduled = scheduledTrip?.isScheduleActive() == true
-    val isArrival = scheduledTrip?.isScheduleActive() == true && !scheduledTrip.isDeparture
+    val isArrival = getEffectiveSchedule(savedTrip, scheduledTrip).isArrivalSchedule()
 
     val keyTripTitle = "trip_list_title"
     val keyGetMore = "trip_list_get_more"

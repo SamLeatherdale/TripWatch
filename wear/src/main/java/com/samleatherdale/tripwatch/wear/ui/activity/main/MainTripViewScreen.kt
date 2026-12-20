@@ -5,11 +5,19 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -21,12 +29,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.wear.compose.foundation.ExperimentalWearFoundationApi
+import androidx.wear.compose.foundation.hierarchicalFocusGroup
+import androidx.wear.compose.foundation.pager.HorizontalPager
+import androidx.wear.compose.foundation.pager.PagerDefaults
 import androidx.wear.compose.foundation.pager.rememberPagerState
 import androidx.wear.compose.foundation.requestFocusOnHierarchyActive
 import androidx.wear.compose.material.*
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.google.android.horologist.compose.ambient.LocalAmbientState
-import com.google.android.horologist.compose.pager.PagerScreen
+import com.google.android.horologist.compose.layout.PagerScaffold
 import com.samleatherdale.tripwatch.common.model.MockSavedTripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.SavedTrip
 import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
@@ -47,9 +58,89 @@ import com.samleatherdale.tripwatch.wear.ui.components.RefreshButton
 import com.samleatherdale.tripwatch.wear.ui.components.burnInTranslation
 import com.samleatherdale.tripwatch.wear.ui.theme.*
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import java.io.IOException
 import java.time.ZonedDateTime
+
+internal data class MainTripPagerData(
+    val pages: List<JourneyWithSource>,
+    val currentPageIndex: Int,
+)
+
+internal fun buildMainTripPagerData(
+    uiState: TripUiState,
+    currentTrip: JourneyWithSource,
+    isNavigation: Boolean,
+    legCount: Int,
+): MainTripPagerData {
+    if (isNavigation) {
+        return MainTripPagerData(
+            pages = List(legCount.coerceAtLeast(1)) { currentTrip },
+            currentPageIndex = 0,
+        )
+    }
+
+    val journeys = if (uiState is TripUiState.Success) uiState.journeys else emptyList()
+    if (journeys.isEmpty()) {
+        return MainTripPagerData(
+            pages = listOf(currentTrip),
+            currentPageIndex = 0,
+        )
+    }
+
+    val currentId = currentTrip.journey?.getId()
+    val currentIdx = currentId?.let { id ->
+        journeys.indexOfFirst { it.getId() == id }
+    } ?: -1
+
+    return if (currentIdx >= 0) {
+        MainTripPagerData(
+            pages = journeys.mapIndexed { idx, trip ->
+                if (idx == currentIdx) {
+                    currentTrip
+                } else {
+                    JourneyWithSource(
+                        source = JourneySource.NoneSelected,
+                        journey = trip,
+                    )
+                }
+            },
+            currentPageIndex = currentIdx,
+        )
+    } else {
+        MainTripPagerData(
+            pages = listOf(currentTrip) + journeys.map { trip ->
+                JourneyWithSource(
+                    source = JourneySource.NoneSelected,
+                    journey = trip,
+                )
+            },
+            currentPageIndex = 0,
+        )
+    }
+}
+
+internal fun resolvePageIndexAfterRefresh(
+    pages: List<JourneyWithSource>,
+    lastViewedTripId: String?,
+    fallbackIndex: Int,
+): Int {
+    if (pages.isEmpty()) return 0
+    if (lastViewedTripId != null) {
+        val matchingIdx = pages.indexOfFirst { it.journey?.getId() == lastViewedTripId }
+        if (matchingIdx >= 0) {
+            return matchingIdx
+        }
+    }
+    return fallbackIndex.coerceIn(0, pages.lastIndex)
+}
+
+internal fun buildMainTripFocusKey(
+    isNavigation: Boolean,
+    hasTrips: Boolean,
+    watchedTripId: String?,
+): String = "$isNavigation:$hasTrips:${watchedTripId.orEmpty()}"
 
 @OptIn(ExperimentalWearFoundationApi::class)
 @Composable
@@ -64,11 +155,6 @@ fun MainTripViewScreen(
     val uiState = model.tripListState
     val currentTrip = model.getCurrentTrip()
     val journey = currentTrip.journey
-    val tripList = if (uiState is TripUiState.Success) {
-        uiState.journeys.filter {
-            it.getId() != journey?.getId()
-        }
-    } else listOf()
     val legIndexes = journey?.let { trip ->
         trip.getLegsWithChangeovers()
             .mapIndexed { idx, leg -> idx to leg }
@@ -76,74 +162,117 @@ fun MainTripViewScreen(
             .map { it.first }
             .takeIf { it.isNotEmpty() }
     } ?: listOf(-1)
+    val pagerData = buildMainTripPagerData(
+        uiState = uiState,
+        currentTrip = currentTrip,
+        isNavigation = model.isNavigation,
+        legCount = legIndexes.size,
+    )
 
-    val pagerState = rememberPagerState(pageCount = {
-        if (model.isNavigation) {
-            legIndexes.size
-        } else if (tripList.isNotEmpty()) {
-            tripList.size + 1 // Add one for the current trip
-        } else {
-            1 // Trip list is being loaded
+    val hasTrips = uiState is TripUiState.Success && uiState.journeys.isNotEmpty()
+    val focusKey = buildMainTripFocusKey(
+        isNavigation = model.isNavigation,
+        hasTrips = hasTrips,
+        watchedTripId = model.savedTrip?.journey?.getId(),
+    )
+    key(focusKey) {
+        val pagerState = rememberPagerState(
+            initialPage = pagerData.currentPageIndex,
+            pageCount = { pagerData.pages.size },
+        )
+        val pageIdsKey = pagerData.pages.joinToString("\u0000") { it.journey?.getId().orEmpty() }
+        var viewedTripId by rememberSaveable {
+            mutableStateOf(pagerData.pages.getOrNull(pagerData.currentPageIndex)?.journey?.getId())
         }
-    })
-    val coroutineScope = rememberCoroutineScope()
-    val pagerScrollHandler = remember { PagerScrollHandler(pagerState, coroutineScope) }
-
-    PagerScreen(state = pagerState) { idx ->
-        val legIdx = legIndexes.getOrNull(idx).takeIf { model.isNavigation }
-        val currentJourney = if (idx == 0 || model.isNavigation) {
-            currentTrip
-        } else {
-            JourneyWithSource(
-                source = JourneySource.NoneSelected,
-                tripList.getOrNull(idx - 1) // Subtract one for the current trip
-            )
-        }
-        Box(
-            modifier = Modifier
-                .requestFocusOnHierarchyActive()
-                .onRotaryScrollEvent {
-                    coroutineScope.launch {
-                        pagerScrollHandler.scrollBy(it.verticalScrollPixels)
-                    }
-                    true
+        var lastPageIdsKey by rememberSaveable { mutableStateOf(pageIdsKey) }
+        LaunchedEffect(pageIdsKey) {
+            if (!model.isNavigation && lastPageIdsKey != pageIdsKey) {
+                lastPageIdsKey = pageIdsKey
+                val targetIdx = resolvePageIndexAfterRefresh(
+                    pages = pagerData.pages,
+                    lastViewedTripId = viewedTripId,
+                    fallbackIndex = pagerState.currentPage,
+                )
+                if (targetIdx != pagerState.currentPage) {
+                    pagerState.scrollToPage(targetIdx)
                 }
-                .focusable()
+                viewedTripId = pagerData.pages.getOrNull(targetIdx)?.journey?.getId()
+            }
+            snapshotFlow { pagerState.settledPage }
+                .distinctUntilChanged()
+                .collect { page ->
+                    viewedTripId = pagerData.pages.getOrNull(page)?.journey?.getId()
+                }
+        }
+        val coroutineScope = rememberCoroutineScope()
+        val pagerScrollHandler = remember(pagerState, coroutineScope) {
+            PagerScrollHandler(pagerState, coroutineScope)
+        }
+
+        PagerScaffold(
+            modifier = Modifier.fillMaxSize(),
+            pagerState = pagerState,
         ) {
-            MainTripViewPage(
-                model = model,
-                isFirstPage = idx == 0,
-                onBackFirstPage = {
-                    coroutineScope.launch {
-                        pagerState.animateScrollToPage(0)
-                    }
-                },
-                onClickTripList = { navHostController.navigate(MainActivityRoute.TripList) },
-                onClickRoute = {
-                    currentJourney.journey?.let {
-                        navHostController.navigate(
-                            route = MainActivityRoute.TripDetails(
-                                tripId = it.getId()
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(
+                        if (pagerState.currentPage > 0) {
+                            Modifier.systemGestureExclusion()
+                        } else {
+                            Modifier
+                        }
+                    ),
+                gestureInclusion = PagerDefaults.gestureInclusion(pagerState),
+            ) { idx ->
+                val legIdx = legIndexes.getOrNull(idx).takeIf { model.isNavigation }
+                val currentJourney = pagerData.pages.getOrNull(idx) ?: currentTrip
+                Box(
+                    modifier = Modifier
+                        .hierarchicalFocusGroup(idx == pagerState.currentPage)
+                        .requestFocusOnHierarchyActive()
+                        .onRotaryScrollEvent {
+                            coroutineScope.launch {
+                                pagerScrollHandler.scrollBy(it.verticalScrollPixels)
+                            }
+                            true
+                        }
+                        .focusable()
+                ) {
+                    MainTripViewPage(
+                        model = model,
+                        isCurrentPage = idx == pagerData.currentPageIndex,
+                        onBackCurrentPage = {
+                            coroutineScope.launch {
+                                pagerState.animateScrollToPage(pagerData.currentPageIndex)
+                            }
+                        },
+                        onClickTripList = { navHostController.navigate(MainActivityRoute.TripList) },
+                        onClickRoute = {
+                            currentJourney.journey?.let {
+                                navHostController.navigate(
+                                    route = MainActivityRoute.TripDetails(
+                                        tripId = it.getId()
+                                    )
+                                )
+                            }
+                        },
+                        onClickNavigation = {
+                            model.toggleIsNavigation(trip = currentJourney.journey)
+                        },
+                        currentJourney = currentJourney,
+                        journeyDetails = currentJourney.journey?.let {
+                            getJourneyDetails(
+                                it,
+                                model.isNavigation,
+                                true,
+                                forceLegIdx = legIdx
                             )
-                        )
-                    }
-                },
-                onClickNavigation = {
-                    model.toggleIsNavigation(trip = currentJourney.journey)
-                    coroutineScope.launch {
-                        pagerState.animateScrollToPage(0)
-                    }
-                },
-                currentJourney = currentJourney,
-                journeyDetails = currentJourney.journey?.let {
-                    getJourneyDetails(
-                        it,
-                        model.isNavigation,
-                        true,
-                        forceLegIdx = legIdx
+                        }
                     )
                 }
-            )
+            }
         }
     }
 }
@@ -151,8 +280,8 @@ fun MainTripViewScreen(
 @Composable
 private fun MainTripViewPage(
     model: TripViewModelInterface,
-    isFirstPage: Boolean,
-    onBackFirstPage: () -> Unit = {},
+    isCurrentPage: Boolean,
+    onBackCurrentPage: () -> Unit = {},
     onClickTripList: () -> Unit = {},
     onClickRoute: () -> Unit = {},
     onClickNavigation: () -> Unit = {},
@@ -249,7 +378,7 @@ private fun MainTripViewPage(
                     model = model,
                     journey = journey,
                     journeyDetails = journeyDetails,
-                    isFirstPage = isFirstPage,
+                    isCurrentPage = isCurrentPage,
                     isAmbient = ambientState.isAmbient,
                 )
             } else if (model.isLoading) {
@@ -298,7 +427,7 @@ private fun MainTripViewPage(
                     }
 
                 } else {
-                    if (isFirstPage) {
+                    if (isCurrentPage) {
                         CompactButton(
                             onClick = onClickTripList,
                             colors = iconButtonColors()
@@ -311,7 +440,7 @@ private fun MainTripViewPage(
                         }
                     } else {
                         CompactButton(
-                            onClick = onBackFirstPage,
+                            onClick = onBackCurrentPage,
                             colors = iconButtonColors()
                         ) {
                             Icon(
