@@ -19,6 +19,9 @@ fun PhoneRouter(
     navController: NavHostController,
     model: PhoneSettingsModel,
     onRemoteInstall: () -> Unit,
+    isPhoneUpdateAvailable: Boolean = false,
+    isPhoneUpdateDownloaded: Boolean = false,
+    onUpdatePhone: () -> Unit = {},
     onPickFileLocal: () -> Unit,
     onPickFileWeb: () -> Unit,
     appHelper: PhoneDataLayerAppHelper,
@@ -57,11 +60,19 @@ fun PhoneRouter(
                     model.startDestination = null
                 }
             }
+            LaunchedEffect(isInstalled) {
+                if (isInstalled && model.startDestination == null) {
+                    model.tryAutoConnect()
+                }
+            }
             LandingScreen(
                 model = model,
                 onConnect = onConnect,
                 onRemoteInstall = onRemoteInstall,
-                isInstalled = isInstalled
+                isInstalled = isInstalled,
+                isPhoneUpdateAvailable = isPhoneUpdateAvailable,
+                isPhoneUpdateDownloaded = isPhoneUpdateDownloaded,
+                onUpdatePhone = onUpdatePhone,
             )
         }
         composable<PhoneRoute.ManageTrips>(

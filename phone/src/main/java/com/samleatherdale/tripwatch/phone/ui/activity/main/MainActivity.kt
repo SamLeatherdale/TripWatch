@@ -33,6 +33,7 @@ import com.samleatherdale.tripwatch.common.network.AppContainer
 import com.samleatherdale.tripwatch.phone.BuildConfig
 import com.samleatherdale.tripwatch.phone.PhoneApp
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
+import com.samleatherdale.tripwatch.phone.util.PhoneAppUpdateHelper
 import com.samleatherdale.tripwatch.phone.util.recordException
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
@@ -53,6 +54,25 @@ class MainActivity : ComponentActivity() {
 
     private var pingWatchJob: Job? = null
     private val sendRequestMutex = Mutex()
+    private val appUpdateHelper by lazy {
+        PhoneAppUpdateHelper(
+            context = this,
+            onUpdateDownloaded = {
+                Toast.makeText(
+                    this,
+                    "Update downloaded — tap Install update to restart",
+                    Toast.LENGTH_LONG,
+                ).show()
+            },
+        )
+    }
+    private val appUpdateLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        if (result.resultCode != RESULT_OK) {
+            Log.d(TAG, "In-app update flow ended with resultCode=${result.resultCode}")
+        }
+    }
 
     private val appHelper by lazy {
         PhoneDataLayerAppHelper(
@@ -65,7 +85,11 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         Log.d(TAG, "Resuming...")
         messageClient.addListener(model)
+        appUpdateHelper.registerListener()
         pingWatch()
+        lifecycleScope.launch {
+            appUpdateHelper.checkForUpdate(appUpdateLauncher)
+        }
     }
 
     private fun pingWatch() {
@@ -81,6 +105,7 @@ class MainActivity : ComponentActivity() {
         super.onPause()
         Log.d(TAG, "Pausing...")
         messageClient.removeListener(model)
+        appUpdateHelper.unregisterListener()
         pingWatchJob?.cancel()
     }
 
@@ -116,7 +141,7 @@ class MainActivity : ComponentActivity() {
         model = PhoneSettingsModel(
             container = container,
             sendRequest = { path, byteArray, callback ->
-                sendRequest(path, byteArray, true, callback)
+                sendRequest(path, byteArray, true, callback = callback)
             },
             checkGps = checkGps,
             locationProvider = fusedLocationClient,
@@ -132,6 +157,15 @@ class MainActivity : ComponentActivity() {
                 ) {
                     navController.navigate(route = PhoneRoute.ManageTrips)
                 }
+            },
+            sendAutoConnectRequest = { path, byteArray, callback ->
+                sendRequest(
+                    path = path,
+                    byteArray = byteArray,
+                    showSyncInProgress = true,
+                    silentOnTimeout = true,
+                    callback = callback,
+                )
             },
         )
 
@@ -164,6 +198,11 @@ class MainActivity : ComponentActivity() {
                                 navController = localNavController,
                                 model = model,
                                 onRemoteInstall = ::openPlayStoreOnWearable,
+                                isPhoneUpdateAvailable = appUpdateHelper.isUpdateAvailable,
+                                isPhoneUpdateDownloaded = appUpdateHelper.isUpdateDownloaded,
+                                onUpdatePhone = {
+                                    appUpdateHelper.startUpdateOrOpenPlayStore(appUpdateLauncher)
+                                },
                                 appHelper = appHelper,
                                 onPickFileLocal = {
                                     // Dropbox doesn't support specific MIME types, so we'll just use */*
@@ -216,6 +255,7 @@ class MainActivity : ComponentActivity() {
         path: String,
         byteArray: ByteArray,
         showSyncInProgress: Boolean = true,
+        silentOnTimeout: Boolean = false,
         callback: ((bytes: ByteArray) -> Unit)? = null
     ): Job {
         return lifecycleScope.launch {
@@ -259,9 +299,9 @@ class MainActivity : ComponentActivity() {
                 }
 
             } catch (cancellationException: TimeoutCancellationException) {
-                handleWatchTimeout(cancellationException)
+                handleWatchTimeout(cancellationException, silentOnTimeout)
             } catch (requestTimeout: RequestTimeoutException) {
-                handleWatchTimeout(requestTimeout)
+                handleWatchTimeout(requestTimeout, silentOnTimeout)
             } catch (cancellationException: CancellationException) {
                 Log.d(TAG, "Cancelled RPC request $path: $cancellationException")
                 throw cancellationException
@@ -276,7 +316,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun handleWatchTimeout(cause: Exception) {
+    private fun handleWatchTimeout(cause: Exception, silentOnTimeout: Boolean = false) {
+        if (silentOnTimeout && model.wearableConnected is ConnectedState.Initial) {
+            Log.w(TAG, "Auto-connect RPC request to watch timed out silently: $cause")
+            return
+        }
         if (model.wearableConnected !is ConnectedState.Disconnected) {
             Toast.makeText(
                 applicationContext,

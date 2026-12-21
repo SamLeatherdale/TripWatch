@@ -140,6 +140,7 @@ dependencies {
     implementation(libs.google.firebase.analytics)
     implementation(libs.google.firebase.crashlytics)
     implementation(libs.horologist.datalayer.phone)
+    implementation(libs.play.app.update.ktx)
     implementation(libs.play.services.code.scanner)
     implementation(libs.play.services.location)
 

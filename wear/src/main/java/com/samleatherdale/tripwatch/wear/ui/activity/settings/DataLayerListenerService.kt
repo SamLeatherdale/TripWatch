@@ -4,11 +4,13 @@ import android.util.Log
 import com.google.android.gms.tasks.Task
 import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.WearableListenerService
+import com.samleatherdale.tripwatch.common.model.HandshakeProtocol
 import com.samleatherdale.tripwatch.common.model.MessagePayload
 import com.samleatherdale.tripwatch.common.model.SavedTrip
 import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
 import com.samleatherdale.tripwatch.common.model.WearHelloPayload
 import com.samleatherdale.tripwatch.wear.BackgroundRefreshWorker
+import com.samleatherdale.tripwatch.wear.BuildConfig
 import com.samleatherdale.tripwatch.wear.util.Preferences
 import kotlinx.serialization.encodeToString
 import com.samleatherdale.tripwatch.common.util.AppJson
@@ -26,7 +28,11 @@ class DataLayerListenerService : WearableListenerService() {
                     currentTrip = preferences.getCurrentTrip(),
                     savedTrips = preferences.getSavedTrips(),
                     scheduledTrip = preferences.getScheduledTrip(),
-                    recentStops = preferences.getRecentStops()
+                    recentStops = preferences.getRecentStops(),
+                    protocolVersion = HandshakeProtocol.CURRENT_PROTOCOL_VERSION,
+                    minPhoneProtocolVersion = HandshakeProtocol.MIN_PHONE_PROTOCOL_VERSION,
+                    wearVersionCode = BuildConfig.VERSION_CODE,
+                    wearVersionName = BuildConfig.VERSION_NAME,
                 )
             ).toByteArray()
         }
