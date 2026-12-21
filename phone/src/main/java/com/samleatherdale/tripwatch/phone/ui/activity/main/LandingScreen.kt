@@ -312,12 +312,12 @@ fun WatchUpdateHintPreview() {
         Surface(color = MaterialTheme.colorScheme.background) {
             LandingScreen(
                 model = MockPhoneSettingsModel(
-                    knownWearVersionCode = 112,
+                    knownWearVersionCode = 113,
                 ),
                 onConnect = {},
                 onRemoteInstall = {},
                 isInstalled = true,
-                phoneVersionCode = 1113,
+                phoneVersionCode = 1114,
             )
         }
     }

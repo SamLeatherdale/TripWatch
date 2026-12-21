@@ -127,6 +127,12 @@ internal fun getWearWhatsNewMessages(lastViewedVersion: Int): Map<Int, List<What
 
 private const val firstStoredVersion = 100
 private val content: Map<Int, List<WhatsNewItem>> = mapOf(
+    114 to listOf(
+        WhatsNewItem(
+            title = "Phone connection check",
+            subtitle = "The watch reports its version so the phone app can prompt for updates.",
+        ),
+    ),
     113 to listOf(
         WhatsNewItem(
             title = "Per-stop mode filters",

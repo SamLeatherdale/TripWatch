@@ -110,6 +110,16 @@ internal fun getPhoneWhatsNewMessages(lastViewedVersion: Int): Map<Int, List<Wha
 
 private const val firstStoredVersion = 1080
 private val content: Map<Int, List<WhatsNewItem>> = mapOf(
+    1114 to listOf(
+        WhatsNewItem(
+            title = "Automatic watch connection",
+            subtitle = "The phone app connects on launch and asks you to update if versions don't match.",
+        ),
+        WhatsNewItem(
+            title = "In-app phone updates",
+            subtitle = "When a newer version is available, use Update on the landing screen.",
+        ),
+    ),
     1113 to listOf(
         WhatsNewItem(
             title = "Per-stop mode filters",

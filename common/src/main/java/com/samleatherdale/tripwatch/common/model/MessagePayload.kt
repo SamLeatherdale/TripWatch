@@ -98,7 +98,7 @@ fun checkHandshakeCompatibility(
 
 /**
  * Compares phone and watch version codes using TripWatch's 1000-offset scheme
- * (e.g. phone 1113 corresponds to wear 113). Returns true if the watch version
+ * (e.g. phone 1114 corresponds to wear 114). Returns true if the watch version
  * appears to be behind the phone version as a non-blocking update hint.
  */
 fun isWatchVersionLikelyBehind(phoneVersionCode: Int, wearVersionCode: Int?): Boolean {
