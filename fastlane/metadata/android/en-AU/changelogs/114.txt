@@ -1,0 +1,7 @@
+• Fresh new app icon and themed monochrome icon
+• Added support for Android 17 and Wear OS 7
+• Per-stop transit mode filters moved into stop search and trip setup
+• Alarms keep ringing in the background and stop from the notification
+• Trip pager stays in chronological order as departures roll forward
+• Material 3 Wear Tiles, faster loading, and better text sizing
+• Watch reports its version so the phone app can prompt if an update is needed
