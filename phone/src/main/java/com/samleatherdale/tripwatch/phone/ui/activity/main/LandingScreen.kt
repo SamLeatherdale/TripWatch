@@ -17,10 +17,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.samleatherdale.tripwatch.common.R as CommonR
+import com.samleatherdale.tripwatch.common.model.HandshakeCompatibility
+import com.samleatherdale.tripwatch.common.model.isWatchVersionLikelyBehind
 import com.samleatherdale.tripwatch.common.myiconpack.Download
+import com.samleatherdale.tripwatch.common.myiconpack.Shop
+import com.samleatherdale.tripwatch.common.myiconpack.Warning
 import com.samleatherdale.tripwatch.common.myiconpack.Watch
 import com.samleatherdale.tripwatch.common.myiconpack.WatchOff
 import com.samleatherdale.tripwatch.common.theme.launcherBackgroundColor
+import com.samleatherdale.tripwatch.phone.BuildConfig
 import com.samleatherdale.tripwatch.phone.ui.TrackedScreen
 import com.samleatherdale.tripwatch.phone.ui.components.CenterRow
 import com.samleatherdale.tripwatch.phone.ui.components.FooterSupportLinks
@@ -36,12 +41,28 @@ fun LandingScreen(
     model: PhoneSettingsModelInterface,
     onConnect: () -> Unit,
     onRemoteInstall: () -> Unit,
-    isInstalled: Boolean
+    isInstalled: Boolean,
+    isPhoneUpdateAvailable: Boolean = false,
+    onUpdatePhone: () -> Unit = {},
+    phoneVersionCode: Int = BuildConfig.VERSION_CODE,
 ) {
     TrackedScreen(name = "LandingScreen")
 
     val disconnected = model.wearableConnected is ConnectedState.Disconnected
-    val isStep1Active = !isInstalled
+    val isWatchOutOfDate = model.versionMismatch is HandshakeCompatibility.Incompatible.WatchOutOfDate
+    val isPhoneOutOfDate = model.versionMismatch is HandshakeCompatibility.Incompatible.PhoneOutOfDate
+    val isWatchLikelyBehind = isWatchVersionLikelyBehind(
+        phoneVersionCode = phoneVersionCode,
+        wearVersionCode = model.knownWearVersionCode,
+    )
+    val isStep1Active = !isInstalled || isWatchOutOfDate
+    val step1NeedsInstallOrUpdate = !isInstalled || isWatchOutOfDate || isWatchLikelyBehind
+    val step1Label = when {
+        !isInstalled -> "Install app on watch"
+        isWatchOutOfDate || isWatchLikelyBehind -> "Update app on watch"
+        else -> "Open Play Store on watch"
+    }
+    val step1Icon = if (step1NeedsInstallOrUpdate) Download else Shop
 
     Column(
         modifier = screenPadding.fillMaxHeight(),
@@ -72,25 +93,28 @@ fun LandingScreen(
 
             Text(text = "Welcome to the TripWatch companion app.")
             Text(text = "This app allows you to control your watch app, such as managing trips, right from your phone.")
-            Text(text = "Get started by opening the TripWatch app on your WearOS watch, and then open the settings menu.")
-            StepRow(text = "1", completed = isInstalled) {
+            StepRow(
+                text = "1",
+                completed = isInstalled && !isWatchOutOfDate,
+                warning = isInstalled && isWatchOutOfDate,
+            ) {
                 MaybeOutlinedButton(
                     isOutlined = !isStep1Active,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = onRemoteInstall,
                 ) {
                     Icon(
-                        imageVector = Download,
-                        contentDescription = "Install app",
+                        imageVector = step1Icon,
+                        contentDescription = step1Label,
                         modifier = buttonIconModifier
                     )
                     Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                    Text(text = "${if (isInstalled) "Update" else "Install"} app on watch")
+                    Text(text = step1Label)
                 }
             }
             StepRow(text = "2") {
                 MaybeOutlinedButton(
-                    isOutlined = !isInstalled,
+                    isOutlined = !isInstalled || isWatchOutOfDate || isPhoneOutOfDate,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = onConnect,
                 ) {
@@ -98,12 +122,12 @@ fun LandingScreen(
                         CircularProgressIndicator(
                             modifier = Modifier.size(18.dp),
                             strokeWidth = 1.dp,
-                            color = MaterialTheme.colorScheme.onPrimary
+                            color = LocalContentColor.current,
                         )
                     } else {
                         Icon(
                             imageVector = if (disconnected) WatchOff else Watch,
-                            contentDescription = "Reverse",
+                            contentDescription = "Connect",
                             modifier = buttonIconModifier
                         )
                     }
@@ -112,9 +136,92 @@ fun LandingScreen(
                     Text(text = if (disconnected) "Reconnect to watch" else "Connect to watch")
                 }
             }
+            if (isPhoneOutOfDate) {
+                Text(
+                    text = "Update this phone app to connect to your watch.",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
         }
 
-        FooterSupportLinks()
+        FooterSupportLinks(
+            isPhoneUpdateAvailable = isPhoneUpdateAvailable || isPhoneOutOfDate,
+            onUpdatePhone = onUpdatePhone,
+        )
+    }
+
+    val mismatch = model.versionMismatch
+    if (model.showMismatchDialog && mismatch != null) {
+        VersionMismatchDialog(
+            mismatch = mismatch,
+            onUpdateWatch = {
+                model.dismissMismatchDialog()
+                onRemoteInstall()
+            },
+            onUpdatePhone = {
+                model.dismissMismatchDialog()
+                onUpdatePhone()
+            },
+            onDismiss = {
+                model.dismissMismatchDialog()
+            },
+        )
+    }
+}
+
+@Composable
+private fun VersionMismatchDialog(
+    mismatch: HandshakeCompatibility.Incompatible,
+    onUpdateWatch: () -> Unit,
+    onUpdatePhone: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val watchVersionLabel = mismatch.watchVersionName?.let { " ($it)" }.orEmpty()
+    when (mismatch) {
+        is HandshakeCompatibility.Incompatible.WatchOutOfDate -> {
+            AlertDialog(
+                onDismissRequest = onDismiss,
+                title = { Text("Watch app out of date") },
+                text = {
+                    Text(
+                        "The TripWatch app on your watch$watchVersionLabel is incompatible with this version of the phone app. Update the watch app to connect."
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = onUpdateWatch) {
+                        Text("Update watch app")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = onDismiss) {
+                        Text("Dismiss")
+                    }
+                },
+            )
+        }
+
+        is HandshakeCompatibility.Incompatible.PhoneOutOfDate -> {
+            AlertDialog(
+                onDismissRequest = onDismiss,
+                title = { Text("Phone app out of date") },
+                text = {
+                    Text(
+                        "This phone app is incompatible with the TripWatch app on your watch$watchVersionLabel. Update the phone app to connect."
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = onUpdatePhone) {
+                        Text("Update phone app")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = onDismiss) {
+                        Text("Dismiss")
+                    }
+                },
+            )
+        }
     }
 }
 
@@ -122,6 +229,7 @@ fun LandingScreen(
 private fun StepRow(
     text: String,
     completed: Boolean = false,
+    warning: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     CenterRow(
@@ -131,19 +239,32 @@ private fun StepRow(
             modifier = Modifier
                 .border(
                     1.dp,
-                    MaterialTheme.colorScheme.onSurface,
+                    if (warning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                     CircleShape
                 )
                 .size(ButtonDefaults.MinHeight)
         ) {
-            if (completed) {
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = "Check ",
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            } else {
-                Text(text = text)
+            when {
+                warning -> {
+                    Icon(
+                        imageVector = Warning,
+                        contentDescription = "Update required",
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+
+                completed -> {
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = "Complete",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                else -> {
+                    Text(text = text)
+                }
             }
         }
         content()
@@ -152,26 +273,186 @@ private fun StepRow(
 
 @Preview(showBackground = true, device = previewDevice)
 @Composable
-private fun NotInstalledPreview() {
+fun NotInstalledPreview() {
     TripWatchTheme(darkTheme = true) {
-        LandingScreen(
-            model = MockPhoneSettingsModel(),
-            onConnect = {},
-            onRemoteInstall = {},
-            isInstalled = false
-        )
+        Surface(color = MaterialTheme.colorScheme.background) {
+            LandingScreen(
+                model = MockPhoneSettingsModel(),
+                onConnect = {},
+                onRemoteInstall = {},
+                isInstalled = false
+            )
+        }
     }
 }
 
 @Preview(showBackground = true, device = previewDevice)
 @Composable
-private fun InstalledPreview() {
+fun InstalledPreview() {
     TripWatchTheme(darkTheme = true) {
-        LandingScreen(
-            model = MockPhoneSettingsModel(),
-            onConnect = {},
-            onRemoteInstall = {},
-            isInstalled = true
-        )
+        Surface(color = MaterialTheme.colorScheme.background) {
+            LandingScreen(
+                model = MockPhoneSettingsModel(),
+                onConnect = {},
+                onRemoteInstall = {},
+                isInstalled = true
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, device = previewDevice)
+@Composable
+fun WatchUpdateHintPreview() {
+    TripWatchTheme(darkTheme = true) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            LandingScreen(
+                model = MockPhoneSettingsModel(
+                    knownWearVersionCode = 112,
+                ),
+                onConnect = {},
+                onRemoteInstall = {},
+                isInstalled = true,
+                phoneVersionCode = 1113,
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, device = previewDevice)
+@Composable
+fun WatchOutOfDatePreview() {
+    TripWatchTheme(darkTheme = true) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            LandingScreen(
+                model = MockPhoneSettingsModel(
+                    versionMismatch = HandshakeCompatibility.Incompatible.WatchOutOfDate(
+                        watchProtocolVersion = null,
+                        watchVersionName = "1.30.1",
+                    ),
+                    showMismatchDialog = true,
+                ),
+                onConnect = {},
+                onRemoteInstall = {},
+                isInstalled = true,
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, device = previewDevice)
+@Composable
+fun WatchOutOfDateDismissedPreview() {
+    TripWatchTheme(darkTheme = true) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            LandingScreen(
+                model = MockPhoneSettingsModel(
+                    versionMismatch = HandshakeCompatibility.Incompatible.WatchOutOfDate(
+                        watchProtocolVersion = null,
+                        watchVersionName = "1.30.1",
+                    ),
+                    showMismatchDialog = false,
+                ),
+                onConnect = {},
+                onRemoteInstall = {},
+                isInstalled = true,
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, device = previewDevice)
+@Composable
+fun PhoneOutOfDatePreview() {
+    TripWatchTheme(darkTheme = true) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            LandingScreen(
+                model = MockPhoneSettingsModel(
+                    versionMismatch = HandshakeCompatibility.Incompatible.PhoneOutOfDate(
+                        requiredPhoneProtocolVersion = 3,
+                        watchVersionName = "2026.12.1",
+                    ),
+                    showMismatchDialog = true,
+                ),
+                onConnect = {},
+                onRemoteInstall = {},
+                isInstalled = true,
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, device = previewDevice)
+@Composable
+fun PhoneOutOfDateDismissedPreview() {
+    TripWatchTheme(darkTheme = true) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            LandingScreen(
+                model = MockPhoneSettingsModel(
+                    versionMismatch = HandshakeCompatibility.Incompatible.PhoneOutOfDate(
+                        requiredPhoneProtocolVersion = 3,
+                        watchVersionName = "2026.12.1",
+                    ),
+                    showMismatchDialog = false,
+                ),
+                onConnect = {},
+                onRemoteInstall = {},
+                isInstalled = true,
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, device = previewDevice)
+@Composable
+fun ConnectingOutlinedPreview() {
+    TripWatchTheme(darkTheme = true) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            LandingScreen(
+                model = MockPhoneSettingsModel(
+                    versionMismatch = HandshakeCompatibility.Incompatible.WatchOutOfDate(
+                        watchProtocolVersion = null,
+                        watchVersionName = "1.30.1",
+                    ),
+                    syncsInProgress = 1,
+                ),
+                onConnect = {},
+                onRemoteInstall = {},
+                isInstalled = true,
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, device = previewDevice)
+@Composable
+fun ConnectingFilledPreview() {
+    TripWatchTheme(darkTheme = true) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            LandingScreen(
+                model = MockPhoneSettingsModel(
+                    syncsInProgress = 1,
+                ),
+                onConnect = {},
+                onRemoteInstall = {},
+                isInstalled = true,
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, device = previewDevice)
+@Composable
+fun PhoneUpdateAvailablePreview() {
+    TripWatchTheme(darkTheme = true) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            LandingScreen(
+                model = MockPhoneSettingsModel(),
+                onConnect = {},
+                onRemoteInstall = {},
+                isInstalled = true,
+                isPhoneUpdateAvailable = true,
+            )
+        }
     }
 }

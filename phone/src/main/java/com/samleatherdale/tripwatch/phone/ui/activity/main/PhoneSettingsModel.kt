@@ -19,6 +19,7 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.model.mocks.mockPayload
 import com.samleatherdale.tripwatch.common.network.AppContainer
+import com.samleatherdale.tripwatch.common.util.AppJson
 import com.samleatherdale.tripwatch.phone.PhoneApp
 import com.samleatherdale.tripwatch.phone.model.ProxyTripViewStopResolver
 import com.samleatherdale.tripwatch.phone.model.TripViewImport
@@ -62,7 +63,11 @@ interface PhoneSettingsModelInterface {
     var stopFinderState: StopFinderState
     var syncsInProgress: Int
     var wearableConnected: ConnectedState
+    val versionMismatch: HandshakeCompatibility.Incompatible? get() = null
+    val showMismatchDialog: Boolean get() = false
+    val knownWearVersionCode: Int? get() = null
     val checkGps: () -> Boolean
+    fun dismissMismatchDialog() {}
     fun updateScheduleSettings(settings: ScheduledTripSettings?)
     fun setConnectedState(state: ConnectedState)
     suspend fun getStops(search: String, excludedModes: Set<String> = emptySet())
@@ -84,6 +89,7 @@ class PhoneSettingsModel(
     private val locationProvider: FusedLocationProviderClient,
     private val onConnectedStateChange: (state: ConnectedState) -> Unit,
     private val tripViewStopResolver: TripViewStopResolver? = null,
+    private val sendAutoConnectRequest: ((path: String, byteArray: ByteArray, callback: (response: ByteArray) -> Unit) -> Job)? = null,
 ) :
     ViewModel(),
     MessageClient.OnMessageReceivedListener,
@@ -92,6 +98,12 @@ class PhoneSettingsModel(
     override var stopFinderState: StopFinderState by mutableStateOf(StopFinderState.Initial)
     override var syncsInProgress: Int by mutableIntStateOf(0)
     override var wearableConnected: ConnectedState by mutableStateOf(ConnectedState.Initial)
+    override var versionMismatch: HandshakeCompatibility.Incompatible? by mutableStateOf(null)
+        private set
+    override var showMismatchDialog: Boolean by mutableStateOf(false)
+        private set
+    override var knownWearVersionCode: Int? by mutableStateOf(null)
+        private set
     var startDestination: PhoneRoute? = null
     var tripViewImportTrips: List<TripViewItem.Trip>? by mutableStateOf(null)
     var tripViewImportError: String? by mutableStateOf(null)
@@ -102,9 +114,7 @@ class PhoneSettingsModel(
         tripViewStopResolver ?: ProxyTripViewStopResolver(client)
     }
 
-    private val json: Json by lazy {
-        Json { ignoreUnknownKeys = true }
-    }
+    private val json: Json = AppJson
 
     private val client by lazy {
         okhttp3.OkHttpClient.Builder()
@@ -159,6 +169,7 @@ class PhoneSettingsModel(
 
     private var connectAttemptJob: Job? = null
     private var connectGeneration: Int = 0
+    private var hasAttemptedAutoConnect: Boolean = false
 
     override fun setConnectedState(state: ConnectedState) {
         if (state !is ConnectedState.Connected) {
@@ -191,25 +202,41 @@ class PhoneSettingsModel(
         callback: (response: ByteArray) -> Unit
     ): Job = sendRequest(path, byteArray, callback)
 
-    fun tryConnect() {
+    override fun dismissMismatchDialog() {
+        showMismatchDialog = false
+    }
+
+    fun tryAutoConnect() {
+        if (hasAttemptedAutoConnect) return
+        if (wearableConnected !is ConnectedState.Initial) return
+        if (versionMismatch != null) return
+        hasAttemptedAutoConnect = true
+        tryConnect(isAutoConnect = true)
+    }
+
+    fun tryConnect(isAutoConnect: Boolean = false) {
         val generation = ++connectGeneration
         connectAttemptJob?.cancel()
-        connectAttemptJob = dispatchRequest(
+        val requestSender = if (isAutoConnect && sendAutoConnectRequest != null) {
+            sendAutoConnectRequest
+        } else {
+            sendRequest
+        }
+        connectAttemptJob = requestSender(
             MessagePayload.PhoneHello.path,
             byteArrayOf()
         ) {
             if (generation == connectGeneration) {
-                tryLoadPayload(it)
+                tryLoadPayload(it, isConnectAttempt = true)
             }
         }
     }
 
-    private fun tryLoadPayload(bytes: ByteArray) {
+    private fun tryLoadPayload(bytes: ByteArray, isConnectAttempt: Boolean = false) {
         val data = String(bytes)
         Log.d(TAG, "Received payload\n$data")
-        try {
-            payload = json.decodeFromString<WearHelloPayload>(data)
-            setConnectedState(ConnectedState.Connected())
+        val decoded = try {
+            json.decodeFromString<WearHelloPayload>(data)
         } catch (e: IllegalArgumentException) {
             Log.e(TAG, e.toString())
             Toast(PhoneApp.getInstance())
@@ -218,6 +245,32 @@ class PhoneSettingsModel(
                     duration = Toast.LENGTH_LONG
                 }
                 .show()
+            return
+        }
+
+        knownWearVersionCode = decoded.wearVersionCode
+        when (val compatibility = checkHandshakeCompatibility(decoded)) {
+            HandshakeCompatibility.Compatible -> {
+                versionMismatch = null
+                showMismatchDialog = false
+                payload = decoded
+                if (wearableConnected !is ConnectedState.Connected) {
+                    setConnectedState(ConnectedState.Connected())
+                }
+            }
+
+            is HandshakeCompatibility.Incompatible -> {
+                val wasConnected = wearableConnected is ConnectedState.Connected
+                versionMismatch = compatibility
+                if (isConnectAttempt || wasConnected) {
+                    showMismatchDialog = true
+                }
+                if (wasConnected) {
+                    payload = null
+                    setConnectedState(ConnectedState.Disconnected)
+                }
+                Log.w(TAG, "Blocked Phone–Wear connection due to version mismatch: $compatibility")
+            }
         }
     }
 
@@ -470,6 +523,9 @@ class MockPhoneSettingsModel(
     override var stopFinderState: StopFinderState = StopFinderState.Initial,
     override var wearableConnected: ConnectedState = ConnectedState.Initial,
     override var syncsInProgress: Int = 0,
+    override val versionMismatch: HandshakeCompatibility.Incompatible? = null,
+    override val showMismatchDialog: Boolean = false,
+    override val knownWearVersionCode: Int? = null,
     override val checkGps: () -> Boolean = { true },
 ) : PhoneSettingsModelInterface {
     override fun updateScheduleSettings(settings: ScheduledTripSettings?) =

@@ -6,7 +6,10 @@ import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.gms.tasks.Task
+import com.google.android.gms.wearable.MessageEvent
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
+import com.samleatherdale.tripwatch.common.model.HandshakeCompatibility
+import com.samleatherdale.tripwatch.common.model.MessagePayload
 import com.samleatherdale.tripwatch.common.model.mocks.stopCentral
 import com.samleatherdale.tripwatch.common.network.AppContainer
 import com.samleatherdale.tripwatch.common.network.TripPlannerRepository
@@ -50,7 +53,9 @@ class PhoneSettingsModelTest {
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         mockkStatic(Log::class)
+        every { Log.d(any(), any()) } returns 0
         every { Log.i(any(), any()) } returns 0
+        every { Log.w(any(), any<String>()) } returns 0
         every { Log.e(any(), any()) } returns 0
         tripPlanner = mockk()
         container = mockk {
@@ -366,5 +371,262 @@ class PhoneSettingsModelTest {
         assertEquals("10031", imported.segments.single().srcId)
         assertTrue(!imported.isSupported())
         assertTrue(!importModel.tripViewResolvingStops)
+    }
+
+    @Test
+    fun tryConnect_withLegacyWatchPayload_blocksConnectionAndShowsWatchMismatchDialog() {
+        var pendingCallback: ((ByteArray) -> Unit)? = null
+        val connectedChanges = mutableListOf<ConnectedState>()
+        val handshakeModel = PhoneSettingsModel(
+            container = container,
+            sendRequest = { _, _, callback ->
+                pendingCallback = callback
+                Job()
+            },
+            checkGps = { true },
+            locationProvider = locationProvider,
+            onConnectedStateChange = { connectedChanges.add(it) },
+        )
+
+        handshakeModel.tryConnect()
+        pendingCallback!!.invoke(
+            """{"currentTrip":{"stops":[]},"savedTrips":[],"recentStops":[]}""".toByteArray()
+        )
+
+        assertEquals(ConnectedState.Initial, handshakeModel.wearableConnected)
+        assertEquals(null, handshakeModel.payload)
+        assertEquals(emptyList<ConnectedState>(), connectedChanges)
+        assertEquals(
+            HandshakeCompatibility.Incompatible.WatchOutOfDate(
+                watchProtocolVersion = null,
+                watchVersionName = null,
+                watchVersionCode = null,
+            ),
+            handshakeModel.versionMismatch,
+        )
+        assertTrue(handshakeModel.showMismatchDialog)
+
+        handshakeModel.dismissMismatchDialog()
+        assertTrue(!handshakeModel.showMismatchDialog)
+        assertTrue(handshakeModel.versionMismatch is HandshakeCompatibility.Incompatible.WatchOutOfDate)
+    }
+
+    @Test
+    fun tryConnect_whenWatchRequiresNewerPhone_blocksConnectionAndShowsPhoneMismatchDialog() {
+        var pendingCallback: ((ByteArray) -> Unit)? = null
+        val handshakeModel = PhoneSettingsModel(
+            container = container,
+            sendRequest = { _, _, callback ->
+                pendingCallback = callback
+                Job()
+            },
+            checkGps = { true },
+            locationProvider = locationProvider,
+            onConnectedStateChange = {},
+        )
+
+        handshakeModel.tryConnect()
+        pendingCallback!!.invoke(
+            """{"currentTrip":{"stops":[]},"savedTrips":[],"recentStops":[],"protocolVersion":3,"minPhoneProtocolVersion":3,"wearVersionCode":114,"wearVersionName":"2026.12.1"}""".toByteArray()
+        )
+
+        assertEquals(ConnectedState.Initial, handshakeModel.wearableConnected)
+        assertEquals(null, handshakeModel.payload)
+        assertEquals(114, handshakeModel.knownWearVersionCode)
+        assertEquals(
+            HandshakeCompatibility.Incompatible.PhoneOutOfDate(
+                requiredPhoneProtocolVersion = 3,
+                watchVersionName = "2026.12.1",
+                watchVersionCode = 114,
+            ),
+            handshakeModel.versionMismatch,
+        )
+        assertTrue(handshakeModel.showMismatchDialog)
+    }
+
+    @Test
+    fun onMessageReceived_wearHelloMismatchOnLanding_setsMismatchWithoutPoppingDialog() {
+        val handshakeModel = PhoneSettingsModel(
+            container = container,
+            sendRequest = { _, _, _ -> Job() },
+            checkGps = { true },
+            locationProvider = locationProvider,
+            onConnectedStateChange = {},
+        )
+        val event = mockk<MessageEvent> {
+            every { path } returns MessagePayload.WearHello.path
+            every { data } returns
+                """{"currentTrip":{"stops":[]},"savedTrips":[],"recentStops":[]}""".toByteArray()
+        }
+
+        handshakeModel.onMessageReceived(event)
+
+        assertEquals(ConnectedState.Initial, handshakeModel.wearableConnected)
+        assertEquals(null, handshakeModel.payload)
+        assertTrue(handshakeModel.versionMismatch is HandshakeCompatibility.Incompatible.WatchOutOfDate)
+        assertTrue(!handshakeModel.showMismatchDialog)
+    }
+
+    @Test
+    fun onMessageReceived_wearHelloMismatchWhileConnected_disconnectsAndShowsDialog() {
+        var pendingCallback: ((ByteArray) -> Unit)? = null
+        val handshakeModel = PhoneSettingsModel(
+            container = container,
+            sendRequest = { _, _, callback ->
+                pendingCallback = callback
+                Job()
+            },
+            checkGps = { true },
+            locationProvider = locationProvider,
+            onConnectedStateChange = {},
+        )
+
+        handshakeModel.tryConnect()
+        pendingCallback!!.invoke(
+            """{"currentTrip":{"stops":[]},"savedTrips":[],"recentStops":[],"protocolVersion":2,"minPhoneProtocolVersion":2,"wearVersionCode":113,"wearVersionName":"2026.12.0"}""".toByteArray()
+        )
+        assertTrue(handshakeModel.wearableConnected is ConnectedState.Connected)
+        assertEquals(113, handshakeModel.knownWearVersionCode)
+        assertEquals(null, handshakeModel.versionMismatch)
+
+        val mismatchEvent = mockk<MessageEvent> {
+            every { path } returns MessagePayload.WearHello.path
+            every { data } returns
+                """{"currentTrip":{"stops":[]},"savedTrips":[],"recentStops":[],"protocolVersion":1,"wearVersionCode":111,"wearVersionName":"1.30.1"}""".toByteArray()
+        }
+        handshakeModel.onMessageReceived(mismatchEvent)
+
+        assertEquals(ConnectedState.Disconnected, handshakeModel.wearableConnected)
+        assertEquals(null, handshakeModel.payload)
+        assertEquals(111, handshakeModel.knownWearVersionCode)
+        assertTrue(handshakeModel.versionMismatch is HandshakeCompatibility.Incompatible.WatchOutOfDate)
+        assertTrue(handshakeModel.showMismatchDialog)
+    }
+
+    @Test
+    fun tryConnect_afterWatchUpdated_clearsMismatchAndConnects() {
+        var pendingCallback: ((ByteArray) -> Unit)? = null
+        val handshakeModel = PhoneSettingsModel(
+            container = container,
+            sendRequest = { _, _, callback ->
+                pendingCallback = callback
+                Job()
+            },
+            checkGps = { true },
+            locationProvider = locationProvider,
+            onConnectedStateChange = {},
+        )
+
+        handshakeModel.tryConnect()
+        pendingCallback!!.invoke(
+            """{"currentTrip":{"stops":[]},"savedTrips":[],"recentStops":[]}""".toByteArray()
+        )
+        assertTrue(handshakeModel.showMismatchDialog)
+
+        handshakeModel.tryConnect()
+        pendingCallback.invoke(
+            """{"currentTrip":{"stops":[]},"savedTrips":[],"recentStops":[],"protocolVersion":2,"minPhoneProtocolVersion":2,"wearVersionCode":113,"wearVersionName":"2026.12.0"}""".toByteArray()
+        )
+
+        assertTrue(handshakeModel.wearableConnected is ConnectedState.Connected)
+        assertTrue(handshakeModel.payload != null)
+        assertEquals(null, handshakeModel.versionMismatch)
+        assertTrue(!handshakeModel.showMismatchDialog)
+        assertEquals(113, handshakeModel.knownWearVersionCode)
+    }
+
+    @Test
+    fun tryAutoConnect_runsOnceAndUsesSilentSenderAndShowsMismatchDialog() {
+        var autoConnectCalls = 0
+        var manualConnectCalls = 0
+        var pendingCallback: ((ByteArray) -> Unit)? = null
+        val handshakeModel = PhoneSettingsModel(
+            container = container,
+            sendRequest = { _, _, callback ->
+                manualConnectCalls++
+                pendingCallback = callback
+                Job()
+            },
+            checkGps = { true },
+            locationProvider = locationProvider,
+            onConnectedStateChange = {},
+            sendAutoConnectRequest = { _, _, callback ->
+                autoConnectCalls++
+                pendingCallback = callback
+                Job()
+            },
+        )
+
+        handshakeModel.tryAutoConnect()
+        assertEquals(1, autoConnectCalls)
+        assertEquals(0, manualConnectCalls)
+
+        pendingCallback!!.invoke(
+            """{"currentTrip":{"stops":[]},"savedTrips":[],"recentStops":[]}""".toByteArray()
+        )
+        assertTrue(handshakeModel.versionMismatch is HandshakeCompatibility.Incompatible.WatchOutOfDate)
+        assertTrue(handshakeModel.showMismatchDialog)
+
+        handshakeModel.dismissMismatchDialog()
+        handshakeModel.tryAutoConnect()
+        assertEquals(1, autoConnectCalls)
+        assertEquals(0, manualConnectCalls)
+    }
+
+    @Test
+    fun tryAutoConnect_whenVersionMismatchAlreadyKnown_doesNotSendRequest() {
+        var autoConnectCalls = 0
+        val handshakeModel = PhoneSettingsModel(
+            container = container,
+            sendRequest = { _, _, _ -> Job() },
+            checkGps = { true },
+            locationProvider = locationProvider,
+            onConnectedStateChange = {},
+            sendAutoConnectRequest = { _, _, _ ->
+                autoConnectCalls++
+                Job()
+            },
+        )
+        val event = mockk<MessageEvent> {
+            every { path } returns MessagePayload.WearHello.path
+            every { data } returns
+                """{"currentTrip":{"stops":[]},"savedTrips":[],"recentStops":[]}""".toByteArray()
+        }
+
+        handshakeModel.onMessageReceived(event)
+        handshakeModel.tryAutoConnect()
+
+        assertEquals(0, autoConnectCalls)
+        assertTrue(handshakeModel.versionMismatch is HandshakeCompatibility.Incompatible.WatchOutOfDate)
+    }
+
+    @Test
+    fun tryLoadPayload_whenAlreadyConnected_doesNotEmitDuplicateConnectedState() {
+        var pendingCallback: ((ByteArray) -> Unit)? = null
+        val connectedChanges = mutableListOf<ConnectedState>()
+        val handshakeModel = PhoneSettingsModel(
+            container = container,
+            sendRequest = { _, _, callback ->
+                pendingCallback = callback
+                Job()
+            },
+            checkGps = { true },
+            locationProvider = locationProvider,
+            onConnectedStateChange = { connectedChanges.add(it) },
+        )
+        val compatiblePayload =
+            """{"currentTrip":{"stops":[]},"savedTrips":[],"recentStops":[],"protocolVersion":2,"minPhoneProtocolVersion":2,"wearVersionCode":113,"wearVersionName":"2026.12.0"}""".toByteArray()
+
+        handshakeModel.tryConnect()
+        pendingCallback!!.invoke(compatiblePayload)
+        assertEquals(1, connectedChanges.size)
+        assertTrue(connectedChanges.single() is ConnectedState.Connected)
+
+        val wearHello = mockk<MessageEvent> {
+            every { path } returns MessagePayload.WearHello.path
+            every { data } returns compatiblePayload
+        }
+        handshakeModel.onMessageReceived(wearHello)
+        assertEquals(1, connectedChanges.size)
     }
 }

@@ -9,8 +9,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.samleatherdale.tripwatch.common.myiconpack.Download
 import com.samleatherdale.tripwatch.common.myiconpack.Help
 import com.samleatherdale.tripwatch.common.myiconpack.Shop
+import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
+import com.samleatherdale.tripwatch.phone.util.openPhonePlayStore
 
 
 @Composable
@@ -36,55 +39,68 @@ fun HelpButton() {
 }
 
 @Composable
-fun PlayStoreButton() {
+fun PlayStoreButton(
+    isUpdateAvailable: Boolean = false,
+    onUpdateClick: (() -> Unit)? = null,
+) {
     val context = LocalContext.current
-    OutlinedButton(
+    MaybeOutlinedButton(
+        isOutlined = !isUpdateAvailable,
         onClick = {
-            val packageName = "com.samleatherdale.tripwatch"
-            try {
-                context.startActivity(
-                    Intent(
-                        Intent.ACTION_VIEW, Uri.parse(
-                            "market://details?id=$packageName"
-                        )
-                    )
-                )
-            } catch (e: Throwable) {
-                context.startActivity(
-                    Intent(
-                        Intent.ACTION_VIEW, Uri.parse(
-                            "https://play.google.com/store/apps/details?id=$packageName"
-                        )
-                    )
-                )
+            if (isUpdateAvailable && onUpdateClick != null) {
+                onUpdateClick()
+            } else {
+                openPhonePlayStore(context)
             }
         }
     ) {
         Icon(
             modifier = Modifier.size(24.dp),
-            imageVector = Shop,
-            contentDescription = "Play Store",
-            tint = MaterialTheme.colorScheme.onSurface,
+            imageVector = if (isUpdateAvailable) Download else Shop,
+            contentDescription = if (isUpdateAvailable) "Update" else "Play Store",
         )
         Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-        Text("Play Store")
+        Text(if (isUpdateAvailable) "Update" else "Play Store")
     }
 }
 
 @Composable
-fun FooterSupportLinks() {
+fun FooterSupportLinks(
+    isPhoneUpdateAvailable: Boolean = false,
+    onUpdatePhone: (() -> Unit)? = null,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        PlayStoreButton()
+        PlayStoreButton(
+            isUpdateAvailable = isPhoneUpdateAvailable,
+            onUpdateClick = onUpdatePhone,
+        )
         HelpButton()
     }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
-private fun LinkFooterPreview() {
-    FooterSupportLinks()
+fun LinkFooterPreview() {
+    TripWatchTheme(darkTheme = true) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            FooterSupportLinks()
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun LinkFooterUpdatePreview() {
+    TripWatchTheme(darkTheme = true) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            FooterSupportLinks(
+                isPhoneUpdateAvailable = true,
+                onUpdatePhone = {},
+            )
+        }
+    }
 }
