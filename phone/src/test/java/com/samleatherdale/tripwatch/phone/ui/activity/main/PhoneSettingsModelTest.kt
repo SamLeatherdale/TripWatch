@@ -629,4 +629,47 @@ class PhoneSettingsModelTest {
         handshakeModel.onMessageReceived(wearHello)
         assertEquals(1, connectedChanges.size)
     }
+
+    @Test
+    fun tryAutoConnect_afterUnsolicitedCompatibleHelloAndDisconnect_doesNotReconnect() {
+        var autoConnectCalls = 0
+        val handshakeModel = PhoneSettingsModel(
+            container = container,
+            sendRequest = { _, _, _ -> Job() },
+            checkGps = { true },
+            locationProvider = locationProvider,
+            onConnectedStateChange = {},
+            sendAutoConnectRequest = { _, _, _ ->
+                autoConnectCalls++
+                Job()
+            },
+        )
+        val legacyHello = mockk<MessageEvent> {
+            every { path } returns MessagePayload.WearHello.path
+            every { data } returns
+                """{"currentTrip":{"stops":[]},"savedTrips":[],"recentStops":[]}""".toByteArray()
+        }
+        val compatibleHello = mockk<MessageEvent> {
+            every { path } returns MessagePayload.WearHello.path
+            every { data } returns
+                """{"currentTrip":{"stops":[]},"savedTrips":[],"recentStops":[],"protocolVersion":2,"minPhoneProtocolVersion":2,"wearVersionCode":113,"wearVersionName":"2026.12.0"}""".toByteArray()
+        }
+
+        // Step 1: Legacy hello establishes mismatch, so tryAutoConnect skips.
+        handshakeModel.onMessageReceived(legacyHello)
+        handshakeModel.tryAutoConnect()
+        assertEquals(0, autoConnectCalls)
+
+        // Step 2: Watch updates and sends a compatible unsolicited hello.
+        handshakeModel.onMessageReceived(compatibleHello)
+        assertTrue(handshakeModel.wearableConnected is ConnectedState.Connected)
+
+        // Step 3: User explicitly disconnects (sets Initial) and returns to LandingScreen.
+        handshakeModel.setConnectedState(ConnectedState.Initial)
+        handshakeModel.tryAutoConnect()
+
+        // Step 4: Auto-connect must not re-fire after an explicit disconnect.
+        assertEquals(0, autoConnectCalls)
+        assertEquals(ConnectedState.Initial, handshakeModel.wearableConnected)
+    }
 }

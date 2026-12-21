@@ -251,6 +251,7 @@ class PhoneSettingsModel(
         knownWearVersionCode = decoded.wearVersionCode
         when (val compatibility = checkHandshakeCompatibility(decoded)) {
             HandshakeCompatibility.Compatible -> {
+                hasAttemptedAutoConnect = true
                 versionMismatch = null
                 showMismatchDialog = false
                 payload = decoded

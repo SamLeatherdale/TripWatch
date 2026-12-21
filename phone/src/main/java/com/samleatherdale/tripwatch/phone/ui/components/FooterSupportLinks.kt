@@ -41,13 +41,20 @@ fun HelpButton() {
 @Composable
 fun PlayStoreButton(
     isUpdateAvailable: Boolean = false,
+    isUpdateDownloaded: Boolean = false,
     onUpdateClick: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
+    val showUpdateAction = isUpdateAvailable || isUpdateDownloaded
+    val label = when {
+        isUpdateDownloaded -> "Install update"
+        isUpdateAvailable -> "Update"
+        else -> "Play Store"
+    }
     MaybeOutlinedButton(
-        isOutlined = !isUpdateAvailable,
+        isOutlined = !showUpdateAction,
         onClick = {
-            if (isUpdateAvailable && onUpdateClick != null) {
+            if (showUpdateAction && onUpdateClick != null) {
                 onUpdateClick()
             } else {
                 openPhonePlayStore(context)
@@ -56,17 +63,18 @@ fun PlayStoreButton(
     ) {
         Icon(
             modifier = Modifier.size(24.dp),
-            imageVector = if (isUpdateAvailable) Download else Shop,
-            contentDescription = if (isUpdateAvailable) "Update" else "Play Store",
+            imageVector = if (showUpdateAction) Download else Shop,
+            contentDescription = label,
         )
         Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-        Text(if (isUpdateAvailable) "Update" else "Play Store")
+        Text(label)
     }
 }
 
 @Composable
 fun FooterSupportLinks(
     isPhoneUpdateAvailable: Boolean = false,
+    isPhoneUpdateDownloaded: Boolean = false,
     onUpdatePhone: (() -> Unit)? = null,
 ) {
     Row(
@@ -76,6 +84,7 @@ fun FooterSupportLinks(
     ) {
         PlayStoreButton(
             isUpdateAvailable = isPhoneUpdateAvailable,
+            isUpdateDownloaded = isPhoneUpdateDownloaded,
             onUpdateClick = onUpdatePhone,
         )
         HelpButton()

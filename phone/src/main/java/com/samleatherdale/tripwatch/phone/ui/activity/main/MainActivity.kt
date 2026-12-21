@@ -54,7 +54,18 @@ class MainActivity : ComponentActivity() {
 
     private var pingWatchJob: Job? = null
     private val sendRequestMutex = Mutex()
-    private val appUpdateHelper by lazy { PhoneAppUpdateHelper(this) }
+    private val appUpdateHelper by lazy {
+        PhoneAppUpdateHelper(
+            context = this,
+            onUpdateDownloaded = {
+                Toast.makeText(
+                    this,
+                    "Update downloaded — tap Install update to restart",
+                    Toast.LENGTH_LONG,
+                ).show()
+            },
+        )
+    }
     private val appUpdateLauncher = registerForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult()
     ) { result ->
@@ -74,6 +85,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         Log.d(TAG, "Resuming...")
         messageClient.addListener(model)
+        appUpdateHelper.registerListener()
         pingWatch()
         lifecycleScope.launch {
             appUpdateHelper.checkForUpdate(appUpdateLauncher)
@@ -93,6 +105,7 @@ class MainActivity : ComponentActivity() {
         super.onPause()
         Log.d(TAG, "Pausing...")
         messageClient.removeListener(model)
+        appUpdateHelper.unregisterListener()
         pingWatchJob?.cancel()
     }
 
@@ -186,6 +199,7 @@ class MainActivity : ComponentActivity() {
                                 model = model,
                                 onRemoteInstall = ::openPlayStoreOnWearable,
                                 isPhoneUpdateAvailable = appUpdateHelper.isUpdateAvailable,
+                                isPhoneUpdateDownloaded = appUpdateHelper.isUpdateDownloaded,
                                 onUpdatePhone = {
                                     appUpdateHelper.startUpdateOrOpenPlayStore(appUpdateLauncher)
                                 },

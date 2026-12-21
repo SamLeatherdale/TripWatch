@@ -13,7 +13,9 @@ import com.google.android.play.core.appupdate.AppUpdateInfo
 import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.InstallStateUpdatedListener
 import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.tasks.await
@@ -39,11 +41,37 @@ fun openPhonePlayStore(context: Context) {
 class PhoneAppUpdateHelper(
     private val context: Context,
     private val appUpdateManager: AppUpdateManager = AppUpdateManagerFactory.create(context),
+    private val onUpdateDownloaded: () -> Unit = {},
 ) {
     var isUpdateAvailable by mutableStateOf(false)
         private set
 
+    var isUpdateDownloaded by mutableStateOf(false)
+        private set
+
     private var appUpdateInfo: AppUpdateInfo? = null
+    private var isListenerRegistered = false
+    private val installStateListener = InstallStateUpdatedListener { state ->
+        if (state.installStatus() == InstallStatus.DOWNLOADED) {
+            isUpdateDownloaded = true
+            isUpdateAvailable = true
+            onUpdateDownloaded()
+        }
+    }
+
+    fun registerListener() {
+        if (!isListenerRegistered) {
+            appUpdateManager.registerListener(installStateListener)
+            isListenerRegistered = true
+        }
+    }
+
+    fun unregisterListener() {
+        if (isListenerRegistered) {
+            appUpdateManager.unregisterListener(installStateListener)
+            isListenerRegistered = false
+        }
+    }
 
     suspend fun checkForUpdate(
         launcher: ActivityResultLauncher<IntentSenderRequest>? = null,
@@ -51,11 +79,15 @@ class PhoneAppUpdateHelper(
         try {
             val info = appUpdateManager.appUpdateInfo.await()
             val availability = info.updateAvailability()
+            val downloaded = info.installStatus() == InstallStatus.DOWNLOADED
             appUpdateInfo = info
-            isUpdateAvailable = availability == UpdateAvailability.UPDATE_AVAILABLE ||
+            isUpdateDownloaded = downloaded
+            isUpdateAvailable = downloaded ||
+                availability == UpdateAvailability.UPDATE_AVAILABLE ||
                 availability == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS
 
             if (
+                !downloaded &&
                 availability == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS &&
                 info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE) &&
                 launcher != null
@@ -68,6 +100,7 @@ class PhoneAppUpdateHelper(
             // Sideloaded, debug, and non-Play builds routinely fail Play Store update queries.
             Log.d(TAG, "Unable to check Play Store for updates: $e")
             appUpdateInfo = null
+            isUpdateDownloaded = false
             isUpdateAvailable = false
         }
     }
@@ -75,11 +108,27 @@ class PhoneAppUpdateHelper(
     fun startUpdateOrOpenPlayStore(
         launcher: ActivityResultLauncher<IntentSenderRequest>,
     ) {
+        if (isUpdateDownloaded) {
+            completeDownloadedUpdate()
+            return
+        }
         val info = appUpdateInfo
         if (info != null && startUpdateFlow(info, launcher)) {
             return
         }
         openPhonePlayStore(context)
+    }
+
+    private fun completeDownloadedUpdate() {
+        try {
+            appUpdateManager.completeUpdate().addOnFailureListener { e ->
+                Log.w(TAG, "Failed to complete downloaded in-app update: $e")
+                openPhonePlayStore(context)
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to complete downloaded in-app update: $e")
+            openPhonePlayStore(context)
+        }
     }
 
     private fun startUpdateFlow(

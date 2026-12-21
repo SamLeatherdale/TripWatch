@@ -43,6 +43,7 @@ fun LandingScreen(
     onRemoteInstall: () -> Unit,
     isInstalled: Boolean,
     isPhoneUpdateAvailable: Boolean = false,
+    isPhoneUpdateDownloaded: Boolean = false,
     onUpdatePhone: () -> Unit = {},
     phoneVersionCode: Int = BuildConfig.VERSION_CODE,
 ) {
@@ -147,6 +148,7 @@ fun LandingScreen(
 
         FooterSupportLinks(
             isPhoneUpdateAvailable = isPhoneUpdateAvailable || isPhoneOutOfDate,
+            isPhoneUpdateDownloaded = isPhoneUpdateDownloaded,
             onUpdatePhone = onUpdatePhone,
         )
     }
@@ -155,6 +157,7 @@ fun LandingScreen(
     if (model.showMismatchDialog && mismatch != null) {
         VersionMismatchDialog(
             mismatch = mismatch,
+            isPhoneUpdateDownloaded = isPhoneUpdateDownloaded,
             onUpdateWatch = {
                 model.dismissMismatchDialog()
                 onRemoteInstall()
@@ -173,6 +176,7 @@ fun LandingScreen(
 @Composable
 private fun VersionMismatchDialog(
     mismatch: HandshakeCompatibility.Incompatible,
+    isPhoneUpdateDownloaded: Boolean = false,
     onUpdateWatch: () -> Unit,
     onUpdatePhone: () -> Unit,
     onDismiss: () -> Unit,
@@ -212,7 +216,7 @@ private fun VersionMismatchDialog(
                 },
                 confirmButton = {
                     TextButton(onClick = onUpdatePhone) {
-                        Text("Update phone app")
+                        Text(if (isPhoneUpdateDownloaded) "Install update" else "Update phone app")
                     }
                 },
                 dismissButton = {

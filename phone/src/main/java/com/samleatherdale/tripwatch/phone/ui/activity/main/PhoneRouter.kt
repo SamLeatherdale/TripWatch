@@ -20,6 +20,7 @@ fun PhoneRouter(
     model: PhoneSettingsModel,
     onRemoteInstall: () -> Unit,
     isPhoneUpdateAvailable: Boolean = false,
+    isPhoneUpdateDownloaded: Boolean = false,
     onUpdatePhone: () -> Unit = {},
     onPickFileLocal: () -> Unit,
     onPickFileWeb: () -> Unit,
@@ -70,6 +71,7 @@ fun PhoneRouter(
                 onRemoteInstall = onRemoteInstall,
                 isInstalled = isInstalled,
                 isPhoneUpdateAvailable = isPhoneUpdateAvailable,
+                isPhoneUpdateDownloaded = isPhoneUpdateDownloaded,
                 onUpdatePhone = onUpdatePhone,
             )
         }
