@@ -28,14 +28,7 @@ fun TimePickerModal(
 
     TimePickerDialog(
         onDismissRequest = onDismiss,
-        // TODO: These are deliberately backwards until the library fixes the ordering
-        // https://issuetracker.google.com/issues/401594952
         confirmButton = {
-            TextButton(onClick = { onDismiss() }) {
-                Text("Dismiss")
-            }
-        },
-        dismissButton = {
             TextButton(onClick = {
                 onTimeSelected(
                     LocalTime.of(
@@ -45,6 +38,11 @@ fun TimePickerModal(
                 )
             }) {
                 Text("OK")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
             }
         },
         title = {

@@ -536,7 +536,7 @@ class PhoneSettingsModelTest {
     }
 
     @Test
-    fun tryAutoConnect_runsOnceAndUsesSilentSenderAndShowsMismatchDialog() {
+    fun tryAutoConnect_runsOnceAndUsesSilentSenderWithoutShowingMismatchDialog() {
         var autoConnectCalls = 0
         var manualConnectCalls = 0
         var pendingCallback: ((ByteArray) -> Unit)? = null
@@ -561,16 +561,20 @@ class PhoneSettingsModelTest {
         assertEquals(1, autoConnectCalls)
         assertEquals(0, manualConnectCalls)
 
-        pendingCallback!!.invoke(
+        val legacyPayload =
             """{"currentTrip":{"stops":[]},"savedTrips":[],"recentStops":[]}""".toByteArray()
-        )
+        pendingCallback!!.invoke(legacyPayload)
         assertTrue(handshakeModel.versionMismatch is HandshakeCompatibility.Incompatible.WatchOutOfDate)
-        assertTrue(handshakeModel.showMismatchDialog)
+        assertTrue(!handshakeModel.showMismatchDialog)
 
-        handshakeModel.dismissMismatchDialog()
         handshakeModel.tryAutoConnect()
         assertEquals(1, autoConnectCalls)
         assertEquals(0, manualConnectCalls)
+
+        handshakeModel.tryConnect()
+        assertEquals(1, manualConnectCalls)
+        pendingCallback.invoke(legacyPayload)
+        assertTrue(handshakeModel.showMismatchDialog)
     }
 
     @Test

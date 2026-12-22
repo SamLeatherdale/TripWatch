@@ -227,7 +227,7 @@ class PhoneSettingsModel(
             byteArrayOf()
         ) {
             if (generation == connectGeneration) {
-                tryLoadPayload(it, isConnectAttempt = true)
+                tryLoadPayload(it, isConnectAttempt = !isAutoConnect)
             }
         }
     }

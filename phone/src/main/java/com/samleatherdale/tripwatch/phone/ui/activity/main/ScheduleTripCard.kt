@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -14,6 +15,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
+import com.samleatherdale.tripwatch.common.model.hasScheduleCustomization
 import com.samleatherdale.tripwatch.common.model.isScheduleActive
 import com.samleatherdale.tripwatch.common.myiconpack.Schedule
 import com.samleatherdale.tripwatch.common.util.formatUserTime
@@ -53,7 +55,14 @@ fun ScheduleTripCard(
                 Text(text = "Schedule trip", style = MaterialTheme.typography.titleLarge)
 
                 ButtonRow {
-                    DeleteButton { onChange(null) }
+                    if (schedule.hasScheduleCustomization()) {
+                        FilledIconButton(onClick = { onChange(null) }) {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = "Reset",
+                            )
+                        }
+                    }
                     Switch(
                         checked = isActive,
                         onCheckedChange = {

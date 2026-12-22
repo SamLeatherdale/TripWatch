@@ -30,6 +30,7 @@ import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.getSelectableModes
 import com.samleatherdale.tripwatch.common.model.getSingleSelectedMode
 import com.samleatherdale.tripwatch.common.model.mocks.mockSavedTrip
+import com.samleatherdale.tripwatch.common.model.toggleModeSelection
 import com.samleatherdale.tripwatch.common.myiconpack.Commute
 import com.samleatherdale.tripwatch.common.myiconpack.CompareArrowsVert
 import com.samleatherdale.tripwatch.common.theme.Red500
@@ -331,22 +332,16 @@ private fun StopModeSelectionDialog(
         isLoading = isLoading,
         onSelectAny = {
             applySelection(emptySet())
-            onDismiss()
         },
         onChange = { mode, nowChecked ->
-            val modeValue = mode.value.toString()
-            val currentExcluded = stop.excludedModes ?: emptySet()
-            val next = if (nowChecked) {
-                currentExcluded - modeValue
-            } else {
-                currentExcluded + modeValue
-            }
-            val updated = if (availableModes.all { it.value.toString() in next }) {
-                emptySet()
-            } else {
-                next
-            }
-            applySelection(updated)
+            applySelection(
+                toggleModeSelection(
+                    currentExcluded = stop.excludedModes,
+                    availableModes = availableModes,
+                    mode = mode,
+                    included = nowChecked,
+                )
+            )
         },
         onDone = onDismiss,
     )

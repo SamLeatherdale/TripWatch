@@ -258,25 +258,20 @@ fun StopSelectionScreen(
             excludedModes = searchExcludedModes,
             onSelectAny = {
                 searchExcludedModes = emptySet()
-                showModeFilter = false
                 when {
                     searchState.text.isNotBlank() -> onValueEnter(searchState.text.toString(), emptySet())
                     lastSearchWasLocation -> model.initGetStopsByLocation(emptySet())
                 }
             },
             onChange = { mode, on ->
-                val modeVal = mode.value.toString()
-                val next = if (on) {
-                    searchExcludedModes - modeVal
-                } else {
-                    searchExcludedModes + modeVal
-                }
                 val validModes = com.samleatherdale.tripwatch.common.model.getSelectableModes()
                     .filter { it != com.samleatherdale.tripwatch.common.model.TransportMode.WALK }
-                    .map { it.value.toString() }
-                    .toSet()
-                // Snap back to Any if every mode is deselected
-                searchExcludedModes = if (validModes.all { it in next }) emptySet() else next
+                searchExcludedModes = com.samleatherdale.tripwatch.common.model.toggleModeSelection(
+                    currentExcluded = searchExcludedModes,
+                    availableModes = validModes,
+                    mode = mode,
+                    included = on,
+                )
                 when {
                     searchState.text.isNotBlank() -> onValueEnter(searchState.text.toString(), searchExcludedModes)
                     lastSearchWasLocation -> model.initGetStopsByLocation(searchExcludedModes)

@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
 import java.time.LocalTime
 
 class ScheduledTripSettingsTest {
@@ -80,5 +81,17 @@ class ScheduledTripSettingsTest {
         val effective = getEffectiveSchedule(savedTrip, globalDeparture)
         assertEquals(selectedArrival, effective)
         assertTrue(effective.isArrivalSchedule())
+    }
+
+    @Test
+    fun hasScheduleCustomization_matchesResetVisibility() {
+        val unset: ScheduledTripSettings? = null
+        assertFalse(unset.hasScheduleCustomization())
+        assertFalse(ScheduledTripSettings(isActive = true, isDeparture = true).hasScheduleCustomization())
+        assertFalse(ScheduledTripSettings(isActive = false, isDeparture = true).hasScheduleCustomization())
+        assertTrue(ScheduledTripSettings(isActive = true, isDeparture = false).hasScheduleCustomization())
+        assertTrue(ScheduledTripSettings(isActive = false, isDeparture = false).hasScheduleCustomization())
+        assertTrue(ScheduledTripSettings(time = LocalTime.of(9, 0)).hasScheduleCustomization())
+        assertTrue(ScheduledTripSettings(date = LocalDate.of(2026, 12, 22)).hasScheduleCustomization())
     }
 }

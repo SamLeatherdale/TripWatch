@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.samleatherdale.tripwatch.common.MyIconPack
 import com.samleatherdale.tripwatch.common.model.SavedTrip
 import com.samleatherdale.tripwatch.common.model.TransportMode
+import com.samleatherdale.tripwatch.common.model.toggleModeSelection
 import com.samleatherdale.tripwatch.common.myiconpack.Commute
 import com.samleatherdale.tripwatch.common.myiconpack.CompareArrowsVert
 import com.samleatherdale.tripwatch.common.myiconpack.SelectAll
@@ -422,17 +423,19 @@ fun PhoneTripImportSelectScreen(
                             excludedModes.clear()
                         },
                         onToggleMode = { mode, included ->
-                            if (included) {
-                                excludedModes.remove(mode)
-                            } else {
-                                val nextExcluded = availableModes.count { it != mode && excludedModes[it] != true }
-                                if (nextExcluded == 0) {
-                                    // Snap back to Any if every mode is deselected
-                                    excludedModes.clear()
-                                } else {
-                                    excludedModes[mode] = true
-                                }
-                            }
+                            val currentExcluded = excludedModes.filterValues { it }.keys
+                                .map { it.value.toString() }
+                                .toSet()
+                            val updated = toggleModeSelection(
+                                currentExcluded = currentExcluded,
+                                availableModes = availableModes,
+                                mode = mode,
+                                included = included,
+                            )
+                            excludedModes.clear()
+                            availableModes
+                                .filter { it.value.toString() in updated }
+                                .forEach { excludedModes[it] = true }
                         },
                     )
                 }

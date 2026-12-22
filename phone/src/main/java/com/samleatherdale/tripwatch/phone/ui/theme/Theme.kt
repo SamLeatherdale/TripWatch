@@ -21,6 +21,7 @@ private val DarkColorScheme = darkColorScheme(
     primary = trainColor,
     primaryContainer = trainColor,
     onPrimary = Color.Black,
+    onPrimaryContainer = Color.Black,
     secondary = Teal200,
     tertiary = Orange100
 )
@@ -29,6 +30,7 @@ private val LightColorScheme = lightColorScheme(
     primary = trainColor,
     primaryContainer = trainColor,
     onPrimary = Color.Black,
+    onPrimaryContainer = Color.Black,
     secondary = Teal200,
     tertiary = Orange100
 
