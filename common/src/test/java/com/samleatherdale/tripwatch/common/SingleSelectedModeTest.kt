@@ -50,17 +50,11 @@ class SingleSelectedModeTest {
     }
 
     @Test
-    fun isAnyModeSelected_handlesNullEmptyAndStaleExclusions() {
+    fun isAnyModeSelected_handlesNullEmptyAndUnrelatedExclusions() {
         val available = listOf(TransportMode.TRAIN, TransportMode.BUS)
         assertTrue(isAnyModeSelected(null, available))
         assertTrue(isAnyModeSelected(emptySet(), available))
         assertTrue(isAnyModeSelected(setOf("999"), available))
-        assertTrue(
-            isAnyModeSelected(
-                setOf(TransportMode.TRAIN.value.toString(), TransportMode.BUS.value.toString()),
-                available,
-            )
-        )
         assertFalse(isAnyModeSelected(setOf(TransportMode.BUS.value.toString()), available))
     }
 

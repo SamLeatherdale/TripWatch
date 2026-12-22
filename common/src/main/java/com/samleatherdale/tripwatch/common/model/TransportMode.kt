@@ -65,15 +65,14 @@ fun getIncludedModes(excludedModes: Set<String>) =
 
 /**
  * Returns true when the mode selector is effectively in the "Any" state
- * (either no [availableModes] are excluded, or stale data excluded all of them).
+ * (no [availableModes] are currently excluded).
  */
 fun isAnyModeSelected(
     excludedModes: Set<String>?,
     availableModes: List<TransportMode>,
 ): Boolean {
     return excludedModes.isNullOrEmpty() ||
-        availableModes.none { it.value.toString() in excludedModes } ||
-        availableModes.all { it.value.toString() in excludedModes }
+        availableModes.none { it.value.toString() in excludedModes }
 }
 
 /**

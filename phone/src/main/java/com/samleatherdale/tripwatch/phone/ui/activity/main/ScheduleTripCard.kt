@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
+import com.samleatherdale.tripwatch.common.model.hasScheduleCustomization
 import com.samleatherdale.tripwatch.common.model.isScheduleActive
 import com.samleatherdale.tripwatch.common.myiconpack.Schedule
 import com.samleatherdale.tripwatch.common.util.formatUserTime
@@ -54,7 +55,7 @@ fun ScheduleTripCard(
                 Text(text = "Schedule trip", style = MaterialTheme.typography.titleLarge)
 
                 ButtonRow {
-                    if (!schedule.isDefaultOrCleared()) {
+                    if (schedule.hasScheduleCustomization()) {
                         FilledIconButton(onClick = { onChange(null) }) {
                             Icon(
                                 imageVector = Icons.Default.Refresh,
@@ -176,13 +177,6 @@ fun ScheduleTripCard(
             }
         }
     }
-}
-
-private fun ScheduledTripSettings?.isDefaultOrCleared(): Boolean {
-    if (this == null) return true
-    // The default schedule object is active with no time or date. That still
-    // shows "Set time" and "Set date", so there is nothing to reset.
-    return time == null && date == null
 }
 
 @Preview(showBackground = true, device = previewDevice)

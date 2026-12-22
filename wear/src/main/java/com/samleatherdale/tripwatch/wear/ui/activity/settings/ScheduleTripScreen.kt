@@ -18,6 +18,7 @@ import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.google.android.horologist.composables.DatePicker
 import com.google.android.horologist.composables.TimePickerWith12HourClock
 import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
+import com.samleatherdale.tripwatch.common.model.hasScheduleCustomization
 import com.samleatherdale.tripwatch.common.model.isScheduleActive
 import com.samleatherdale.tripwatch.common.myiconpack.Schedule
 import com.samleatherdale.tripwatch.common.theme.Red500
@@ -182,22 +183,24 @@ fun ScheduleTripScreen(
                 }
             )
         }
-        item(key = "settings_schedule_reset") {
-            Chip(
-                modifier = chipModifier,
-                onClick = { onChange(null) },
-                colors = ChipDefaults.chipColors(backgroundColor = Red500),
-                label = {
-                    Text(text = "Reset schedule")
-                },
-                icon = {
-                    Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = "Reset schedule",
-                        modifier = iconModifier
-                    )
-                }
-            )
+        if (scheduledTrip.hasScheduleCustomization()) {
+            item(key = "settings_schedule_reset") {
+                Chip(
+                    modifier = chipModifier,
+                    onClick = { onChange(null) },
+                    colors = ChipDefaults.chipColors(backgroundColor = Red500),
+                    label = {
+                        Text(text = "Reset schedule")
+                    },
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = "Reset schedule",
+                            modifier = iconModifier
+                        )
+                    }
+                )
+            }
         }
     }
 }

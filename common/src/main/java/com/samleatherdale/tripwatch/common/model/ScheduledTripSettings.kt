@@ -81,6 +81,11 @@ fun ScheduledTripSettings?.isScheduleActive(): Boolean {
     return this?.isActive ?: false
 }
 
+fun ScheduledTripSettings?.hasScheduleCustomization(): Boolean {
+    if (this == null) return false
+    return time != null || date != null || !isDeparture
+}
+
 fun ScheduledTripSettings?.isArrivalSchedule(): Boolean {
     return this.isScheduleActive() && this?.isDeparture == false
 }
