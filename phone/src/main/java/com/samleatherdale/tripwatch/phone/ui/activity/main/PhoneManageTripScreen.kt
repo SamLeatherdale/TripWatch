@@ -5,22 +5,28 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.SavedTrip
+import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
 import com.samleatherdale.tripwatch.common.model.StopSelectType
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.getSelectableModes
 import com.samleatherdale.tripwatch.common.model.getSingleSelectedMode
 import com.samleatherdale.tripwatch.common.model.mocks.mockPayload
+import com.samleatherdale.tripwatch.common.model.toggleModeSelection
 import com.samleatherdale.tripwatch.common.myiconpack.Commute
 import com.samleatherdale.tripwatch.common.myiconpack.CompareArrowsVert
 import com.samleatherdale.tripwatch.common.myiconpack.Download
@@ -33,6 +39,13 @@ import com.samleatherdale.tripwatch.phone.ui.theme.previewDevice
 import com.samleatherdale.tripwatch.phone.ui.theme.success
 
 private val buttonIconModifier = Modifier.size(24.dp)
+
+private fun contrastContentColor(background: Color): Color {
+    val luminance = background.luminance()
+    val contrastWithBlack = (luminance + 0.05f) / 0.05f
+    val contrastWithWhite = 1.05f / (luminance + 0.05f)
+    return if (contrastWithWhite > contrastWithBlack) Color.White else Color.Black
+}
 
 @Composable
 fun PhoneManageTripScreen(
@@ -307,177 +320,180 @@ private fun TripCard(
                     .fillMaxWidth()
                     .padding(vertical = 4.dp),
             )
-            trip.stops.forEachIndexed { stopIdx, stop ->
-                val isFinalDestination = trip.stops.size > 1 && stopIdx == trip.stops.lastIndex
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    val color = stop.getColor()
-                    if (isFinalDestination) {
-                        Box(
-                            modifier = Modifier.size(48.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                modifier = Modifier.size(20.dp),
-                                imageVector = trip.getStopIcon(stopIdx),
-                                contentDescription = stop.name,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    } else {
-                        var showModeMenu by remember(tripId, stopIdx) { mutableStateOf(false) }
-                        var pendingExcludedModes by remember(tripId, stopIdx, stop.id) {
-                            mutableStateOf(stop.excludedModes)
-                        }
-                        var awaitingEcho by remember(tripId, stopIdx, stop.id) {
-                            mutableStateOf(false)
-                        }
-                        LaunchedEffect(stop.excludedModes) {
-                            if (!awaitingEcho || stop.excludedModes == pendingExcludedModes) {
-                                awaitingEcho = false
-                                pendingExcludedModes = stop.excludedModes
-                            }
-                        }
-                        var fetchedModes by remember(tripId, stopIdx, stop.id) {
-                            mutableStateOf<List<Int>?>(null)
-                        }
-                        var fetchFailed by remember(tripId, stopIdx, stop.id) { mutableStateOf(false) }
-                        val allSelectableModes = remember { getSelectableModes() }
-
-                        LaunchedEffect(showModeMenu, stop.id, stop.modesFetched) {
-                            if (showModeMenu && !stop.modesFetched && fetchedModes == null && !fetchFailed) {
-                                val fetched = model.fetchStopModes(stop.id)
-                                if (fetched != null) {
-                                    fetchedModes = fetched
-                                } else {
-                                    fetchFailed = true
-                                }
-                            }
-                        }
-
-                        val isLoadingModes = showModeMenu && !stop.modesFetched && fetchedModes == null && !fetchFailed
-                        val effectiveModes = when {
-                            stop.modesFetched && stop.transportModes.isNotEmpty() -> stop.transportModes
-                            fetchedModes != null -> fetchedModes!!
-                            else -> emptyList()
-                        }
-                        val availableModes = remember(effectiveModes, fetchFailed) {
-                            if (effectiveModes.isNotEmpty()) {
-                                allSelectableModes.filter {
-                                    it == TransportMode.WALK || it.value in effectiveModes
-                                }
-                            } else {
-                                allSelectableModes
-                            }
-                        }
-
-                        val singleSelectedMode = remember(pendingExcludedModes, availableModes) {
-                            getSingleSelectedMode(pendingExcludedModes, availableModes)
-                        }
-                        val modeButtonColor = singleSelectedMode?.color
-                            ?: MaterialTheme.colorScheme.outlineVariant
-                        val modeContentColor = if (singleSelectedMode != null) {
-                            Color.Black
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        }
-
-                        fun persistStopUpdate(newExcludedModes: Set<String>?) {
-                            pendingExcludedModes = newExcludedModes
-                            awaitingEcho = true
-                            val updatedStop = if (fetchedModes != null && !stop.modesFetched) {
-                                stop.copy(
-                                    excludedModes = newExcludedModes,
-                                    transportModes = fetchedModes!!,
-                                    modesFetched = true,
-                                )
-                            } else {
-                                stop.copy(excludedModes = newExcludedModes)
-                            }
-                            model.updateTrip(
-                                trip.applyStopUpdate(StopSelectType.EDIT_STOP, stopIdx, updatedStop),
-                                tripId,
-                            )
-                        }
-
-                        Box {
-                            FilledIconButton(
-                                onClick = { showModeMenu = true },
-                                colors = IconButtonDefaults.filledIconButtonColors(
-                                    containerColor = modeButtonColor,
-                                    contentColor = modeContentColor,
-                                ),
-                            ) {
-                                if (singleSelectedMode != null) {
-                                    TransportIcon(singleSelectedMode)
-                                } else {
-                                    Icon(
-                                        imageVector = Commute,
-                                        contentDescription = "Select departing modes",
-                                        modifier = Modifier.size(20.dp),
-                                    )
-                                }
-                            }
-                            ModeSelectionDropdown(
-                                expanded = showModeMenu,
-                                onDismissRequest = { showModeMenu = false },
-                                availableModes = availableModes,
-                                excludedModes = pendingExcludedModes,
-                                isLoading = isLoadingModes,
-                                onSelectAny = { persistStopUpdate(emptySet()) },
-                                onToggleMode = { mode, included ->
-                                    val modeValue = mode.value.toString()
-                                    val currentExcluded = pendingExcludedModes ?: emptySet()
-                                    val next = if (included) {
-                                        currentExcluded - modeValue
-                                    } else {
-                                        currentExcluded + modeValue
-                                    }
-                                    val updatedExcluded =
-                                        if (availableModes.all { it.value.toString() in next }) {
-                                            emptySet()
-                                        } else {
-                                            next
-                                        }
-                                    persistStopUpdate(updatedExcluded)
-                                },
-                            )
-                        }
-                    }
-
-                    AlignButton(
-                        onClick = {
-                            onEditStop(
-                                PhoneRoute.SelectStop(
-                                    stopType = StopSelectType.EDIT_STOP,
-                                    stopIdx = stopIdx,
-                                    tripId = tripId
-                                )
-                            )
-                        },
-                        modifier = Modifier.weight(1f, true),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = color ?: MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = color?.let { Color.Black }
-                                ?: MaterialTheme.colorScheme.onPrimaryContainer
-                        ),
-                        contentPadding = PaddingValues(0.dp)
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                trip.stops.forEachIndexed { stopIdx, stop ->
+                    val isFinalDestination = trip.stops.size > 1 && stopIdx == trip.stops.lastIndex
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        CenterRow(
-                            modifier = Modifier.padding(8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Text(
-                                stop.shortName(),
-                                textDecoration = TextDecoration.LineThrough.takeUnless { stop.isSupported() })
+                        val color = stop.getColor()
+                        if (isFinalDestination) {
+                            Box(
+                                modifier = Modifier.size(48.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    modifier = Modifier.size(20.dp),
+                                    imageVector = trip.getStopIcon(stopIdx),
+                                    contentDescription = stop.name,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        } else {
+                            var showModeMenu by remember(tripId, stopIdx) { mutableStateOf(false) }
+                            var pendingExcludedModes by remember(tripId, stopIdx, stop.id) {
+                                mutableStateOf(stop.excludedModes)
+                            }
+                            var awaitingEcho by remember(tripId, stopIdx, stop.id) {
+                                mutableStateOf(false)
+                            }
+                            LaunchedEffect(stop.excludedModes) {
+                                if (!awaitingEcho || stop.excludedModes == pendingExcludedModes) {
+                                    awaitingEcho = false
+                                    pendingExcludedModes = stop.excludedModes
+                                }
+                            }
+                            var fetchedModes by remember(tripId, stopIdx, stop.id) {
+                                mutableStateOf<List<Int>?>(null)
+                            }
+                            var fetchFailed by remember(tripId, stopIdx, stop.id) { mutableStateOf(false) }
+                            val allSelectableModes = remember { getSelectableModes() }
+
+                            LaunchedEffect(showModeMenu, stop.id, stop.modesFetched) {
+                                if (showModeMenu && !stop.modesFetched && fetchedModes == null && !fetchFailed) {
+                                    val fetched = model.fetchStopModes(stop.id)
+                                    if (fetched != null) {
+                                        fetchedModes = fetched
+                                    } else {
+                                        fetchFailed = true
+                                    }
+                                }
+                            }
+
+                            val isLoadingModes = showModeMenu && !stop.modesFetched && fetchedModes == null && !fetchFailed
+                            val effectiveModes = when {
+                                stop.modesFetched && stop.transportModes.isNotEmpty() -> stop.transportModes
+                                fetchedModes != null -> fetchedModes!!
+                                else -> emptyList()
+                            }
+                            val availableModes = remember(effectiveModes, fetchFailed) {
+                                if (effectiveModes.isNotEmpty()) {
+                                    allSelectableModes.filter {
+                                        it == TransportMode.WALK || it.value in effectiveModes
+                                    }
+                                } else {
+                                    allSelectableModes
+                                }
+                            }
+
+                            val singleSelectedMode = remember(pendingExcludedModes, availableModes) {
+                                getSingleSelectedMode(pendingExcludedModes, availableModes)
+                            }
+                            val modeButtonColor = singleSelectedMode?.color
+                                ?: MaterialTheme.colorScheme.outlineVariant
+                            val modeContentColor = singleSelectedMode?.color?.let(::contrastContentColor)
+                                ?: MaterialTheme.colorScheme.onSurface
+
+                            fun persistStopUpdate(newExcludedModes: Set<String>?) {
+                                pendingExcludedModes = newExcludedModes
+                                awaitingEcho = true
+                                val updatedStop = if (fetchedModes != null && !stop.modesFetched) {
+                                    stop.copy(
+                                        excludedModes = newExcludedModes,
+                                        transportModes = fetchedModes!!,
+                                        modesFetched = true,
+                                    )
+                                } else {
+                                    stop.copy(excludedModes = newExcludedModes)
+                                }
+                                model.updateTrip(
+                                    trip.applyStopUpdate(StopSelectType.EDIT_STOP, stopIdx, updatedStop),
+                                    tripId,
+                                )
+                            }
+
+                            Box {
+                                FilledIconButton(
+                                    onClick = { showModeMenu = true },
+                                    colors = IconButtonDefaults.filledIconButtonColors(
+                                        containerColor = modeButtonColor,
+                                        contentColor = modeContentColor,
+                                    ),
+                                ) {
+                                    if (singleSelectedMode != null) {
+                                        TransportIcon(singleSelectedMode)
+                                    } else {
+                                        Icon(
+                                            imageVector = Commute,
+                                            contentDescription = "Select departing modes",
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                    }
+                                }
+                                ModeSelectionDropdown(
+                                    expanded = showModeMenu,
+                                    onDismissRequest = { showModeMenu = false },
+                                    availableModes = availableModes,
+                                    excludedModes = pendingExcludedModes,
+                                    isLoading = isLoadingModes,
+                                    onSelectAny = { persistStopUpdate(emptySet()) },
+                                    onToggleMode = { mode, included ->
+                                        persistStopUpdate(
+                                            toggleModeSelection(
+                                                currentExcluded = pendingExcludedModes,
+                                                availableModes = availableModes,
+                                                mode = mode,
+                                                included = included,
+                                            )
+                                        )
+                                    },
+                                )
+                            }
                         }
-                    }
-                    ButtonRow {
-                        if (trip.stops.size > 1) {
-                            DeleteButton {
+
+                        AlignButton(
+                            onClick = {
+                                onEditStop(
+                                    PhoneRoute.SelectStop(
+                                        stopType = StopSelectType.EDIT_STOP,
+                                        stopIdx = stopIdx,
+                                        tripId = tripId
+                                    )
+                                )
+                            },
+                            modifier = Modifier.weight(1f, true),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = color ?: MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = color?.let(::contrastContentColor)
+                                    ?: MaterialTheme.colorScheme.onPrimaryContainer
+                            ),
+                            contentPadding = PaddingValues(0.dp)
+                        ) {
+                            CenterRow(
+                                modifier = Modifier.padding(8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    stop.shortName(),
+                                    textDecoration = TextDecoration.LineThrough.takeUnless { stop.isSupported() })
+                            }
+                        }
+                        StopOverflowMenu(
+                            canDelete = trip.stops.size > 1,
+                            onAddStop = {
+                                onEditStop(
+                                    PhoneRoute.SelectStop(
+                                        stopType = StopSelectType.NEW_STOP,
+                                        stopIdx = stopIdx,
+                                        tripId = tripId
+                                    )
+                                )
+                            },
+                            onDeleteStop = {
                                 onDelete(
                                     TripDeleteRequest.Stop(
                                         trip,
@@ -486,26 +502,63 @@ private fun TripCard(
                                         stop
                                     )
                                 )
-                            }
-                        }
-
-                        FilledIconButton(onClick = {
-                            onEditStop(
-                                PhoneRoute.SelectStop(
-                                    stopType = StopSelectType.NEW_STOP,
-                                    stopIdx = stopIdx,
-                                    tripId = tripId
-                                )
-                            )
-                        }) {
-                            Icon(
-                                modifier = buttonIconModifier,
-                                imageVector = Icons.Default.Add,
-                                contentDescription = "Add"
-                            )
-                        }
+                            },
+                        )
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StopOverflowMenu(
+    canDelete: Boolean,
+    onAddStop: () -> Unit,
+    onDeleteStop: () -> Unit,
+    initiallyExpanded: Boolean = false,
+) {
+    var expanded by remember { mutableStateOf(initiallyExpanded) }
+
+    Box(modifier = Modifier.padding(start = 8.dp)) {
+        FilledIconButton(onClick = { expanded = true }) {
+            Icon(
+                modifier = buttonIconModifier,
+                imageVector = Icons.Default.MoreVert,
+                contentDescription = "Stop options",
+            )
+        }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+        ) {
+            DropdownMenuItem(
+                text = { Text("Add stop") },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = null,
+                    )
+                },
+                onClick = {
+                    expanded = false
+                    onAddStop()
+                },
+            )
+            if (canDelete) {
+                DropdownMenuItem(
+                    text = { Text("Delete stop") },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = null,
+                        )
+                    },
+                    onClick = {
+                        expanded = false
+                        onDeleteStop()
+                    },
+                )
             }
         }
     }
@@ -514,12 +567,70 @@ private fun TripCard(
 @Preview(showBackground = true, device = previewDevice)
 @Composable
 private fun ConnectedPreview() {
-    TripWatchTheme(darkTheme = true) {
-        PhoneManageTripScreen(
-            model = MockPhoneSettingsModel(wearableConnected = ConnectedState.Connected()),
-            onEditStop = {},
-            onImport = {}
+    val wrappingTrip = SavedTrip(
+        stops = listOf(
+            GenericStopFinderLocation(
+                id = "blacktown-westpoint",
+                name = "Blacktown, Westpoint Shopping Centre",
+                transportModes = listOf(TransportMode.BUS.value),
+            ),
+            GenericStopFinderLocation(
+                id = "toongabbie-portico",
+                name = "Toongabbie, Portico Parade Medical Centre",
+                transportModes = listOf(TransportMode.BUS.value),
+            ),
         )
+    )
+    TripWatchTheme(darkTheme = true) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            PhoneManageTripScreen(
+                model = MockPhoneSettingsModel(
+                    wearableConnected = ConnectedState.Connected(),
+                payload = mockPayload.copy(
+                    currentTrip = wrappingTrip,
+                    scheduledTrip = ScheduledTripSettings(),
+                ),
+                ),
+                onEditStop = {},
+                onImport = {}
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, device = previewDevice)
+@Composable
+private fun StopMenuPreview() {
+    TripWatchTheme(darkTheme = true) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
+            ) {
+                Card {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(
+                            text = "Blacktown, Westpoint",
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        StopOverflowMenu(
+                            canDelete = true,
+                            onAddStop = {},
+                            onDeleteStop = {},
+                            initiallyExpanded = true,
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 

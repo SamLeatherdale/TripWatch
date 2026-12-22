@@ -19,6 +19,7 @@ import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.getSelectableModes
+import com.samleatherdale.tripwatch.common.model.isAnyModeSelected
 import com.samleatherdale.tripwatch.common.myiconpack.Commute
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.components.TransportIcon
@@ -38,7 +39,7 @@ fun ModeSelectionScreen(
     onDone: (() -> Unit)? = null,
 ) {
     TrackedScreen(name = "ModeSelectionScreen")
-    val isAnySelected = excludedModes == null || excludedModes.isEmpty()
+    val isAnySelected = isAnyModeSelected(excludedModes, availableModes)
     val currentExcluded = excludedModes ?: emptySet()
 
     ScalingLazyColumnWithRotary(
@@ -93,7 +94,12 @@ fun ModeSelectionScreen(
                             }
                         },
                         toggleControl = {
-                            RadioButton(selected = isAnySelected)
+                            Icon(
+                                imageVector = ToggleChipDefaults.checkboxIcon(
+                                    checked = isAnySelected
+                                ),
+                                contentDescription = if (isAnySelected) "On" else "Off",
+                            )
                         },
                     )
                 }
@@ -103,7 +109,7 @@ fun ModeSelectionScreen(
                 ModeSelectionChip(
                     mode = mode,
                     onChange = onChange,
-                    checked = !currentExcluded.contains(mode.value.toString())
+                    checked = !isAnySelected && !currentExcluded.contains(mode.value.toString())
                 )
             }
         }
@@ -173,6 +179,58 @@ private fun ModeSelectionPreview() {
             onChange = { _, _ -> },
             onSelectAny = {},
             onDone = {},
+        )
+    }
+}
+
+@WearPreview
+@Composable
+private fun ModeSelectionSinglePreview() {
+    val available = getSelectableModes().filter { it != TransportMode.WALK }
+    val excluded = available.filter { it != TransportMode.BUS }.map { it.value.toString() }.toSet()
+    AppTheme {
+        ModeSelectionScreen(
+            state = rememberScalingLazyListState(initialCenterItemIndex = 3),
+            availableModes = available,
+            excludedModes = excluded,
+            onChange = { _, _ -> },
+            onSelectAny = {},
+            onDone = {},
+        )
+    }
+}
+
+@WearPreview
+@Composable
+private fun ModeSelectionMultiPreview() {
+    val available = getSelectableModes().filter { it != TransportMode.WALK }
+    val excluded = available
+        .filter { it != TransportMode.TRAIN && it != TransportMode.BUS }
+        .map { it.value.toString() }
+        .toSet()
+    AppTheme {
+        ModeSelectionScreen(
+            state = rememberScalingLazyListState(initialCenterItemIndex = 3),
+            availableModes = available,
+            excludedModes = excluded,
+            onChange = { _, _ -> },
+            onSelectAny = {},
+            onDone = {},
+        )
+    }
+}
+
+@WearPreview
+@Composable
+private fun ModeSelectionLoadingPreview() {
+    AppTheme {
+        ModeSelectionScreen(
+            state = rememberScalingLazyListState(),
+            excludedModes = setOf(),
+            onChange = { _, _ -> },
+            onSelectAny = {},
+            onDone = {},
+            isLoading = true,
         )
     }
 }

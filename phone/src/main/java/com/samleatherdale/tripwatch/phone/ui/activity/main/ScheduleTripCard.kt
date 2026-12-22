@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -53,7 +54,14 @@ fun ScheduleTripCard(
                 Text(text = "Schedule trip", style = MaterialTheme.typography.titleLarge)
 
                 ButtonRow {
-                    DeleteButton { onChange(null) }
+                    if (!schedule.isDefaultOrCleared()) {
+                        FilledIconButton(onClick = { onChange(null) }) {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = "Reset",
+                            )
+                        }
+                    }
                     Switch(
                         checked = isActive,
                         onCheckedChange = {
@@ -168,6 +176,13 @@ fun ScheduleTripCard(
             }
         }
     }
+}
+
+private fun ScheduledTripSettings?.isDefaultOrCleared(): Boolean {
+    if (this == null) return true
+    // The default schedule object is active with no time or date. That still
+    // shows "Set time" and "Set date", so there is nothing to reset.
+    return time == null && date == null
 }
 
 @Preview(showBackground = true, device = previewDevice)

@@ -64,6 +64,51 @@ fun getIncludedModes(excludedModes: Set<String>) =
     getSelectableModes().filter { !excludedModes.contains(it.value.toString()) }
 
 /**
+ * Returns true when the mode selector is effectively in the "Any" state
+ * (either no [availableModes] are excluded, or stale data excluded all of them).
+ */
+fun isAnyModeSelected(
+    excludedModes: Set<String>?,
+    availableModes: List<TransportMode>,
+): Boolean {
+    return excludedModes.isNullOrEmpty() ||
+        availableModes.none { it.value.toString() in excludedModes } ||
+        availableModes.all { it.value.toString() in excludedModes }
+}
+
+/**
+ * Computes the next `excludedModes` set when toggling a single mode in the mode selector.
+ *
+ * When currently in the "Any" state, all individual checkboxes appear unchecked, so tapping a
+ * mode selects only that mode (excluding all other [availableModes]). Otherwise, toggling adds
+ * or removes that mode, and selecting all [availableModes] (or deselecting the last selected one)
+ * snaps back to "Any" (`emptySet()`).
+ */
+fun toggleModeSelection(
+    currentExcluded: Set<String>?,
+    availableModes: List<TransportMode>,
+    mode: TransportMode,
+    included: Boolean,
+): Set<String> {
+    val allValues = availableModes.map { it.value.toString() }.toSet()
+    val modeValue = mode.value.toString()
+    val isAny = isAnyModeSelected(currentExcluded, availableModes)
+    val excluded = currentExcluded ?: emptySet()
+    val next = if (isAny) {
+        if (included) allValues - modeValue else emptySet()
+    } else if (included) {
+        excluded - modeValue
+    } else {
+        excluded + modeValue
+    }
+    return if (allValues.all { it in next } || allValues.none { it in next }) {
+        emptySet()
+    } else {
+        next
+    }
+}
+
+/**
  * Returns the sole selected mode for button icon/color display:
  * - Excludes WALK when paired with a single transit mode (e.g. [BUS, WALK] -> BUS).
  * - Returns WALK when WALK is the only active mode.

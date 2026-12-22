@@ -319,10 +319,15 @@ class PhoneTripImportSelectScreenTest {
         }
 
         composeRule.onNodeWithContentDescription("Filter by transit type").performClick()
+        // First click from Any selects only Train
         composeRule.onNodeWithText("Train").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Parramatta").assertDoesNotExist()
+        composeRule.onNodeWithText("Parramatta").assertIsDisplayed()
+        composeRule.onNodeWithText("Town Hall").assertDoesNotExist()
+        // Selecting the remaining mode snaps back to Any (shows both)
+        composeRule.onNodeWithText("Ferry").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Parramatta").assertIsDisplayed()
         composeRule.onNodeWithText("Town Hall").assertIsDisplayed()
-        assertTrue(true)
     }
 }

@@ -43,6 +43,7 @@ import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.getSelectableModes
 import com.samleatherdale.tripwatch.common.model.getTransportMode
 import com.samleatherdale.tripwatch.common.model.mocks.*
+import com.samleatherdale.tripwatch.common.model.toggleModeSelection
 import com.samleatherdale.tripwatch.common.myiconpack.Commute
 import com.samleatherdale.tripwatch.common.myiconpack.History
 import com.samleatherdale.tripwatch.common.myiconpack.QrCodeScanner
@@ -256,17 +257,12 @@ fun PhoneStopSelectionScreen(
                         refreshActiveSearch(emptySet())
                     },
                     onToggleMode = { mode, included ->
-                        val modeValue = mode.value.toString()
-                        val next = if (included) {
-                            searchExcludedModes - modeValue
-                        } else {
-                            searchExcludedModes + modeValue
-                        }
-                        val updated = if (selectableModes.all { it.value.toString() in next }) {
-                            emptySet()
-                        } else {
-                            next
-                        }
+                        val updated = toggleModeSelection(
+                            currentExcluded = searchExcludedModes,
+                            availableModes = selectableModes,
+                            mode = mode,
+                            included = included,
+                        )
                         searchExcludedModes = updated
                         refreshActiveSearch(updated)
                     },

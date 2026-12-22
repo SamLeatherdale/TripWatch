@@ -1,0 +1,6 @@
+• Fresh new app icon and themed monochrome icon
+• Added support for Android 17 and the one-tap location button
+• Improved TripView import, with per-stop mode filters replacing the global filter
+• Phone connects to the watch automatically and prompts if either app needs updating
+• Better location permission prompts, with a quick link to settings
+• Fixed trips getting stuck loading, light mode badge contrast, and rapid sync updates
