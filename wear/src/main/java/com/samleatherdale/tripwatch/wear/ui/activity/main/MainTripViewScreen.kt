@@ -650,16 +650,25 @@ private fun ErrorPreview() {
 @WearPreview
 @Composable
 private fun NavigationModePreview() {
+    val previewNow = ZonedDateTime.now()
+    val journey = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.rebaseTo(
+        com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.multiLegNavigationJourney,
+        previewNow,
+    )
     AppTheme {
         MainTripViewScreen(
             model = MockTripViewModel(
                 tripListState = TripUiState.Success(
-                    listOf(com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.multiLegNavigationJourney),
-                    fetchTime = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.NOW,
+                    listOf(journey),
+                    fetchTime = previewNow,
                 ),
                 isLoading = false,
                 currentTrip = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.multiLegSavedTrip,
-                savedTrip = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.watchedNavigationJourney,
+                savedTrip = com.samleatherdale.tripwatch.common.model.SavedTripPlannerJourney(
+                    journey = journey,
+                    excludedModes = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.watchedNavigationJourney.excludedModes,
+                    scheduleSettings = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.watchedNavigationJourney.scheduleSettings,
+                ),
                 isNavigation = true,
             ),
             navHostController = rememberSwipeDismissableNavController()

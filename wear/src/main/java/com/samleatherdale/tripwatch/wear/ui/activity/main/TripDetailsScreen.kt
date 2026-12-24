@@ -514,12 +514,16 @@ private fun TripSegmentCancelledPreview() {
 @WearPreview
 @Composable
 private fun ChangeoverTripDetailsPreview() {
-    val trip = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.impossibleChangeoverJourney
+    val previewNow = java.time.ZonedDateTime.now()
+    val trip = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.rebaseTo(
+        com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.impossibleChangeoverJourney,
+        previewNow,
+    )
     TripDetailsScreen(
         model = MockTripViewModel(
             tripListState = TripUiState.Success(
                 listOf(trip),
-                fetchTime = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.NOW,
+                fetchTime = previewNow,
             ),
             isLoading = false,
         ),

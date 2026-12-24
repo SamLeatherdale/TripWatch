@@ -26,11 +26,13 @@ import com.samleatherdale.tripwatch.common.model.TripPlannerTransportation
 import com.samleatherdale.tripwatch.common.model.TripPlannerTransportationProperties
 import com.samleatherdale.tripwatch.common.model.TripStatus
 import com.samleatherdale.tripwatch.common.model.WearHelloPayload
+import com.samleatherdale.tripwatch.common.util.parseApiDateTime
 import com.samleatherdale.tripwatch.common.util.serializeApiDateTime
 import org.openapitools.client.tfnsw.models.ParentLocation
 import org.openapitools.client.tfnsw.models.RouteProduct
 import org.openapitools.client.tfnsw.models.TripRequestResponseJourneyLegStopInfoLink
 import org.openapitools.client.tfnsw.models.TripTransportationOperator
+import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -339,6 +341,7 @@ object DocsFixtures {
         plannedMin: Long,
         estMin: Long,
         productClasses: List<Int>,
+        dwellMin: Long = 1,
         hasRealtime: Boolean = true,
         isSkipped: TripStatus = TripStatus.None,
     ) = TripPlannerStop(
@@ -349,8 +352,8 @@ object DocsFixtures {
         productClasses = productClasses,
         arrivalTimePlanned = atOffset(plannedMin),
         arrivalTimeEstimated = atOffset(estMin),
-        departureTimePlanned = atOffset(plannedMin + 1),
-        departureTimeEstimated = atOffset(estMin + 1),
+        departureTimePlanned = atOffset(plannedMin + dwellMin),
+        departureTimeEstimated = atOffset(estMin + dwellMin),
         properties = TripPlannerStopProperties(WheelchairAccess = "true"),
         hasRealtime = hasRealtime,
         isSkipped = isSkipped,
@@ -418,6 +421,7 @@ object DocsFixtures {
                 plannedMin = 5,
                 estMin = 5,
                 productClasses = listOf(1, 5),
+                dwellMin = 0,
                 hasRealtime = true,
             ),
             stop(
@@ -909,4 +913,36 @@ object DocsFixtures {
         eventTime = t1Leg.getDepartureEst(),
         modified = NOW_LOCAL_DATE_TIME.minusMinutes(2),
     )
+
+    /**
+     * Shifts all timestamps in [journey] by the offset between [NOW] and [now] so standalone
+     * Compose previews stay upcoming regardless of the wall clock, while Roborazzi tests keep
+     * using the fixed [NOW] fixtures directly.
+     */
+    fun rebaseTo(journey: TripPlannerJourney, now: ZonedDateTime = ZonedDateTime.now()): TripPlannerJourney {
+        val delta = Duration.between(NOW, now)
+        fun shift(time: String): String = serializeApiDateTime(parseApiDateTime(time).plus(delta))
+        return journey.copy(
+            legs = journey.legs.map { leg ->
+                leg.copy(
+                    origin = leg.origin.copy(
+                        departureTimePlanned = shift(leg.origin.departureTimePlanned),
+                        departureTimeEstimated = shift(leg.origin.departureTimeEstimated),
+                    ),
+                    destination = leg.destination.copy(
+                        arrivalTimePlanned = shift(leg.destination.arrivalTimePlanned),
+                        arrivalTimeEstimated = shift(leg.destination.arrivalTimeEstimated),
+                    ),
+                    stopSequence = leg.stopSequence.map { s ->
+                        s.copy(
+                            arrivalTimePlanned = s.arrivalTimePlanned?.let(::shift),
+                            arrivalTimeEstimated = s.arrivalTimeEstimated?.let(::shift),
+                            departureTimePlanned = s.departureTimePlanned?.let(::shift),
+                            departureTimeEstimated = s.departureTimeEstimated?.let(::shift),
+                        )
+                    },
+                )
+            },
+        )
+    }
 }

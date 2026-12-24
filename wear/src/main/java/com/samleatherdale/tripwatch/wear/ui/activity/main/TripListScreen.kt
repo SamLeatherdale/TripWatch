@@ -239,11 +239,15 @@ private fun ErrorPreview() {
 @WearPreview
 @Composable
 private fun DepartureMonitorPreview() {
+    val previewNow = java.time.ZonedDateTime.now()
+    val trips = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.departureMonitorList.map {
+        com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.rebaseTo(it, previewNow)
+    }
     TripListScreen(
         model = MockTripViewModel(
             tripListState = TripUiState.Success(
-                com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.departureMonitorList,
-                fetchTime = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.NOW,
+                trips,
+                fetchTime = previewNow,
             ),
             isLoading = false,
             currentTrip = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.singleStopDepartureTrip,
