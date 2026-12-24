@@ -235,3 +235,21 @@ private fun ErrorPreview() {
         )
     }
 }
+
+@WearPreview
+@Composable
+private fun DepartureMonitorPreview() {
+    TripListScreen(
+        model = MockTripViewModel(
+            tripListState = TripUiState.Success(
+                com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.departureMonitorList,
+                fetchTime = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.NOW,
+            ),
+            isLoading = false,
+            currentTrip = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.singleStopDepartureTrip,
+        ),
+        onSelectTrip = { },
+        onViewTrip = { },
+        state = rememberScalingLazyListState(initialCenterItemIndex = 1)
+    )
+}

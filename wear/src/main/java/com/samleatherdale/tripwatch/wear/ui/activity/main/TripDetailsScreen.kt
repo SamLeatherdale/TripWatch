@@ -510,3 +510,24 @@ private fun TripSegmentCancelledPreview() {
         )
     }
 }
+
+@WearPreview
+@Composable
+private fun ChangeoverTripDetailsPreview() {
+    val trip = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.impossibleChangeoverJourney
+    TripDetailsScreen(
+        model = MockTripViewModel(
+            tripListState = TripUiState.Success(
+                listOf(trip),
+                fetchTime = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.NOW,
+            ),
+            isLoading = false,
+        ),
+        trip = trip,
+        onSelectTrip = {},
+        onViewLeg = {},
+        alarm = null,
+        onScheduleAlarm = {},
+        state = rememberScalingLazyListState(initialCenterItemIndex = 2),
+    )
+}

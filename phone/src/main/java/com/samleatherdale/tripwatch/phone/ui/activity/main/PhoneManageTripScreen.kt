@@ -52,6 +52,7 @@ fun PhoneManageTripScreen(
     model: PhoneSettingsModelInterface,
     onEditStop: (route: PhoneRoute) -> Unit,
     onImport: () -> Unit,
+    initialExpandedModeStop: Pair<String?, Int>? = null,
 ) {
     TrackedScreen(name = "ManageTripScreen")
 
@@ -110,7 +111,9 @@ fun PhoneManageTripScreen(
                 onEditStop = onEditStop,
                 onDelete = {
                     tripDeleteRequest = it
-                }
+                },
+                initialExpandedModeStopIdx = initialExpandedModeStop
+                    ?.takeIf { it.first == null }?.second,
             )
         }
         item {
@@ -249,6 +252,7 @@ private fun TripCard(
     title: String,
     onEditStop: (route: PhoneRoute) -> Unit,
     onDelete: (request: TripDeleteRequest) -> Unit,
+    initialExpandedModeStopIdx: Int? = null,
 ) {
     val isCurrentTrip = tripId == null
     Card {
@@ -344,7 +348,9 @@ private fun TripCard(
                                 )
                             }
                         } else {
-                            var showModeMenu by remember(tripId, stopIdx) { mutableStateOf(false) }
+                            var showModeMenu by remember(tripId, stopIdx) {
+                                mutableStateOf(initialExpandedModeStopIdx == stopIdx)
+                            }
                             var pendingExcludedModes by remember(tripId, stopIdx, stop.id) {
                                 mutableStateOf(stop.excludedModes)
                             }
@@ -664,5 +670,23 @@ private fun SyncingPreview() {
             onEditStop = {},
             onImport = {}
         )
+    }
+}
+
+@Preview(showBackground = true, device = previewDevice)
+@Composable
+private fun ModesExpandedWithSchedulePreview() {
+    TripWatchTheme(darkTheme = true) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            PhoneManageTripScreen(
+                model = MockPhoneSettingsModel(
+                    wearableConnected = ConnectedState.Connected(),
+                    payload = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.phonePayload,
+                ),
+                onEditStop = {},
+                onImport = {},
+                initialExpandedModeStop = null to 0,
+            )
+        }
     }
 }

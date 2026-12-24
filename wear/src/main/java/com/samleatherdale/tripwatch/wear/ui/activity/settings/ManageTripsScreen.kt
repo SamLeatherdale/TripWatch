@@ -278,7 +278,7 @@ private data class EditingModesTarget(
 )
 
 @Composable
-private fun StopModeSelectionDialog(
+internal fun StopModeSelectionDialog(
     stop: GenericStopFinderLocation,
     onFetchModes: suspend () -> List<Int>?,
     onModesFetched: (List<Int>) -> Unit,
@@ -701,5 +701,19 @@ private fun ConfirmDeleteStopPreview() {
                 label = mockSavedTrip.getStopLabel(0),
                 stopIdx = 0
             ), onClose = {})
+    }
+}
+
+@WearPreview
+@Composable
+private fun StopModeSelectionDialogPreview() {
+    AppTheme {
+        StopModeSelectionDialog(
+            stop = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.stopChatswood,
+            onFetchModes = { null },
+            onModesFetched = {},
+            onUpdateExcludedModes = {},
+            onDismiss = {},
+        )
     }
 }

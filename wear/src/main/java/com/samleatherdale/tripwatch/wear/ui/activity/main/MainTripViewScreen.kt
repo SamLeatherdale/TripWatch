@@ -646,3 +646,23 @@ private fun ErrorPreview() {
         )
     }
 }
+
+@WearPreview
+@Composable
+private fun NavigationModePreview() {
+    AppTheme {
+        MainTripViewScreen(
+            model = MockTripViewModel(
+                tripListState = TripUiState.Success(
+                    listOf(com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.multiLegNavigationJourney),
+                    fetchTime = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.NOW,
+                ),
+                isLoading = false,
+                currentTrip = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.multiLegSavedTrip,
+                savedTrip = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.watchedNavigationJourney,
+                isNavigation = true,
+            ),
+            navHostController = rememberSwipeDismissableNavController()
+        )
+    }
+}

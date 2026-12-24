@@ -153,3 +153,19 @@ private fun ScheduleTripScreenInactivePreview() {
     }
 }
 
+@WearPreview
+@Composable
+private fun ScheduleAlarmPermissionDeniedPreview() {
+    AppTheme {
+        ScheduleAlarmScreen(
+            state = rememberScalingLazyListState(initialCenterItemIndex = 3),
+            alarm = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.activeAlarm,
+            isLeg = false,
+            onChange = {},
+            onSetTime = {},
+            onRequestPermission = {},
+            supportsExactAlarm = false,
+        )
+    }
+}
+
