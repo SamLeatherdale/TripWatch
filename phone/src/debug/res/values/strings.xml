@@ -1,3 +1,3 @@
 <resources>
-    <string name="app_name">TripWatch Companion (dev)</string>
+    <string name="app_name" translatable="false">TripWatch Companion (dev)</string>
 </resources>

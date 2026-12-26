@@ -27,6 +27,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.state.ToggleableState
@@ -44,6 +46,7 @@ import com.samleatherdale.tripwatch.common.myiconpack.SelectNone
 import com.samleatherdale.tripwatch.common.theme.bottomBorder
 import com.samleatherdale.tripwatch.common.theme.warningColor
 import com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures
+import com.samleatherdale.tripwatch.phone.R
 import com.samleatherdale.tripwatch.phone.model.TripViewItem
 import com.samleatherdale.tripwatch.phone.model.TripViewSegment
 import com.samleatherdale.tripwatch.phone.ui.TrackedScreen
@@ -125,7 +128,13 @@ fun PhoneTripImportSelectScreen(
             if (importError != null) {
                 Text(importError, color = MaterialTheme.colorScheme.error)
             } else {
-                Text(if (isResolvingStops) "Resolving TripView stops..." else "Downloading imported file...")
+                Text(
+                    if (isResolvingStops) {
+                        stringResource(R.string.import_select_resolving)
+                    } else {
+                        stringResource(R.string.import_select_downloading)
+                    }
+                )
                 CircularProgressIndicator()
             }
         }
@@ -164,15 +173,15 @@ fun PhoneTripImportSelectScreen(
             onDismissRequest = { showUnsupportedDialog.value = false },
             confirmButton = {
                 TextButton(onClick = { showUnsupportedDialog.value = false }) {
-                    Text("OK")
+                    Text(stringResource(R.string.action_ok))
                 }
             },
-            title = { Text("Unsupported stops") },
+            title = { Text(stringResource(R.string.import_select_unsupported_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Some trips contain stops with an incompatible stop ID format.")
-                    Text("They have been marked using a warning symbol.")
-                    Text("These stops will need to be re-selected after importing.")
+                    Text(stringResource(R.string.import_select_unsupported_body_1))
+                    Text(stringResource(R.string.import_select_unsupported_body_2))
+                    Text(stringResource(R.string.import_select_unsupported_body_3))
                 }
             }
         )
@@ -185,7 +194,7 @@ fun PhoneTripImportSelectScreen(
             onDismissRequest = { showConfirmDialog.value = false },
             dismissButton = {
                 TextButton(onClick = { showConfirmDialog.value = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             },
             confirmButton = {
@@ -196,24 +205,38 @@ fun PhoneTripImportSelectScreen(
                         onImportTrips(selectedTrips).invokeOnCompletion { submitting.value = false }
                     }
                 ) {
-                    Text("Import")
+                    Text(stringResource(R.string.action_import))
                 }
             },
             title = {
-                Text("Import $selectedCount ${if (selectedCount == 1) "trip" else "trips"}?")
+                Text(
+                    pluralStringResource(
+                        R.plurals.import_select_confirm_title,
+                        selectedCount,
+                        selectedCount,
+                    )
+                )
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("The selected trips will be added to your watch.")
+                    Text(stringResource(R.string.import_select_confirm_body))
                     if (unsupportedSelected > 0) {
                         Text(
-                            "$unsupportedSelected ${if (unsupportedSelected == 1) "trip has" else "trips have"} unsupported stops that will need to be re-selected.",
+                            pluralStringResource(
+                                R.plurals.import_select_unsupported_warning,
+                                unsupportedSelected,
+                                unsupportedSelected,
+                            ),
                             color = warningColor,
                         )
                     }
                     if (replacingCount > 0) {
                         Text(
-                            "$replacingCount already imported ${if (replacingCount == 1) "trip" else "trips"} will be replaced.",
+                            pluralStringResource(
+                                R.plurals.import_select_replace_warning,
+                                replacingCount,
+                                replacingCount,
+                            ),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -241,11 +264,19 @@ fun PhoneTripImportSelectScreen(
                     Icon(
                         modifier = Modifier.size(22.dp),
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back"
+                        contentDescription = stringResource(R.string.action_back)
                     )
                 }
                 Text(
-                    if (selectedCount > 0) "Select trips ($selectedCount)" else "Select trips to import",
+                    if (selectedCount > 0) {
+                        pluralStringResource(
+                            R.plurals.import_select_title_count,
+                            selectedCount,
+                            selectedCount,
+                        )
+                    } else {
+                        stringResource(R.string.import_select_title)
+                    },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.titleMedium,
@@ -264,7 +295,7 @@ fun PhoneTripImportSelectScreen(
                         Icon(
                             modifier = Modifier.size(22.dp),
                             imageVector = Icons.Default.Check,
-                            contentDescription = "Import selected trips",
+                            contentDescription = stringResource(R.string.cd_import_selected_trips),
                         )
                     }
                 }
@@ -277,7 +308,7 @@ fun PhoneTripImportSelectScreen(
                         Icon(
                             modifier = Modifier.size(22.dp),
                             imageVector = Icons.Default.MoreVert,
-                            contentDescription = "More options",
+                            contentDescription = stringResource(R.string.cd_more_options),
                         )
                     }
                     DropdownMenu(
@@ -285,14 +316,22 @@ fun PhoneTripImportSelectScreen(
                         onDismissRequest = { showOverflowMenu.value = false },
                     ) {
                         val selectLabel = if (hasActiveFilter) {
-                            "Select matching (${filteredTrips.size})"
+                            pluralStringResource(
+                                R.plurals.import_select_matching,
+                                filteredTrips.size,
+                                filteredTrips.size,
+                            )
                         } else {
-                            "Select all"
+                            stringResource(R.string.import_select_all)
                         }
                         val deselectLabel = if (hasActiveFilter) {
-                            "Deselect matching (${filteredTrips.size})"
+                            pluralStringResource(
+                                R.plurals.import_deselect_matching,
+                                filteredTrips.size,
+                                filteredTrips.size,
+                            )
                         } else {
-                            "Deselect all"
+                            stringResource(R.string.import_deselect_all)
                         }
                         DropdownMenuItem(
                             text = { Text(selectLabel) },
@@ -316,7 +355,15 @@ fun PhoneTripImportSelectScreen(
                         )
                         HorizontalDivider()
                         DropdownMenuItem(
-                            text = { Text("Show already imported (${duplicateSet.size})") },
+                            text = {
+                                Text(
+                                    pluralStringResource(
+                                        R.plurals.import_show_already_imported,
+                                        duplicateSet.size,
+                                        duplicateSet.size,
+                                    )
+                                )
+                            },
                             trailingIcon = {
                                 Checkbox(
                                     checked = showAlreadyImported.value,
@@ -328,7 +375,7 @@ fun PhoneTripImportSelectScreen(
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text("Hide unsupported") },
+                            text = { Text(stringResource(R.string.import_hide_unsupported)) },
                             trailingIcon = {
                                 Checkbox(
                                     checked = hideUnsupported.value,
@@ -345,6 +392,7 @@ fun PhoneTripImportSelectScreen(
         }
 
         // Slim search bar + transit mode filter popup
+        val searchPlaceholder = stringResource(R.string.import_search_placeholder)
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -365,14 +413,14 @@ fun PhoneTripImportSelectScreen(
             ) {
                 Icon(
                     imageVector = Icons.Default.Search,
-                    contentDescription = "Search trips",
+                    contentDescription = stringResource(R.string.cd_search_trips),
                     modifier = Modifier.size(18.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                     if (searchQuery.isEmpty()) {
                         Text(
-                            "Search trips or stops",
+                            stringResource(R.string.import_search_placeholder),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -387,7 +435,9 @@ fun PhoneTripImportSelectScreen(
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .semantics { contentDescription = "Search trips or stops" },
+                            .semantics {
+                                contentDescription = searchPlaceholder
+                            },
                     )
                 }
                 if (searchQuery.isNotEmpty()) {
@@ -397,7 +447,7 @@ fun PhoneTripImportSelectScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "Clear search",
+                            contentDescription = stringResource(R.string.cd_clear_search),
                             modifier = Modifier.size(16.dp),
                         )
                     }
@@ -413,7 +463,7 @@ fun PhoneTripImportSelectScreen(
                     ) {
                         Icon(
                             imageVector = Commute,
-                            contentDescription = "Filter by transit type",
+                            contentDescription = stringResource(R.string.cd_filter_transit_type),
                             modifier = Modifier.size(22.dp),
                             tint = if (hasModeFilter) {
                                 MaterialTheme.colorScheme.primary
@@ -452,10 +502,10 @@ fun PhoneTripImportSelectScreen(
 
         if (filteredTrips.isEmpty()) {
             val emptyMessage = when {
-                searchQuery.isNotBlank() -> "No trips match \"$searchQuery\"."
+                searchQuery.isNotBlank() -> stringResource(R.string.import_empty_search, searchQuery)
                 !showAlreadyImported.value && duplicateSet.size == trips.size && trips.isNotEmpty() ->
-                    "All trips are already imported."
-                else -> "No trips match the active filters."
+                    stringResource(R.string.import_empty_already_imported)
+                else -> stringResource(R.string.import_empty_filters)
             }
             Text(
                 emptyMessage,
@@ -524,6 +574,9 @@ private fun GroupHeader(
     onToggleSelectGroup: () -> Unit,
     onToggleCollapse: () -> Unit,
 ) {
+    val selectGroupDescription = stringResource(R.string.cd_select_group, name)
+    val expandGroupDescription = stringResource(R.string.cd_expand_group, name)
+    val collapseGroupDescription = stringResource(R.string.cd_collapse_group, name)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -535,7 +588,9 @@ private fun GroupHeader(
         TriStateCheckbox(
             state = toggleState,
             onClick = onToggleSelectGroup,
-            modifier = Modifier.semantics { contentDescription = "Select group $name" },
+            modifier = Modifier.semantics {
+                contentDescription = selectGroupDescription
+            },
         )
         Text(
             text = name,
@@ -552,7 +607,7 @@ private fun GroupHeader(
         )
         Icon(
             imageVector = if (collapsed) Icons.Default.KeyboardArrowDown else Icons.Default.KeyboardArrowUp,
-            contentDescription = if (collapsed) "Expand $name" else "Collapse $name",
+            contentDescription = if (collapsed) expandGroupDescription else collapseGroupDescription,
             modifier = Modifier
                 .padding(end = 4.dp)
                 .size(20.dp),
@@ -608,7 +663,7 @@ private fun Trip(
             }
             if (isDuplicate) {
                 Text(
-                    "Already imported",
+                    stringResource(R.string.import_already_imported),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 22.dp, top = 1.dp),
@@ -618,7 +673,7 @@ private fun Trip(
         if (trip.hasReverseStops()) {
             Icon(
                 imageVector = CompareArrowsVert,
-                contentDescription = "Supports reverse trip",
+                contentDescription = stringResource(R.string.cd_supports_reverse),
                 modifier = Modifier
                     .padding(top = 4.dp, end = 6.dp)
                     .size(16.dp),
@@ -648,7 +703,7 @@ private fun TripSegment(
             if (!supported) {
                 Icon(
                     imageVector = Icons.Default.Warning,
-                    contentDescription = "Unsupported stop",
+                    contentDescription = stringResource(R.string.cd_unsupported_stop),
                     modifier = Modifier.size(16.dp),
                     tint = warningColor,
                 )

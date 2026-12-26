@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -40,6 +41,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
 import com.samleatherdale.tripwatch.common.model.TransportMode
+import com.samleatherdale.tripwatch.common.model.TripStopType
 import com.samleatherdale.tripwatch.common.model.getSelectableModes
 import com.samleatherdale.tripwatch.common.model.getTransportMode
 import com.samleatherdale.tripwatch.common.model.mocks.*
@@ -47,7 +49,7 @@ import com.samleatherdale.tripwatch.common.model.toggleModeSelection
 import com.samleatherdale.tripwatch.common.myiconpack.Commute
 import com.samleatherdale.tripwatch.common.myiconpack.History
 import com.samleatherdale.tripwatch.common.myiconpack.QrCodeScanner
-import com.samleatherdale.tripwatch.common.util.firstToLower
+import com.samleatherdale.tripwatch.phone.R
 import com.samleatherdale.tripwatch.phone.ui.TrackedScreen
 import com.samleatherdale.tripwatch.phone.ui.components.CenterRow
 import com.samleatherdale.tripwatch.phone.ui.components.ModeSelectionDropdown
@@ -73,10 +75,13 @@ fun PhoneStopSelectionScreen(
     onChange: (stop: GenericStopFinderLocation) -> Unit,
     onClose: () -> Unit,
     recentStops: List<GenericStopFinderLocation>,
+    stopType: TripStopType? = null,
+    stopIdx: Int = 0,
 ) {
     TrackedScreen(name = "StopSelectionScreen")
 
     val context = LocalContext.current
+    val useCurrentLocationDescription = stringResource(R.string.cd_use_current_location)
     val lifecycleOwner = LocalLifecycleOwner.current
     val (searchFieldFocus) = remember { FocusRequester.createRefs() }
     val scope = rememberCoroutineScope()
@@ -139,7 +144,9 @@ fun PhoneStopSelectionScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .focusRequester(searchFieldFocus),
-            placeholder = { Text(text = "Select ${placeholder.firstToLower()}") },
+            placeholder = {
+                Text(text = stopSearchPlaceholder(placeholder, stopType, stopIdx))
+            },
             value = value,
             onValueChange = { value = it },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -149,7 +156,7 @@ fun PhoneStopSelectionScreen(
                 IconButton(onClick = onClose) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back"
+                        contentDescription = stringResource(R.string.action_back)
                     )
                 }
             },
@@ -162,7 +169,7 @@ fun PhoneStopSelectionScreen(
                         IconButton(onClick = { value = TextFieldValue("") }) {
                             Icon(
                                 imageVector = Icons.Default.Close,
-                                contentDescription = "Clear search",
+                                contentDescription = stringResource(R.string.cd_clear_search),
                             )
                         }
                     }
@@ -170,7 +177,9 @@ fun PhoneStopSelectionScreen(
                         LocationButton(
                             modifier = Modifier
                                 .size(48.dp)
-                                .semantics { contentDescription = "Use current location" },
+                                .semantics {
+                                    contentDescription = useCurrentLocationDescription
+                                },
                             backgroundColor = MaterialTheme.colorScheme.primary,
                             iconTint = MaterialTheme.colorScheme.onPrimary,
                             textType = LocationButtonTextType.None,
@@ -216,7 +225,7 @@ fun PhoneStopSelectionScreen(
         ) {
             AssistChip(
                 onClick = { model.scanQrCode(context) },
-                label = { Text("Scan QR") },
+                label = { Text(stringResource(R.string.stop_search_scan_qr)) },
                 leadingIcon = {
                     Icon(
                         imageVector = QrCodeScanner,
@@ -237,7 +246,13 @@ fun PhoneStopSelectionScreen(
                         iconColor = MaterialTheme.colorScheme.onSurface,
                     ),
                     label = {
-                        Text(if (hasFilter) "Modes ($activeFilterCount)" else "Modes")
+                        Text(
+                            if (hasFilter) {
+                                stringResource(R.string.stop_search_modes_count, activeFilterCount)
+                            } else {
+                                stringResource(R.string.stop_search_modes)
+                            }
+                        )
                     },
                     leadingIcon = {
                         Icon(
@@ -316,7 +331,7 @@ private fun StopSelectionResults(
         if (state !is StopFinderState.Initial) {
             item {
                 SectionDivider(
-                    label = "Search results",
+                    label = stringResource(R.string.stop_search_results),
                     icon = Icons.Default.Search,
                 )
             }
@@ -329,10 +344,10 @@ private fun StopSelectionResults(
                             leadingContent = {
                                 Icon(
                                     imageVector = Icons.Default.Info,
-                                    contentDescription = "Info"
+                                    contentDescription = stringResource(R.string.cd_info)
                                 )
                             }
-                        ) { Text("No results found.") }
+                        ) { Text(stringResource(R.string.stop_search_no_results)) }
                     }
                 }
                 items(state.response.locations.size) {
@@ -349,7 +364,7 @@ private fun StopSelectionResults(
                 item {
                     ListItem(
                         leadingContent = { CircularProgressIndicator() }
-                    ) { Text(text = "Loading...") }
+                    ) { Text(text = stringResource(R.string.stop_search_loading)) }
                 }
             }
 
@@ -362,11 +377,13 @@ private fun StopSelectionResults(
                             Icon(
                                 modifier = Modifier.size(18.dp),
                                 imageVector = Icons.Default.Warning,
-                                contentDescription = "Loading failed",
+                                contentDescription = stringResource(R.string.stop_search_loading_failed),
                                 tint = MaterialTheme.colorScheme.error
                             )
                         }
-                    ) { Text(text = state.message ?: "Loading failed.") }
+                    ) {
+                        Text(text = state.message ?: stringResource(R.string.stop_search_loading_failed))
+                    }
                 }
             }
 
@@ -382,7 +399,7 @@ private fun StopSelectionResults(
         if (filteredRecents.isNotEmpty()) {
             item {
                 SectionDivider(
-                    label = "Recents",
+                    label = stringResource(R.string.stop_search_recents),
                     icon = History,
                     modifier = Modifier.padding(top = 8.dp.takeIf { state is StopFinderState.Initial } ?: 0.dp),
                 )
@@ -418,6 +435,38 @@ private fun StopSelectionResult(
     ) { Text(headline) }
 }
 
+@Composable
+private fun stopSearchPlaceholder(
+    placeholder: String,
+    stopType: TripStopType?,
+    stopIdx: Int,
+): String {
+    return when (stopType) {
+        TripStopType.ORIGIN -> stringResource(R.string.stop_search_origin)
+        TripStopType.DESTINATION -> stringResource(R.string.stop_search_destination)
+        TripStopType.STOP -> stringResource(R.string.stop_search_stop, stopIdx)
+        null -> when {
+            placeholder.equals("Origin", ignoreCase = true) ->
+                stringResource(R.string.stop_search_origin)
+            placeholder.equals("Destination", ignoreCase = true) ->
+                stringResource(R.string.stop_search_destination)
+            else -> {
+                val stopMatch = Regex("""Stop (\d+)""").matchEntire(placeholder)
+                if (stopMatch != null) {
+                    stringResource(R.string.stop_search_stop, stopMatch.groupValues[1].toInt())
+                } else {
+                    stringResource(
+                        R.string.stop_search_select,
+                        placeholder.replaceFirstChar { char ->
+                            if (char.isUpperCase()) char.lowercase() else char.toString()
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
 @Preview(showBackground = true, device = previewDevice)
 @Composable
 private fun StopSelectionPreview() {
@@ -440,6 +489,8 @@ private fun StopSelectionPreview() {
             onChange = {},
             onClose = {},
             placeholder = "Origin",
+            stopType = TripStopType.ORIGIN,
+            stopIdx = 0,
             recentStops = listOf()
         )
     }
@@ -453,7 +504,7 @@ private fun StopSelectionExpandedPreview() {
             model = MockPhoneSettingsModel(
                 stopFinderState = StopFinderState.Error(
                     Exception(),
-                    "Failed to scan QR code"
+                    stringResource(R.string.error_failed_scan_qr)
                 ),
                 payload = mockPayload.copy(
                     recentStops = listOf(
@@ -466,6 +517,8 @@ private fun StopSelectionExpandedPreview() {
             onChange = {},
             onClose = {},
             placeholder = "Destination",
+            stopType = TripStopType.DESTINATION,
+            stopIdx = 1,
             recentStops = listOf(stopHaymarket)
         )
     }

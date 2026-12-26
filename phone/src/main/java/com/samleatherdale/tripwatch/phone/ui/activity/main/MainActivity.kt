@@ -32,6 +32,7 @@ import com.samleatherdale.tripwatch.common.model.MessagePayload
 import com.samleatherdale.tripwatch.common.network.AppContainer
 import com.samleatherdale.tripwatch.phone.BuildConfig
 import com.samleatherdale.tripwatch.phone.PhoneApp
+import com.samleatherdale.tripwatch.phone.R
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
 import com.samleatherdale.tripwatch.phone.util.PhoneAppUpdateHelper
 import com.samleatherdale.tripwatch.phone.util.recordException
@@ -60,7 +61,7 @@ class MainActivity : ComponentActivity() {
             onUpdateDownloaded = {
                 Toast.makeText(
                     this,
-                    "Update downloaded — tap Install update to restart",
+                    getString(R.string.toast_update_downloaded),
                     Toast.LENGTH_LONG,
                 ).show()
             },
@@ -324,9 +325,9 @@ class MainActivity : ComponentActivity() {
         if (model.wearableConnected !is ConnectedState.Disconnected) {
             Toast.makeText(
                 applicationContext,
-                "Unable to connect to watch, check app is installed".takeIf {
+                getString(R.string.toast_unable_to_connect_watch).takeIf {
                     model.wearableConnected is ConnectedState.Initial
-                } ?: "App disconnected from watch",
+                } ?: getString(R.string.toast_app_disconnected_watch),
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -344,7 +345,7 @@ class MainActivity : ComponentActivity() {
 
                 Toast.makeText(
                     this@MainActivity,
-                    "Opening Play Store on watch",
+                    getString(R.string.toast_opening_play_store_watch),
                     Toast.LENGTH_SHORT
                 ).show()
             } catch (_: CancellationException) {
@@ -354,7 +355,7 @@ class MainActivity : ComponentActivity() {
                 Log.e(TAG, "Error opening Play Store on watch", e)
                 Toast.makeText(
                     this@MainActivity,
-                    "Unable to launch Play Store on watch",
+                    getString(R.string.toast_unable_to_launch_play_store_watch),
                     Toast.LENGTH_LONG
                 ).show()
             }

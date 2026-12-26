@@ -14,7 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.samleatherdale.tripwatch.phone.R
 import androidx.compose.ui.unit.dp
 import com.samleatherdale.tripwatch.common.R as CommonR
 import com.samleatherdale.tripwatch.common.model.HandshakeCompatibility
@@ -49,7 +51,7 @@ fun LandingScreen(
     appIcon: @Composable () -> Unit = {
         Image(
             painter = painterResource(id = CommonR.drawable.ic_launcher_foreground),
-            contentDescription = "App icon",
+            contentDescription = stringResource(R.string.cd_app_icon),
             modifier = Modifier
                 .fillMaxSize()
                 .scale(1.5f)
@@ -68,9 +70,9 @@ fun LandingScreen(
     val isStep1Active = !isInstalled || isWatchOutOfDate
     val step1NeedsInstallOrUpdate = !isInstalled || isWatchOutOfDate || isWatchLikelyBehind
     val step1Label = when {
-        !isInstalled -> "Install app on watch"
-        isWatchOutOfDate || isWatchLikelyBehind -> "Update app on watch"
-        else -> "Open Play Store on watch"
+        !isInstalled -> stringResource(R.string.landing_install_watch)
+        isWatchOutOfDate || isWatchLikelyBehind -> stringResource(R.string.landing_update_watch)
+        else -> stringResource(R.string.landing_open_play_store_watch)
     }
     val step1Icon = if (step1NeedsInstallOrUpdate) Download else Shop
 
@@ -95,8 +97,8 @@ fun LandingScreen(
                 }
             }
 
-            Text(text = "Welcome to the TripWatch companion app.")
-            Text(text = "This app allows you to control your watch app, such as managing trips, right from your phone.")
+            Text(text = stringResource(R.string.landing_welcome_title))
+            Text(text = stringResource(R.string.landing_welcome_body))
             StepRow(
                 text = "1",
                 completed = isInstalled && !isWatchOutOfDate,
@@ -131,18 +133,23 @@ fun LandingScreen(
                     } else {
                         Icon(
                             imageVector = if (disconnected) WatchOff else Watch,
-                            contentDescription = "Connect",
+                            contentDescription = stringResource(R.string.cd_connect),
                             modifier = buttonIconModifier
                         )
                     }
 
                     Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                    Text(text = if (disconnected) "Reconnect to watch" else "Connect to watch")
+                    Text(
+                        text = stringResource(
+                            if (disconnected) R.string.landing_reconnect_watch
+                            else R.string.landing_connect_watch
+                        )
+                    )
                 }
             }
             if (isPhoneOutOfDate) {
                 Text(
-                    text = "Update this phone app to connect to your watch.",
+                    text = stringResource(R.string.landing_phone_out_of_date_hint),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -184,25 +191,32 @@ private fun VersionMismatchDialog(
     onUpdatePhone: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val watchVersionLabel = mismatch.watchVersionName?.let { " ($it)" }.orEmpty()
+    val watchVersionName = mismatch.watchVersionName
     when (mismatch) {
         is HandshakeCompatibility.Incompatible.WatchOutOfDate -> {
             AlertDialog(
                 onDismissRequest = onDismiss,
-                title = { Text("Watch app out of date") },
+                title = { Text(stringResource(R.string.landing_watch_out_of_date_title)) },
                 text = {
                     Text(
-                        "The TripWatch app on your watch$watchVersionLabel is incompatible with this version of the phone app. Update the watch app to connect."
+                        if (watchVersionName != null) {
+                            stringResource(
+                                R.string.landing_watch_out_of_date_body_version,
+                                watchVersionName
+                            )
+                        } else {
+                            stringResource(R.string.landing_watch_out_of_date_body)
+                        }
                     )
                 },
                 confirmButton = {
                     TextButton(onClick = onUpdateWatch) {
-                        Text("Update watch app")
+                        Text(stringResource(R.string.landing_update_watch_app))
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = onDismiss) {
-                        Text("Dismiss")
+                        Text(stringResource(R.string.action_dismiss))
                     }
                 },
             )
@@ -211,20 +225,32 @@ private fun VersionMismatchDialog(
         is HandshakeCompatibility.Incompatible.PhoneOutOfDate -> {
             AlertDialog(
                 onDismissRequest = onDismiss,
-                title = { Text("Phone app out of date") },
+                title = { Text(stringResource(R.string.landing_phone_out_of_date_title)) },
                 text = {
                     Text(
-                        "This phone app is incompatible with the TripWatch app on your watch$watchVersionLabel. Update the phone app to connect."
+                        if (watchVersionName != null) {
+                            stringResource(
+                                R.string.landing_phone_out_of_date_body_version,
+                                watchVersionName
+                            )
+                        } else {
+                            stringResource(R.string.landing_phone_out_of_date_body)
+                        }
                     )
                 },
                 confirmButton = {
                     TextButton(onClick = onUpdatePhone) {
-                        Text(if (isPhoneUpdateDownloaded) "Install update" else "Update phone app")
+                        Text(
+                            stringResource(
+                                if (isPhoneUpdateDownloaded) R.string.action_install_update
+                                else R.string.landing_update_phone_app
+                            )
+                        )
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = onDismiss) {
-                        Text("Dismiss")
+                        Text(stringResource(R.string.action_dismiss))
                     }
                 },
             )
@@ -255,7 +281,7 @@ private fun StepRow(
                 warning -> {
                     Icon(
                         imageVector = Warning,
-                        contentDescription = "Update required",
+                        contentDescription = stringResource(R.string.cd_update_required),
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(20.dp)
                     )
@@ -264,7 +290,7 @@ private fun StepRow(
                 completed -> {
                     Icon(
                         imageVector = Icons.Default.Check,
-                        contentDescription = "Complete",
+                        contentDescription = stringResource(R.string.cd_complete),
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }

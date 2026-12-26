@@ -4,8 +4,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import com.samleatherdale.tripwatch.phone.R
 import com.samleatherdale.tripwatch.common.MyIconPack
 import com.samleatherdale.tripwatch.common.myiconpack.ApkInstall
 import com.samleatherdale.tripwatch.common.myiconpack.CloudDownload
@@ -26,14 +28,14 @@ fun PhoneTripImportStartScreen(
         modifier = Modifier.padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Trip Import", style = MaterialTheme.typography.displaySmall)
-        Text("Import your saved trips from TripView into TripWatch. You will get to select which trips you want to import.")
+        Text(stringResource(R.string.import_start_title), style = MaterialTheme.typography.displaySmall)
+        Text(stringResource(R.string.import_start_intro))
 
-        Text("TripView backups are saved to Dropbox. They are located in the following location:")
-        Text("Apps/TripViewApp/syd-trips.json", fontFamily = FontFamily.Monospace)
+        Text(stringResource(R.string.import_start_dropbox_intro))
+        Text(stringResource(R.string.import_start_backup_path), fontFamily = FontFamily.Monospace)
 
-        Text("1. Import from Dropbox website", style = MaterialTheme.typography.headlineSmall)
-        Text("This will open a browser where you can select your backup file.")
+        Text(stringResource(R.string.import_start_from_dropbox), style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.import_start_from_dropbox_body))
 
         Button(
             modifier = Modifier.fillMaxWidth(),
@@ -41,15 +43,15 @@ fun PhoneTripImportStartScreen(
         ) {
             Icon(
                 imageVector = MyIconPack.CloudDownload,
-                contentDescription = "Import from web",
+                contentDescription = stringResource(R.string.cd_import_from_web),
                 modifier = buttonIconModifier
             )
             Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-            Text("Import from Dropbox website")
+            Text(stringResource(R.string.import_start_from_dropbox))
         }
 
-        Text("2. Import from file/Dropbox app", style = MaterialTheme.typography.headlineSmall)
-        Text("If you have the Dropbox app installed, or you have already downloaded your backup file, you can import it directly from your device.")
+        Text(stringResource(R.string.import_start_from_file), style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.import_start_from_file_body))
 
         Button(
             modifier = Modifier.fillMaxWidth(),
@@ -57,11 +59,11 @@ fun PhoneTripImportStartScreen(
         ) {
             Icon(
                 imageVector = MyIconPack.ApkInstall,
-                contentDescription = "Import from file",
+                contentDescription = stringResource(R.string.cd_import_from_file),
                 modifier = buttonIconModifier
             )
             Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-            Text("Import from file/Dropbox app")
+            Text(stringResource(R.string.import_start_from_file))
         }
     }
 

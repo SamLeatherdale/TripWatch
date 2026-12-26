@@ -18,7 +18,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.samleatherdale.tripwatch.phone.R
 import androidx.compose.ui.unit.dp
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.getSelectableModes
@@ -57,7 +59,7 @@ fun ModeSelectionDropdown(
                             modifier = Modifier.size(16.dp),
                             strokeWidth = 2.dp,
                         )
-                        Text("Loading modes...")
+                        Text(stringResource(R.string.mode_loading))
                     }
                 },
                 onClick = {},
@@ -81,7 +83,7 @@ fun ModeSelectionDropdown(
                             modifier = Modifier.size(20.dp),
                         )
                     }
-                    Text("Any")
+                    Text(stringResource(R.string.mode_any))
                 }
             },
             trailingIcon = {
@@ -134,7 +136,7 @@ private fun ModeDropdownRow(
                 ) {
                     TransportIcon(mode)
                 }
-                Text(mode.niceName)
+                Text(stringResource(mode.labelRes))
             }
         },
         trailingIcon = {

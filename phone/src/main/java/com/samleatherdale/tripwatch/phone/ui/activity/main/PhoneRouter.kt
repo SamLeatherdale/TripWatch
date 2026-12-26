@@ -128,6 +128,8 @@ fun PhoneRouter(
                 PhoneStopSelectionScreen(
                     model = model,
                     placeholder = it.getStopLabel(stopIdx),
+                    stopType = it.getStopType(stopIdx),
+                    stopIdx = stopIdx,
                     onChange = { stop ->
                         goBackToManageTrips()
                         model.updateTrip(

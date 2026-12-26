@@ -1,3 +1,366 @@
-<resources>
-    <string name="app_name">TripWatch Companion</string>
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Phone launcher name. Brand; do not translate. -->
+    <string name="app_name" translatable="false">TripWatch Companion</string>
+
+    <!-- Shared confirm action on dialogs. -->
+    <string name="action_ok">OK</string>
+    <!-- Shared cancel action on dialogs. -->
+    <string name="action_cancel">Cancel</string>
+    <!-- Shared confirm action on delete dialogs. -->
+    <string name="action_confirm">Confirm</string>
+    <!-- Shared delete action and delete icon content description. -->
+    <string name="action_delete">Delete</string>
+    <!-- Shared dismiss action on version mismatch dialogs. -->
+    <string name="action_dismiss">Dismiss</string>
+    <!-- Shared back navigation content description. -->
+    <string name="action_back">Back</string>
+    <!-- Shared import action label. -->
+    <string name="action_import">Import</string>
+    <!-- Help button label and icon content description. -->
+    <string name="action_help">Help</string>
+    <!-- Phone update button when an update is available. -->
+    <string name="action_update">Update</string>
+    <!-- Phone update button after the update package is downloaded. -->
+    <string name="action_install_update">Install update</string>
+    <!-- Play Store button label. Keep the store brand untranslated. -->
+    <string name="action_play_store"><xliff:g id="play_store" example="Play Store">Play Store</xliff:g></string>
+
+    <!-- Landing screen welcome heading. -->
+    <string name="landing_welcome_title">Welcome to the <xliff:g id="app_name" example="TripWatch">TripWatch</xliff:g> companion app.</string>
+    <!-- Landing screen welcome body. -->
+    <string name="landing_welcome_body">This app allows you to control your watch app, such as managing trips, right from your phone.</string>
+    <!-- Landing app icon content description. -->
+    <string name="cd_app_icon">App icon</string>
+    <!-- Landing step 1 button when the watch app is not installed. -->
+    <string name="landing_install_watch">Install app on watch</string>
+    <!-- Landing step 1 button when the watch app needs an update. -->
+    <string name="landing_update_watch">Update app on watch</string>
+    <!-- Landing step 1 button when the watch app is already current. -->
+    <string name="landing_open_play_store_watch">Open <xliff:g id="play_store" example="Play Store">Play Store</xliff:g> on watch</string>
+    <!-- Landing connect button content description. -->
+    <string name="cd_connect">Connect</string>
+    <!-- Landing step 2 button when disconnected. -->
+    <string name="landing_reconnect_watch">Reconnect to watch</string>
+    <!-- Landing step 2 button when not yet connected. -->
+    <string name="landing_connect_watch">Connect to watch</string>
+    <!-- Landing error when the phone app is too old to connect. -->
+    <string name="landing_phone_out_of_date_hint">Update this phone app to connect to your watch.</string>
+    <!-- Watch-out-of-date dialog title. -->
+    <string name="landing_watch_out_of_date_title">Watch app out of date</string>
+    <!-- Watch-out-of-date dialog body without a known watch version. -->
+    <string name="landing_watch_out_of_date_body">The <xliff:g id="app_name" example="TripWatch">TripWatch</xliff:g> app on your watch is incompatible with this version of the phone app. Update the watch app to connect.</string>
+    <!-- Watch-out-of-date dialog body including the watch version name. -->
+    <string name="landing_watch_out_of_date_body_version">The <xliff:g id="app_name" example="TripWatch">TripWatch</xliff:g> app on your watch (<xliff:g id="version" example="1.30.1">%1$s</xliff:g>) is incompatible with this version of the phone app. Update the watch app to connect.</string>
+    <!-- Watch-out-of-date dialog confirm action. -->
+    <string name="landing_update_watch_app">Update watch app</string>
+    <!-- Phone-out-of-date dialog title. -->
+    <string name="landing_phone_out_of_date_title">Phone app out of date</string>
+    <!-- Phone-out-of-date dialog body without a known watch version. -->
+    <string name="landing_phone_out_of_date_body">This phone app is incompatible with the <xliff:g id="app_name" example="TripWatch">TripWatch</xliff:g> app on your watch. Update the phone app to connect.</string>
+    <!-- Phone-out-of-date dialog body including the watch version name. -->
+    <string name="landing_phone_out_of_date_body_version">This phone app is incompatible with the <xliff:g id="app_name" example="TripWatch">TripWatch</xliff:g> app on your watch (<xliff:g id="version" example="2026.12.1">%1$s</xliff:g>). Update the phone app to connect.</string>
+    <!-- Phone-out-of-date dialog confirm action. -->
+    <string name="landing_update_phone_app">Update phone app</string>
+    <!-- Landing step warning icon content description. -->
+    <string name="cd_update_required">Update required</string>
+    <!-- Landing step completed icon content description. -->
+    <string name="cd_complete">Complete</string>
+
+    <!-- Wear capability check failure dialog title. Preserve WearOS spelling. -->
+    <string name="wear_unsupported_title"><xliff:g id="wear_os" example="WearOS">WearOS</xliff:g> not supported</string>
+    <!-- Wear capability check explanation. -->
+    <string name="wear_unsupported_requires"><xliff:g id="app_generic" example="This app">This app</xliff:g> requires a <xliff:g id="wear_os" example="WearOS">WearOS</xliff:g> device to function.</string>
+    <!-- Wear capability check missing services explanation. -->
+    <string name="wear_unsupported_services">This device does not have the necessary services installed to connect to a <xliff:g id="wear_os" example="WearOS">WearOS</xliff:g> device.</string>
+    <!-- Wear capability check Play Services hint. -->
+    <string name="wear_unsupported_play_services">Try ensuring <xliff:g id="play_services" example="Google Play Services">Google Play Services</xliff:g> is installed and up to date.</string>
+    <!-- Wear capability check specific error prefix. -->
+    <string name="wear_unsupported_error">The specific error was:\n<xliff:g id="error" example="API_UNAVAILABLE">%1$s</xliff:g></string>
+    <!-- Wear capability check exit notice. -->
+    <string name="wear_unsupported_exit">This app will now exit.</string>
+    <!-- Wear capability check exit button. -->
+    <string name="wear_unsupported_exit_action">Exit</string>
+
+    <!-- What's New dialog title. -->
+    <string name="whats_new_title">What\'s New</string>
+    <!-- What's New 1114 first item title. -->
+    <string name="whats_new_1114_auto_connect_title">Automatic watch connection</string>
+    <!-- What's New 1114 first item subtitle. -->
+    <string name="whats_new_1114_auto_connect_subtitle">The phone app connects on launch and asks you to update if versions don\'t match.</string>
+    <!-- What's New 1114 second item title. -->
+    <string name="whats_new_1114_phone_updates_title">In-app phone updates</string>
+    <!-- What's New 1114 second item subtitle. -->
+    <string name="whats_new_1114_phone_updates_subtitle">When a newer version is available, use Update on the landing screen.</string>
+    <!-- What's New 1113 first item title. -->
+    <string name="whats_new_1113_mode_filters_title">Per-stop mode filters</string>
+    <!-- What's New 1113 first item subtitle. -->
+    <string name="whats_new_1113_mode_filters_subtitle">Set modes per stop in trip setup and stop search, replacing the global filter.</string>
+    <!-- What's New 1113 second item title. -->
+    <string name="whats_new_1113_import_title">Improved <xliff:g id="tripview" example="TripView">TripView</xliff:g> import</string>
+    <!-- What's New 1113 second item subtitle. -->
+    <string name="whats_new_1113_import_subtitle">Better aggregate stop matching, search, and selection.</string>
+    <!-- What's New 1113 third item title. -->
+    <string name="whats_new_1113_icon_title">New app icon</string>
+    <!-- What's New 1113 third item subtitle. -->
+    <string name="whats_new_1113_icon_subtitle">Fresh color and themed monochrome launcher icons.</string>
+    <!-- What's New 1112 item title. Keep the OS version untranslated. -->
+    <string name="whats_new_1112_android_title"><xliff:g id="android_version" example="Android 17">Android 17</xliff:g> support</string>
+    <!-- What's New 1112 item subtitle. -->
+    <string name="whats_new_1112_android_subtitle">Includes the one-tap location button in stop search.</string>
+    <!-- What's New 1097 item title. -->
+    <string name="whats_new_1097_schedule_title">Schedule trips from your phone</string>
+    <!-- What's New 1080 item title. -->
+    <string name="whats_new_1080_import_title"><xliff:g id="tripview" example="TripView">TripView</xliff:g> import</string>
+    <!-- What's New 1080 item subtitle. -->
+    <string name="whats_new_1080_import_subtitle">Find it under \'Import trips\' once a watch is connected.</string>
+
+    <!-- Manage trips screen title. -->
+    <string name="manage_trips_title">Manage trips</string>
+    <!-- Manage trips import button content description. -->
+    <string name="cd_import">Import</string>
+    <!-- Manage trips import button label. -->
+    <string name="manage_trips_import">Import trips</string>
+    <!-- Manage trips loading indicator label. -->
+    <string name="manage_trips_loading">Loading trips...</string>
+    <!-- Current trip card title. -->
+    <string name="manage_trips_current">Current trip</string>
+    <!-- Saved trips star icon content description. -->
+    <string name="cd_star">Star</string>
+    <!-- Saved trips section heading. -->
+    <string name="manage_trips_saved">Saved trips</string>
+    <!-- Empty saved trips message. -->
+    <string name="manage_trips_empty">No saved trips!\nPress the star button on a trip to save it.</string>
+    <!-- Saved trip card title. -->
+    <string name="manage_trips_trip_index">Trip <xliff:g id="index" example="1">%1$d</xliff:g></string>
+    <!-- Connection status prefix. -->
+    <string name="manage_trips_status_label">Status:</string>
+    <!-- Connection status while a sync is in progress. -->
+    <string name="manage_trips_status_syncing">Syncing</string>
+    <!-- Synced check icon content description. -->
+    <string name="cd_synced">Synced</string>
+    <!-- Connection status when idle and current. -->
+    <string name="manage_trips_status_up_to_date">Up to date</string>
+    <!-- Disconnect button content description and label. -->
+    <string name="manage_trips_disconnect">Disconnect</string>
+    <!-- Save current trip star button content description. -->
+    <string name="cd_save">Save</string>
+    <!-- Saved trip chip when this trip is already selected. -->
+    <string name="manage_trips_selected">Selected</string>
+    <!-- Saved trip chip action to select the trip. -->
+    <string name="manage_trips_select_trip">Select trip</string>
+    <!-- Reverse trip button content description. -->
+    <string name="cd_reverse_trip">Reverse</string>
+    <!-- Per-stop mode filter button content description. -->
+    <string name="cd_select_departing_modes">Select departing modes</string>
+    <!-- Stop overflow menu content description. -->
+    <string name="cd_stop_options">Stop options</string>
+    <!-- Stop overflow menu add action. -->
+    <string name="manage_trips_add_stop">Add stop</string>
+    <!-- Stop overflow menu delete action. -->
+    <string name="manage_trips_delete_stop">Delete stop</string>
+
+    <!-- Delete trip confirmation dialog title. -->
+    <string name="delete_trip_title">Delete trip?</string>
+    <!-- Delete trip confirmation dialog body. The trip label is inserted as %1$s. -->
+    <string name="delete_trip_body">Are you sure you want to delete trip <xliff:g id="trip" example="Parramatta to Central">%1$s</xliff:g>?</string>
+    <!-- Delete origin stop confirmation title. Mid-sentence casing. -->
+    <string name="delete_stop_origin_title">Delete origin?</string>
+    <!-- Delete destination stop confirmation title. Mid-sentence casing. -->
+    <string name="delete_stop_destination_title">Delete destination?</string>
+    <!-- Delete intermediate stop confirmation title. -->
+    <string name="delete_stop_index_title">Delete stop <xliff:g id="stop_index" example="2">%1$d</xliff:g>?</string>
+    <!-- Delete stop confirmation dialog body. -->
+    <string name="delete_stop_body">Are you sure you want to delete stop <xliff:g id="stop" example="Parramatta">%1$s</xliff:g>?</string>
+
+    <!-- Schedule trip card title. -->
+    <string name="schedule_trip_title">Schedule trip</string>
+    <!-- Schedule trip reset button content description. -->
+    <string name="cd_reset">Reset</string>
+    <!-- Schedule trip departure radio label. -->
+    <string name="schedule_depart_at">Depart at</string>
+    <!-- Schedule trip arrival radio label. -->
+    <string name="schedule_arrive_by">Arrive by</string>
+    <!-- Schedule trip set time button label and content description. -->
+    <string name="schedule_set_time">Set time</string>
+    <!-- Schedule trip set date button label and content description. -->
+    <string name="schedule_set_date">Set date</string>
+    <!-- Time picker dialog title. -->
+    <string name="time_picker_title">Select time</string>
+
+    <!-- Mode dropdown loading row. -->
+    <string name="mode_loading">Loading modes...</string>
+    <!-- Mode dropdown option that selects every mode. -->
+    <string name="mode_any">Any</string>
+    <!-- Stop pin icon content description when no mode is known. -->
+    <string name="cd_stop">Stop</string>
+
+    <!-- Stop search placeholder for the origin. Mid-sentence casing. -->
+    <string name="stop_search_origin">Select origin</string>
+    <!-- Stop search placeholder for the destination. Mid-sentence casing. -->
+    <string name="stop_search_destination">Select destination</string>
+    <!-- Stop search placeholder for an intermediate stop. -->
+    <string name="stop_search_stop">Select stop <xliff:g id="stop_index" example="2">%1$d</xliff:g></string>
+    <!-- Stop search placeholder fallback. -->
+    <string name="stop_search_select">Select <xliff:g id="stop" example="origin">%1$s</xliff:g></string>
+    <!-- Clear search icon content description. -->
+    <string name="cd_clear_search">Clear search</string>
+    <!-- Current location button content description. -->
+    <string name="cd_use_current_location">Use current location</string>
+    <!-- QR scan chip label. -->
+    <string name="stop_search_scan_qr">Scan QR</string>
+    <!-- Stop search mode filter chip with no active filter. -->
+    <string name="stop_search_modes">Modes</string>
+    <!-- Stop search mode filter chip showing how many modes are included. -->
+    <string name="stop_search_modes_count">Modes (<xliff:g id="count" example="3">%1$d</xliff:g>)</string>
+    <!-- Stop search results section label. -->
+    <string name="stop_search_results">Search results</string>
+    <!-- Stop search info icon content description. -->
+    <string name="cd_info">Info</string>
+    <!-- Stop search empty results message. -->
+    <string name="stop_search_no_results">No results found.</string>
+    <!-- Stop search loading message. -->
+    <string name="stop_search_loading">Loading...</string>
+    <!-- Stop search failure message and icon content description. -->
+    <string name="stop_search_loading_failed">Loading failed.</string>
+    <!-- Recent stops section label. -->
+    <string name="stop_search_recents">Recents</string>
+
+    <!-- Location error when GPS returns no fix. Also used as Exception message in tests. -->
+    <string name="error_unable_to_retrieve_location">Unable to retrieve location.</string>
+    <!-- Permanent location permission denial message. -->
+    <string name="error_location_permission_denied_tap">Location permission denied - tap to fix</string>
+    <!-- Temporary/security location permission error message. -->
+    <string name="error_location_permission_required">Location permission is required to find nearby stops.</string>
+    <!-- QR scan result that is not a TfNSW stop code. -->
+    <string name="error_invalid_tfnsw_qr">Invalid <xliff:g id="tfnsw" example="TfNSW">TfNSW</xliff:g> bus stop QR code</string>
+    <!-- QR scanner failure message. -->
+    <string name="error_failed_scan_qr">Failed to scan QR code</string>
+    <!-- Handshake payload decode failure toast. -->
+    <string name="error_invalid_watch_data">Invalid data, make sure watch app is up to date.</string>
+    <!-- TripView import generic failure. -->
+    <string name="error_failed_import_file">Failed to import file.</string>
+    <!-- TripView remote import empty body. -->
+    <string name="error_empty_response_body">Empty response body</string>
+    <!-- TripView import JSON decode failure. -->
+    <string name="error_failed_decode_import">Failed to decode import file.</string>
+
+    <!-- Toast after an in-app update finishes downloading. -->
+    <string name="toast_update_downloaded">Update downloaded — tap Install update to restart</string>
+    <!-- Toast when the first watch connection times out. -->
+    <string name="toast_unable_to_connect_watch">Unable to connect to watch, check app is installed</string>
+    <!-- Toast when an existing watch connection drops. -->
+    <string name="toast_app_disconnected_watch">App disconnected from watch</string>
+    <!-- Toast while opening the Play Store on the watch. -->
+    <string name="toast_opening_play_store_watch">Opening <xliff:g id="play_store" example="Play Store">Play Store</xliff:g> on watch</string>
+    <!-- Toast when launching the Play Store on the watch fails. -->
+    <string name="toast_unable_to_launch_play_store_watch">Unable to launch <xliff:g id="play_store" example="Play Store">Play Store</xliff:g> on watch</string>
+
+    <!-- TripView import start screen title. -->
+    <string name="import_start_title">Trip Import</string>
+    <!-- TripView import start screen intro. -->
+    <string name="import_start_intro">Import your saved trips from <xliff:g id="tripview" example="TripView">TripView</xliff:g> into <xliff:g id="tripwatch" example="TripWatch">TripWatch</xliff:g>. You will get to select which trips you want to import.</string>
+    <!-- TripView backup location explanation. -->
+    <string name="import_start_dropbox_intro"><xliff:g id="tripview" example="TripView">TripView</xliff:g> backups are saved to <xliff:g id="dropbox" example="Dropbox">Dropbox</xliff:g>. They are located in the following location:</string>
+    <!-- TripView backup file path. Do not translate the path. -->
+    <string name="import_start_backup_path" translatable="false">Apps/TripViewApp/syd-trips.json</string>
+    <!-- TripView import from Dropbox website heading and button. -->
+    <string name="import_start_from_dropbox">1. Import from <xliff:g id="dropbox" example="Dropbox">Dropbox</xliff:g> website</string>
+    <!-- TripView import from Dropbox website explanation. -->
+    <string name="import_start_from_dropbox_body">This will open a browser where you can select your backup file.</string>
+    <!-- TripView import from Dropbox website button content description. -->
+    <string name="cd_import_from_web">Import from web</string>
+    <!-- TripView import from file heading and button. -->
+    <string name="import_start_from_file">2. Import from file/<xliff:g id="dropbox" example="Dropbox">Dropbox</xliff:g> app</string>
+    <!-- TripView import from file explanation. -->
+    <string name="import_start_from_file_body">If you have the <xliff:g id="dropbox" example="Dropbox">Dropbox</xliff:g> app installed, or you have already downloaded your backup file, you can import it directly from your device.</string>
+    <!-- TripView import from file button content description. -->
+    <string name="cd_import_from_file">Import from file</string>
+
+    <!-- Import select loading state while downloading the backup. -->
+    <string name="import_select_downloading">Downloading imported file...</string>
+    <!-- Import select loading state while resolving TripView stops. -->
+    <string name="import_select_resolving">Resolving <xliff:g id="tripview" example="TripView">TripView</xliff:g> stops...</string>
+    <!-- Unsupported stops dialog title. -->
+    <string name="import_select_unsupported_title">Unsupported stops</string>
+    <!-- Unsupported stops dialog first paragraph. -->
+    <string name="import_select_unsupported_body_1">Some trips contain stops with an incompatible stop ID format.</string>
+    <!-- Unsupported stops dialog second paragraph. -->
+    <string name="import_select_unsupported_body_2">They have been marked using a warning symbol.</string>
+    <!-- Unsupported stops dialog third paragraph. -->
+    <string name="import_select_unsupported_body_3">These stops will need to be re-selected after importing.</string>
+    <!-- Import confirmation dialog body. -->
+    <string name="import_select_confirm_body">The selected trips will be added to your watch.</string>
+    <!-- Import header when nothing is selected. -->
+    <string name="import_select_title">Select trips to import</string>
+    <!-- Import selected trips icon content description. -->
+    <string name="cd_import_selected_trips">Import selected trips</string>
+    <!-- Import overflow menu content description. -->
+    <string name="cd_more_options">More options</string>
+    <!-- Import overflow select-all action. -->
+    <string name="import_select_all">Select all</string>
+    <!-- Import overflow deselect-all action. -->
+    <string name="import_deselect_all">Deselect all</string>
+    <!-- Import overflow hide unsupported action. -->
+    <string name="import_hide_unsupported">Hide unsupported</string>
+    <!-- Import search field icon content description. -->
+    <string name="cd_search_trips">Search trips</string>
+    <!-- Import search field placeholder and content description. -->
+    <string name="import_search_placeholder">Search trips or stops</string>
+    <!-- Import mode filter icon content description. -->
+    <string name="cd_filter_transit_type">Filter by transit type</string>
+    <!-- Import empty state when a search query matches nothing. -->
+    <string name="import_empty_search">No trips match \"<xliff:g id="query" example="Central">%1$s</xliff:g>\".</string>
+    <!-- Import empty state when every trip is already imported. -->
+    <string name="import_empty_already_imported">All trips are already imported.</string>
+    <!-- Import empty state when filters hide every trip. -->
+    <string name="import_empty_filters">No trips match the active filters.</string>
+    <!-- Import group header checkbox content description. -->
+    <string name="cd_select_group">Select group <xliff:g id="group" example="Work Commute">%1$s</xliff:g></string>
+    <!-- Import group header expand content description. -->
+    <string name="cd_expand_group">Expand <xliff:g id="group" example="Work Commute">%1$s</xliff:g></string>
+    <!-- Import group header collapse content description. -->
+    <string name="cd_collapse_group">Collapse <xliff:g id="group" example="Work Commute">%1$s</xliff:g></string>
+    <!-- Import trip row already-imported badge. -->
+    <string name="import_already_imported">Already imported</string>
+    <!-- Import trip row reverse-capable icon content description. -->
+    <string name="cd_supports_reverse">Supports reverse trip</string>
+    <!-- Import trip row unsupported stop icon content description. -->
+    <string name="cd_unsupported_stop">Unsupported stop</string>
+
+    <!-- Import confirmation dialog title. -->
+    <plurals name="import_select_confirm_title">
+        <item quantity="one">Import <xliff:g id="count" example="1">%1$d</xliff:g> trip?</item>
+        <item quantity="other">Import <xliff:g id="count" example="2">%1$d</xliff:g> trips?</item>
+    </plurals>
+    <!-- Import confirmation warning for selected trips with unsupported stops. -->
+    <plurals name="import_select_unsupported_warning">
+        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> trip has unsupported stops that will need to be re-selected.</item>
+        <item quantity="other"><xliff:g id="count" example="2">%1$d</xliff:g> trips have unsupported stops that will need to be re-selected.</item>
+    </plurals>
+    <!-- Import confirmation warning for selected trips that replace existing ones. -->
+    <plurals name="import_select_replace_warning">
+        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> already imported trip will be replaced.</item>
+        <item quantity="other"><xliff:g id="count" example="2">%1$d</xliff:g> already imported trips will be replaced.</item>
+    </plurals>
+    <!-- Import header when one or more trips are selected. -->
+    <plurals name="import_select_title_count">
+        <item quantity="one">Select trips (<xliff:g id="count" example="1">%1$d</xliff:g>)</item>
+        <item quantity="other">Select trips (<xliff:g id="count" example="2">%1$d</xliff:g>)</item>
+    </plurals>
+    <!-- Import overflow select matching action. -->
+    <plurals name="import_select_matching">
+        <item quantity="one">Select matching (<xliff:g id="count" example="1">%1$d</xliff:g>)</item>
+        <item quantity="other">Select matching (<xliff:g id="count" example="2">%1$d</xliff:g>)</item>
+    </plurals>
+    <!-- Import overflow deselect matching action. -->
+    <plurals name="import_deselect_matching">
+        <item quantity="one">Deselect matching (<xliff:g id="count" example="1">%1$d</xliff:g>)</item>
+        <item quantity="other">Deselect matching (<xliff:g id="count" example="2">%1$d</xliff:g>)</item>
+    </plurals>
+    <!-- Import overflow show already imported action. -->
+    <plurals name="import_show_already_imported">
+        <item quantity="one">Show already imported (<xliff:g id="count" example="1">%1$d</xliff:g>)</item>
+        <item quantity="other">Show already imported (<xliff:g id="count" example="2">%1$d</xliff:g>)</item>
+    </plurals>
 </resources>

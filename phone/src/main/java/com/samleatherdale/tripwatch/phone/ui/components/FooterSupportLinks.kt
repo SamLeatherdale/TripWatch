@@ -7,7 +7,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.samleatherdale.tripwatch.phone.R
 import androidx.compose.ui.unit.dp
 import com.samleatherdale.tripwatch.common.myiconpack.Download
 import com.samleatherdale.tripwatch.common.myiconpack.Help
@@ -30,11 +32,11 @@ fun HelpButton() {
     ) {
         Icon(
             imageVector = Help,
-            contentDescription = "Help",
+            contentDescription = stringResource(R.string.action_help),
             tint = MaterialTheme.colorScheme.onSurface
         )
         Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-        Text("Help")
+        Text(stringResource(R.string.action_help))
     }
 }
 
@@ -47,9 +49,9 @@ fun PlayStoreButton(
     val context = LocalContext.current
     val showUpdateAction = isUpdateAvailable || isUpdateDownloaded
     val label = when {
-        isUpdateDownloaded -> "Install update"
-        isUpdateAvailable -> "Update"
-        else -> "Play Store"
+        isUpdateDownloaded -> stringResource(R.string.action_install_update)
+        isUpdateAvailable -> stringResource(R.string.action_update)
+        else -> stringResource(R.string.action_play_store)
     }
     MaybeOutlinedButton(
         isOutlined = !showUpdateAction,

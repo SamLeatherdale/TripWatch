@@ -12,7 +12,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.samleatherdale.tripwatch.phone.R
 import androidx.compose.ui.unit.dp
 import com.samleatherdale.tripwatch.common.model.ScheduledTripSettings
 import com.samleatherdale.tripwatch.common.model.hasScheduleCustomization
@@ -52,14 +54,14 @@ fun ScheduleTripCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(text = "Schedule trip", style = MaterialTheme.typography.titleLarge)
+                Text(text = stringResource(R.string.schedule_trip_title), style = MaterialTheme.typography.titleLarge)
 
                 ButtonRow {
                     if (schedule.hasScheduleCustomization()) {
                         FilledIconButton(onClick = { onChange(null) }) {
                             Icon(
                                 imageVector = Icons.Default.Refresh,
-                                contentDescription = "Reset",
+                                contentDescription = stringResource(R.string.cd_reset),
                             )
                         }
                     }
@@ -92,7 +94,7 @@ fun ScheduleTripCard(
                     onSelected = {
                         onChange(updateSchedule().copy(isDeparture = true))
                     },
-                    text = "Depart at",
+                    text = stringResource(R.string.schedule_depart_at),
                     enabled = isActive
                 )
                 RadioButtonLabelled(
@@ -101,7 +103,7 @@ fun ScheduleTripCard(
                     onSelected = {
                         onChange(updateSchedule().copy(isDeparture = false))
                     },
-                    text = "Arrive by",
+                    text = stringResource(R.string.schedule_arrive_by),
                     enabled = isActive
                 )
             }
@@ -121,7 +123,7 @@ fun ScheduleTripCard(
                 ) {
                     Icon(
                         imageVector = Schedule,
-                        contentDescription = "Set time",
+                        contentDescription = stringResource(R.string.schedule_set_time),
                         modifier = iconModifier
                     )
                     Text(schedule?.time?.let {
@@ -130,7 +132,7 @@ fun ScheduleTripCard(
                             it,
                             true
                         )
-                    } ?: "Set time")
+                    } ?: stringResource(R.string.schedule_set_time))
                 }
                 if (showTimePicker.value) {
                     TimePickerModal(
@@ -153,14 +155,14 @@ fun ScheduleTripCard(
                 ) {
                     Icon(
                         imageVector = Icons.Default.DateRange,
-                        contentDescription = "Set date",
+                        contentDescription = stringResource(R.string.schedule_set_date),
                         modifier = iconModifier
                     )
                     Text(schedule?.date?.let {
                         DateTimeFormatter
                             .ofLocalizedDate(FormatStyle.SHORT)
                             .format(it)
-                    } ?: "Set date")
+                    } ?: stringResource(R.string.schedule_set_date))
                 }
                 if (showDatePicker.value) {
                     DatePickerModal(
