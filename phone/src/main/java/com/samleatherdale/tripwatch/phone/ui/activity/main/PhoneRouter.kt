@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
@@ -127,7 +128,6 @@ fun PhoneRouter(
             trip?.let {
                 PhoneStopSelectionScreen(
                     model = model,
-                    placeholder = it.getStopLabel(stopIdx),
                     stopType = it.getStopType(stopIdx),
                     stopIdx = stopIdx,
                     onChange = { stop ->
@@ -154,7 +154,7 @@ fun PhoneRouter(
         composable<PhoneRoute.ImportTripsSelect> {
             PhoneTripImportSelectScreen(
                 trips = model.tripViewImportTrips,
-                importError = model.tripViewImportError,
+                importError = model.tripViewImportErrorRes?.let { stringResource(it) },
                 isResolvingStops = model.tripViewResolvingStops,
                 existingTrips = model.payload?.savedTrips.orEmpty(),
                 onImportTrips = {

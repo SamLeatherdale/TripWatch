@@ -71,12 +71,11 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
 @Composable
 fun PhoneStopSelectionScreen(
     model: PhoneSettingsModelInterface,
-    placeholder: String,
+    stopType: TripStopType,
+    stopIdx: Int,
     onChange: (stop: GenericStopFinderLocation) -> Unit,
     onClose: () -> Unit,
     recentStops: List<GenericStopFinderLocation>,
-    stopType: TripStopType? = null,
-    stopIdx: Int = 0,
 ) {
     TrackedScreen(name = "StopSelectionScreen")
 
@@ -145,7 +144,7 @@ fun PhoneStopSelectionScreen(
                 .fillMaxWidth()
                 .focusRequester(searchFieldFocus),
             placeholder = {
-                Text(text = stopSearchPlaceholder(placeholder, stopType, stopIdx))
+                Text(text = stopSearchPlaceholder(stopType, stopIdx))
             },
             value = value,
             onValueChange = { value = it },
@@ -382,7 +381,11 @@ private fun StopSelectionResults(
                             )
                         }
                     ) {
-                        Text(text = state.message ?: stringResource(R.string.stop_search_loading_failed))
+                        Text(
+                            text = state.messageRes?.let { stringResource(it) }
+                                ?: state.message
+                                ?: stringResource(R.string.stop_search_loading_failed)
+                        )
                     }
                 }
             }
@@ -437,33 +440,13 @@ private fun StopSelectionResult(
 
 @Composable
 private fun stopSearchPlaceholder(
-    placeholder: String,
-    stopType: TripStopType?,
+    stopType: TripStopType,
     stopIdx: Int,
 ): String {
     return when (stopType) {
         TripStopType.ORIGIN -> stringResource(R.string.stop_search_origin)
         TripStopType.DESTINATION -> stringResource(R.string.stop_search_destination)
         TripStopType.STOP -> stringResource(R.string.stop_search_stop, stopIdx)
-        null -> when {
-            placeholder.equals("Origin", ignoreCase = true) ->
-                stringResource(R.string.stop_search_origin)
-            placeholder.equals("Destination", ignoreCase = true) ->
-                stringResource(R.string.stop_search_destination)
-            else -> {
-                val stopMatch = Regex("""Stop (\d+)""").matchEntire(placeholder)
-                if (stopMatch != null) {
-                    stringResource(R.string.stop_search_stop, stopMatch.groupValues[1].toInt())
-                } else {
-                    stringResource(
-                        R.string.stop_search_select,
-                        placeholder.replaceFirstChar { char ->
-                            if (char.isUpperCase()) char.lowercase() else char.toString()
-                        },
-                    )
-                }
-            }
-        }
     }
 }
 
@@ -488,7 +471,6 @@ private fun StopSelectionPreview() {
             ),
             onChange = {},
             onClose = {},
-            placeholder = "Origin",
             stopType = TripStopType.ORIGIN,
             stopIdx = 0,
             recentStops = listOf()
@@ -504,7 +486,7 @@ private fun StopSelectionExpandedPreview() {
             model = MockPhoneSettingsModel(
                 stopFinderState = StopFinderState.Error(
                     Exception(),
-                    stringResource(R.string.error_failed_scan_qr)
+                    messageRes = R.string.error_failed_scan_qr,
                 ),
                 payload = mockPayload.copy(
                     recentStops = listOf(
@@ -516,7 +498,6 @@ private fun StopSelectionExpandedPreview() {
             ),
             onChange = {},
             onClose = {},
-            placeholder = "Destination",
             stopType = TripStopType.DESTINATION,
             stopIdx = 1,
             recentStops = listOf(stopHaymarket)

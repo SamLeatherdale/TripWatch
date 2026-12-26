@@ -304,7 +304,7 @@ private fun TripCard(
                                         Icon(
                                             modifier = buttonIconModifier,
                                             imageVector = Icons.Default.Check,
-                                            contentDescription = stringResource(R.string.cd_reverse_trip)
+                                            contentDescription = null
                                         )
                                     }
                                 } else null

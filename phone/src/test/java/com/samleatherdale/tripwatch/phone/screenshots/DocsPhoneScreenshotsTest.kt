@@ -19,6 +19,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
 import com.samleatherdale.tripwatch.common.model.HandshakeCompatibility
+import com.samleatherdale.tripwatch.common.model.TripStopType
 import com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures
 import com.samleatherdale.tripwatch.phone.model.TripViewItem
 import com.samleatherdale.tripwatch.phone.model.TripViewSegment
@@ -264,7 +265,8 @@ class DocsPhoneScreenshotsTest {
                     ),
                     onChange = {},
                     onClose = {},
-                    placeholder = "Origin",
+                    stopType = TripStopType.ORIGIN,
+                    stopIdx = 0,
                     recentStops = DocsFixtures.recentStops,
                 )
             }

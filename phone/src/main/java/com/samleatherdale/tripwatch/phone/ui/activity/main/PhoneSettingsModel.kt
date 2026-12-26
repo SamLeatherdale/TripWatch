@@ -48,6 +48,7 @@ sealed interface StopFinderState {
     data class Error(
         val e: Exception,
         val message: String? = null,
+        @StringRes val messageRes: Int? = null,
         val onClick: (() -> Unit)? = null,
     ) : StopFinderState
     data object Loading : StopFinderState
@@ -108,7 +109,8 @@ class PhoneSettingsModel(
         private set
     var startDestination: PhoneRoute? = null
     var tripViewImportTrips: List<TripViewItem.Trip>? by mutableStateOf(null)
-    var tripViewImportError: String? by mutableStateOf(null)
+    @get:StringRes
+    var tripViewImportErrorRes: Int? by mutableStateOf(null)
     var tripViewResolvingStops: Boolean by mutableStateOf(false)
     private var tripViewImportGeneration = 0
 
@@ -136,16 +138,6 @@ class PhoneSettingsModel(
             if (url == null) return null
             return STOP_ID_REGEX.find(url)?.groupValues?.get(1)
         }
-    }
-
-    /**
-     * Resolves a user-facing string when [PhoneApp] is initialized.
-     * Unit tests that construct this model without an Application keep the English fallback.
-     */
-    private fun uiString(@StringRes id: Int, fallback: String): String {
-        return runCatching {
-            PhoneApp.getInstance().getString(id).ifEmpty { fallback }
-        }.getOrDefault(fallback)
     }
 
     override suspend fun getStops(search: String, excludedModes: Set<String>) {
@@ -251,17 +243,11 @@ class PhoneSettingsModel(
             json.decodeFromString<WearHelloPayload>(data)
         } catch (e: IllegalArgumentException) {
             Log.e(TAG, e.toString())
-            Toast(PhoneApp.getInstance())
-                .apply {
-                    setText(
-                        uiString(
-                            R.string.error_invalid_watch_data,
-                            "Invalid data, make sure watch app is up to date."
-                        )
-                    )
-                    duration = Toast.LENGTH_LONG
-                }
-                .show()
+            Toast.makeText(
+                PhoneApp.getInstance(),
+                R.string.error_invalid_watch_data,
+                Toast.LENGTH_LONG,
+            ).show()
             return
         }
 
@@ -358,10 +344,7 @@ class PhoneSettingsModel(
         if (!permanentlyDenied) return
         stopFinderState = StopFinderState.Error(
             Exception("Location permission denied"),
-            uiString(
-                R.string.error_location_permission_denied_tap,
-                "Location permission denied - tap to fix"
-            ),
+            messageRes = R.string.error_location_permission_denied_tap,
             onClick = {
                 awaitingLocationSettingsReturn = true
                 PhoneApp.getInstance().openPermissionSettings()
@@ -389,15 +372,10 @@ class PhoneSettingsModel(
                             excludedModes = excludedModes
                         )
                     } else {
-                        stopFinderState =
-                            StopFinderState.Error(
-                                Exception(
-                                    uiString(
-                                        R.string.error_unable_to_retrieve_location,
-                                        "Unable to retrieve location."
-                                    )
-                                )
-                            )
+                        stopFinderState = StopFinderState.Error(
+                            Exception("Unable to retrieve location"),
+                            messageRes = R.string.error_unable_to_retrieve_location,
+                        )
                     }
                 }
         } catch (e: SecurityException) {
@@ -408,10 +386,7 @@ class PhoneSettingsModel(
             )
             stopFinderState = StopFinderState.Error(
                 e,
-                uiString(
-                    R.string.error_location_permission_required,
-                    "Location permission is required to find nearby stops."
-                ),
+                messageRes = R.string.error_location_permission_required,
             )
         }
     }
@@ -457,20 +432,16 @@ class PhoneSettingsModel(
                         getStops(match)
                     }
                 } else {
-                    stopFinderState =
-                        StopFinderState.Error(
-                            Exception(),
-                            uiString(
-                                R.string.error_invalid_tfnsw_qr,
-                                "Invalid TfNSW bus stop QR code"
-                            )
-                        )
+                    stopFinderState = StopFinderState.Error(
+                        Exception(),
+                        messageRes = R.string.error_invalid_tfnsw_qr,
+                    )
                 }
             }
             .addOnFailureListener {
                 stopFinderState = StopFinderState.Error(
                     it,
-                    uiString(R.string.error_failed_scan_qr, "Failed to scan QR code")
+                    messageRes = R.string.error_failed_scan_qr,
                 )
             }
     }
@@ -481,11 +452,8 @@ class PhoneSettingsModel(
             .url(url)
             .build()
 
-        fun onFailure(message: String? = null) {
-            tripViewImportError = message ?: uiString(
-                R.string.error_failed_import_file,
-                "Failed to import file."
-            )
+        fun onFailure(@StringRes messageRes: Int = R.string.error_failed_import_file) {
+            tripViewImportErrorRes = messageRes
         }
 
         client.newCall(request).enqueue(object : okhttp3.Callback {
@@ -501,9 +469,7 @@ class PhoneSettingsModel(
                         importFile(body)
                     } else {
                         Log.e(TAG, "Empty response body")
-                        onFailure(
-                            uiString(R.string.error_empty_response_body, "Empty response body")
-                        )
+                        onFailure(R.string.error_empty_response_body)
                     }
                 } else {
                     Log.e(TAG, "Unexpected response code ${response.code}")
@@ -518,7 +484,7 @@ class PhoneSettingsModel(
             val generation = ++tripViewImportGeneration
             val tripViewImport = json.decodeFromString<TripViewImport>(file)
             val trips = tripViewImport.getTripList()
-            tripViewImportError = null
+            tripViewImportErrorRes = null
             val candidates = trips.collectCandidateStops()
             if (candidates.isEmpty()) {
                 tripViewResolvingStops = false
@@ -553,10 +519,7 @@ class PhoneSettingsModel(
             return true
         } catch (_: SerializationException) {
             tripViewResolvingStops = false
-            tripViewImportError = uiString(
-                R.string.error_failed_decode_import,
-                "Failed to decode import file."
-            )
+            tripViewImportErrorRes = R.string.error_failed_decode_import
         }
         return false
     }

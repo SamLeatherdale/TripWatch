@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.annotation.StringRes
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -46,11 +47,11 @@ internal fun ConfirmDeleteDialog(
     }
     val body = when (request) {
         is TripDeleteRequest.Trip -> italicizedBody(
-            template = stringResource(R.string.delete_trip_body, request.trip.toLabel(context)),
+            templateRes = R.string.delete_trip_body,
             highlight = request.trip.toLabel(context),
         )
         is TripDeleteRequest.Stop -> italicizedBody(
-            template = stringResource(R.string.delete_stop_body, request.stop.shortName()),
+            templateRes = R.string.delete_stop_body,
             highlight = request.stop.shortName(),
         )
     }
@@ -107,17 +108,21 @@ internal fun ConfirmDeleteDialog(
     )
 }
 
-private fun italicizedBody(template: String, highlight: String): AnnotatedString {
-    val start = template.indexOf(highlight)
+@Composable
+private fun italicizedBody(
+    @StringRes templateRes: Int,
+    highlight: String,
+): AnnotatedString {
+    val marker = "\uFFFC"
+    val formatted = stringResource(templateRes, marker)
+    val parts = formatted.split(marker, limit = 2)
     return buildAnnotatedString {
-        if (start < 0) {
-            append(template)
-        } else {
-            append(template.substring(0, start))
-            withStyle(SpanStyle(fontStyle = FontStyle.Italic)) {
-                append(highlight)
-            }
-            append(template.substring(start + highlight.length))
+        append(parts[0])
+        withStyle(SpanStyle(fontStyle = FontStyle.Italic)) {
+            append(highlight)
+        }
+        if (parts.size > 1) {
+            append(parts[1])
         }
     }
 }

@@ -19,6 +19,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.rememberNavController
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.Status
@@ -152,10 +153,7 @@ class MainActivity : ComponentActivity() {
                     navController.goBackToLandingScreen()
                 }
                 // Otherwise, if we're connected, and still on the landing screen, go to manage trips
-                else if (navController.currentDestination?.route?.contains(
-                        PhoneRoute.LandingScreen::class.qualifiedName.toString()
-                    ) == true
-                ) {
+                else if (navController.currentDestination?.hasRoute<PhoneRoute.LandingScreen>() == true) {
                     navController.navigate(route = PhoneRoute.ManageTrips)
                 }
             },

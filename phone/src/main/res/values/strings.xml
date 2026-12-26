@@ -122,7 +122,7 @@
     <!-- Manage trips import button label. -->
     <string name="manage_trips_import">Import trips</string>
     <!-- Manage trips loading indicator label. -->
-    <string name="manage_trips_loading">Loading trips...</string>
+    <string name="manage_trips_loading">Loading trips…</string>
     <!-- Current trip card title. -->
     <string name="manage_trips_current">Current trip</string>
     <!-- Saved trips star icon content description. -->
@@ -189,7 +189,7 @@
     <string name="time_picker_title">Select time</string>
 
     <!-- Mode dropdown loading row. -->
-    <string name="mode_loading">Loading modes...</string>
+    <string name="mode_loading">Loading modes…</string>
     <!-- Mode dropdown option that selects every mode. -->
     <string name="mode_any">Any</string>
     <!-- Stop pin icon content description when no mode is known. -->
@@ -201,8 +201,6 @@
     <string name="stop_search_destination">Select destination</string>
     <!-- Stop search placeholder for an intermediate stop. -->
     <string name="stop_search_stop">Select stop <xliff:g id="stop_index" example="2">%1$d</xliff:g></string>
-    <!-- Stop search placeholder fallback. -->
-    <string name="stop_search_select">Select <xliff:g id="stop" example="origin">%1$s</xliff:g></string>
     <!-- Clear search icon content description. -->
     <string name="cd_clear_search">Clear search</string>
     <!-- Current location button content description. -->
@@ -220,7 +218,7 @@
     <!-- Stop search empty results message. -->
     <string name="stop_search_no_results">No results found.</string>
     <!-- Stop search loading message. -->
-    <string name="stop_search_loading">Loading...</string>
+    <string name="stop_search_loading">Loading…</string>
     <!-- Stop search failure message and icon content description. -->
     <string name="stop_search_loading_failed">Loading failed.</string>
     <!-- Recent stops section label. -->
@@ -278,9 +276,9 @@
     <string name="cd_import_from_file">Import from file</string>
 
     <!-- Import select loading state while downloading the backup. -->
-    <string name="import_select_downloading">Downloading imported file...</string>
+    <string name="import_select_downloading">Downloading imported file…</string>
     <!-- Import select loading state while resolving TripView stops. -->
-    <string name="import_select_resolving">Resolving <xliff:g id="tripview" example="TripView">TripView</xliff:g> stops...</string>
+    <string name="import_select_resolving">Resolving <xliff:g id="tripview" example="TripView">TripView</xliff:g> stops…</string>
     <!-- Unsupported stops dialog title. -->
     <string name="import_select_unsupported_title">Unsupported stops</string>
     <!-- Unsupported stops dialog first paragraph. -->
