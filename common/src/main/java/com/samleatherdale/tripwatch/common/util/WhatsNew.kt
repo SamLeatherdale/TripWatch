@@ -1,8 +1,16 @@
 package com.samleatherdale.tripwatch.common.util
 
+import androidx.annotation.StringRes
+
 data class WhatsNewItem(
     val title: String,
     val subtitle: String? = null,
+)
+
+/** Resource-backed What's New entry shared by `:phone` and `:wear`. */
+data class WhatsNewResItem(
+    @StringRes val titleRes: Int,
+    @StringRes val subtitleRes: Int? = null,
 )
 
 /**

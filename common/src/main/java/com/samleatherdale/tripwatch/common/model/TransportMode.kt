@@ -12,7 +12,7 @@ import com.samleatherdale.tripwatch.common.theme.*
 
 enum class TransportMode(
     val value: Int,
-    /** Untranslated English name used for API matching (`WALK.niceName`) and letter fallback. */
+    /** Untranslated English display shim and letter fallback. Matching uses [WALK_LINE_NAME] / [TransportMode] instead. */
     val niceName: String,
     @StringRes val labelRes: Int,
     val color: Color,
@@ -150,11 +150,26 @@ fun getSingleSelectedMode(
     }
 }
 
+/** TfNSW walk-leg token. Independent of the user-facing Walk label. */
+internal const val API_FOOTPATH = "footpath"
+
+/** Legacy English walk line token still present on some payloads and fixtures. */
+internal const val WALK_LINE_NAME = "Walk"
+
+/** TfNSW metro line code used by the legacy disassembled-name fallback. */
+private const val API_LINE_METRO = "M"
+
+/** TfNSW product-name fragments used by the legacy mode fallback. */
+private const val API_PRODUCT_LIGHT_RAIL = "Light Rail"
+private const val API_PRODUCT_BUS = "Bus"
+private const val API_PRODUCT_FERRIES = "Ferries"
+private const val API_PRODUCT_COACH = "Coach"
+
 fun getTransportMode(transport: TripPlannerTransportation): TransportMode? {
     if (transport.mode != null) {
         return transport.mode
     }
-    if (transport.getLineName() == TransportMode.WALK.niceName) {
+    if (transport.isWalk()) {
         return TransportMode.WALK
     }
     transport.product?.propertyClass?.let {
@@ -168,21 +183,21 @@ fun getTransportMode(transport: TripPlannerTransportation): TransportMode? {
     val name = transport.disassembledName
     if (name != null) {
         if (trainLineColors.containsKey(name)) {
-            return if (name == "M") TransportMode.METRO else TransportMode.TRAIN
+            return if (name == API_LINE_METRO) TransportMode.METRO else TransportMode.TRAIN
         }
     }
     val productName = transport.product?.name
     if (productName != null) {
-        if (productName.contains("Light Rail", ignoreCase = true)) {
+        if (productName.contains(API_PRODUCT_LIGHT_RAIL, ignoreCase = true)) {
             return TransportMode.LIGHT_RAIL
         }
-        if (productName.contains("Bus", ignoreCase = true)) {
+        if (productName.contains(API_PRODUCT_BUS, ignoreCase = true)) {
             return TransportMode.BUS
         }
-        if (productName.contains("Ferries", ignoreCase = true)) {
+        if (productName.contains(API_PRODUCT_FERRIES, ignoreCase = true)) {
             return TransportMode.FERRY
         }
-        if (productName.contains("Coach", ignoreCase = true)) {
+        if (productName.contains(API_PRODUCT_COACH, ignoreCase = true)) {
             return TransportMode.COACH
         }
     }

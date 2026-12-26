@@ -103,6 +103,7 @@ data class TripPlannerJourney(
                         arrivalTimeEstimated = next.origin.departureTimeEstimated
                     ),
                     transportation = TripPlannerTransportation(
+                        // Display shim until UI resolves [TransportMode.labelRes]; matching uses [mode].
                         name = legMode.niceName,
                         mode = legMode
                     ),
@@ -282,9 +283,15 @@ data class TripPlannerLeg(
     fun hasDeparted() = getDepartureEst() < ZonedDateTime.now()
     fun isCurrentOrFuture() = ZonedDateTime.now() < getArrivalEst()
     fun isWheelchairAccessible(): Boolean? {
-        return if (properties?.isWheelchairAccessible() == true && origin.properties?.WheelchairAccess == "true" && destination.properties?.WheelchairAccess == "true") {
+        return if (properties?.isWheelchairAccessible() == true &&
+            origin.properties?.WheelchairAccess.isApiTrue() &&
+            destination.properties?.WheelchairAccess.isApiTrue()
+        ) {
             true
-        } else if (properties?.isWheelchairAccessible() == false || origin.properties?.WheelchairAccess == "false" || destination.properties?.WheelchairAccess == "false") {
+        } else if (properties?.isWheelchairAccessible() == false ||
+            origin.properties?.WheelchairAccess.isApiFalse() ||
+            destination.properties?.WheelchairAccess.isApiFalse()
+        ) {
             false
         } else null
     }
@@ -362,9 +369,9 @@ data class TripPlannerLegProperties(
     val PlanWheelChairAccess: String? = null
 ) {
     fun isWheelchairAccessible(): Boolean? {
-        return if (PlanLowFloorVehicle == "1" && PlanWheelChairAccess == "1") {
+        return if (PlanLowFloorVehicle.isApiOne() && PlanWheelChairAccess.isApiOne()) {
             true
-        } else if (PlanLowFloorVehicle == "0" || PlanWheelChairAccess == "0") {
+        } else if (PlanLowFloorVehicle.isApiZero() || PlanWheelChairAccess.isApiZero()) {
             false
         } else null
     }
@@ -614,9 +621,15 @@ data class TripPlannerTransportation(
         return if (name.isNullOrEmpty()) listOf() else listOf(name)
     }
 
+    /** Raw API / fixture line token, before display normalization. */
+    fun getRawLineName(): String = disassembledName ?: product?.name ?: name ?: ""
+
+    fun isFootpath(): Boolean = getRawLineName().equals(API_FOOTPATH, ignoreCase = true)
+
     fun getLineName(): String {
-        return (disassembledName ?: product?.name ?: name ?: "").replace(
-            "footpath",
+        // Display shim: Wear still renders getLineName() until it switches to labelRes.
+        return getRawLineName().replace(
+            API_FOOTPATH,
             TransportMode.WALK.niceName,
             ignoreCase = true
         )
@@ -633,7 +646,10 @@ data class TripPlannerTransportation(
     fun getOperatorName() = (operator?.name ?: number ?: getLineName()).firstToUpper()
 
     fun isWalk(): Boolean {
-        return getLineName() == TransportMode.WALK.niceName
+        mode?.let { return it == TransportMode.WALK }
+        val raw = getRawLineName()
+        return raw.equals(API_FOOTPATH, ignoreCase = true) ||
+            raw.equals(WALK_LINE_NAME, ignoreCase = true)
     }
 
     fun getTransportMode() = getTransportMode(this)
@@ -665,7 +681,7 @@ data class TripPlannerOriginProperties(
     val TravelInCarsMessage: String? = null,
 ) : TripPlannerStopCommonProperties {
     fun getTravelInCarsBody(): String? {
-        if (TravelInCarsMessage.isNullOrEmpty() || TravelInCarsMessage == "any") {
+        if (TravelInCarsMessage.isNullOrEmpty() || TravelInCarsMessage == API_TRAVEL_IN_CARS_ANY) {
             return null
         }
         return "$TravelInCarsMessage ${
@@ -714,6 +730,18 @@ fun List<TripPlannerJourney>.getFirst(futureOnly: Boolean) =
 fun List<TripPlannerJourney>.findTrackedTrip(savedTrip: SavedTripPlannerJourney) = this.find {
     it.getId() == savedTrip.journey.getId()
 }
+
+/** TfNSW JSON string booleans and flags. Wire values must stay untranslated. */
+private const val API_FLAG_TRUE = "true"
+private const val API_FLAG_FALSE = "false"
+private const val API_FLAG_ONE = "1"
+private const val API_FLAG_ZERO = "0"
+private const val API_TRAVEL_IN_CARS_ANY = "any"
+
+private fun String?.isApiTrue(): Boolean = this == API_FLAG_TRUE
+private fun String?.isApiFalse(): Boolean = this == API_FLAG_FALSE
+private fun String?.isApiOne(): Boolean = this == API_FLAG_ONE
+private fun String?.isApiZero(): Boolean = this == API_FLAG_ZERO
 
 fun List<TripPlannerJourney>.concat(trips: List<TripPlannerJourney>) =
     (this + trips).groupBy { it.getId() }.values.map { it.first() }
