@@ -2,12 +2,17 @@ package com.samleatherdale.tripwatch.phone.screenshots
 
 import android.app.Application
 import android.content.ComponentName
+import android.graphics.BitmapFactory
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.core.app.ApplicationProvider
@@ -142,6 +147,23 @@ class DocsPhoneScreenshotsTest {
         )
     }
 
+    @Composable
+    private fun ProductionAppIcon() {
+        val bitmap = remember {
+            val iconFile = File("../fastlane/metadata/android/en-AU/images/icon.png")
+            check(iconFile.isFile) { "Missing production icon at ${iconFile.absolutePath}" }
+            checkNotNull(BitmapFactory.decodeFile(iconFile.absolutePath)) {
+                "Failed to decode production icon at ${iconFile.absolutePath}"
+            }.asImageBitmap()
+        }
+        Image(
+            bitmap = bitmap,
+            contentDescription = "App icon",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+
     @Test
     fun phoneLanding() {
         composeRule.setContent {
@@ -155,6 +177,7 @@ class DocsPhoneScreenshotsTest {
                     onRemoteInstall = {},
                     isInstalled = true,
                     phoneVersionCode = 1115,
+                    appIcon = { ProductionAppIcon() },
                 )
             }
         }
@@ -179,6 +202,7 @@ class DocsPhoneScreenshotsTest {
                     onRemoteInstall = {},
                     isInstalled = true,
                     phoneVersionCode = 1115,
+                    appIcon = { ProductionAppIcon() },
                 )
             }
         }
