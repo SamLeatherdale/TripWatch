@@ -14,6 +14,7 @@ import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
 import com.samleatherdale.tripwatch.common.model.*
+import com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures
 import com.samleatherdale.tripwatch.wear.model.TripUiState
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
@@ -234,4 +235,26 @@ private fun ErrorPreview() {
             state = rememberScalingLazyListState()
         )
     }
+}
+
+@WearPreview
+@Composable
+private fun DepartureMonitorPreview() {
+    val previewNow = java.time.ZonedDateTime.now()
+    val trips = DocsFixtures.departureMonitorList.map {
+        DocsFixtures.rebaseTo(it, previewNow)
+    }
+    TripListScreen(
+        model = MockTripViewModel(
+            tripListState = TripUiState.Success(
+                trips,
+                fetchTime = previewNow,
+            ),
+            isLoading = false,
+            currentTrip = DocsFixtures.singleStopDepartureTrip,
+        ),
+        onSelectTrip = { },
+        onViewTrip = { },
+        state = rememberScalingLazyListState(initialCenterItemIndex = 1)
+    )
 }

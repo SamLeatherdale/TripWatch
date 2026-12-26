@@ -25,6 +25,7 @@ import com.samleatherdale.tripwatch.common.model.StopSelectType
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.getSelectableModes
 import com.samleatherdale.tripwatch.common.model.getSingleSelectedMode
+import com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures
 import com.samleatherdale.tripwatch.common.model.mocks.mockPayload
 import com.samleatherdale.tripwatch.common.model.toggleModeSelection
 import com.samleatherdale.tripwatch.common.myiconpack.Commute
@@ -52,6 +53,7 @@ fun PhoneManageTripScreen(
     model: PhoneSettingsModelInterface,
     onEditStop: (route: PhoneRoute) -> Unit,
     onImport: () -> Unit,
+    initialExpandedModeStopIdx: Int? = null,
 ) {
     TrackedScreen(name = "ManageTripScreen")
 
@@ -110,7 +112,8 @@ fun PhoneManageTripScreen(
                 onEditStop = onEditStop,
                 onDelete = {
                     tripDeleteRequest = it
-                }
+                },
+                initialExpandedModeStopIdx = initialExpandedModeStopIdx,
             )
         }
         item {
@@ -249,6 +252,7 @@ private fun TripCard(
     title: String,
     onEditStop: (route: PhoneRoute) -> Unit,
     onDelete: (request: TripDeleteRequest) -> Unit,
+    initialExpandedModeStopIdx: Int? = null,
 ) {
     val isCurrentTrip = tripId == null
     Card {
@@ -344,7 +348,9 @@ private fun TripCard(
                                 )
                             }
                         } else {
-                            var showModeMenu by remember(tripId, stopIdx) { mutableStateOf(false) }
+                            var showModeMenu by remember(tripId, stopIdx) {
+                                mutableStateOf(initialExpandedModeStopIdx == stopIdx)
+                            }
                             var pendingExcludedModes by remember(tripId, stopIdx, stop.id) {
                                 mutableStateOf(stop.excludedModes)
                             }
@@ -664,5 +670,23 @@ private fun SyncingPreview() {
             onEditStop = {},
             onImport = {}
         )
+    }
+}
+
+@Preview(showBackground = true, device = previewDevice)
+@Composable
+private fun ModesExpandedWithSchedulePreview() {
+    TripWatchTheme(darkTheme = true) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            PhoneManageTripScreen(
+                model = MockPhoneSettingsModel(
+                    wearableConnected = ConnectedState.Connected(),
+                    payload = DocsFixtures.phonePayload,
+                ),
+                onEditStop = {},
+                onImport = {},
+                initialExpandedModeStopIdx = 0,
+            )
+        }
     }
 }

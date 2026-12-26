@@ -28,6 +28,7 @@ import com.samleatherdale.tripwatch.common.model.SavedTrip
 import com.samleatherdale.tripwatch.common.model.StopSelectType
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.getSelectableModes
+import com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures
 import com.samleatherdale.tripwatch.common.model.getSingleSelectedMode
 import com.samleatherdale.tripwatch.common.model.mocks.mockSavedTrip
 import com.samleatherdale.tripwatch.common.model.toggleModeSelection
@@ -701,5 +702,19 @@ private fun ConfirmDeleteStopPreview() {
                 label = mockSavedTrip.getStopLabel(0),
                 stopIdx = 0
             ), onClose = {})
+    }
+}
+
+@WearPreview
+@Composable
+private fun StopModeSelectionDialogPreview() {
+    AppTheme {
+        StopModeSelectionDialog(
+            stop = DocsFixtures.stopChatswood,
+            onFetchModes = { null },
+            onModesFetched = {},
+            onUpdateExcludedModes = {},
+            onDismiss = {},
+        )
     }
 }

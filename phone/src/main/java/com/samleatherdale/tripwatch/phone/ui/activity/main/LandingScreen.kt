@@ -46,6 +46,15 @@ fun LandingScreen(
     isPhoneUpdateDownloaded: Boolean = false,
     onUpdatePhone: () -> Unit = {},
     phoneVersionCode: Int = BuildConfig.VERSION_CODE,
+    appIcon: @Composable () -> Unit = {
+        Image(
+            painter = painterResource(id = CommonR.drawable.ic_launcher_foreground),
+            contentDescription = "App icon",
+            modifier = Modifier
+                .fillMaxSize()
+                .scale(1.5f)
+        )
+    },
 ) {
     TrackedScreen(name = "LandingScreen")
 
@@ -82,13 +91,7 @@ fun LandingScreen(
                         .clip(CircleShape)
                         .background(launcherBackgroundColor)
                 ) {
-                    Image(
-                        painter = painterResource(id = CommonR.drawable.ic_launcher_foreground),
-                        contentDescription = "App icon",
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .scale(1.5f)
-                    )
+                    appIcon()
                 }
             }
 

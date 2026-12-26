@@ -9,6 +9,7 @@ import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
+import org.gradle.api.tasks.testing.Test
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.io.FileInputStream
 import java.util.Properties
@@ -250,3 +251,12 @@ val verifyLiteReleaseResources = tasks.register<VerifyAapt2Resources>("verifyLit
 tasks.matching { it.name == "assembleLiteRelease" || it.name == "bundleLiteRelease" }.configureEach {
     finalizedBy(verifyLiteReleaseResources)
 }
+
+tasks.withType<Test>().configureEach {
+    // Pass an absolute path to -Ddocs.screenshot.dir so relative paths don't resolve per module.
+    System.getProperty("docs.screenshot.dir")?.let { dir ->
+        systemProperty("docs.screenshot.dir", dir)
+        outputs.upToDateWhen { false }
+    }
+}
+

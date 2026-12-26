@@ -43,6 +43,7 @@ import com.samleatherdale.tripwatch.common.myiconpack.SelectAll
 import com.samleatherdale.tripwatch.common.myiconpack.SelectNone
 import com.samleatherdale.tripwatch.common.theme.bottomBorder
 import com.samleatherdale.tripwatch.common.theme.warningColor
+import com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures
 import com.samleatherdale.tripwatch.phone.model.TripViewItem
 import com.samleatherdale.tripwatch.phone.model.TripViewSegment
 import com.samleatherdale.tripwatch.phone.ui.TrackedScreen
@@ -92,14 +93,21 @@ fun PhoneTripImportSelectScreen(
     onBack: () -> Unit,
     isResolvingStops: Boolean = false,
     existingTrips: List<SavedTrip> = emptyList(),
+    initialShowAlreadyImported: Boolean = false,
+    initialShowUnsupportedDialog: Boolean = true,
+    initialSelectedTrips: Set<TripViewItem.Trip> = emptySet(),
 ) {
-    val selected = remember { mutableStateMapOf<TripViewItem.Trip, Boolean>() }
+    val selected = remember {
+        mutableStateMapOf<TripViewItem.Trip, Boolean>().apply {
+            initialSelectedTrips.forEach { put(it, true) }
+        }
+    }
     val collapsedGroups = remember { mutableStateMapOf<String, Boolean>() }
-    val showUnsupportedDialog = remember { mutableStateOf(true) }
+    val showUnsupportedDialog = remember { mutableStateOf(initialShowUnsupportedDialog) }
     val showConfirmDialog = remember { mutableStateOf(false) }
     val showOverflowMenu = remember { mutableStateOf(false) }
     val showModeMenu = remember { mutableStateOf(false) }
-    val showAlreadyImported = remember { mutableStateOf(false) }
+    val showAlreadyImported = remember { mutableStateOf(initialShowAlreadyImported) }
     val hideUnsupported = remember { mutableStateOf(false) }
     val submitting = remember { mutableStateOf(false) }
     val searchState = rememberTextFieldState("")
@@ -731,6 +739,97 @@ private fun PhoneTripImportSelectPreviewError() {
             importError = "Failed to download file",
             onImportTrips = { NonCancellable },
             onBack = {}
+        )
+    }
+}
+
+@PhonePreview
+@Composable
+private fun PhoneTripImportSelectRichPreview() {
+    val existing = DocsFixtures.multiLegSavedTrip
+    val duplicateTrip = TripViewItem.Trip(
+        groupName = "Work Commute",
+        userSrcName = "Home",
+        userDstName = "Office",
+        segments = listOf(
+            TripViewSegment(
+                src = "Parramatta",
+                srcId = "215020",
+                dst = "Epping",
+                dstId = "212110",
+                timetable = "syd-trains",
+                srcResolvedSupported = true,
+                dstResolvedSupported = true,
+                srcResolvedName = "Parramatta Station",
+                dstResolvedName = "Epping Station",
+            ),
+            TripViewSegment(
+                src = "Epping",
+                srcId = "212110",
+                dst = "Chatswood",
+                dstId = "206710",
+                timetable = "syd-trains",
+                srcResolvedSupported = true,
+                dstResolvedSupported = true,
+                srcResolvedName = "Epping Station",
+                dstResolvedName = "Chatswood Station",
+            ),
+        ),
+    )
+    val ferryBusTrip = TripViewItem.Trip(
+        groupName = "Weekend",
+        segments = listOf(
+            TripViewSegment(
+                src = "Rydalmere Wharf",
+                srcId = "211655",
+                dst = "Circular Quay",
+                dstId = "200020",
+                timetable = "syd-ferries",
+                srcResolvedSupported = true,
+                dstResolvedSupported = true,
+                srcResolvedName = "Rydalmere Wharf",
+                dstResolvedName = "Circular Quay Wharf 5",
+            ),
+        ),
+    )
+    val busTrainTrip = TripViewItem.Trip(
+        groupName = "Work Commute",
+        segments = listOf(
+            TripViewSegment(
+                src = "Rouse Hill Station",
+                srcId = "2155384",
+                dst = "Westmead",
+                dstId = "10101714",
+                timetable = "syd-buses",
+                srcResolvedSupported = true,
+                dstResolvedSupported = true,
+                srcResolvedName = "Rouse Hill Station",
+                dstResolvedName = "Westmead Childrens Hospital",
+            ),
+            TripViewSegment(
+                src = "Westmead",
+                srcId = "10101714",
+                dst = "Parramatta Square",
+                dstId = "215020",
+                timetable = "syd-lightrail",
+                srcResolvedSupported = true,
+                dstResolvedSupported = true,
+                srcResolvedName = "Childrens Hospital Light Rail",
+                dstResolvedName = "Parramatta Square",
+            ),
+        ),
+    )
+    val trips = listOf(busTrainTrip, duplicateTrip, ferryBusTrip)
+    TripWatchTheme(darkTheme = true) {
+        PhoneTripImportSelectScreen(
+            trips = trips,
+            importError = null,
+            onImportTrips = { NonCancellable },
+            onBack = {},
+            existingTrips = listOf(existing),
+            initialShowAlreadyImported = true,
+            initialShowUnsupportedDialog = false,
+            initialSelectedTrips = setOf(busTrainTrip, ferryBusTrip),
         )
     }
 }
