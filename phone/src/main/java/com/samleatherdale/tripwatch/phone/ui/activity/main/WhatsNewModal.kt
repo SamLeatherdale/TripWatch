@@ -17,13 +17,16 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.samleatherdale.tripwatch.common.util.WhatsNewItem
+import com.samleatherdale.tripwatch.common.util.WhatsNewResItem
 import com.samleatherdale.tripwatch.common.util.getLastViewedVersion
 import com.samleatherdale.tripwatch.common.util.getNewVersionMessages
 import com.samleatherdale.tripwatch.phone.BuildConfig
 import com.samleatherdale.tripwatch.phone.PhoneApp
+import com.samleatherdale.tripwatch.phone.R
 import com.samleatherdale.tripwatch.phone.ui.theme.PhonePreview
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
 import com.samleatherdale.tripwatch.phone.util.dataStore
@@ -45,7 +48,7 @@ fun WhatsNewModal() {
         PhoneApp.getInstance().dataStore.setLaunchedVersionCode(currentVersion)
     }
 
-    val messages = getNewVersionMessages(lastViewedVersion.intValue, content)
+    val messages = rememberPhoneWhatsNewMessages(lastViewedVersion.intValue)
     if (!show.value || messages.isEmpty()) return
     WhatsNewDialog(messages = messages, onDismiss = { show.value = false })
 }
@@ -60,10 +63,10 @@ internal fun WhatsNewDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("OK")
+                Text(stringResource(R.string.action_ok))
             }
         },
-        title = { Text("What's New") },
+        title = { Text(stringResource(R.string.whats_new_title)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -105,60 +108,76 @@ internal fun WhatsNewDialog(
     )
 }
 
-internal fun getPhoneWhatsNewMessages(lastViewedVersion: Int): Map<Int, List<WhatsNewItem>> =
-    getNewVersionMessages(lastViewedVersion, content)
+@Composable
+internal fun rememberPhoneWhatsNewMessages(lastViewedVersion: Int): Map<Int, List<WhatsNewItem>> {
+    val content = phoneWhatsNewContent()
+    return getNewVersionMessages(lastViewedVersion, content)
+}
 
 private const val firstStoredVersion = 1080
-private val content: Map<Int, List<WhatsNewItem>> = mapOf(
+
+private val contentRes: Map<Int, List<WhatsNewResItem>> = mapOf(
     1114 to listOf(
-        WhatsNewItem(
-            title = "Automatic watch connection",
-            subtitle = "The phone app connects on launch and asks you to update if versions don't match.",
+        WhatsNewResItem(
+            titleRes = R.string.whats_new_1114_auto_connect_title,
+            subtitleRes = R.string.whats_new_1114_auto_connect_subtitle,
         ),
-        WhatsNewItem(
-            title = "In-app phone updates",
-            subtitle = "When a newer version is available, use Update on the landing screen.",
+        WhatsNewResItem(
+            titleRes = R.string.whats_new_1114_phone_updates_title,
+            subtitleRes = R.string.whats_new_1114_phone_updates_subtitle,
         ),
     ),
     1113 to listOf(
-        WhatsNewItem(
-            title = "Per-stop mode filters",
-            subtitle = "Set modes per stop in trip setup and stop search, replacing the global filter.",
+        WhatsNewResItem(
+            titleRes = R.string.whats_new_1113_mode_filters_title,
+            subtitleRes = R.string.whats_new_1113_mode_filters_subtitle,
         ),
-        WhatsNewItem(
-            title = "Improved TripView import",
-            subtitle = "Better aggregate stop matching, search, and selection.",
+        WhatsNewResItem(
+            titleRes = R.string.whats_new_1113_import_title,
+            subtitleRes = R.string.whats_new_1113_import_subtitle,
         ),
-        WhatsNewItem(
-            title = "New app icon",
-            subtitle = "Fresh color and themed monochrome launcher icons.",
+        WhatsNewResItem(
+            titleRes = R.string.whats_new_1113_icon_title,
+            subtitleRes = R.string.whats_new_1113_icon_subtitle,
         ),
     ),
     1112 to listOf(
-        WhatsNewItem(
-            title = "Android 17 support",
-            subtitle = "Includes the one-tap location button in stop search.",
+        WhatsNewResItem(
+            titleRes = R.string.whats_new_1112_android_title,
+            subtitleRes = R.string.whats_new_1112_android_subtitle,
         ),
     ),
     1097 to listOf(
-        WhatsNewItem(
-            title = "Schedule trips from your phone",
+        WhatsNewResItem(
+            titleRes = R.string.whats_new_1097_schedule_title,
         ),
     ),
     1080 to listOf(
-        WhatsNewItem(
-            title = "TripView import",
-            subtitle = "Find it under 'Import trips' once a watch is connected.",
+        WhatsNewResItem(
+            titleRes = R.string.whats_new_1080_import_title,
+            subtitleRes = R.string.whats_new_1080_import_subtitle,
         ),
     ),
 )
+
+@Composable
+private fun phoneWhatsNewContent(): Map<Int, List<WhatsNewItem>> {
+    return contentRes.mapValues { (_, items) ->
+        items.map { item ->
+            WhatsNewItem(
+                title = stringResource(item.titleRes),
+                subtitle = item.subtitleRes?.let { stringResource(it) },
+            )
+        }
+    }
+}
 
 @PhonePreview
 @Composable
 private fun WhatsNewUpgradeFrom1108Preview() {
     TripWatchTheme(darkTheme = true) {
         WhatsNewDialog(
-            messages = getPhoneWhatsNewMessages(1108),
+            messages = rememberPhoneWhatsNewMessages(1108),
             onDismiss = {},
         )
     }

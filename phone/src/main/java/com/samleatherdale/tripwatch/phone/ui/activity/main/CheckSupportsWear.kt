@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.samleatherdale.tripwatch.phone.R
 import com.samleatherdale.tripwatch.phone.ui.components.CenterColumn
 
 @Composable
@@ -47,26 +49,26 @@ fun CheckSupportsWear(
         else -> {
             AlertDialog(
                 onDismissRequest = {},
-                title = { Text("WearOS not supported") },
+                title = { Text(stringResource(R.string.wear_unsupported_title)) },
                 text = {
                     Column(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("This app requires a WearOS device to function.")
-                        Text("This device does not have the necessary services installed to connect to a WearOS device.")
-                        Text("Try ensuring Google Play Services is installed and up to date.")
+                        Text(stringResource(R.string.wear_unsupported_requires))
+                        Text(stringResource(R.string.wear_unsupported_services))
+                        Text(stringResource(R.string.wear_unsupported_play_services))
                         error?.let {
                             Text(
-                                "The specific error was:\n$it",
+                                stringResource(R.string.wear_unsupported_error, it),
                                 color = MaterialTheme.colorScheme.error
                             )
                         }
-                        Text("This app will now exit.")
+                        Text(stringResource(R.string.wear_unsupported_exit))
                     }
                 },
                 confirmButton = {
                     TextButton(onClick = onExit) {
-                        Text("Exit")
+                        Text(stringResource(R.string.wear_unsupported_exit_action))
                     }
                 }
             )

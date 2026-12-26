@@ -14,7 +14,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import com.samleatherdale.tripwatch.phone.R
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -74,14 +76,14 @@ fun PhoneManageTripScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Manage trips")
+                    Text(stringResource(R.string.manage_trips_title))
                     Button(onClick = onImport) {
                         Icon(
                             modifier = buttonIconModifier,
                             imageVector = Download,
-                            contentDescription = "Import"
+                            contentDescription = stringResource(R.string.cd_import)
                         )
-                        Text("Import trips")
+                        Text(stringResource(R.string.manage_trips_import))
                     }
                 }
             }
@@ -97,7 +99,7 @@ fun PhoneManageTripScreen(
                         modifier = Modifier.size(18.dp),
                         strokeWidth = 1.dp
                     )
-                    Text("Loading trips...")
+                    Text(stringResource(R.string.manage_trips_loading))
                 }
             }
             return@LazyColumn
@@ -108,7 +110,7 @@ fun PhoneManageTripScreen(
                 trip = payload.currentTrip,
                 tripId = null,
                 selected = false,
-                title = "Current trip",
+                title = stringResource(R.string.manage_trips_current),
                 onEditStop = onEditStop,
                 onDelete = {
                     tripDeleteRequest = it
@@ -143,11 +145,11 @@ fun PhoneManageTripScreen(
                     Icon(
                         modifier = buttonIconModifier,
                         imageVector = Icons.Default.Star,
-                        contentDescription = "Star"
+                        contentDescription = stringResource(R.string.cd_star)
                     )
                     Text(
                         modifier = Modifier.fillMaxWidth(),
-                        text = "Saved trips",
+                        text = stringResource(R.string.manage_trips_saved),
                     )
                 }
             }
@@ -159,7 +161,7 @@ fun PhoneManageTripScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 8.dp),
-                        text = "No saved trips!\nPress the star button on a trip to save it.",
+                        text = stringResource(R.string.manage_trips_empty),
                         textAlign = TextAlign.Center
                     )
                 }
@@ -172,7 +174,7 @@ fun PhoneManageTripScreen(
                 trip = trip,
                 tripId = trip.getId(),
                 selected = payload.currentTrip.getId() == trip.getId(),
-                title = "Trip ${index + 1}",
+                title = stringResource(R.string.manage_trips_trip_index, index + 1),
                 onEditStop = onEditStop,
                 onDelete = { request ->
                     tripDeleteRequest = request
@@ -182,8 +184,7 @@ fun PhoneManageTripScreen(
     }
     tripDeleteRequest?.let {
         ConfirmDeleteDialog(
-            title = it.title,
-            body = it.body
+            request = it
         ) { confirm ->
             tripDeleteRequest = null
             if (confirm) {
@@ -213,16 +214,16 @@ private fun StatusBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Text(text = "Status:")
+            Text(text = stringResource(R.string.manage_trips_status_label))
             if (model.syncsInProgress > 0) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(18.dp),
                     strokeWidth = 1.dp
                 )
-                Text(text = "Syncing")
+                Text(text = stringResource(R.string.manage_trips_status_syncing))
             } else {
-                Icon(imageVector = Icons.Default.Check, contentDescription = "Synced")
-                Text(text = "Up to date")
+                Icon(imageVector = Icons.Default.Check, contentDescription = stringResource(R.string.cd_synced))
+                Text(text = stringResource(R.string.manage_trips_status_up_to_date))
             }
         }
 
@@ -233,11 +234,11 @@ private fun StatusBar(
         ) {
             Icon(
                 imageVector = WatchOff,
-                contentDescription = "Disconnect",
+                contentDescription = stringResource(R.string.manage_trips_disconnect),
                 modifier = buttonIconModifier
             )
             Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-            Text(text = "Disconnect")
+            Text(text = stringResource(R.string.manage_trips_disconnect))
         }
 
     }
@@ -282,7 +283,7 @@ private fun TripCard(
                             Icon(
                                 modifier = buttonIconModifier,
                                 imageVector = Icons.Default.Star,
-                                contentDescription = "Save"
+                                contentDescription = stringResource(R.string.cd_save)
                             )
                         }
                     } else {
@@ -290,13 +291,20 @@ private fun TripCard(
                             ElevatedFilterChip(
                                 selected = selected,
                                 onClick = { model.selectTrip(trip) },
-                                label = { Text(text = if (selected) "Selected" else "Select trip") },
+                                label = {
+                                    Text(
+                                        text = stringResource(
+                                            if (selected) R.string.manage_trips_selected
+                                            else R.string.manage_trips_select_trip
+                                        )
+                                    )
+                                },
                                 leadingIcon = if (selected) {
                                     {
                                         Icon(
                                             modifier = buttonIconModifier,
                                             imageVector = Icons.Default.Check,
-                                            contentDescription = "Reverse"
+                                            contentDescription = null
                                         )
                                     }
                                 } else null
@@ -314,7 +322,7 @@ private fun TripCard(
                     FilledIconButton(onClick = { model.updateTrip(trip.reverseStops(), tripId) }) {
                         Icon(
                             modifier = buttonIconModifier,
-                            imageVector = CompareArrowsVert, contentDescription = "Reverse"
+                            imageVector = CompareArrowsVert, contentDescription = stringResource(R.string.cd_reverse_trip)
                         )
                     }
                 }
@@ -435,7 +443,7 @@ private fun TripCard(
                                     } else {
                                         Icon(
                                             imageVector = Commute,
-                                            contentDescription = "Select departing modes",
+                                            contentDescription = stringResource(R.string.cd_select_departing_modes),
                                             modifier = Modifier.size(20.dp),
                                         )
                                     }
@@ -531,7 +539,7 @@ private fun StopOverflowMenu(
             Icon(
                 modifier = buttonIconModifier,
                 imageVector = Icons.Default.MoreVert,
-                contentDescription = "Stop options",
+                contentDescription = stringResource(R.string.cd_stop_options),
             )
         }
         DropdownMenu(
@@ -539,7 +547,7 @@ private fun StopOverflowMenu(
             onDismissRequest = { expanded = false },
         ) {
             DropdownMenuItem(
-                text = { Text("Add stop") },
+                text = { Text(stringResource(R.string.manage_trips_add_stop)) },
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Add,
@@ -553,7 +561,7 @@ private fun StopOverflowMenu(
             )
             if (canDelete) {
                 DropdownMenuItem(
-                    text = { Text("Delete stop") },
+                    text = { Text(stringResource(R.string.manage_trips_delete_stop)) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Delete,

@@ -7,8 +7,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.test.core.app.ApplicationProvider
+import com.samleatherdale.tripwatch.common.R as CommonR
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderLocation
 import com.samleatherdale.tripwatch.common.model.SavedTrip
+import com.samleatherdale.tripwatch.phone.R
 import com.samleatherdale.tripwatch.phone.model.TripViewItem
 import com.samleatherdale.tripwatch.phone.model.TripViewSegment
 import com.samleatherdale.tripwatch.phone.ui.theme.TripWatchTheme
@@ -32,6 +35,13 @@ import org.robolectric.annotation.Config
 class PhoneTripImportSelectScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
+
+    private val context: Application
+        get() = ApplicationProvider.getApplicationContext()
+
+    private fun str(id: Int, vararg args: Any) = context.getString(id, *args)
+
+    private fun plural(id: Int, count: Int) = context.resources.getQuantityString(id, count, count)
 
     private val supportedTrip = TripViewItem.Trip(
         uuid = "trip-1",
@@ -82,7 +92,7 @@ class PhoneTripImportSelectScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("Downloading imported file...").assertIsDisplayed()
+        composeRule.onNodeWithText(str(R.string.import_select_downloading)).assertIsDisplayed()
     }
 
     @Test
@@ -99,7 +109,7 @@ class PhoneTripImportSelectScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("Resolving TripView stops...").assertIsDisplayed()
+        composeRule.onNodeWithText(str(R.string.import_select_resolving)).assertIsDisplayed()
     }
 
     @Test
@@ -135,19 +145,19 @@ class PhoneTripImportSelectScreenTest {
             }
         }
 
-        composeRule.onNodeWithContentDescription("More options").performClick()
-        composeRule.onNodeWithText("Select all").performClick()
-        composeRule.onNodeWithText("Select trips (2)").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(str(R.string.cd_more_options)).performClick()
+        composeRule.onNodeWithText(str(R.string.import_select_all)).performClick()
+        composeRule.onNodeWithText(plural(R.plurals.import_select_title_count, 2)).assertIsDisplayed()
 
-        composeRule.onNodeWithContentDescription("Import selected trips").performClick()
-        composeRule.onNodeWithText("Import 2 trips?").assertIsDisplayed()
-        composeRule.onNodeWithText("Import").performClick()
+        composeRule.onNodeWithContentDescription(str(R.string.cd_import_selected_trips)).performClick()
+        composeRule.onNodeWithText(plural(R.plurals.import_select_confirm_title, 2)).assertIsDisplayed()
+        composeRule.onNodeWithText(str(R.string.action_import)).performClick()
         composeRule.waitForIdle()
         assertEquals(listOf(supportedTrip, secondTrip), imported)
 
-        composeRule.onNodeWithContentDescription("More options").performClick()
-        composeRule.onNodeWithText("Deselect all").performClick()
-        composeRule.onNodeWithText("Select trips to import").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(str(R.string.cd_more_options)).performClick()
+        composeRule.onNodeWithText(str(R.string.import_deselect_all)).performClick()
+        composeRule.onNodeWithText(str(R.string.import_select_title)).assertIsDisplayed()
     }
 
     @Test
@@ -174,11 +184,11 @@ class PhoneTripImportSelectScreenTest {
         composeRule.onNodeWithText("Town Hall").assertIsDisplayed()
         composeRule.onNodeWithText("Parramatta").assertDoesNotExist()
 
-        composeRule.onNodeWithContentDescription("More options").performClick()
-        composeRule.onNodeWithText("Show already imported (1)").performClick()
+        composeRule.onNodeWithContentDescription(str(R.string.cd_more_options)).performClick()
+        composeRule.onNodeWithText(plural(R.plurals.import_show_already_imported, 1)).performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Parramatta").assertIsDisplayed()
-        composeRule.onNodeWithText("Already imported").assertIsDisplayed()
+        composeRule.onNodeWithText(str(R.string.import_already_imported)).assertIsDisplayed()
     }
 
     @Test
@@ -195,8 +205,8 @@ class PhoneTripImportSelectScreenTest {
             }
         }
 
-        composeRule.onNodeWithContentDescription("Select group Commute").performClick()
-        composeRule.onNodeWithText("Select trips (1)").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(str(R.string.cd_select_group, "Commute")).performClick()
+        composeRule.onNodeWithText(plural(R.plurals.import_select_title_count, 1)).assertIsDisplayed()
 
         composeRule.onNodeWithText("Commute").performClick()
         composeRule.onNodeWithText("Parramatta").assertDoesNotExist()
@@ -228,10 +238,10 @@ class PhoneTripImportSelectScreenTest {
         }
 
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Unsupported stops").assertIsDisplayed()
-        composeRule.onNodeWithText("OK").performClick()
+        composeRule.onNodeWithText(str(R.string.import_select_unsupported_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(str(R.string.action_ok)).performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Unsupported stops").assertDoesNotExist()
+        composeRule.onNodeWithText(str(R.string.import_select_unsupported_title)).assertDoesNotExist()
     }
 
     @Test
@@ -259,7 +269,7 @@ class PhoneTripImportSelectScreenTest {
         }
 
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Unsupported stops").assertDoesNotExist()
+        composeRule.onNodeWithText(str(R.string.import_select_unsupported_title)).assertDoesNotExist()
     }
 
     @Test
@@ -287,19 +297,19 @@ class PhoneTripImportSelectScreenTest {
             }
         }
 
-        composeRule.onNodeWithContentDescription("Search trips or stops").performTextInput("office")
+        composeRule.onNodeWithContentDescription(str(R.string.import_search_placeholder)).performTextInput("office")
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Office").assertIsDisplayed()
         composeRule.onNodeWithText("Parramatta").assertDoesNotExist()
 
-        composeRule.onNodeWithContentDescription("Clear search").performClick()
-        composeRule.onNodeWithContentDescription("Search trips or stops").performTextInput("Wynyard Station")
+        composeRule.onNodeWithContentDescription(str(R.string.cd_clear_search)).performClick()
+        composeRule.onNodeWithContentDescription(str(R.string.import_search_placeholder)).performTextInput("Wynyard Station")
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Office").assertIsDisplayed()
         composeRule.onNodeWithText("Parramatta").assertDoesNotExist()
 
-        composeRule.onNodeWithContentDescription("Clear search").performClick()
-        composeRule.onNodeWithContentDescription("Search trips or stops").performTextInput("parramatta")
+        composeRule.onNodeWithContentDescription(str(R.string.cd_clear_search)).performClick()
+        composeRule.onNodeWithContentDescription(str(R.string.import_search_placeholder)).performTextInput("parramatta")
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Parramatta").assertIsDisplayed()
         composeRule.onNodeWithText("Office").assertDoesNotExist()
@@ -318,14 +328,14 @@ class PhoneTripImportSelectScreenTest {
             }
         }
 
-        composeRule.onNodeWithContentDescription("Filter by transit type").performClick()
+        composeRule.onNodeWithContentDescription(str(R.string.cd_filter_transit_type)).performClick()
         // First click from Any selects only Train
-        composeRule.onNodeWithText("Train").performClick()
+        composeRule.onNodeWithText(str(CommonR.string.common_mode_train)).performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Parramatta").assertIsDisplayed()
         composeRule.onNodeWithText("Town Hall").assertDoesNotExist()
         // Selecting the remaining mode snaps back to Any (shows both)
-        composeRule.onNodeWithText("Ferry").performClick()
+        composeRule.onNodeWithText(str(CommonR.string.common_mode_ferry)).performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Parramatta").assertIsDisplayed()
         composeRule.onNodeWithText("Town Hall").assertIsDisplayed()

@@ -14,6 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import com.samleatherdale.tripwatch.phone.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -43,7 +45,7 @@ fun StopIcon(mode: TransportMode?) {
         Icon(
             modifier = Modifier.size(18.dp),
             imageVector = PinLocation,
-            contentDescription = "Stop"
+            contentDescription = stringResource(R.string.cd_stop)
         )
     }
 }
@@ -52,7 +54,7 @@ fun StopIcon(mode: TransportMode?) {
 fun TransportIcon(mode: TransportMode) {
     Image(
         painter = painterResource(id = mode.drawable),
-        contentDescription = mode.niceName,
+        contentDescription = stringResource(mode.labelRes),
         modifier = Modifier.size(18.dp)//.padding(1.dp)
     )
 }

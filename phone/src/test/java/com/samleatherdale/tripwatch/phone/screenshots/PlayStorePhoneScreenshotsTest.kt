@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.samleatherdale.tripwatch.common.model.GenericStopFinderResponse
+import com.samleatherdale.tripwatch.common.model.TripStopType
 import com.samleatherdale.tripwatch.common.model.mocks.stopCentral
 import com.samleatherdale.tripwatch.common.model.mocks.stopParramatta
 import com.samleatherdale.tripwatch.common.model.mocks.stopStrathfield
@@ -132,7 +133,8 @@ class PlayStorePhoneScreenshotsTest {
                     ),
                     onChange = {},
                     onClose = {},
-                    placeholder = "Origin",
+                    stopType = TripStopType.ORIGIN,
+                    stopIdx = 0,
                     recentStops = emptyList(),
                 )
             }

@@ -8,6 +8,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.samleatherdale.tripwatch.phone.BuildConfig
 import com.samleatherdale.tripwatch.phone.PhoneApp
+import com.samleatherdale.tripwatch.phone.R
 import com.samleatherdale.tripwatch.phone.ui.activity.main.WhatsNewModal
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -51,12 +52,14 @@ class PhoneDataStoreAndWhatsNewTest {
 
         composeRule.setContent { WhatsNewModal() }
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithText("What's New").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText(app.getString(R.string.whats_new_title))
+                .fetchSemanticsNodes().isNotEmpty()
         }
 
-        composeRule.onNodeWithText("What's New").assertIsDisplayed()
-        composeRule.onNodeWithText("Per-stop mode filters").assertIsDisplayed()
-        composeRule.onNodeWithText("Schedule trips from your phone")
+        composeRule.onNodeWithText(app.getString(R.string.whats_new_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(app.getString(R.string.whats_new_1113_mode_filters_title))
+            .assertIsDisplayed()
+        composeRule.onNodeWithText(app.getString(R.string.whats_new_1097_schedule_title))
             .performScrollTo()
             .assertIsDisplayed()
         // Wait without blocking the main dispatcher so LaunchedEffect can finish persisting.
@@ -69,9 +72,9 @@ class PhoneDataStoreAndWhatsNewTest {
         }
         assertEquals(BuildConfig.VERSION_CODE, persistedVersion)
 
-        composeRule.onNodeWithText("OK").performClick()
+        composeRule.onNodeWithText(app.getString(R.string.action_ok)).performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("What's New").assertDoesNotExist()
+        composeRule.onNodeWithText(app.getString(R.string.whats_new_title)).assertDoesNotExist()
     }
 
     @Test
@@ -81,6 +84,6 @@ class PhoneDataStoreAndWhatsNewTest {
         composeRule.setContent { WhatsNewModal() }
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithText("What's New").assertDoesNotExist()
+        composeRule.onNodeWithText(app.getString(R.string.whats_new_title)).assertDoesNotExist()
     }
 }

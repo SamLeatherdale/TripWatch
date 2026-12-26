@@ -14,6 +14,7 @@ import com.samleatherdale.tripwatch.common.model.mocks.stopCentral
 import com.samleatherdale.tripwatch.common.network.AppContainer
 import com.samleatherdale.tripwatch.common.network.TripPlannerRepository
 import com.samleatherdale.tripwatch.phone.PhoneApp
+import com.samleatherdale.tripwatch.phone.R
 import com.samleatherdale.tripwatch.phone.model.ResolveTripViewStopsResponse
 import com.samleatherdale.tripwatch.phone.model.ResolvedTripViewStop
 import com.samleatherdale.tripwatch.phone.model.TripViewStopRef
@@ -125,7 +126,10 @@ class PhoneSettingsModelTest {
 
         val state = model.stopFinderState
         assertTrue("Expected Error, got $state", state is StopFinderState.Error)
-        assertEquals("Unable to retrieve location.", (state as StopFinderState.Error).e.message)
+        assertEquals(
+            R.string.error_unable_to_retrieve_location,
+            (state as StopFinderState.Error).messageRes,
+        )
         coVerify(exactly = 0) { tripPlanner.getStopsByLocation(any(), any(), any()) }
     }
 
@@ -159,7 +163,7 @@ class PhoneSettingsModelTest {
         val state = model.stopFinderState
         assertTrue("Expected Error, got $state", state is StopFinderState.Error)
         state as StopFinderState.Error
-        assertEquals("Location permission denied - tap to fix", state.message)
+        assertEquals(R.string.error_location_permission_denied_tap, state.messageRes)
         assertTrue(state.onClick != null)
     }
 
