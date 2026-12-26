@@ -27,6 +27,7 @@ import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
 import com.samleatherdale.tripwatch.common.util.WhatsNewItem
+import com.samleatherdale.tripwatch.common.util.WhatsNewResItem
 import com.samleatherdale.tripwatch.common.util.getLastViewedVersion
 import com.samleatherdale.tripwatch.common.util.getNewVersionMessages
 import com.samleatherdale.tripwatch.wear.BuildConfig
@@ -130,52 +131,63 @@ internal fun getWearWhatsNewMessages(lastViewedVersion: Int): Map<Int, List<What
 
 private const val firstStoredVersion = 100
 
-@Composable
-private fun wearWhatsNewContent(): Map<Int, List<WhatsNewItem>> = mapOf(
+private val wearWhatsNewContentRes: Map<Int, List<WhatsNewResItem>> = mapOf(
     114 to listOf(
-        WhatsNewItem(
-            title = stringResource(R.string.whats_new_114_phone_check_title),
-            subtitle = stringResource(R.string.whats_new_114_phone_check_subtitle),
+        WhatsNewResItem(
+            titleRes = R.string.whats_new_114_phone_check_title,
+            subtitleRes = R.string.whats_new_114_phone_check_subtitle,
         ),
     ),
     113 to listOf(
-        WhatsNewItem(
-            title = stringResource(R.string.whats_new_113_mode_filters_title),
-            subtitle = stringResource(R.string.whats_new_113_mode_filters_subtitle),
+        WhatsNewResItem(
+            titleRes = R.string.whats_new_113_mode_filters_title,
+            subtitleRes = R.string.whats_new_113_mode_filters_subtitle,
         ),
-        WhatsNewItem(
-            title = stringResource(R.string.whats_new_113_app_icon_title),
-            subtitle = stringResource(R.string.whats_new_113_app_icon_subtitle),
+        WhatsNewResItem(
+            titleRes = R.string.whats_new_113_app_icon_title,
+            subtitleRes = R.string.whats_new_113_app_icon_subtitle,
         ),
     ),
     110 to listOf(
-        WhatsNewItem(
-            title = stringResource(R.string.whats_new_110_tiles_title),
-            subtitle = stringResource(R.string.whats_new_110_tiles_subtitle),
+        WhatsNewResItem(
+            titleRes = R.string.whats_new_110_tiles_title,
+            subtitleRes = R.string.whats_new_110_tiles_subtitle,
         ),
     ),
     109 to listOf(
-        WhatsNewItem(
-            title = stringResource(R.string.whats_new_109_alarms_title),
-            subtitle = stringResource(R.string.whats_new_109_alarms_subtitle),
+        WhatsNewResItem(
+            titleRes = R.string.whats_new_109_alarms_title,
+            subtitleRes = R.string.whats_new_109_alarms_subtitle,
         ),
-        WhatsNewItem(
-            title = stringResource(R.string.whats_new_109_os_title),
+        WhatsNewResItem(
+            titleRes = R.string.whats_new_109_os_title,
         ),
     ),
     105 to listOf(
-        WhatsNewItem(
-            title = stringResource(R.string.whats_new_105_help_title),
-            subtitle = stringResource(R.string.whats_new_105_help_subtitle),
+        WhatsNewResItem(
+            titleRes = R.string.whats_new_105_help_title,
+            subtitleRes = R.string.whats_new_105_help_subtitle,
         ),
     ),
     100 to listOf(
-        WhatsNewItem(
-            title = stringResource(R.string.whats_new_100_refresh_title),
-            subtitle = stringResource(R.string.whats_new_100_refresh_subtitle),
+        WhatsNewResItem(
+            titleRes = R.string.whats_new_100_refresh_title,
+            subtitleRes = R.string.whats_new_100_refresh_subtitle,
         ),
     ),
 )
+
+@Composable
+private fun wearWhatsNewContent(): Map<Int, List<WhatsNewItem>> {
+    return wearWhatsNewContentRes.mapValues { (_, items) ->
+        items.map { item ->
+            WhatsNewItem(
+                title = stringResource(item.titleRes),
+                subtitle = item.subtitleRes?.let { stringResource(it) },
+            )
+        }
+    }
+}
 
 @WearPreview
 @Composable
