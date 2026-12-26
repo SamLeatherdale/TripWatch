@@ -11,7 +11,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.samleatherdale.tripwatch.wear.R
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
@@ -56,7 +58,7 @@ fun AlertListScreen(
             snap = false
         ) {
             item {
-                Text(text = "Alerts")
+                Text(text = stringResource(R.string.alerts_title))
             }
             items(alerts.size) { idx ->
                 val alert = alerts[idx]
@@ -95,10 +97,10 @@ fun AlertDetailsScreen(
                     Icon(
                         modifier = Modifier.size(24.dp),
                         imageVector = getAlertIcon(alert),
-                        contentDescription = "Alert",
+                        contentDescription = stringResource(R.string.cd_alert),
                         tint = color
                     )
-                    Text(text = "Alert details", color = color)
+                    Text(text = stringResource(R.string.alert_details_title), color = color)
                 }
             }
             item {
@@ -136,7 +138,7 @@ private fun AlertChip(
         time = {
             Icon(
                 imageVector = ChevronRight,
-                contentDescription = "Show details",
+                contentDescription = stringResource(R.string.cd_show_details),
                 modifier = Modifier.size(18.dp)
             )
         },
@@ -151,9 +153,9 @@ private fun AlertChip(
                 Icon(
                     modifier = iconModifier,
                     imageVector = getAlertIcon(alert),
-                    contentDescription = "Alert"
+                    contentDescription = stringResource(R.string.cd_alert)
                 )
-                Text(text = "Service alert")
+                Text(text = stringResource(R.string.alert_service_alert))
             }
         },
         content = {

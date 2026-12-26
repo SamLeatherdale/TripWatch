@@ -7,7 +7,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import com.samleatherdale.tripwatch.wear.R
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.Text
@@ -46,10 +48,10 @@ fun RingAlarmScreen(
             ) {
                 Icon(
                     imageVector = Alarm,
-                    contentDescription = "Alarm",
+                    contentDescription = stringResource(R.string.cd_alarm),
                     modifier = Modifier.size(12.dp)
                 )
-                Text(text = "Trip alarm")
+                Text(text = stringResource(R.string.alarm_trip_alarm))
             }
         },
         message = {

@@ -34,7 +34,7 @@ fun getDepartureTimeInfo(
     }
     return RelativeTimeInfo(
         absTime = absTime,
-        relTime = getRelativeTimeString(departureEst, now = now),
+        relTime = getRelativeTimeString(LocalContext.current, departureEst, now = now),
         minutesLate = minutesLate,
         color = minsLateColor,
         isUpcoming = now.isBefore(departureEst)

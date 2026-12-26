@@ -1,6 +1,7 @@
 package com.samleatherdale.tripwatch.wear.ui.activity.main
 
 import android.Manifest
+import android.content.Context
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -18,8 +19,10 @@ import com.samleatherdale.tripwatch.common.model.mocks.mockSavedTrip
 import com.samleatherdale.tripwatch.common.network.AppContainer
 import com.samleatherdale.tripwatch.common.util.parseApiDateTime
 import com.samleatherdale.tripwatch.wear.AlarmBroadcastReceiver
+import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.model.TripUiState
+import com.samleatherdale.tripwatch.wear.ui.util.JourneyVerb
 import com.samleatherdale.tripwatch.wear.network.FetchTripService
 import com.samleatherdale.tripwatch.wear.util.Preferences
 import com.samleatherdale.tripwatch.wear.util.dataStore
@@ -196,7 +199,7 @@ fun getOverviewJourneyDetails(
             timeEst = journey.getDepartureEst(),
             timePlan = journey.getDeparturePlanned(),
             onFinalLeg = false,
-            verb = "Depart"
+            verb = JourneyVerb.of(depart = true)
         )
     } else {
         JourneyDetails(
@@ -205,7 +208,10 @@ fun getOverviewJourneyDetails(
             timeEst = journey.getArrivalEst(),
             timePlan = journey.getArrivalPlanned(),
             onFinalLeg = true,
-            verb = "Arrive".takeUnless { journey.getHasArrived() } ?: "Arrived"
+            verb = JourneyVerb.of(
+                depart = false,
+                arrived = journey.getHasArrived()
+            )
         )
     }
 
@@ -235,19 +241,19 @@ fun getNavigationJourneyDetails(
         .takeUnless { currentLegInfo.onFinalLeg }
         ?: parseApiDateTime(nextLeg.destination.arrivalTimePlanned)
 
-    val verb = if (nextLeg.transportation.getTransportMode()?.isChangeover() == true) {
-        "Change"
-    } else if (currentLegInfo.onFinalLeg) {
-        if (compareTime?.isAfter(timeEst) == true) "Arrived" else "Arrive"
-    } else "Depart"
-
+    val isChangeover = nextLeg.transportation.getTransportMode()?.isChangeover() == true
+    val arrived = currentLegInfo.onFinalLeg && compareTime?.isAfter(timeEst) == true
     return JourneyDetails(
         fromInfo = fromInfo,
         toInfo = toInfo,
         timeEst = timeEst,
         timePlan = timePlan,
         onFinalLeg = currentLegInfo.onFinalLeg,
-        verb = verb
+        verb = JourneyVerb.of(
+            depart = !currentLegInfo.onFinalLeg,
+            arrived = arrived,
+            change = isChangeover
+        )
     )
 }
 
@@ -458,7 +464,7 @@ class TripViewModel(
             } else {
                 Toast.makeText(
                     WearApp.getInstance().applicationContext,
-                    "Enable notifications to set alarms",
+                    WearApp.getInstance().getString(R.string.alarm_enable_notifications),
                     Toast.LENGTH_SHORT
                 ).show()
                 if (checkPermission(Manifest.permission.POST_NOTIFICATIONS) == PermissionChecker.PERMISSION_DENIED_APP_OP) {
@@ -559,8 +565,11 @@ data class JourneyDetails(
     val timeEst: ZonedDateTime,
     val timePlan: ZonedDateTime,
     val onFinalLeg: Boolean,
-    val verb: String
-)
+    val verb: JourneyVerb,
+) {
+    fun verbTitle(context: Context): String = verb.title(context)
+    fun verbInline(context: Context): String = verb.inline(context)
+}
 
 class MockTripViewModel(
     override var tripListState: TripUiState = TripUiState.Success(getTripPlannerResponseExample()),

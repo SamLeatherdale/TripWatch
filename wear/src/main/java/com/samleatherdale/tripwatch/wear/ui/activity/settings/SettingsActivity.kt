@@ -21,6 +21,7 @@ import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.Wearable
 import com.samleatherdale.tripwatch.common.network.AppContainer
 import com.samleatherdale.tripwatch.common.util.getPermissionStatus
+import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.RpcService
 import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.ui.state.LocalRoute
@@ -92,7 +93,11 @@ class SettingsActivity : ComponentActivity() {
                 }
 
                 else -> {
-                    Toast.makeText(this, "Location permission denied!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this,
+                        getString(R.string.location_permission_denied),
+                        Toast.LENGTH_SHORT
+                    ).show()
                     model.permissionResult(false)
                 }
             }
@@ -125,7 +130,7 @@ class SettingsActivity : ComponentActivity() {
             }
             CompositionLocalProvider(
                 LocalRoute provides (navController.currentDestination?.route
-                    ?: SettingsScreenRoute.Landing::class.qualifiedName.toString())
+                    ?: SettingsScreenRoute.serialize(SettingsScreenRoute.Landing))
             ) {
                 SettingsRouter(
                     navController = navController,

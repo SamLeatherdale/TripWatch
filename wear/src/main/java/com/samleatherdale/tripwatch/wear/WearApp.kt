@@ -67,7 +67,10 @@ class WearApp : Application() {
             // Display this after starting activity so we only see it if the activity launch succeeds
             Toast.makeText(
                 applicationContext,
-                "Enable alarms for ${applicationContext.getString(R.string.app_name)}",
+                applicationContext.getString(
+                    R.string.alarm_enable_for_app,
+                    applicationContext.getString(R.string.app_name)
+                ),
                 Toast.LENGTH_SHORT
             ).show()
         } catch (e: ActivityNotFoundException) {

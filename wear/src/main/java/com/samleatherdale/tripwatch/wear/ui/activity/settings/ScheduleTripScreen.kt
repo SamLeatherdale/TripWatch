@@ -9,7 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.samleatherdale.tripwatch.wear.R
 import androidx.navigation.NavController
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
@@ -58,7 +60,7 @@ fun ScheduleTripScreen(
         state = state
     ) {
         item(key = "settings_schedule_label") {
-            Text(text = "Schedule trip")
+            Text(text = stringResource(R.string.label_schedule_trip))
         }
         item(key = "settings_schedule_enabled") {
             ToggleChip(
@@ -71,13 +73,15 @@ fun ScheduleTripScreen(
                         ).fixStale()
                     )
                 },
-                label = { Text(text = "Enable schedule") },
+                label = { Text(text = stringResource(R.string.schedule_enable)) },
                 toggleControl = {
                     Icon(
                         imageVector = ToggleChipDefaults.switchIcon(
                             checked = isActive
                         ),
-                        contentDescription = if (isActive) "On" else "Off"
+                        contentDescription = stringResource(
+                            if (isActive) R.string.cd_on else R.string.cd_off
+                        )
                     )
                 }
             )
@@ -88,7 +92,7 @@ fun ScheduleTripScreen(
                 onClick = { navController.navigate(route = SettingsScreenRoute.ScheduleTime) },
                 enabled = isActive,
                 label = {
-                    Text(text = "Set time")
+                    Text(text = stringResource(R.string.schedule_set_time))
                 },
                 secondaryLabel = if (scheduledTrip?.time != null) {
                     {
@@ -101,7 +105,7 @@ fun ScheduleTripScreen(
                 icon = {
                     Icon(
                         imageVector = Schedule,
-                        contentDescription = "Set time",
+                        contentDescription = stringResource(R.string.schedule_set_time),
                         modifier = iconModifier
                     )
                 }
@@ -113,7 +117,7 @@ fun ScheduleTripScreen(
                 onClick = { navController.navigate(route = SettingsScreenRoute.ScheduleDate) },
                 enabled = isActive,
                 label = {
-                    Text(text = "Set date")
+                    Text(text = stringResource(R.string.schedule_set_date))
                 },
                 secondaryLabel = if (scheduledTrip?.date != null) {
                     {
@@ -126,7 +130,7 @@ fun ScheduleTripScreen(
                 icon = {
                     Icon(
                         imageVector = Icons.Default.DateRange,
-                        contentDescription = "Set date",
+                        contentDescription = stringResource(R.string.schedule_set_date),
                         modifier = iconModifier
                     )
                 }
@@ -147,13 +151,13 @@ fun ScheduleTripScreen(
                         )
                     }
                 },
-                label = { Text(text = "Departure") },
+                label = { Text(text = stringResource(com.samleatherdale.tripwatch.common.R.string.common_schedule_departure)) },
                 toggleControl = {
                     Icon(
                         imageVector = ToggleChipDefaults.radioIcon(
                             checked = isDeparture
                         ),
-                        contentDescription = "Departure"
+                        contentDescription = stringResource(com.samleatherdale.tripwatch.common.R.string.common_schedule_departure)
                     )
                 }
             )
@@ -172,13 +176,13 @@ fun ScheduleTripScreen(
                         )
                     }
                 },
-                label = { Text(text = "Arrival") },
+                label = { Text(text = stringResource(com.samleatherdale.tripwatch.common.R.string.common_schedule_arrival)) },
                 toggleControl = {
                     Icon(
                         imageVector = ToggleChipDefaults.radioIcon(
                             checked = !isDeparture
                         ),
-                        contentDescription = "Arrival"
+                        contentDescription = stringResource(com.samleatherdale.tripwatch.common.R.string.common_schedule_arrival)
                     )
                 }
             )
@@ -190,12 +194,12 @@ fun ScheduleTripScreen(
                     onClick = { onChange(null) },
                     colors = ChipDefaults.chipColors(backgroundColor = Red500),
                     label = {
-                        Text(text = "Reset schedule")
+                        Text(text = stringResource(R.string.schedule_reset))
                     },
                     icon = {
                         Icon(
                             imageVector = Icons.Default.Delete,
-                            contentDescription = "Reset schedule",
+                            contentDescription = stringResource(R.string.schedule_reset),
                             modifier = iconModifier
                         )
                     }

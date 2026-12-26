@@ -107,7 +107,9 @@ fun MultiColumnPicker(
         ) {
             Icon(
                 imageVector = Icons.Filled.Check,
-                contentDescription = "Confirm",
+                contentDescription = androidx.compose.ui.res.stringResource(
+                    com.samleatherdale.tripwatch.wear.R.string.cd_confirm
+                ),
                 modifier = Modifier
                     .size(24.dp)
             )

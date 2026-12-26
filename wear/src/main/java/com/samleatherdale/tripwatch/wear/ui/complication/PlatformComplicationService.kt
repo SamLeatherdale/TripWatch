@@ -5,26 +5,28 @@ import androidx.wear.watchface.complications.data.*
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.getNameParts
+import com.samleatherdale.tripwatch.wear.R
+import com.samleatherdale.tripwatch.wear.WearApp
 
 class PlatformComplicationService : TripWatchComplicationService() {
     override fun getPreviewData(type: ComplicationType): ComplicationData {
         return when (type) {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(
                 text = PlainComplicationText.Builder("P1").build(),
-                contentDescription = PlainComplicationText.Builder(DESCRIPTION)
+                contentDescription = PlainComplicationText.Builder(description())
                     .build()
             )
-                .setTitle(PlainComplicationText.Builder("Depart").build())
+                .setTitle(PlainComplicationText.Builder(WearApp.getInstance().getString(R.string.complication_title_depart)).build())
                 .setSmallImage(getPreviewIcon())
                 .setMonochromaticImage(getMonoPreviewIcon())
                 .build()
 
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
                 text = PlainComplicationText.Builder("P1 - Central").build(),
-                contentDescription = PlainComplicationText.Builder(DESCRIPTION)
+                contentDescription = PlainComplicationText.Builder(description())
                     .build()
             )
-                .setTitle(PlainComplicationText.Builder("Depart").build())
+                .setTitle(PlainComplicationText.Builder(WearApp.getInstance().getString(R.string.complication_title_depart)).build())
                 .setSmallImage(getPreviewIcon())
                 .setMonochromaticImage(getMonoPreviewIcon())
                 .build()
@@ -49,11 +51,11 @@ class PlatformComplicationService : TripWatchComplicationService() {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(
                 text = PlainComplicationText.Builder(platform.ifBlank { nameParts.station })
                     .build(),
-                contentDescription = PlainComplicationText.Builder(DESCRIPTION)
+                contentDescription = PlainComplicationText.Builder(description())
                     .build()
             )
                 .setTapAction(getIntent())
-                .setTitle(PlainComplicationText.Builder(details.verb).build())
+                .setTitle(PlainComplicationText.Builder(details.verbTitle(WearApp.getInstance())).build())
                 .setSmallImage(getIcon())
                 .setMonochromaticImage(getMonoIcon())
                 .build()
@@ -65,10 +67,10 @@ class PlatformComplicationService : TripWatchComplicationService() {
                         formatStationName(nameParts.getStationAndDetail())
                     ).filter { it.isNotBlank() }.joinToString(" - ")
                 ).build(),
-                contentDescription = PlainComplicationText.Builder(DESCRIPTION).build()
+                contentDescription = PlainComplicationText.Builder(description()).build()
             )
                 .setTapAction(getIntent())
-                .setTitle(PlainComplicationText.Builder(details.verb).build())
+                .setTitle(PlainComplicationText.Builder(details.verbTitle(WearApp.getInstance())).build())
                 .setSmallImage(getIcon())
                 .setMonochromaticImage(getMonoIcon())
                 .build()
@@ -84,7 +86,7 @@ class PlatformComplicationService : TripWatchComplicationService() {
 
     companion object {
         private const val TAG = "PlatformComplication"
-        private const val DESCRIPTION =
-            "Departure platform of upcoming or selected service."
+        private fun description() =
+            WearApp.getInstance().getString(R.string.complication_desc_platform)
     }
 }

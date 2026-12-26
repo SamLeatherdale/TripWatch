@@ -12,7 +12,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import com.samleatherdale.tripwatch.wear.R
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
@@ -32,7 +34,7 @@ fun ModeSelectionScreen(
     state: ScalingLazyListState,
     excludedModes: Set<String>?,
     onChange: (value: TransportMode, on: Boolean) -> Unit,
-    title: String = "Select modes",
+    title: String? = null,
     availableModes: List<TransportMode> = getSelectableModes().filter { it != TransportMode.WALK },
     isLoading: Boolean = false,
     onSelectAny: (() -> Unit)? = null,
@@ -53,7 +55,10 @@ fun ModeSelectionScreen(
         state = state
     ) {
         item(key = "settings_modes_title") {
-            Text(text = title, textAlign = TextAlign.Center)
+            Text(
+                text = title ?: stringResource(R.string.mode_selection_title),
+                textAlign = TextAlign.Center
+            )
         }
         if (isLoading) {
             item(key = "settings_modes_loading") {
@@ -63,7 +68,7 @@ fun ModeSelectionScreen(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     CircularProgressIndicator()
-                    Text("Loading modes...")
+                    Text(stringResource(R.string.mode_selection_loading))
                 }
             }
         } else {
@@ -90,7 +95,7 @@ fun ModeSelectionScreen(
                                     contentDescription = null,
                                     modifier = Modifier.size(20.dp),
                                 )
-                                Text("Any")
+                                Text(stringResource(R.string.mode_selection_any))
                             }
                         },
                         toggleControl = {
@@ -98,7 +103,9 @@ fun ModeSelectionScreen(
                                 imageVector = ToggleChipDefaults.checkboxIcon(
                                     checked = isAnySelected
                                 ),
-                                contentDescription = if (isAnySelected) "On" else "Off",
+                                contentDescription = stringResource(
+                                    if (isAnySelected) R.string.cd_on else R.string.cd_off
+                                ),
                             )
                         },
                     )
@@ -120,7 +127,7 @@ fun ModeSelectionScreen(
                     onClick = onDone,
                     label = {
                         Text(
-                            text = "Done",
+                            text = stringResource(R.string.action_done),
                             modifier = Modifier.fillMaxWidth(),
                             textAlign = TextAlign.Center,
                         )
@@ -155,7 +162,7 @@ private fun ModeSelectionChip(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 TransportIcon(mode = mode)
-                Text(mode.niceName)
+                Text(stringResource(mode.labelRes))
             }
         },
         toggleControl = {
@@ -163,7 +170,9 @@ private fun ModeSelectionChip(
                 imageVector = ToggleChipDefaults.checkboxIcon(
                     checked = checked
                 ),
-                contentDescription = if (checked) "On" else "Off"
+                contentDescription = stringResource(
+                    if (checked) R.string.cd_on else R.string.cd_off
+                )
             )
         }
     )

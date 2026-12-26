@@ -20,7 +20,6 @@ import com.samleatherdale.tripwatch.common.model.TripPlannerTransportation
 import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
 import com.samleatherdale.tripwatch.common.model.walkTransportation
 import com.samleatherdale.tripwatch.common.theme.maybeGetLineColor
-import com.samleatherdale.tripwatch.common.util.firstToLower
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.formatUserTime
 import com.samleatherdale.tripwatch.common.util.getPlatformName
@@ -70,7 +69,7 @@ fun MaterialScope.currentTripLayout(
         stopRow(journeyDetails.fromInfo.name, journeyDetails.fromInfo.transport)
     )
     column.addContent(
-        timeRow(context, journeyDetails.timeEst, journeyDetails.verb.firstToLower())
+        timeRow(context, journeyDetails.timeEst, journeyDetails.verbInline(context))
     )
     column.addContent(
         stopRow(journeyDetails.toInfo.name, journeyDetails.toInfo.transport)

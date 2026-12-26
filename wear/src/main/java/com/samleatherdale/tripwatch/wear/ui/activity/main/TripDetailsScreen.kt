@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
@@ -22,7 +23,9 @@ import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
 import com.samleatherdale.tripwatch.common.util.getPlatformName
 import com.samleatherdale.tripwatch.common.util.getRunningRelativeText
+import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.model.TripUiState
+import com.samleatherdale.tripwatch.wear.ui.util.tripStatusLabel
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
@@ -72,6 +75,7 @@ fun TripDetailsScreen(
 
     val changeoverStatus = trip.getChangeoverStatus()
     val isSelected = model.savedTrip?.journey?.getId() == trip.getId()
+    val infoItems = getTripInfoItems(trip, model.fareType)
 
     LaunchedEffect(scrollToChangeover) {
         val legIdx = if (scrollToChangeover > 0) {
@@ -115,7 +119,7 @@ fun TripDetailsScreen(
         ) {
             item(key = keyTripTitle) {
                 Text(
-                    text = "Trip details",
+                    text = stringResource(R.string.trip_details_title),
                     textAlign = TextAlign.Center,
                 )
             }
@@ -143,7 +147,10 @@ fun TripDetailsScreen(
                         onClick = {
                             showDeparted = !showDeparted
                         },
-                        label = "${"Show".takeUnless { showDeparted } ?: "Hide"} departed"
+                        label = stringResource(
+                            if (showDeparted) R.string.trip_details_hide_departed
+                            else R.string.trip_details_show_departed
+                        )
                     )
                 }
             }
@@ -168,22 +175,20 @@ fun TripDetailsScreen(
                 }
             }
             item {
-                Text(text = "Info")
+                Text(text = stringResource(R.string.trip_details_info))
             }
             if (trip.isDepartureOnly) {
                 item {
                     TitleCard(
                         onClick = {},
-                        title = { Text(text = "Departure only") }
+                        title = { Text(text = stringResource(R.string.trip_details_departure_only)) }
                     ) {
                         Text(
-                            text = "This trip does not have any arrival info. " +
-                                    "Some features are not available."
+                            text = stringResource(R.string.trip_details_departure_only_body)
                         )
                     }
                 }
             }
-            val infoItems = getTripInfoItems(trip, model.fareType)
             items(infoItems.size) {
                 val item = infoItems[it]
                 InfoItemChip(item = item)
@@ -192,14 +197,16 @@ fun TripDetailsScreen(
     }
 }
 
+@Composable
 fun getTripInfoItems(trip: TripPlannerJourney, fareType: FareType): List<InfoItem> {
+    val context = LocalContext.current
     val infoItems = mutableListOf<InfoItem>()
     if (trip.legs.size == 1) {
         infoItems.addAll(getLegInfoItems(trip.legs.first()))
     } else if (!trip.isDepartureOnly) {
         infoItems.add(
             InfoItem(
-                title = "Travel time",
+                title = stringResource(R.string.trip_details_travel_time),
                 body = getHoursMinutesDiff(
                     trip.getDepartureEst(),
                     trip.getArrivalEst(),
@@ -218,8 +225,8 @@ fun getTripInfoItems(trip: TripPlannerJourney, fareType: FareType): List<InfoIte
     ticket?.properties?.priceTotalFare?.let {
         infoItems.add(
             InfoItem(
-                title = "${fareType.label} fare",
-                body = "$$it",
+                title = stringResource(R.string.trip_details_fare, stringResource(fareType.labelRes)),
+                body = stringResource(R.string.trip_details_fare_amount, it),
                 icon = CreditCard
             )
         )
@@ -238,7 +245,7 @@ private fun ChangeoverSegment(leg: TripPlannerLeg) {
     ) {
         Icon(
             imageVector = leg.transportation.mode?.icon ?: Transfer,
-            contentDescription = "Transfer",
+            contentDescription = stringResource(R.string.cd_transfer),
             modifier = Modifier.size(22.dp),
             tint = color
         )
@@ -296,7 +303,7 @@ private fun TripSegment(
                     }
                     Icon(
                         imageVector = ChevronRight,
-                        contentDescription = "Show details",
+                        contentDescription = stringResource(R.string.cd_show_details),
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -309,12 +316,18 @@ private fun TripSegment(
                 Column {
                     StationPlatformRow(
                         name = leg.getFromName(),
-                        icon = if (isFirst) LineStart else Change
+                        icon = if (isFirst) LineStart else Change,
+                        iconContentDescription = stringResource(
+                            if (isFirst) R.string.cd_nav_start else R.string.cd_nav_change
+                        )
                     )
                     HorizontalDivider()
                     StationPlatformRow(
                         name = leg.getToName(),
-                        icon = if (isLast) LineEnd else Change
+                        icon = if (isLast) LineEnd else Change,
+                        iconContentDescription = stringResource(
+                            if (isLast) R.string.cd_nav_end else R.string.cd_nav_change
+                        )
                     )
                     HorizontalDivider()
                 }
@@ -332,6 +345,7 @@ private fun TripSegment(
 fun StationPlatformRow(
     name: String,
     icon: ImageVector? = null,
+    iconContentDescription: String? = null,
 ) {
     val platform = getPlatformName(name)
     val station = formatStationName(name, platform.isNotEmpty())
@@ -342,7 +356,7 @@ fun StationPlatformRow(
         if (icon != null) {
             Icon(
                 imageVector = icon,
-                contentDescription = icon.name,
+                contentDescription = iconContentDescription,
                 modifier = Modifier
                     .padding(top = 4.dp, end = 4.dp)
                     .size(14.dp)
@@ -370,6 +384,7 @@ private fun RealtimeRow(
     model: TripViewModelInterface,
     leg: TripPlannerLeg,
 ) {
+    val context = LocalContext.current
     val (est, planned) = leg.getCurrentEstPlannedTimes()
     val departTimeInfo = getDepartureTimeInfo(est, planned)
     val hasRealtime = leg.hasRealtime
@@ -397,10 +412,10 @@ private fun RealtimeRow(
             )
             Text(
                 text = when {
-                    leg.isCancelled != TripStatus.None -> leg.isCancelled.name
-                    model.hasError() -> "Failed to fetch data"
-                    hasRealtime != false -> getRunningRelativeText(est, planned)
-                    else -> "Realtime unavailable"
+                    leg.isCancelled != TripStatus.None -> context.tripStatusLabel(leg.isCancelled)
+                    model.hasError() -> stringResource(R.string.status_failed_fetch)
+                    hasRealtime != false -> getRunningRelativeText(context, est, planned)
+                    else -> stringResource(R.string.status_realtime_unavailable)
                 },
                 fontSize = MaterialTheme.typography.caption2.fontSize
             )

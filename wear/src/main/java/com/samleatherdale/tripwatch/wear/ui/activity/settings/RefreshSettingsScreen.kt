@@ -22,9 +22,9 @@ import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
 import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 
 val refreshIntervals = mapOf(
-    15 to "15 minutes",
-    30 to "30 minutes",
-    60 to "1 hour",
+    15 to R.string.refresh_interval_15,
+    30 to R.string.refresh_interval_30,
+    60 to R.string.refresh_interval_60,
 )
 
 @Composable
@@ -58,20 +58,22 @@ fun RefreshSettingsScreen(
                 onCheckedChange = { checked ->
                     onChange(refreshIntervals.keys.firstOrNull().takeIf { checked })
                 },
-                label = { Text(text = "Enable refresh") },
+                label = { Text(text = stringResource(R.string.refresh_enable)) },
                 toggleControl = {
                     Icon(
                         imageVector = ToggleChipDefaults.switchIcon(
                             checked = isActive
                         ),
-                        contentDescription = if (isActive) "On" else "Off"
+                        contentDescription = stringResource(
+                            if (isActive) R.string.cd_on else R.string.cd_off
+                        )
                     )
                 }
             )
         }
         items(refreshIntervals.size, key = { "settings_refresh_interval_$it" }) {
             val interval = refreshIntervals.keys.elementAt(it)
-            val label = refreshIntervals[interval] ?: return@items
+            val labelRes = refreshIntervals[interval] ?: return@items
             val checked = refreshInterval == interval
             ToggleChip(
                 modifier = Modifier.fillMaxWidth(),
@@ -79,14 +81,16 @@ fun RefreshSettingsScreen(
                 checked = checked,
                 onCheckedChange = { onChange(interval) },
                 label = {
-                    Text(label)
+                    Text(stringResource(labelRes))
                 },
                 toggleControl = {
                     Icon(
                         imageVector = ToggleChipDefaults.radioIcon(
                             checked = checked
                         ),
-                        contentDescription = if (checked) "On" else "Off"
+                        contentDescription = stringResource(
+                            if (checked) R.string.cd_on else R.string.cd_off
+                        )
                     )
                 }
             )
@@ -95,9 +99,7 @@ fun RefreshSettingsScreen(
             Column {
                 Text(
                     textAlign = TextAlign.Center,
-                    text = "Enabling this setting will automatically refresh the trip data in the background at the selected interval.\n\n" +
-                            "This is used to update the watch faces and tiles.\n\n" +
-                            "This will consume more battery."
+                    text = stringResource(R.string.refresh_description)
                 )
             }
         }

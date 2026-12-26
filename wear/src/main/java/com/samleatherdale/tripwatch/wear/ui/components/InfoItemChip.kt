@@ -27,7 +27,7 @@ fun InfoItemChip(
         icon = {
             Icon(
                 imageVector = item.icon,
-                contentDescription = item.icon.name,
+                contentDescription = item.title,
                 modifier = Modifier.size(24.dp)
             )
         },

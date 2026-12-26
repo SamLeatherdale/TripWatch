@@ -128,7 +128,7 @@ class MainActivity : FragmentActivity() {
             AppTheme {
                 CompositionLocalProvider(
                     LocalRoute provides (navController.currentDestination?.route
-                        ?: MainActivityRoute.Main::class.qualifiedName.toString())
+                        ?: MainActivityRoute.serialize(MainActivityRoute.Main))
                 ) {
                     AmbientAware { ambientUpdate ->
                         WhatsNewModal()

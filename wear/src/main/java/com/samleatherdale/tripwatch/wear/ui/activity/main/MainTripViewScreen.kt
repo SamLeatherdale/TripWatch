@@ -340,7 +340,10 @@ private fun MainTripViewPage(
                 if (ambientState.isAmbient) {
                     if (uiState is TripUiState.Success) {
                         Text(
-                            text = "Last updated ${getRelativeTimeString(uiState.fetchTime)}",
+                            text = stringResource(
+                                R.string.main_trip_last_updated,
+                                getRelativeTimeString(context, uiState.fetchTime)
+                            ),
                             fontSize = MaterialTheme.typography.caption2.fontSize
                         )
                     }
@@ -356,7 +359,7 @@ private fun MainTripViewPage(
                     ) {
                         Icon(
                             imageVector = CompareArrowsVert,
-                            contentDescription = "Reverse",
+                            contentDescription = stringResource(R.string.cd_reverse),
                             modifier = iconModifier
                         )
                     }
@@ -368,7 +371,7 @@ private fun MainTripViewPage(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Settings,
-                            contentDescription = "Settings",
+                            contentDescription = stringResource(R.string.cd_settings),
                             modifier = iconModifier
                         )
                     }
@@ -392,12 +395,18 @@ private fun MainTripViewPage(
                     color = if (ambientState.isAmbient) Color.Unspecified else MaterialTheme.colors.secondary,
                 )
                 StopName(
-                    name = model.currentTrip.destination?.shortName() ?: "All departures",
+                    name = model.currentTrip.destination?.shortName()
+                        ?: stringResource(R.string.main_trip_all_departures),
                 )
             } else {
                 Column {
                     CenterColumn(modifier = Modifier.fillMaxWidth()) {
-                        Text(text = if (model.hasError()) "Failed to load trips" else "No trips found")
+                        Text(
+                            text = stringResource(
+                                if (model.hasError()) R.string.trip_list_failed
+                                else R.string.trip_list_empty
+                            )
+                        )
                         val error = model.error?.message
                         if (error != null) {
                             Text(
@@ -421,6 +430,7 @@ private fun MainTripViewPage(
                     if (journeyDetails != null) {
                         Text(
                             text = getRunningRelativeText(
+                                context,
                                 journeyDetails.timeEst,
                                 journeyDetails.timePlan
                             ),
@@ -436,7 +446,7 @@ private fun MainTripViewPage(
                         ) {
                             Icon(
                                 imageVector = tripListIcon,
-                                contentDescription = "Trip list",
+                                contentDescription = stringResource(R.string.cd_trip_list),
                                 modifier = iconModifier
                             )
                         }
@@ -447,7 +457,7 @@ private fun MainTripViewPage(
                         ) {
                             Icon(
                                 imageVector = History,
-                                contentDescription = "Back to current",
+                                contentDescription = stringResource(R.string.cd_back_to_current),
                                 modifier = iconModifier
                             )
                         }
@@ -467,7 +477,7 @@ private fun MainTripViewPage(
                         Icon(
                             imageVector = Route.takeUnless { isChangeoverImpossible != null }
                                 ?: Transfer,
-                            contentDescription = "Route",
+                            contentDescription = stringResource(R.string.cd_route),
                             modifier = iconModifier
                         )
                     }
@@ -480,7 +490,7 @@ private fun MainTripViewPage(
                     ) {
                         Icon(
                             imageVector = Directions,
-                            contentDescription = "Navigation",
+                            contentDescription = stringResource(R.string.cd_navigation),
                             modifier = iconModifier
                         )
                     }
@@ -515,7 +525,7 @@ fun BottomTimeText(
         Row {
             Icon(
                 imageVector = TripTime,
-                contentDescription = "Trip time",
+                contentDescription = stringResource(R.string.cd_trip_time),
                 modifier = iconModifier
             )
             Text(
@@ -526,7 +536,7 @@ fun BottomTimeText(
         Row {
             Icon(
                 imageVector = ArriveLocation,
-                contentDescription = "Arrive",
+                contentDescription = stringResource(R.string.cd_arrive),
                 modifier = iconModifier
             )
             Text(

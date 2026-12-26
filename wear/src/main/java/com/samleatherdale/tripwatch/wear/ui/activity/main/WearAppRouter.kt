@@ -84,9 +84,8 @@ fun WearAppRouter(
         )
     }
 
-    if (ambientState.isAmbient && (navHostController.currentDestination?.route?.let {
-            !MainActivityRoute.showInAmbient(it)
-        } != false) // Show if no route, or route does not show in ambient
+    if (ambientState.isAmbient &&
+        !MainActivityRoute.showInAmbient(navHostController.currentDestination)
     ) {
         Scaffold(
             timeText = { TimeText() }

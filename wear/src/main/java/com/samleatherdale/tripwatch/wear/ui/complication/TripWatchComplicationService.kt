@@ -10,6 +10,7 @@ import com.samleatherdale.tripwatch.common.R
 import com.samleatherdale.tripwatch.common.model.TripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.getFirst
 import com.samleatherdale.tripwatch.wear.R.drawable.complication
+import com.samleatherdale.tripwatch.wear.R as WearR
 import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.ui.activity.main.JourneyDetails
 import com.samleatherdale.tripwatch.wear.ui.activity.main.JourneySource
@@ -28,12 +29,13 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
     protected lateinit var time: ZonedDateTime
     protected var isUpcoming: Boolean = false
     private var isNow: Boolean = false
-    private var tripTitle: String = "Next trip"
-    private var tripTitleShort: String = "Next"
+    private var tripTitle: String = WearApp.getInstance().getString(WearR.string.complication_title_next_trip)
+    private var tripTitleShort: String = WearApp.getInstance().getString(WearR.string.complication_title_next)
     protected var tripSource: JourneySource = JourneySource.NotFound
 
 
-    private fun getTripTransportType() = details.fromInfo.transport?.getTransportMode()?.niceName
+    private fun getTripTransportType() =
+        details.fromInfo.transport?.getTransportMode()?.getLabel(WearApp.getInstance())
     fun getLongTripTitle() = getTripTransportType() ?: tripTitle
     fun getShortTripTitle() = getTripTransportType() ?: tripTitleShort
 
@@ -44,8 +46,8 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
         val selectedTrip = dataStore.getSelectedTrip()
         if (selectedTrip != null) {
             tripSource = JourneySource.Selected
-            tripTitle = "Watched trip"
-            tripTitleShort = "Watch"
+            tripTitle = WearApp.getInstance().getString(WearR.string.complication_title_watched_trip)
+            tripTitleShort = WearApp.getInstance().getString(WearR.string.complication_title_watch)
             return selectedTrip
         }
         val cachedTrips = dataStore.getCachedTrips()?.journeys ?: listOf()
@@ -130,7 +132,7 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
      */
     fun getMissingDataComplication(
         request: ComplicationRequest,
-        message: String = "None"
+        message: String = WearApp.getInstance().getString(WearR.string.complication_none)
     ): ComplicationData {
         val placeholderDescription = PlainComplicationText.Builder(message).build()
 
@@ -213,6 +215,7 @@ abstract class TripWatchComplicationService : SuspendingComplicationDataSourceSe
     }
 
     companion object {
-        const val ICON_DESCRIPTION = "Icon of next trip leg transportation"
+        fun iconDescription(): String =
+            WearApp.getInstance().getString(WearR.string.complication_icon_description)
     }
 }

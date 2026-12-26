@@ -30,7 +30,7 @@ fun ErrorStack(
 ) {
     Icon(
         imageVector = Icons.Default.Warning,
-        contentDescription = "Error",
+        contentDescription = stringResource(R.string.cd_error),
         tint = MaterialTheme.colors.error
     )
     Text(text = stringResource(R.string.loading_failed), color = MaterialTheme.colors.error)

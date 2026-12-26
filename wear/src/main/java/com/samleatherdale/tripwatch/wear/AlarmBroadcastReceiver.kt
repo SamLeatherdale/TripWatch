@@ -26,8 +26,6 @@ class AlarmBroadcastReceiver : BroadcastReceiver() {
         private const val TAG = "AlarmBroadcastReceiver"
         const val ALARM_CHANNEL_ID = "alarm_alert"
         private val LEGACY_ALARM_CHANNEL_IDS = listOf("alarm", "alarm_ring")
-        private const val ALARM_CHANNEL_NAME = "Alarms"
-        private const val ALARM_CHANNEL_DESCRIPTION = "Alarms for before a trip departs or arrives."
         const val EXTRA_ALARM_ID = "alarmId"
         const val EXTRA_ALARM_MESSAGE = "alarmMessage"
         private const val BASE_URI = "https://samleatherdale.com/tripwatch"
@@ -45,10 +43,10 @@ class AlarmBroadcastReceiver : BroadcastReceiver() {
                 ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
             val channel = NotificationChannel(
                 ALARM_CHANNEL_ID,
-                ALARM_CHANNEL_NAME,
+                context.getString(R.string.alarm_channel_name),
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = ALARM_CHANNEL_DESCRIPTION
+                description = context.getString(R.string.alarm_channel_description)
                 // The system repeats this sound while the notification is insistent.
                 // App-played audio is muted on Android 17 when the ringing service
                 // is started from the background.
@@ -202,7 +200,8 @@ class AlarmBroadcastReceiver : BroadcastReceiver() {
         }
         preferences.setAlarms(alarm.removeFromList(alarms) + listOf(alarm.setHasAlerted(true)))
 
-        val message = intent.getStringExtra(EXTRA_ALARM_MESSAGE) ?: "Trip alarm"
+        val message = intent.getStringExtra(EXTRA_ALARM_MESSAGE)
+            ?: context.getString(R.string.alarm_fallback_message)
         val destination = intent.getStringExtra(MainActivity.EXTRA_START_DESTINATION)
         // One ongoing TripWatch notification, posted by the foreground service.
         // Fall back to a plain notification if an inexact alarm cannot start

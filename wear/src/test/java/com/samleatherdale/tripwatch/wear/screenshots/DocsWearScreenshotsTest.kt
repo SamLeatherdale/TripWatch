@@ -438,6 +438,7 @@ class DocsWearScreenshotsTest {
                 StopSelectionScreen(
                     state = rememberScalingLazyListState(initialCenterItemIndex = 1),
                     label = "Origin",
+                    labelLower = "origin",
                     onValueEnter = { _, _ -> },
                     onSelect = {},
                     model = MockSettingsViewModel(
@@ -457,6 +458,7 @@ class DocsWearScreenshotsTest {
                 StopSelectionScreen(
                     state = rememberScalingLazyListState(initialCenterItemIndex = 3),
                     label = "Destination",
+                    labelLower = "destination",
                     onValueEnter = { _, _ -> },
                     onSelect = {},
                     model = MockSettingsViewModel(

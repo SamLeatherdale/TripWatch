@@ -198,7 +198,12 @@ class SettingsViewModel(
                         )
                     } else {
                         stopFinderState =
-                            StopFinderState.Error(Exception("Unable to retrieve location."))
+                            StopFinderState.Error(
+                                Exception(
+                                    com.samleatherdale.tripwatch.wear.WearApp.getInstance()
+                                        .getString(com.samleatherdale.tripwatch.wear.R.string.location_unable_to_retrieve)
+                                )
+                            )
                     }
                 }
         } catch (e: SecurityException) {

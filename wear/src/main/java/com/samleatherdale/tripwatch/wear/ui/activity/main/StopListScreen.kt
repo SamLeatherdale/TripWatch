@@ -6,7 +6,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.samleatherdale.tripwatch.wear.R
+import com.samleatherdale.tripwatch.wear.ui.util.contentDescriptionRes
+import com.samleatherdale.tripwatch.wear.ui.util.tripStatusLabel
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
@@ -79,7 +84,7 @@ fun StopListScreen(
             snap = false,
         ) {
             item(key = keyLabel) {
-                Text(text = "Stops")
+                Text(text = stringResource(R.string.stop_list_title))
             }
             if (showExpandButton) {
                 item(key = keyExpand) {
@@ -89,7 +94,7 @@ fun StopListScreen(
                         onClick = {
                             showDeparted = !showDeparted
                         },
-                        label = "Departed"
+                        label = stringResource(R.string.stop_list_departed)
                     )
                 }
             }
@@ -153,7 +158,7 @@ private fun StopChip(
                 if (icon != null) {
                     Icon(
                         imageVector = icon,
-                        contentDescription = icon.name,
+                        contentDescription = stopType.contentDescriptionRes()?.let { stringResource(it) },
                         modifier = iconModifier
                     )
                 }
@@ -162,7 +167,7 @@ private fun StopChip(
 
                 Icon(
                     imageVector = ChevronRight,
-                    contentDescription = "Show details",
+                    contentDescription = stringResource(R.string.cd_show_details),
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -189,7 +194,11 @@ private fun StopChip(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "${departTimeInfo.relTime} / ${departTimeInfo.absTime}",
+                                text = stringResource(
+                                    R.string.stop_time_pair,
+                                    departTimeInfo.relTime,
+                                    departTimeInfo.absTime
+                                ),
                                 fontSize = MaterialTheme.typography.caption1.fontSize
                             )
                         }
@@ -210,14 +219,16 @@ private fun StopChip(
                             )
                             Text(
                                 text = when {
-                                    model.hasError() -> "Failed to fetch data"
-                                    stop.isSkipped === TripStatus.Skipped -> "Stop skipped"
+                                    model.hasError() -> stringResource(R.string.status_failed_fetch)
+                                    stop.isSkipped === TripStatus.Skipped ->
+                                        LocalContext.current.tripStatusLabel(TripStatus.Skipped)
                                     timeEst != null && hasRealtime != false -> getRunningRelativeText(
+                                        LocalContext.current,
                                         timeEst,
                                         timePlanned
                                     )
 
-                                    else -> "Realtime unavailable"
+                                    else -> stringResource(R.string.status_realtime_unavailable)
                                 },
                                 fontSize = MaterialTheme.typography.caption2.fontSize
                             )

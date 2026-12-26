@@ -9,7 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.samleatherdale.tripwatch.wear.R
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
@@ -37,7 +39,7 @@ fun FareSelectionScreen(
         state = state
     ) {
         item(key = "settings_fare_title") {
-            Text(text = "Select fare type")
+            Text(text = stringResource(R.string.fare_selection_title))
         }
         val fares = FareType.entries
         items(fares.size) {
@@ -77,7 +79,7 @@ private fun FareSelectionChip(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(fare.label)
+                Text(stringResource(fare.labelRes))
             }
 
         },
@@ -86,7 +88,9 @@ private fun FareSelectionChip(
                 imageVector = ToggleChipDefaults.radioIcon(
                     checked = checked
                 ),
-                contentDescription = if (checked) "On" else "Off"
+                contentDescription = stringResource(
+                    if (checked) R.string.cd_on else R.string.cd_off
+                )
             )
         }
     )
