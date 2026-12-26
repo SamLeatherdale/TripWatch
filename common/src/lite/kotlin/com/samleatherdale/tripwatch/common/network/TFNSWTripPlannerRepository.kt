@@ -19,6 +19,13 @@ class TFNSWTripPlannerRepository(
     companion object {
         private const val TAG = "NetworkTFNSWApi"
         private const val TFNSW_API_VERSION = "10.6.21.17"
+        private const val SYSTEM_MESSAGE_TYPE_ERROR = "error"
+        private const val STOP_ID_BUS_PREFIX = "G"
+        private const val STOP_NAME_STATION = "Station"
+        private const val STOP_AREA_FERRY_PREFIX = "F"
+        private const val STOP_AREA_LIGHT_RAIL_PREFIX = "LR"
+        private const val API_FLAG_ONE = "1"
+        private const val API_FLAG_ZERO = "0"
     }
 
     override suspend fun getTrips(
@@ -50,7 +57,7 @@ class TFNSWTripPlannerRepository(
         dateTimeOptions?.let { options += it }
 
         val response = apiService.getTrips(options)
-        val errors = response.systemMessages.filter { it.type == "error" }
+        val errors = response.systemMessages.filter { it.type == SYSTEM_MESSAGE_TYPE_ERROR }
         if (response.journeys.isEmpty() && errors.isNotEmpty()) {
             throw TransportApiException(
                 errors.joinToString(
@@ -173,7 +180,7 @@ class TFNSWTripPlannerRepository(
                             properties = event.properties?.let { props ->
                                 TripPlannerLegProperties(
                                     PlanWheelChairAccess = props.wheelchairAccess?.let {
-                                        if (it == DepartureMonitorResponseStopEventProperties.WheelchairAccess.`true`) "1" else "0"
+                                        if (it == DepartureMonitorResponseStopEventProperties.WheelchairAccess.`true`) API_FLAG_ONE else API_FLAG_ZERO
                                     },
                                 )
                             }
@@ -295,15 +302,15 @@ class TFNSWTripPlannerRepository(
             if (!locations.containsKey(stopId)) {
                 locations[stopId] = loc
             }
-            if (stopId.startsWith("G")) {
+            if (stopId.startsWith(STOP_ID_BUS_PREFIX)) {
                 loc.transportModes.add(TransportMode.BUS.value)
-            } else if (name.contains("Station", true)) {
+            } else if (name.contains(STOP_NAME_STATION, true)) {
                 loc.transportModes.add(TransportMode.TRAIN.value)
             }
-            if (stop.properties.STOP_AREA_NAME?.startsWith("F") == true) {
+            if (stop.properties.STOP_AREA_NAME?.startsWith(STOP_AREA_FERRY_PREFIX) == true) {
                 loc.transportModes.add(TransportMode.FERRY.value)
             }
-            if (stop.properties.STOP_AREA_NAME?.startsWith("LR") == true) {
+            if (stop.properties.STOP_AREA_NAME?.startsWith(STOP_AREA_LIGHT_RAIL_PREFIX) == true) {
                 loc.transportModes.add(TransportMode.LIGHT_RAIL.value)
             }
         }

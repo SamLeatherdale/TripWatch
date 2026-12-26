@@ -1,6 +1,8 @@
 package com.samleatherdale.tripwatch.common.model
 
 import android.content.Context
+import androidx.annotation.StringRes
+import com.samleatherdale.tripwatch.common.R
 import com.samleatherdale.tripwatch.common.util.LocalDateTimeSerializer
 import com.samleatherdale.tripwatch.common.util.ZonedDateTimeSerializer
 import com.samleatherdale.tripwatch.common.util.formatStationName
@@ -92,8 +94,19 @@ data class AlarmSettings(
         return if (isDeparture) "Depart" else "Arrival"
     }
 
+    @StringRes
+    fun primaryLabelRes(): Int {
+        return if (isDeparture) R.string.common_schedule_depart else R.string.common_schedule_arrival
+    }
+
+    fun primaryLabel(context: Context): String = context.getString(primaryLabelRes())
+
     fun secondaryLabel(context: Context): String {
-        return "${offsetMinutes}m / ${formatUserTime(context, getAlarmTime(), true)}"
+        return context.getString(
+            R.string.common_alarm_secondary,
+            offsetMinutes,
+            formatUserTime(context, getAlarmTime(), true)
+        )
     }
 
     private fun getEventTime(context: Context): String {
@@ -104,12 +117,22 @@ data class AlarmSettings(
         )
     }
 
-    private fun getDepartLabelPlural() = if (isDeparture) "departs" else "arrives"
-    fun getNotificationMessage(context: Context) =
-        "Your ${if (legIdx != null) "trip leg" else "trip"} " +
-                "from $fromName to $toName ${getDepartLabelPlural()} " +
-                "in $offsetMinutes minute${if (offsetMinutes != 1) "s" else ""} " +
-                "(${getEventTime(context)})"
+    fun getNotificationMessage(context: Context): String {
+        val pluralRes = when {
+            legIdx != null && isDeparture -> R.plurals.common_alarm_notify_leg_depart
+            legIdx != null -> R.plurals.common_alarm_notify_leg_arrive
+            isDeparture -> R.plurals.common_alarm_notify_trip_depart
+            else -> R.plurals.common_alarm_notify_trip_arrive
+        }
+        return context.resources.getQuantityString(
+            pluralRes,
+            offsetMinutes,
+            fromName,
+            toName,
+            offsetMinutes,
+            getEventTime(context)
+        )
+    }
 
     fun removeFromList(list: List<AlarmSettings>): List<AlarmSettings> =
         list.filter { it.alarmId != alarmId }

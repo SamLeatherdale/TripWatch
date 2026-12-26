@@ -1,7 +1,10 @@
 package com.samleatherdale.tripwatch.common.model
 
+import android.content.Context
 import androidx.annotation.Keep
+import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.samleatherdale.tripwatch.common.R
 import com.samleatherdale.tripwatch.common.myiconpack.Change
 import com.samleatherdale.tripwatch.common.myiconpack.LineEnd
 import com.samleatherdale.tripwatch.common.myiconpack.LineStart
@@ -62,6 +65,28 @@ data class SavedTrip(
             })" else ""
         }"
     } ?: "Departures from ${origin.shortName()}"
+
+    fun toLabel(context: Context): String {
+        val dest = destination
+        return if (dest != null) {
+            if (hasChangeovers()) {
+                context.getString(
+                    R.string.common_trip_label_to_via,
+                    origin.shortName(),
+                    dest.shortName(),
+                    stops.joinToString(separator = ", ") { it.shortName() }
+                )
+            } else {
+                context.getString(
+                    R.string.common_trip_label_to,
+                    origin.shortName(),
+                    dest.shortName()
+                )
+            }
+        } else {
+            context.getString(R.string.common_trip_label_departures_from, origin.shortName())
+        }
+    }
 
     fun removeStop(stopIdx: Int): SavedTrip {
         if (stops.size == 1) {
@@ -127,16 +152,29 @@ data class SavedTrip(
         return getStopType(stopIdx).getLabel(stopIdx)
     }
 
+    fun getStopLabel(context: Context, stopIdx: Int): String {
+        return getStopType(stopIdx).getLabel(context, stopIdx)
+    }
+
     fun getNewStopLabel(stopIdx: Int): String {
         return getNewStopType(stopIdx).getLabel(stopIdx)
+    }
+
+    fun getNewStopLabel(context: Context, stopIdx: Int): String {
+        return getNewStopType(stopIdx).getLabel(context, stopIdx)
     }
 }
 
 // https://issuetracker.google.com/issues/358137294
 @Keep
-enum class StopSelectType(val label: String) {
-    NEW_STOP("New"),
-    EDIT_STOP("Edit")
+enum class StopSelectType(
+    val label: String,
+    @StringRes val labelRes: Int,
+) {
+    NEW_STOP("New", R.string.common_stop_new),
+    EDIT_STOP("Edit", R.string.common_stop_edit);
+
+    fun getLabel(context: Context): String = context.getString(labelRes)
 }
 
 // https://issuetracker.google.com/issues/358137294
@@ -151,6 +189,22 @@ enum class TripStopType(val icon: ImageVector) {
             ORIGIN -> "Origin"
             DESTINATION -> "Destination"
             STOP -> "Stop $stopIdx"
+        }
+    }
+
+    @StringRes
+    fun getLabelRes(): Int {
+        return when (this) {
+            ORIGIN -> R.string.common_stop_origin
+            DESTINATION -> R.string.common_stop_destination
+            STOP -> R.string.common_stop_index
+        }
+    }
+
+    fun getLabel(context: Context, stopIdx: Int): String {
+        return when (this) {
+            STOP -> context.getString(getLabelRes(), stopIdx)
+            else -> context.getString(getLabelRes())
         }
     }
 }
