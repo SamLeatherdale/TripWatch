@@ -1,9 +1,7 @@
 name: test
 on:
-  # Trigger on pull request
+  # Trigger on pull request (no branches filter so stacked PRs always run CI)
   pull_request:
-    branches:
-      - main
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
