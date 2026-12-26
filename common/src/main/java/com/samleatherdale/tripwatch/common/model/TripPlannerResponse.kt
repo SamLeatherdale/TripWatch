@@ -1,7 +1,9 @@
 package com.samleatherdale.tripwatch.common.model
 
 import android.content.Context
+import androidx.annotation.StringRes
 import com.google.transit.realtime.GtfsRealtimeTrains.CarriageDescriptor.OccupancyStatus
+import com.samleatherdale.tripwatch.common.R
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
 import com.samleatherdale.tripwatch.common.util.*
 import kotlinx.serialization.Serializable
@@ -344,9 +346,14 @@ data class TripPlannerLeg(
     }
 }
 
-enum class ChangeoverStatus(val message: String) {
-    Warning("<1 min"),
-    Impossible("Impossible"),
+enum class ChangeoverStatus(
+    val message: String,
+    @StringRes val messageRes: Int,
+) {
+    Warning("<1 min", R.string.common_changeover_warning),
+    Impossible("Impossible", R.string.common_changeover_impossible);
+
+    fun getMessage(context: Context): String = context.getString(messageRes)
 }
 
 @Serializable

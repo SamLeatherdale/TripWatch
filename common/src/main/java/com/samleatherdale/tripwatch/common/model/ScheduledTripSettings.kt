@@ -1,6 +1,8 @@
 package com.samleatherdale.tripwatch.common.model
 
 import android.content.Context
+import androidx.annotation.StringRes
+import com.samleatherdale.tripwatch.common.R
 import com.samleatherdale.tripwatch.common.util.LocalDateSerializer
 import com.samleatherdale.tripwatch.common.util.LocalDateTimeSerializer
 import com.samleatherdale.tripwatch.common.util.LocalTimeSerializer
@@ -33,8 +35,8 @@ data class ScheduledTripSettings(
 
     fun print(context: Context): String {
         return listOfNotNull(
-            getDepartLabel(),
-            if (time == null && date == null) "now" else null,
+            context.getString(departLabelRes()),
+            if (time == null && date == null) context.getString(R.string.common_now) else null,
             formatTime(context),
             formatDate()
         ).joinToString(" ")
@@ -58,6 +60,17 @@ data class ScheduledTripSettings(
 
     fun getDepartLabel() = if (isDeparture) "Depart" else "Arrive"
     fun getDepartLabelLong() = if (isDeparture) "Departure" else "Arrival"
+
+    @StringRes
+    fun departLabelRes(): Int =
+        if (isDeparture) R.string.common_schedule_depart else R.string.common_schedule_arrive
+
+    @StringRes
+    fun departLabelLongRes(): Int =
+        if (isDeparture) R.string.common_schedule_departure else R.string.common_schedule_arrival
+
+    fun getDepartLabel(context: Context): String = context.getString(departLabelRes())
+    fun getDepartLabelLong(context: Context): String = context.getString(departLabelLongRes())
     fun applyGetMore(getMore: Int?): ScheduledTripSettings {
         return if (getMore != null) {
             val dateTime = getDateTime().plusMinutes(getMore.toLong())

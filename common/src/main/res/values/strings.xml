@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Transport mode names shown in mode pickers, icons, and trip details. -->
+    <string name="common_mode_metro">Metro</string>
+    <!-- Transport mode names shown in mode pickers, icons, and trip details. -->
+    <string name="common_mode_train">Train</string>
+    <!-- Transport mode names shown in mode pickers, icons, and trip details. -->
+    <string name="common_mode_bus">Bus</string>
+    <!-- Transport mode names shown in mode pickers, icons, and trip details. -->
+    <string name="common_mode_light_rail">Light Rail</string>
+    <!-- Transport mode names shown in mode pickers, icons, and trip details. -->
+    <string name="common_mode_ferry">Ferry</string>
+    <!-- Transport mode names shown in mode pickers, icons, and trip details. -->
+    <string name="common_mode_coach">Coach</string>
+    <!-- Transport mode names shown in mode pickers, icons, and trip details. -->
+    <string name="common_mode_school_bus">School Bus</string>
+    <!-- Transport mode names shown in mode pickers, icons, and trip details. -->
+    <string name="common_mode_walk">Walk</string>
+    <!-- Non-selectable transfer mode shown on trip legs. -->
+    <string name="common_mode_change">Change</string>
+    <!-- Non-selectable wait mode shown on trip legs. -->
+    <string name="common_mode_wait">Wait</string>
+
+    <!-- Fare type names shown in fare pickers and trip fare summaries. -->
+    <string name="common_fare_adult">Adult</string>
+    <!-- Fare type names shown in fare pickers and trip fare summaries. -->
+    <string name="common_fare_concession">Concession</string>
+    <!-- Fare type names shown in fare pickers and trip fare summaries. -->
+    <string name="common_fare_senior">Senior</string>
+    <!-- Fare type names shown in fare pickers and trip fare summaries. Youth/child concession. -->
+    <string name="common_fare_child">Youth</string>
+
+    <!-- Stop role label for the first stop on a saved trip. -->
+    <string name="common_stop_origin">Origin</string>
+    <!-- Stop role label for the last stop on a saved trip. -->
+    <string name="common_stop_destination">Destination</string>
+    <!-- Intermediate stop label. %1$d is the 1-based stop index shown in the UI. -->
+    <string name="common_stop_index">Stop <xliff:g id="stop_index" example="2">%1$d</xliff:g></string>
+    <!-- Stop-edit action label when inserting a new stop. -->
+    <string name="common_stop_new">New</string>
+    <!-- Stop-edit action label when changing an existing stop. -->
+    <string name="common_stop_edit">Edit</string>
+
+    <!-- Short schedule verb used on chips and schedule summaries (departing). -->
+    <string name="common_schedule_depart">Depart</string>
+    <!-- Short schedule verb used on chips and schedule summaries (arriving). -->
+    <string name="common_schedule_arrive">Arrive</string>
+    <!-- Long schedule noun used on schedule chips (departure). -->
+    <string name="common_schedule_departure">Departure</string>
+    <!-- Long schedule noun used on schedule chips and alarm labels (arrival). -->
+    <string name="common_schedule_arrival">Arrival</string>
+    <!-- Schedule summary when no custom date or time is set. -->
+    <string name="common_now">now</string>
+
+    <!-- Saved-trip list title for a two-stop trip. -->
+    <string name="common_trip_label_to"><xliff:g id="origin" example="Parramatta">%1$s</xliff:g> to <xliff:g id="destination" example="Central">%2$s</xliff:g></string>
+    <!-- Saved-trip list title for a trip with intermediate changeover stops. -->
+    <string name="common_trip_label_to_via"><xliff:g id="origin" example="Parramatta">%1$s</xliff:g> to <xliff:g id="destination" example="Central">%2$s</xliff:g> (via <xliff:g id="via_stops" example="Strathfield, Redfern">%3$s</xliff:g>)</string>
+    <!-- Saved-trip list title for a departure-only (single stop) trip. -->
+    <string name="common_trip_label_departures_from">Departures from <xliff:g id="origin" example="Parramatta">%1$s</xliff:g></string>
+
+    <!-- Changeover warning when less than one minute is available to transfer. Short Wear chip text. -->
+    <string name="common_changeover_warning">&lt;1 min</string>
+    <!-- Changeover status when the connection cannot be made. Short Wear chip text. -->
+    <string name="common_changeover_impossible">Impossible</string>
+    <!-- Wear changeover chip combining the status message with the word transfer. -->
+    <string name="common_changeover_transfer"><xliff:g id="status" example="&lt;1 min">%1$s</xliff:g> transfer</string>
+
+    <!-- Relative time for a future event, e.g. "in 5m". -->
+    <string name="common_relative_in">in <xliff:g id="duration" example="5m">%1$s</xliff:g></string>
+    <!-- Relative time for a past event, e.g. "5m ago". -->
+    <string name="common_relative_ago"><xliff:g id="duration" example="5m">%1$s</xliff:g> ago</string>
+    <!-- Realtime status when estimated time matches the timetable. -->
+    <string name="common_running_on_time">Running on time</string>
+    <!-- Realtime status wrapping a late/early suffix, e.g. "Running 2m late". -->
+    <string name="common_running_relative">Running <xliff:g id="late_or_early" example="2m late">%1$s</xliff:g></string>
+    <!-- Late suffix appended to a duration, e.g. "2m late". -->
+    <string name="common_status_late"><xliff:g id="duration" example="2m">%1$s</xliff:g> late</string>
+    <!-- Early suffix appended to a duration, e.g. "1m early". -->
+    <string name="common_status_early"><xliff:g id="duration" example="1m">%1$s</xliff:g> early</string>
+
+    <!-- Alarm chip secondary label: offset minutes and the alarm clock time. -->
+    <string name="common_alarm_secondary"><xliff:g id="minutes" example="10">%1$d</xliff:g>m / <xliff:g id="time" example="8:15am">%2$s</xliff:g></string>
+
+    <!-- Alarm notification for a whole trip departing after the offset. -->
+    <plurals name="common_alarm_notify_trip_depart">
+        <item quantity="one">Your trip from <xliff:g id="from" example="Parramatta">%1$s</xliff:g> to <xliff:g id="to" example="Central">%2$s</xliff:g> departs in <xliff:g id="minutes" example="1">%3$d</xliff:g> minute (<xliff:g id="time" example="8:15am">%4$s</xliff:g>)</item>
+        <item quantity="other">Your trip from <xliff:g id="from" example="Parramatta">%1$s</xliff:g> to <xliff:g id="to" example="Central">%2$s</xliff:g> departs in <xliff:g id="minutes" example="10">%3$d</xliff:g> minutes (<xliff:g id="time" example="8:15am">%4$s</xliff:g>)</item>
+    </plurals>
+    <!-- Alarm notification for a whole trip arriving after the offset. -->
+    <plurals name="common_alarm_notify_trip_arrive">
+        <item quantity="one">Your trip from <xliff:g id="from" example="Parramatta">%1$s</xliff:g> to <xliff:g id="to" example="Central">%2$s</xliff:g> arrives in <xliff:g id="minutes" example="1">%3$d</xliff:g> minute (<xliff:g id="time" example="8:15am">%4$s</xliff:g>)</item>
+        <item quantity="other">Your trip from <xliff:g id="from" example="Parramatta">%1$s</xliff:g> to <xliff:g id="to" example="Central">%2$s</xliff:g> arrives in <xliff:g id="minutes" example="10">%3$d</xliff:g> minutes (<xliff:g id="time" example="8:15am">%4$s</xliff:g>)</item>
+    </plurals>
+    <!-- Alarm notification for a single trip leg departing after the offset. -->
+    <plurals name="common_alarm_notify_leg_depart">
+        <item quantity="one">Your trip leg from <xliff:g id="from" example="Parramatta">%1$s</xliff:g> to <xliff:g id="to" example="Central">%2$s</xliff:g> departs in <xliff:g id="minutes" example="1">%3$d</xliff:g> minute (<xliff:g id="time" example="8:15am">%4$s</xliff:g>)</item>
+        <item quantity="other">Your trip leg from <xliff:g id="from" example="Parramatta">%1$s</xliff:g> to <xliff:g id="to" example="Central">%2$s</xliff:g> departs in <xliff:g id="minutes" example="10">%3$d</xliff:g> minutes (<xliff:g id="time" example="8:15am">%4$s</xliff:g>)</item>
+    </plurals>
+    <!-- Alarm notification for a single trip leg arriving after the offset. -->
+    <plurals name="common_alarm_notify_leg_arrive">
+        <item quantity="one">Your trip leg from <xliff:g id="from" example="Parramatta">%1$s</xliff:g> to <xliff:g id="to" example="Central">%2$s</xliff:g> arrives in <xliff:g id="minutes" example="1">%3$d</xliff:g> minute (<xliff:g id="time" example="8:15am">%4$s</xliff:g>)</item>
+        <item quantity="other">Your trip leg from <xliff:g id="from" example="Parramatta">%1$s</xliff:g> to <xliff:g id="to" example="Central">%2$s</xliff:g> arrives in <xliff:g id="minutes" example="10">%3$d</xliff:g> minutes (<xliff:g id="time" example="8:15am">%4$s</xliff:g>)</item>
+    </plurals>
+</resources>

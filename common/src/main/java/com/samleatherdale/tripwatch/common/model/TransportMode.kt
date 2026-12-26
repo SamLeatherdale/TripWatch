@@ -1,5 +1,7 @@
 package com.samleatherdale.tripwatch.common.model
 
+import android.content.Context
+import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.samleatherdale.tripwatch.common.R
@@ -10,7 +12,9 @@ import com.samleatherdale.tripwatch.common.theme.*
 
 enum class TransportMode(
     val value: Int,
+    /** Untranslated English name used for API matching (`WALK.niceName`) and letter fallback. */
     val niceName: String,
+    @StringRes val labelRes: Int,
     val color: Color,
     val drawable: Int,
     val drawableAmbient: Int,
@@ -19,16 +23,31 @@ enum class TransportMode(
     val isSelectable: Boolean = true,
 ) {
     // Ordering here is used for select modes screen
-    METRO(2, "Metro", metroColor, R.drawable.metro, R.drawable.ambient_metro),
-    TRAIN(1, "Train", trainColor, R.drawable.train, R.drawable.ambient_train),
-    BUS(5, "Bus", busColor, R.drawable.bus, R.drawable.ambient_bus),
-    LIGHT_RAIL(4, "Light Rail", lightRailColor, R.drawable.lightrail, R.drawable.ambient_lightrail),
-    FERRY(9, "Ferry", ferryColor, R.drawable.ferry, R.drawable.ambient_ferry),
-    COACH(7, "Coach", coachColor, R.drawable.coach, R.drawable.ambient_coach),
-    SCHOOL_BUS(11, "School Bus", schoolBusColor, R.drawable.schoolbus, R.drawable.ambient_bus),
+    METRO(2, "Metro", R.string.common_mode_metro, metroColor, R.drawable.metro, R.drawable.ambient_metro),
+    TRAIN(1, "Train", R.string.common_mode_train, trainColor, R.drawable.train, R.drawable.ambient_train),
+    BUS(5, "Bus", R.string.common_mode_bus, busColor, R.drawable.bus, R.drawable.ambient_bus),
+    LIGHT_RAIL(
+        4,
+        "Light Rail",
+        R.string.common_mode_light_rail,
+        lightRailColor,
+        R.drawable.lightrail,
+        R.drawable.ambient_lightrail
+    ),
+    FERRY(9, "Ferry", R.string.common_mode_ferry, ferryColor, R.drawable.ferry, R.drawable.ambient_ferry),
+    COACH(7, "Coach", R.string.common_mode_coach, coachColor, R.drawable.coach, R.drawable.ambient_coach),
+    SCHOOL_BUS(
+        11,
+        "School Bus",
+        R.string.common_mode_school_bus,
+        schoolBusColor,
+        R.drawable.schoolbus,
+        R.drawable.ambient_bus
+    ),
     WALK(
         100,
         "Walk",
+        R.string.common_mode_walk,
         Color.DarkGray,
         R.drawable.walk,
         R.drawable.ambient_walk,
@@ -37,6 +56,7 @@ enum class TransportMode(
     CHANGE(
         101,
         "Change",
+        R.string.common_mode_change,
         Color.DarkGray,
         R.drawable.transfer,
         R.drawable.ambient_transfer,
@@ -46,6 +66,7 @@ enum class TransportMode(
     WAIT(
         102,
         "Wait",
+        R.string.common_mode_wait,
         Color.DarkGray,
         R.drawable.wait,
         R.drawable.wait,
@@ -56,6 +77,8 @@ enum class TransportMode(
     fun isChangeover(): Boolean {
         return this == CHANGE || this == WAIT
     }
+
+    fun getLabel(context: Context): String = context.getString(labelRes)
 }
 
 fun getSelectableModes() = TransportMode.entries.filter { it.isSelectable }
