@@ -1,5 +1,7 @@
 package com.samleatherdale.tripwatch.wear.ui.activity.main
 
+import androidx.navigation.NavDestination
+import androidx.navigation.NavDestination.Companion.hasRoute
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -7,8 +9,8 @@ import kotlinx.serialization.json.Json
 @Serializable
 sealed class MainActivityRoute {
     companion object {
-        fun showInAmbient(route: String): Boolean {
-            return route.contains(RingAlarm::class.qualifiedName.toString())
+        fun showInAmbient(destination: NavDestination?): Boolean {
+            return destination?.hasRoute<RingAlarm>() == true
         }
 
         fun serialize(route: MainActivityRoute): String {

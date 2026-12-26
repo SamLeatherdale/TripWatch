@@ -225,7 +225,7 @@ fun getTripInfoItems(trip: TripPlannerJourney, fareType: FareType): List<InfoIte
     ticket?.properties?.priceTotalFare?.let {
         infoItems.add(
             InfoItem(
-                title = stringResource(R.string.trip_details_fare, fareType.getLabel(context)),
+                title = stringResource(R.string.trip_details_fare, stringResource(fareType.labelRes)),
                 body = stringResource(R.string.trip_details_fare_amount, it),
                 icon = CreditCard
             )
@@ -316,12 +316,18 @@ private fun TripSegment(
                 Column {
                     StationPlatformRow(
                         name = leg.getFromName(),
-                        icon = if (isFirst) LineStart else Change
+                        icon = if (isFirst) LineStart else Change,
+                        iconContentDescription = stringResource(
+                            if (isFirst) R.string.cd_nav_start else R.string.cd_nav_change
+                        )
                     )
                     HorizontalDivider()
                     StationPlatformRow(
                         name = leg.getToName(),
-                        icon = if (isLast) LineEnd else Change
+                        icon = if (isLast) LineEnd else Change,
+                        iconContentDescription = stringResource(
+                            if (isLast) R.string.cd_nav_end else R.string.cd_nav_change
+                        )
                     )
                     HorizontalDivider()
                 }
@@ -339,6 +345,7 @@ private fun TripSegment(
 fun StationPlatformRow(
     name: String,
     icon: ImageVector? = null,
+    iconContentDescription: String? = null,
 ) {
     val platform = getPlatformName(name)
     val station = formatStationName(name, platform.isNotEmpty())
@@ -349,7 +356,7 @@ fun StationPlatformRow(
         if (icon != null) {
             Icon(
                 imageVector = icon,
-                contentDescription = icon.name,
+                contentDescription = iconContentDescription,
                 modifier = Modifier
                     .padding(top = 4.dp, end = 4.dp)
                     .size(14.dp)

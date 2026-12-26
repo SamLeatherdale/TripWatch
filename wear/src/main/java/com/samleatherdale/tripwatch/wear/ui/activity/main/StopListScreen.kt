@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.samleatherdale.tripwatch.wear.R
+import com.samleatherdale.tripwatch.wear.ui.util.contentDescriptionRes
 import com.samleatherdale.tripwatch.wear.ui.util.tripStatusLabel
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
@@ -157,7 +158,7 @@ private fun StopChip(
                 if (icon != null) {
                     Icon(
                         imageVector = icon,
-                        contentDescription = icon.name,
+                        contentDescription = stopType.contentDescriptionRes()?.let { stringResource(it) },
                         modifier = iconModifier
                     )
                 }

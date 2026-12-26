@@ -64,7 +64,7 @@ class RelativeDepartureTimeComplicationService : TripWatchComplicationService() 
                     .build()
             )
                 .setTapAction(getIntent())
-                .setTitle(PlainComplicationText.Builder(details.verb(WearApp.getInstance())).build())
+                .setTitle(PlainComplicationText.Builder(details.verbTitle(WearApp.getInstance())).build())
                 .setSmallImage(getIcon())
                 .setMonochromaticImage(getMonoIcon())
                 .build()
@@ -74,7 +74,7 @@ class RelativeDepartureTimeComplicationService : TripWatchComplicationService() 
                         WearApp.getInstance().getString(
                             if (isUpcoming) R.string.complication_relative_upcoming
                             else R.string.complication_relative_ago,
-                            details.verb(WearApp.getInstance())
+                            details.verbTitle(WearApp.getInstance())
                         )
                     )
                     .build(),

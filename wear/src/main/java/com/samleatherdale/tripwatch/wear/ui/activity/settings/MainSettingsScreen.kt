@@ -183,7 +183,7 @@ fun MainSettingsScreen(
                     Text(text = itemFares.name, maxLines = 1)
                 },
                 secondaryLabel = {
-                    Text(text = model.fareType.getLabel(context), maxLines = 1)
+                    Text(text = stringResource(model.fareType.labelRes), maxLines = 1)
                 },
                 colors = primaryBg,
                 icon = {

@@ -130,7 +130,7 @@ class SettingsActivity : ComponentActivity() {
             }
             CompositionLocalProvider(
                 LocalRoute provides (navController.currentDestination?.route
-                    ?: SettingsScreenRoute.Landing::class.qualifiedName.toString())
+                    ?: SettingsScreenRoute.serialize(SettingsScreenRoute.Landing))
             ) {
                 SettingsRouter(
                     navController = navController,

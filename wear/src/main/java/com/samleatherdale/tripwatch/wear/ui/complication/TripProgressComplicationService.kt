@@ -12,6 +12,7 @@ import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.ui.activity.main.JourneySource
+import com.samleatherdale.tripwatch.wear.ui.util.JourneyVerb
 import java.time.Duration
 import java.time.ZonedDateTime
 
@@ -93,10 +94,10 @@ class TripProgressComplicationService : TripWatchComplicationService() {
 
         val start = trip.getDepartureEst()
         val end = trip.getArrivalEst()
-        val verb = WearApp.getInstance().getString(
-            if (trip.getHasArrived()) R.string.trip_verb_arrived
-            else R.string.complication_title_arrive
-        )
+        val verb = JourneyVerb.of(
+            depart = false,
+            arrived = trip.getHasArrived()
+        ).title(WearApp.getInstance())
         val minsTotal = Duration.between(start, end).toMinutes().toFloat()
         val minsElapsed =
             Duration.between(start, ZonedDateTime.now()).toMinutes().toFloat()
@@ -156,7 +157,7 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                 text = tripElapsedText
                     .setText(
                         if (trip.getHasArrived()) {
-                            WearApp.getInstance().getString(R.string.trip_verb_arrived)
+                            JourneyVerb.ARRIVED.title(WearApp.getInstance())
                         } else WearApp.getInstance().getString(
                             R.string.complication_progress_remaining,
                             totalLength

@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.res.painterResource
@@ -63,7 +64,7 @@ fun TransportIcon(
 fun TransportIcon(mode: TransportMode) {
     Image(
         painter = painterResource(id = mode.drawable),
-        contentDescription = mode.getLabel(androidx.compose.ui.platform.LocalContext.current),
+        contentDescription = stringResource(mode.labelRes),
         modifier = Modifier.size(18.dp)//.padding(1.dp)
     )
 }

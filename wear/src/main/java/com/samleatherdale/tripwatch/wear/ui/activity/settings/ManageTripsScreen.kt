@@ -707,7 +707,7 @@ private fun ConfirmDeleteStopPreview() {
         ConfirmDeleteStopDialog(
             item = DeleteStopRequest(
                 stop = mockSavedTrip.origin,
-                label = mockSavedTrip.getStopLabel(0),
+                label = mockSavedTrip.getStopLabel(LocalContext.current, 0),
                 stopIdx = 0,
                 stopType = mockSavedTrip.getStopType(0)
             ), onClose = {})

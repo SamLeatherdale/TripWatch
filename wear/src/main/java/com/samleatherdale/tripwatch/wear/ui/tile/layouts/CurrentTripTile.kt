@@ -69,7 +69,7 @@ fun MaterialScope.currentTripLayout(
         stopRow(journeyDetails.fromInfo.name, journeyDetails.fromInfo.transport)
     )
     column.addContent(
-        timeRow(context, journeyDetails.timeEst, journeyDetails.verbLower(context))
+        timeRow(context, journeyDetails.timeEst, journeyDetails.verbInline(context))
     )
     column.addContent(
         stopRow(journeyDetails.toInfo.name, journeyDetails.toInfo.transport)

@@ -32,6 +32,7 @@ import com.samleatherdale.tripwatch.common.myiconpack.LineStart
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.getPlatformName
 import com.samleatherdale.tripwatch.wear.model.TripUiState
+import com.samleatherdale.tripwatch.wear.ui.util.contentDescriptionRes
 import com.samleatherdale.tripwatch.wear.ui.components.CenterRow
 import com.samleatherdale.tripwatch.wear.ui.components.PlatformIcon
 import com.samleatherdale.tripwatch.wear.ui.components.TransportIcon
@@ -99,7 +100,7 @@ private fun NextEventTime(
         modifier = Modifier.fillMaxWidth(),
         text = stringResource(
             R.string.main_trip_next_event,
-            stringResource(journeyDetails.verbLowerRes),
+            stringResource(journeyDetails.verb.inlineRes),
             info.relTime
         ),
         maxLines = 1,
@@ -148,7 +149,7 @@ fun StopInfo(
             if (isNavigation) {
                 Icon(
                     imageVector = icon,
-                    contentDescription = info.navType.name,
+                    contentDescription = stringResource(info.navType.contentDescriptionRes()),
                     modifier = Modifier
                         .padding(end = 4.dp)
                         .size(18.dp),

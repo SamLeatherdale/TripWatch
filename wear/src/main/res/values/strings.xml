@@ -260,6 +260,12 @@
     <string name="cd_error">Error</string>
     <!-- Accessibility: destination icon on trip list chips. -->
     <string name="cd_destination">Destination</string>
+    <!-- Accessibility: trip start icon on Wear stop rows. -->
+    <string name="cd_nav_start">Start</string>
+    <!-- Accessibility: changeover icon on Wear stop rows. -->
+    <string name="cd_nav_change">Change</string>
+    <!-- Accessibility: trip end icon on Wear stop rows. -->
+    <string name="cd_nav_end">Destination</string>
     <!-- Accessibility: confirm picker selection. -->
     <string name="cd_confirm">Confirm</string>
     <!-- Accessibility: stop icon. -->

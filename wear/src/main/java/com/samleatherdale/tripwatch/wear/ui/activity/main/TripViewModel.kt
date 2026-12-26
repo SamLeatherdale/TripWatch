@@ -11,7 +11,6 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.annotation.StringRes
 import androidx.core.content.PermissionChecker
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -23,7 +22,7 @@ import com.samleatherdale.tripwatch.wear.AlarmBroadcastReceiver
 import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.model.TripUiState
-import com.samleatherdale.tripwatch.wear.ui.util.journeyVerbRes
+import com.samleatherdale.tripwatch.wear.ui.util.JourneyVerb
 import com.samleatherdale.tripwatch.wear.network.FetchTripService
 import com.samleatherdale.tripwatch.wear.util.Preferences
 import com.samleatherdale.tripwatch.wear.util.dataStore
@@ -194,29 +193,25 @@ fun getOverviewJourneyDetails(
     )
 
     return if (isDeparture) {
-        val (verbRes, verbLowerRes) = journeyVerbRes(depart = true)
         JourneyDetails(
             fromInfo = fromInfo,
             toInfo = toInfo,
             timeEst = journey.getDepartureEst(),
             timePlan = journey.getDeparturePlanned(),
             onFinalLeg = false,
-            verbRes = verbRes,
-            verbLowerRes = verbLowerRes
+            verb = JourneyVerb.of(depart = true)
         )
     } else {
-        val (verbRes, verbLowerRes) = journeyVerbRes(
-            depart = false,
-            arrived = journey.getHasArrived()
-        )
         JourneyDetails(
             fromInfo = fromInfo,
             toInfo = toInfo,
             timeEst = journey.getArrivalEst(),
             timePlan = journey.getArrivalPlanned(),
             onFinalLeg = true,
-            verbRes = verbRes,
-            verbLowerRes = verbLowerRes
+            verb = JourneyVerb.of(
+                depart = false,
+                arrived = journey.getHasArrived()
+            )
         )
     }
 
@@ -248,20 +243,17 @@ fun getNavigationJourneyDetails(
 
     val isChangeover = nextLeg.transportation.getTransportMode()?.isChangeover() == true
     val arrived = currentLegInfo.onFinalLeg && compareTime?.isAfter(timeEst) == true
-    val (verbRes, verbLowerRes) = journeyVerbRes(
-        depart = !currentLegInfo.onFinalLeg,
-        arrived = arrived,
-        change = isChangeover
-    )
-
     return JourneyDetails(
         fromInfo = fromInfo,
         toInfo = toInfo,
         timeEst = timeEst,
         timePlan = timePlan,
         onFinalLeg = currentLegInfo.onFinalLeg,
-        verbRes = verbRes,
-        verbLowerRes = verbLowerRes
+        verb = JourneyVerb.of(
+            depart = !currentLegInfo.onFinalLeg,
+            arrived = arrived,
+            change = isChangeover
+        )
     )
 }
 
@@ -573,11 +565,10 @@ data class JourneyDetails(
     val timeEst: ZonedDateTime,
     val timePlan: ZonedDateTime,
     val onFinalLeg: Boolean,
-    @StringRes val verbRes: Int,
-    @StringRes val verbLowerRes: Int,
+    val verb: JourneyVerb,
 ) {
-    fun verb(context: Context): String = context.getString(verbRes)
-    fun verbLower(context: Context): String = context.getString(verbLowerRes)
+    fun verbTitle(context: Context): String = verb.title(context)
+    fun verbInline(context: Context): String = verb.inline(context)
 }
 
 class MockTripViewModel(
