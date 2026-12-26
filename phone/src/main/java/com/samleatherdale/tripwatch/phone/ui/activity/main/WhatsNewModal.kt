@@ -1,6 +1,5 @@
 package com.samleatherdale.tripwatch.phone.ui.activity.main
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.samleatherdale.tripwatch.common.util.WhatsNewItem
+import com.samleatherdale.tripwatch.common.util.WhatsNewResItem
 import com.samleatherdale.tripwatch.common.util.getLastViewedVersion
 import com.samleatherdale.tripwatch.common.util.getNewVersionMessages
 import com.samleatherdale.tripwatch.phone.BuildConfig
@@ -115,11 +115,6 @@ internal fun rememberPhoneWhatsNewMessages(lastViewedVersion: Int): Map<Int, Lis
 }
 
 private const val firstStoredVersion = 1080
-
-private data class WhatsNewResItem(
-    @StringRes val titleRes: Int,
-    @StringRes val subtitleRes: Int? = null,
-)
 
 private val contentRes: Map<Int, List<WhatsNewResItem>> = mapOf(
     1114 to listOf(
