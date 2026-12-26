@@ -2,10 +2,10 @@ name: coderabbit-trigger
 
 # CodeRabbit skips automatic reviews on public repositories with fewer than 10 stars.
 # This workflow posts "@coderabbitai review" once when a PR is opened or marked ready for review.
-# Uses pull_request_target (with no checkout and no untrusted interpolation) so the workflow
-# definition always runs from the base branch (main) rather than an unreviewed PR branch.
+# Uses pull_request (not pull_request_target) to stay within GitHub's default public-repo
+# Actions policy; GitHub automatically withholds secrets from fork PRs on pull_request.
 on:
-  pull_request_target:
+  pull_request:
     branches:
       - main
     types:
