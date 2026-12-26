@@ -1,23 +1,440 @@
-<resources>
-    <string name="app_name">TripWatch</string>
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Wear launcher name. Brand; do not translate. -->
+    <string name="app_name" translatable="false">TripWatch</string>
+    <!-- Existing Wear error chip when trip data fails to load. -->
     <string name="loading_failed">Failed to load</string>
+    <!-- Existing Wear retry action. -->
     <string name="retry">Retry</string>
+    <!-- Existing Wear loading label. -->
     <string name="loading">Loading…</string>
+    <!-- Existing Wear settings title. -->
     <string name="title_activity_settings">Settings</string>
+    <!-- Existing Wear settings chip. -->
     <string name="label_manage_trips">Setup trips</string>
+    <!-- Existing Wear settings chip. -->
     <string name="label_modes">Modes</string>
+    <!-- Existing Wear settings chip. -->
     <string name="label_background_refresh">Auto refresh</string>
+    <!-- Existing Wear settings chip. -->
     <string name="label_fares">Fare</string>
+    <!-- Existing Wear settings chip. -->
     <string name="label_help">Help</string>
+    <!-- Existing Wear settings chip. -->
     <string name="label_developer">Developer</string>
+    <!-- Existing Wear settings chip. -->
     <string name="label_schedule_trip">Schedule trip</string>
+    <!-- Existing Wear complication picker label. -->
     <string name="complication_departure_time_absolute">Time of departure</string>
+    <!-- Existing Wear complication picker label. -->
     <string name="complication_departure_time_relative">Time until departure</string>
+    <!-- Existing Wear complication picker label. -->
     <string name="complication_transport_type">Transport type</string>
+    <!-- Existing Wear complication picker label. -->
     <string name="complication_platform">Trip platform</string>
+    <!-- Existing Wear complication picker label. -->
     <string name="complication_trip_progress">Trip progress</string>
+    <!-- Existing Wear tile picker label. -->
     <string name="tile_trip_list_label">Trip list</string>
+    <!-- Existing Wear tile picker description. -->
     <string name="tile_trip_list_description">Shows a list of upcoming trips.</string>
+    <!-- Existing Wear tile picker label. -->
     <string name="tile_current_trip_label">Current trip</string>
+    <!-- Existing Wear tile picker description. -->
     <string name="tile_current_trip_description">Shows the currently selected trip, or the next upcoming trip.</string>
+
+    <!-- Shared Wear toggle/radio accessibility state. Short. -->
+    <string name="cd_on">On</string>
+    <!-- Shared Wear toggle/radio accessibility state. Short. -->
+    <string name="cd_off">Off</string>
+    <!-- Shared Wear confirmation dialog dismiss action. -->
+    <string name="action_no">No</string>
+    <!-- Shared Wear confirmation dialog confirm action. -->
+    <string name="action_yes">Yes</string>
+    <!-- Shared Wear OK / dismiss action. -->
+    <string name="action_ok">OK</string>
+    <!-- Shared Wear done action on mode picker. -->
+    <string name="action_done">Done</string>
+    <!-- Shared Wear delete action. -->
+    <string name="action_delete">Delete</string>
+    <!-- Shared Wear add action. -->
+    <string name="action_add">Add</string>
+    <!-- Shared Wear info action. -->
+    <string name="cd_info">Info</string>
+    <!-- Shared Wear refresh action. -->
+    <string name="cd_refresh">Refresh</string>
+    <!-- Shared Wear details chevron. -->
+    <string name="cd_show_details">Show details</string>
+    <!-- Shared Wear search action. -->
+    <string name="cd_search">Search</string>
+    <!-- Shared Wear clear action. -->
+    <string name="cd_clear">Clear</string>
+    <!-- Affirmative answer on accessibility/info rows. -->
+    <string name="label_yes">Yes</string>
+    <!-- Negative answer on accessibility/info rows. -->
+    <string name="label_no">No</string>
+
+    <!-- Lowercase journey verbs used mid-sentence on the main trip view and tiles. -->
+    <string name="trip_verb_depart_lower">depart</string>
+    <!-- Lowercase journey verbs used mid-sentence on the main trip view and tiles. -->
+    <string name="trip_verb_arrive_lower">arrive</string>
+    <!-- Lowercase journey verbs used mid-sentence on the main trip view and tiles. -->
+    <string name="trip_verb_arrived_lower">arrived</string>
+    <!-- Lowercase journey verbs used mid-sentence on the main trip view and tiles. -->
+    <string name="trip_verb_change_lower">change</string>
+    <!-- Capitalized arrived status used on complications. Short Wear title. -->
+    <string name="trip_verb_arrived">Arrived</string>
+    <!-- Main trip cancelled status. -->
+    <string name="trip_cancelled">Cancelled</string>
+    <!-- Main trip view when no journeys are returned. -->
+    <string name="trip_list_empty">No trips found</string>
+    <!-- Main trip view when loading trips fails. -->
+    <string name="trip_list_failed">Failed to load trips</string>
+    <!-- Trip list heading. Uses a plural for the journey count. -->
+    <plurals name="trip_list_found">
+        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> trip found</item>
+        <item quantity="other"><xliff:g id="count" example="3">%1$d</xliff:g> trips found</item>
+    </plurals>
+    <!-- Ambient last-updated line on the main trip view. -->
+    <string name="main_trip_last_updated">Last updated <xliff:g id="relative_time" example="in 5m">%1$s</xliff:g></string>
+    <!-- Departure-only trip destination placeholder. -->
+    <string name="main_trip_all_departures">All departures</string>
+    <!-- Accessibility: reverse current trip. -->
+    <string name="cd_reverse">Reverse</string>
+    <!-- Accessibility: open settings. -->
+    <string name="cd_settings">Settings</string>
+    <!-- Accessibility: open trip list. -->
+    <string name="cd_trip_list">Trip list</string>
+    <!-- Accessibility: return to the current trip page. -->
+    <string name="cd_back_to_current">Back to current</string>
+    <!-- Accessibility: open route/details. -->
+    <string name="cd_route">Route</string>
+    <!-- Accessibility: toggle navigation mode. -->
+    <string name="cd_navigation">Navigation</string>
+    <!-- Accessibility: trip duration icon. -->
+    <string name="cd_trip_time">Trip time</string>
+    <!-- Accessibility: arrival time icon. Reuses common arrive wording. -->
+    <string name="cd_arrive">Arrive</string>
+    <!-- Mid-sentence next-event line, e.g. "depart in 5m". -->
+    <string name="main_trip_next_event"><xliff:g id="verb" example="depart">%1$s</xliff:g> <xliff:g id="relative_time" example="in 5m">%2$s</xliff:g></string>
+
+    <!-- Trip details screen title. -->
+    <string name="trip_details_title">Trip details</string>
+    <!-- Trip details section heading. -->
+    <string name="trip_details_info">Info</string>
+    <!-- Trip details travel-time info row. -->
+    <string name="trip_details_travel_time">Travel time</string>
+    <!-- Trip details fare row. %1$s is the fare type name. -->
+    <string name="trip_details_fare"><xliff:g id="fare_type" example="Adult">%1$s</xliff:g> fare</string>
+    <!-- Trip details fare amount. -->
+    <string name="trip_details_fare_amount">$<xliff:g id="amount" example="4.20">%1$s</xliff:g></string>
+    <!-- Expand departed legs on trip details. -->
+    <string name="trip_details_show_departed">Show departed</string>
+    <!-- Collapse departed legs on trip details. -->
+    <string name="trip_details_hide_departed">Hide departed</string>
+    <!-- Departure-only trip info title. -->
+    <string name="trip_details_departure_only">Departure only</string>
+    <!-- Departure-only trip info body. -->
+    <string name="trip_details_departure_only_body">This trip does not have any arrival info. Some features are not available.</string>
+    <!-- Accessibility: transfer/changeover icon. -->
+    <string name="cd_transfer">Transfer</string>
+    <!-- Realtime fetch failure on trip/stop details. -->
+    <string name="status_failed_fetch">Failed to fetch data</string>
+    <!-- Realtime unavailable status. -->
+    <string name="status_realtime_unavailable">Realtime unavailable</string>
+    <!-- Cancelled trip/leg status shown from TripStatus. -->
+    <string name="status_cancelled">Cancelled</string>
+    <!-- Skipped stop status. -->
+    <string name="status_stop_skipped">Stop skipped</string>
+    <!-- Combined relative and absolute time on a stop chip. -->
+    <string name="stop_time_pair"><xliff:g id="relative_time" example="in 5m">%1$s</xliff:g> / <xliff:g id="absolute_time" example="8:15am">%2$s</xliff:g></string>
+
+    <!-- Leg details chip to open walking directions. -->
+    <string name="leg_details_view_route">View route</string>
+    <!-- Leg details chip to open intermediate stops. -->
+    <string name="leg_details_view_stops">View stops</string>
+    <!-- Leg details chip to open service alerts. -->
+    <string name="leg_details_view_alerts">View alerts</string>
+    <!-- Accessibility: alert icon. -->
+    <string name="cd_alert">Alert</string>
+    <!-- Leg details occupancy info row. -->
+    <string name="leg_details_occupancy">Occupancy</string>
+    <!-- Leg details train type info row. -->
+    <string name="leg_details_train_type">Train type</string>
+    <!-- Train set name when only the set letter is known. -->
+    <string name="leg_details_set_name"><xliff:g id="set_letter" example="A">%1$s</xliff:g> set</string>
+    <!-- Train type body: car count plus set name. -->
+    <plurals name="leg_details_train_type_body">
+        <item quantity="one"><xliff:g id="car_count" example="1">%1$d</xliff:g> car <xliff:g id="set_name" example="Waratah">%2$s</xliff:g></item>
+        <item quantity="other"><xliff:g id="car_count" example="8">%1$d</xliff:g> car <xliff:g id="set_name" example="Waratah">%2$s</xliff:g></item>
+    </plurals>
+    <!-- Leg details carriage occupancy hint. -->
+    <string name="leg_details_travel_in_cars">Travel in cars</string>
+    <!-- Leg details wheelchair accessibility row. -->
+    <string name="leg_details_accessible">Accessible</string>
+
+    <!-- Stop list screen title. -->
+    <string name="stop_list_title">Stops</string>
+    <!-- Stop list chip that reveals already-departed stops. -->
+    <string name="stop_list_departed">Departed</string>
+    <!-- Stop details chip that assigns this stop as origin/destination/etc. -->
+    <string name="stop_details_set_label">Set <xliff:g id="stop_role" example="origin">%1$s</xliff:g></string>
+    <!-- Stop details / manage trips add-stop action. -->
+    <string name="stop_details_add_stop">Add stop</string>
+    <!-- Lowercase stop role used mid-sentence. -->
+    <string name="stop_origin_lower">origin</string>
+    <!-- Lowercase stop role used mid-sentence. -->
+    <string name="stop_destination_lower">destination</string>
+    <!-- Lowercase intermediate stop role used mid-sentence. -->
+    <string name="stop_index_lower">stop <xliff:g id="stop_index" example="2">%1$d</xliff:g></string>
+
+    <!-- Alert list screen title. -->
+    <string name="alerts_title">Alerts</string>
+    <!-- Alert details screen title. -->
+    <string name="alert_details_title">Alert details</string>
+    <!-- Alert chip title. -->
+    <string name="alert_service_alert">Service alert</string>
+
+    <!-- Alarm setup title for a whole trip. -->
+    <string name="alarm_set_trip">Set trip alarm</string>
+    <!-- Alarm setup title for a single leg. -->
+    <string name="alarm_set_trip_leg">Set trip leg alarm</string>
+    <!-- Alarm setup enable toggle. -->
+    <string name="alarm_enable">Enable alarm</string>
+    <!-- Accessibility: alarm permission warning icon. -->
+    <string name="cd_alarm_warning">Alarm warning</string>
+    <!-- Exact-alarm warning card title. -->
+    <string name="alarm_setting_title">Alarm setting</string>
+    <!-- Exact-alarm warning card body. -->
+    <string name="alarm_permission_body">Please enable the alarms permission, to avoid alarms activating late.</string>
+    <!-- Alarm time picker title. Short Wear picker heading. -->
+    <string name="alarm_mins_before">Mins before</string>
+    <!-- Alarm time picker column description. -->
+    <string name="alarm_picker_type">Type</string>
+    <!-- Alarm time picker column description. -->
+    <string name="alarm_picker_minutes">Minutes</string>
+    <!-- Alarm type picker value for departure. Lowercase to match existing Wear picker copy. -->
+    <string name="alarm_type_depart">depart</string>
+    <!-- Alarm type picker value for arrival. Lowercase to match existing Wear picker copy. -->
+    <string name="alarm_type_arrive">arrive</string>
+    <!-- Alarm chip when no alarm is set. -->
+    <string name="alarm_set">Set alarm</string>
+    <!-- Ringing alarm dialog title. -->
+    <string name="alarm_trip_alarm">Trip alarm</string>
+    <!-- Accessibility: ringing alarm icon. -->
+    <string name="cd_alarm">Alarm</string>
+    <!-- Toast when notification permission is denied while setting an alarm. -->
+    <string name="alarm_enable_notifications">Enable notifications to set alarms</string>
+    <!-- Notification channel name for trip alarms. -->
+    <string name="alarm_channel_name">Alarms</string>
+    <!-- Notification channel description for trip alarms. -->
+    <string name="alarm_channel_description">Alarms for before a trip departs or arrives.</string>
+    <!-- Fallback alarm notification text. -->
+    <string name="alarm_fallback_message">Trip alarm</string>
+    <!-- Foreground alarm notification title. TripWatch is a brand. -->
+    <string name="alarm_notification_title"><xliff:g id="app_name">TripWatch</xliff:g> Alarm</string>
+    <!-- Foreground alarm notification stop action. Short. -->
+    <string name="alarm_notification_stop">Stop</string>
+    <!-- Deep-link prompt to enable exact alarms. App name is a brand. -->
+    <string name="alarm_enable_for_app">Enable alarms for <xliff:g id="app_name" example="TripWatch">%1$s</xliff:g></string>
+
+    <!-- Watch/unwatch trip chip. -->
+    <string name="trip_watch">Watch trip</string>
+    <!-- Watch/unwatch trip chip when already selected. -->
+    <string name="trip_unwatch">Unwatch trip</string>
+    <!-- Watched-trip help dialog body. -->
+    <string name="trip_watch_help">When a trip is watched, the trip list will only display trips around that trip\'s departure time.</string>
+    <!-- Watched-trip help dialog follow-up. -->
+    <string name="trip_unwatch_help">Unwatch the trip to see trips departing now.</string>
+    <!-- Accessibility: schedule chip icon. -->
+    <string name="cd_schedule">Schedule</string>
+    <!-- Load earlier trips chip. -->
+    <string name="trip_list_load_past">Load past</string>
+    <!-- Load later trips chip. -->
+    <string name="trip_list_load_next">Load next</string>
+    <!-- Accessibility: occupancy indicator. -->
+    <string name="cd_occupancy">Occupancy</string>
+    <!-- Accessibility: realtime status indicator. -->
+    <string name="cd_realtime_status">Realtime status indicator</string>
+    <!-- Accessibility: generic error icon. -->
+    <string name="cd_error">Error</string>
+    <!-- Accessibility: destination icon on trip list chips. -->
+    <string name="cd_destination">Destination</string>
+    <!-- Accessibility: confirm picker selection. -->
+    <string name="cd_confirm">Confirm</string>
+    <!-- Accessibility: stop icon. -->
+    <string name="cd_stop">Stop</string>
+
+    <!-- Empty Wear tile body. -->
+    <string name="tile_empty_no_trips">No trips loaded</string>
+    <!-- Empty Wear tile action. Short. -->
+    <string name="tile_empty_open_app">Open app</string>
+
+    <!-- Short Wear complication title (<= 7 chars ideal). -->
+    <string name="complication_title_depart">Depart</string>
+    <!-- Short Wear complication title (<= 7 chars ideal). -->
+    <string name="complication_title_arrive">Arrive</string>
+    <!-- Short Wear complication title (<= 7 chars ideal). -->
+    <string name="complication_title_next">Next</string>
+    <!-- Short Wear complication title for a watched trip. -->
+    <string name="complication_title_watch">Watch</string>
+    <!-- Long Wear complication title for the next trip. -->
+    <string name="complication_title_next_trip">Next trip</string>
+    <!-- Long Wear complication title for a watched trip. -->
+    <string name="complication_title_watched_trip">Watched trip</string>
+    <!-- Complication long-text line: verb plus clock time. -->
+    <string name="complication_verb_time"><xliff:g id="verb" example="Depart">%1$s</xliff:g>: <xliff:g id="time" example="8:15am">%2$s</xliff:g></string>
+    <!-- Relative complication upcoming text. ^1 is a Wear complication time placeholder. -->
+    <string name="complication_relative_upcoming"><xliff:g id="verb" example="Depart">%1$s</xliff:g>: ^1</string>
+    <!-- Relative complication past text. ^1 is a Wear complication time placeholder. -->
+    <string name="complication_relative_ago"><xliff:g id="verb" example="Depart">%1$s</xliff:g> ^1 ago</string>
+    <!-- Trip progress complication remaining/total text. ^1 is a Wear complication time placeholder. -->
+    <string name="complication_progress_remaining">^1 / <xliff:g id="total" example="45m">%1$s</xliff:g></string>
+    <!-- Missing complication data. Short. -->
+    <string name="complication_none">None</string>
+    <!-- Missing selected trip on progress complication. Short. -->
+    <string name="complication_no_trip">No trip</string>
+    <!-- Complication error placeholder. Short. -->
+    <string name="complication_error">Error</string>
+    <!-- Absolute departure complication content description. -->
+    <string name="complication_desc_absolute_departure">Absolute departure time of upcoming or selected service.</string>
+    <!-- Relative departure complication content description. -->
+    <string name="complication_desc_relative_departure">Relative departure time of upcoming or selected service.</string>
+    <!-- Platform complication content description. -->
+    <string name="complication_desc_platform">Departure platform of upcoming or selected service.</string>
+    <!-- Transport type complication content description. -->
+    <string name="complication_desc_transport_type">Transport type of the next leg of your journey.</string>
+    <!-- Trip progress complication content description. -->
+    <string name="complication_desc_trip_progress">Progress of journey from start to finish.</string>
+    <!-- Transport type complication icon description. -->
+    <string name="complication_icon_description">Icon of next trip leg transportation</string>
+
+    <!-- What\'s New dialog title. -->
+    <string name="whats_new_title">What\'s New</string>
+    <!-- What\'s New 114 title. -->
+    <string name="whats_new_114_phone_check_title">Phone connection check</string>
+    <!-- What\'s New 114 subtitle. -->
+    <string name="whats_new_114_phone_check_subtitle">The watch reports its version so the phone app can prompt for updates.</string>
+    <!-- What\'s New 113 title. -->
+    <string name="whats_new_113_mode_filters_title">Per-stop mode filters</string>
+    <!-- What\'s New 113 subtitle. -->
+    <string name="whats_new_113_mode_filters_subtitle">Moved into stop search &amp; trip setup, replacing global Settings.</string>
+    <!-- What\'s New 113 title. -->
+    <string name="whats_new_113_app_icon_title">New app icon</string>
+    <!-- What\'s New 113 subtitle. -->
+    <string name="whats_new_113_app_icon_subtitle">Updated color and themed monochrome icons.</string>
+    <!-- What\'s New 110 title. Material 3 is a product name. -->
+    <string name="whats_new_110_tiles_title"><xliff:g id="material3">Material 3</xliff:g> Wear Tiles</string>
+    <!-- What\'s New 110 subtitle. -->
+    <string name="whats_new_110_tiles_subtitle">Faster loading and compact complications.</string>
+    <!-- What\'s New 109 title. -->
+    <string name="whats_new_109_alarms_title">Background alarms</string>
+    <!-- What\'s New 109 subtitle. -->
+    <string name="whats_new_109_alarms_subtitle">Keep ringing and stop from the notification.</string>
+    <!-- What\'s New 109 OS support title. Product/OS names stay untranslated. -->
+    <string name="whats_new_109_os_title"><xliff:g id="android_version">Android 17</xliff:g> &amp; <xliff:g id="wear_os_version">Wear OS 7</xliff:g></string>
+    <!-- What\'s New 105 title. -->
+    <string name="whats_new_105_help_title">Help docs link</string>
+    <!-- What\'s New 105 subtitle. -->
+    <string name="whats_new_105_help_subtitle">Check it out in settings.</string>
+    <!-- What\'s New 100 title. -->
+    <string name="whats_new_100_refresh_title">Background refresh</string>
+    <!-- What\'s New 100 subtitle. -->
+    <string name="whats_new_100_refresh_subtitle">Enable it in settings.</string>
+
+    <!-- Manage trips reverse action. -->
+    <string name="manage_trips_reverse">Reverse trip</string>
+    <!-- Manage trips save current itinerary. -->
+    <string name="manage_trips_save">Save as trip</string>
+    <!-- Accessibility: save current itinerary. -->
+    <string name="cd_add_trip">Add Trip</string>
+    <!-- Per-stop departing modes picker title. -->
+    <string name="manage_trips_departing_modes">Departing modes</string>
+    <!-- Confirm deleting the current saved trip. -->
+    <string name="manage_trips_delete_trip">Delete this trip?</string>
+    <!-- Confirm deleting a stop. %1$s is the lowercase stop role. -->
+    <string name="manage_trips_delete_stop">Delete <xliff:g id="stop_role" example="origin">%1$s</xliff:g>?</string>
+
+    <!-- Stop search heading. %1$s is the lowercase stop role. -->
+    <string name="stop_search_title">Search <xliff:g id="stop_role" example="origin">%1$s</xliff:g></string>
+    <!-- Accessibility: location denied. -->
+    <string name="cd_location_denied">Location denied</string>
+    <!-- Accessibility: search using current location. -->
+    <string name="cd_use_location">Use location</string>
+    <!-- Accessibility: open mode filter. -->
+    <string name="cd_filter_modes">Filter by transit mode</string>
+    <!-- Stop search empty state. -->
+    <string name="stop_search_no_results">No results found.</string>
+    <!-- Stop search empty-state hint after a location search. -->
+    <string name="stop_search_check_location">Check location settings.</string>
+    <!-- Stop search empty-state hint after a text search with no matches. -->
+    <string name="stop_search_check_spelling">Check the spelling and try again.</string>
+    <!-- Stop search empty-state hint when results were filtered. -->
+    <string name="stop_search_more_specific">Try being more specific.</string>
+    <!-- Recent stops heading. -->
+    <string name="stop_search_recents">Recents</string>
+    <!-- Accessibility: recent stops icon. -->
+    <string name="cd_recent">Recent</string>
+    <!-- Clear recent stops chip. -->
+    <string name="stop_search_clear_recents">Clear recents</string>
+    <!-- Accessibility: favourite stop. -->
+    <string name="cd_favourite">Favourite</string>
+    <!-- Toast when location permission is denied. -->
+    <string name="location_permission_denied">Location permission denied!</string>
+    <!-- Stop finder error when GPS returns no location. -->
+    <string name="location_unable_to_retrieve">Unable to retrieve location.</string>
+
+    <!-- Mode picker default title. -->
+    <string name="mode_selection_title">Select modes</string>
+    <!-- Mode picker loading label. -->
+    <string name="mode_selection_loading">Loading modes...</string>
+    <!-- Mode picker "any mode" option. -->
+    <string name="mode_selection_any">Any</string>
+
+    <!-- Fare picker title. -->
+    <string name="fare_selection_title">Select fare type</string>
+
+    <!-- Schedule trip enable toggle. -->
+    <string name="schedule_enable">Enable schedule</string>
+    <!-- Schedule trip set time chip. -->
+    <string name="schedule_set_time">Set time</string>
+    <!-- Schedule trip set date chip. -->
+    <string name="schedule_set_date">Set date</string>
+    <!-- Schedule trip reset action. -->
+    <string name="schedule_reset">Reset schedule</string>
+
+    <!-- Background refresh enable toggle. -->
+    <string name="refresh_enable">Enable refresh</string>
+    <!-- Background refresh interval option. -->
+    <string name="refresh_interval_15">15 minutes</string>
+    <!-- Background refresh interval option. -->
+    <string name="refresh_interval_30">30 minutes</string>
+    <!-- Background refresh interval option. -->
+    <string name="refresh_interval_60">1 hour</string>
+    <!-- Background refresh explanation. -->
+    <string name="refresh_description">Enabling this setting will automatically refresh the trip data in the background at the selected interval.\n\nThis is used to update the watch faces and tiles.\n\nThis will consume more battery.</string>
+
+    <!-- Settings about chip. -->
+    <string name="settings_about">About</string>
+    <!-- Settings version label. -->
+    <string name="settings_version">v<xliff:g id="version_name" example="2026.12.2">%1$s</xliff:g></string>
+    <!-- Settings debug suffix. -->
+    <string name="settings_debug_suffix">(Debug)</string>
+    <!-- Toast after opening help on the paired phone. -->
+    <string name="settings_help_opening_phone">Opening help on phone</string>
+    <!-- Toast when help cannot be opened on phone or watch. -->
+    <string name="settings_help_unable">Unable to open help on phone or watch</string>
+
+    <!-- Developer-only settings title. Not shown to production users. -->
+    <string name="developer_settings_title" translatable="false">Developer settings</string>
+    <!-- Developer-only cache action. -->
+    <string name="developer_clear_cache" translatable="false">Clear cache</string>
+    <!-- Developer-only cache toast. -->
+    <string name="developer_cache_cleared" translatable="false">Cache cleared</string>
+    <!-- Developer-only refresh action. -->
+    <string name="developer_test_refresh" translatable="false">Test refresh</string>
+    <!-- Developer-only refresh toast. -->
+    <string name="developer_refresh_scheduled" translatable="false">Background refresh scheduled</string>
+    <!-- Developer-only version reset action. -->
+    <string name="developer_clear_app_version" translatable="false">Clear app version</string>
 </resources>

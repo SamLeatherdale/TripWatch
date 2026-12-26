@@ -5,7 +5,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.samleatherdale.tripwatch.wear.R
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.Chip
@@ -37,6 +40,7 @@ fun LegDetailsScreen(
     val alerts = leg.getAlerts()
     val transport = leg.transportation
     val isWalk = transport.getTransportMode() == TransportMode.WALK
+    val infoItems = getLegInfoItems(leg)
 
     AppTheme {
         ScalingLazyColumnWithRotary(
@@ -56,7 +60,14 @@ fun LegDetailsScreen(
                 Chip(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = onViewStops,
-                    label = { Text(text = "View ${if (isWalk) "route" else "stops"}") },
+                    label = {
+                        Text(
+                            text = stringResource(
+                                if (isWalk) R.string.leg_details_view_route
+                                else R.string.leg_details_view_stops
+                            )
+                        )
+                    },
                     secondaryLabel = transport.getHeadsign()
                         ?.let { { AutoscrollText(text = it) } },
                 )
@@ -68,7 +79,7 @@ fun LegDetailsScreen(
                         onClick = onViewAlerts,
                         label = {
                             Row {
-                                Text(text = "View alerts")
+                                Text(text = stringResource(R.string.leg_details_view_alerts))
                             }
                         },
                         secondaryLabel = {
@@ -87,7 +98,7 @@ fun LegDetailsScreen(
                                             Icon(
                                                 modifier = Modifier.size(12.dp),
                                                 imageVector = icon,
-                                                contentDescription = "Alert"
+                                                contentDescription = stringResource(R.string.cd_alert)
                                             )
                                             Text(text = count.toString())
                                         }
@@ -103,10 +114,9 @@ fun LegDetailsScreen(
                 }
             }
 
-            val infoItems = getLegInfoItems(leg)
             if (infoItems.isNotEmpty()) {
                 item {
-                    Text(text = "Info")
+                    Text(text = stringResource(R.string.trip_details_info))
                 }
                 items(infoItems.size) {
                     val item = infoItems[it]
@@ -117,13 +127,14 @@ fun LegDetailsScreen(
     }
 }
 
+@Composable
 fun getLegInfoItems(leg: TripPlannerLeg): List<InfoItem> {
     // Info items
     val infoItems = mutableListOf<InfoItem>()
     if (leg.carriages.isNotEmpty()) {
         infoItems.add(
             InfoItem(
-                title = "Occupancy",
+                title = stringResource(R.string.leg_details_occupancy),
                 icon = Group,
             ) {
                 OccupancyIndicatorRow(cars = leg.carriages)
@@ -133,7 +144,7 @@ fun getLegInfoItems(leg: TripPlannerLeg): List<InfoItem> {
     if (!leg.isDepartureOnly) {
         infoItems.add(
             InfoItem(
-                title = "Travel time",
+                title = stringResource(R.string.trip_details_travel_time),
                 body = getHoursMinutesDiff(
                     leg.getDepartureEst(),
                     leg.getArrivalEst()
@@ -145,11 +156,17 @@ fun getLegInfoItems(leg: TripPlannerLeg): List<InfoItem> {
 
     val parsedTripId = leg.transportation.parseTripId()
     parsedTripId?.let {
-        val name = it.setType?.fullName ?: "${it.setLetter} set"
+        val name = it.setType?.fullName
+            ?: stringResource(R.string.leg_details_set_name, it.setLetter)
         infoItems.add(
             InfoItem(
-                title = "Train type",
-                body = "${parsedTripId.countCars} car $name",
+                title = stringResource(R.string.leg_details_train_type),
+                body = pluralStringResource(
+                    R.plurals.leg_details_train_type_body,
+                    parsedTripId.countCars,
+                    parsedTripId.countCars,
+                    name
+                ),
                 icon = Train
             )
         )
@@ -157,7 +174,7 @@ fun getLegInfoItems(leg: TripPlannerLeg): List<InfoItem> {
     leg.origin.properties?.getTravelInCarsBody()?.let {
         infoItems.add(
             InfoItem(
-                title = "Travel in cars",
+                title = stringResource(R.string.leg_details_travel_in_cars),
                 body = it,
                 icon = Train
             )
@@ -166,8 +183,8 @@ fun getLegInfoItems(leg: TripPlannerLeg): List<InfoItem> {
     leg.isWheelchairAccessible()?.let {
         infoItems.add(
             InfoItem(
-                title = "Accessible",
-                body = if (it) "Yes" else "No",
+                title = stringResource(R.string.leg_details_accessible),
+                body = stringResource(if (it) R.string.label_yes else R.string.label_no),
                 icon = if (it) Accessible else NotAccessible
             )
         )

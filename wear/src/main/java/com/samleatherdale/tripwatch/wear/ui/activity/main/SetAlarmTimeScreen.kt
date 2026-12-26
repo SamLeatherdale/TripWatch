@@ -4,8 +4,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.samleatherdale.tripwatch.common.model.*
+import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.components.MultiColumnPicker
 import com.samleatherdale.tripwatch.wear.ui.components.PickerColumn
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
@@ -16,9 +18,9 @@ import java.time.temporal.ChronoUnit
 
 val allOptions = ((0..20).toList() + (25..60 step 5).toList())
 
-enum class AlarmType(val displayName: String) {
-    DEPART("depart"),
-    ARRIVE("arrive")
+enum class AlarmType {
+    DEPART,
+    ARRIVE
 }
 
 @Composable
@@ -64,18 +66,24 @@ fun SetAlarmTimeScreen(
     // Default to the last item in the list
         ?: (availableMins.size - 1)
 
+    val departLabel = stringResource(R.string.alarm_type_depart)
+    val arriveLabel = stringResource(R.string.alarm_type_arrive)
+
     MultiColumnPicker(
-        title = "Mins before",
+        title = stringResource(R.string.alarm_mins_before),
         columns = listOf(
             PickerColumn(
-                description = "Type",
+                description = stringResource(R.string.alarm_picker_type),
                 modifier = Modifier.width(100.dp),
                 selectedItem = selectedType,
                 count = { offsetTypes.size }) {
-                offsetTypes.getOrElse(it) { offsetTypes.last() }.displayName
+                when (offsetTypes.getOrElse(it) { offsetTypes.last() }) {
+                    AlarmType.DEPART -> departLabel
+                    AlarmType.ARRIVE -> arriveLabel
+                }
             },
             PickerColumn(
-                description = "Minutes",
+                description = stringResource(R.string.alarm_picker_minutes),
                 modifier = Modifier.width(40.dp),
                 selectedItem = currentMinsIndex,
                 count = {

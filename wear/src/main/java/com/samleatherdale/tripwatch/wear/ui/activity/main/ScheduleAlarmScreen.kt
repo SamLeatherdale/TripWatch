@@ -6,7 +6,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.samleatherdale.tripwatch.wear.R
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
@@ -47,7 +49,11 @@ fun ScheduleAlarmScreen(
         state = state
     ) {
         item(key = "settings_schedule_label") {
-            Text(text = "Set ${if (isLeg) "trip leg" else "trip"} alarm")
+            Text(
+                text = stringResource(
+                    if (isLeg) R.string.alarm_set_trip_leg else R.string.alarm_set_trip
+                )
+            )
         }
         item(key = "settings_schedule_enabled") {
             ToggleChip(
@@ -68,13 +74,15 @@ fun ScheduleAlarmScreen(
                     }
 
                 },
-                label = { Text(text = "Enable alarm") },
+                label = { Text(text = stringResource(R.string.alarm_enable)) },
                 toggleControl = {
                     Icon(
                         imageVector = ToggleChipDefaults.switchIcon(
                             checked = isActive
                         ),
-                        contentDescription = if (isActive) "On" else "Off"
+                        contentDescription = stringResource(
+                            if (isActive) R.string.cd_on else R.string.cd_off
+                        )
                     )
                 }
             )
@@ -108,14 +116,14 @@ private fun ExactAlarmWarning() {
                 Icon(
                     modifier = iconModifier,
                     imageVector = Warning,
-                    contentDescription = "Alarm warning"
+                    contentDescription = stringResource(R.string.cd_alarm_warning)
                 )
-                Text(text = "Alarm setting")
+                Text(text = stringResource(R.string.alarm_setting_title))
             }
         },
         content = {
             Text(
-                text = "Please enable the alarms permission, to avoid alarms activating late.",
+                text = stringResource(R.string.alarm_permission_body),
             )
         }
     )

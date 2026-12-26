@@ -63,7 +63,7 @@ fun TransportIcon(
 fun TransportIcon(mode: TransportMode) {
     Image(
         painter = painterResource(id = mode.drawable),
-        contentDescription = mode.niceName,
+        contentDescription = mode.getLabel(androidx.compose.ui.platform.LocalContext.current),
         modifier = Modifier.size(18.dp)//.padding(1.dp)
     )
 }

@@ -1,6 +1,7 @@
 package com.samleatherdale.tripwatch.wear.ui.activity.main
 
 import android.Manifest
+import android.content.Context
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -10,6 +11,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.annotation.StringRes
 import androidx.core.content.PermissionChecker
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -18,8 +20,10 @@ import com.samleatherdale.tripwatch.common.model.mocks.mockSavedTrip
 import com.samleatherdale.tripwatch.common.network.AppContainer
 import com.samleatherdale.tripwatch.common.util.parseApiDateTime
 import com.samleatherdale.tripwatch.wear.AlarmBroadcastReceiver
+import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.model.TripUiState
+import com.samleatherdale.tripwatch.wear.ui.util.journeyVerbRes
 import com.samleatherdale.tripwatch.wear.network.FetchTripService
 import com.samleatherdale.tripwatch.wear.util.Preferences
 import com.samleatherdale.tripwatch.wear.util.dataStore
@@ -190,22 +194,29 @@ fun getOverviewJourneyDetails(
     )
 
     return if (isDeparture) {
+        val (verbRes, verbLowerRes) = journeyVerbRes(depart = true)
         JourneyDetails(
             fromInfo = fromInfo,
             toInfo = toInfo,
             timeEst = journey.getDepartureEst(),
             timePlan = journey.getDeparturePlanned(),
             onFinalLeg = false,
-            verb = "Depart"
+            verbRes = verbRes,
+            verbLowerRes = verbLowerRes
         )
     } else {
+        val (verbRes, verbLowerRes) = journeyVerbRes(
+            depart = false,
+            arrived = journey.getHasArrived()
+        )
         JourneyDetails(
             fromInfo = fromInfo,
             toInfo = toInfo,
             timeEst = journey.getArrivalEst(),
             timePlan = journey.getArrivalPlanned(),
             onFinalLeg = true,
-            verb = "Arrive".takeUnless { journey.getHasArrived() } ?: "Arrived"
+            verbRes = verbRes,
+            verbLowerRes = verbLowerRes
         )
     }
 
@@ -235,11 +246,13 @@ fun getNavigationJourneyDetails(
         .takeUnless { currentLegInfo.onFinalLeg }
         ?: parseApiDateTime(nextLeg.destination.arrivalTimePlanned)
 
-    val verb = if (nextLeg.transportation.getTransportMode()?.isChangeover() == true) {
-        "Change"
-    } else if (currentLegInfo.onFinalLeg) {
-        if (compareTime?.isAfter(timeEst) == true) "Arrived" else "Arrive"
-    } else "Depart"
+    val isChangeover = nextLeg.transportation.getTransportMode()?.isChangeover() == true
+    val arrived = currentLegInfo.onFinalLeg && compareTime?.isAfter(timeEst) == true
+    val (verbRes, verbLowerRes) = journeyVerbRes(
+        depart = !currentLegInfo.onFinalLeg,
+        arrived = arrived,
+        change = isChangeover
+    )
 
     return JourneyDetails(
         fromInfo = fromInfo,
@@ -247,7 +260,8 @@ fun getNavigationJourneyDetails(
         timeEst = timeEst,
         timePlan = timePlan,
         onFinalLeg = currentLegInfo.onFinalLeg,
-        verb = verb
+        verbRes = verbRes,
+        verbLowerRes = verbLowerRes
     )
 }
 
@@ -458,7 +472,7 @@ class TripViewModel(
             } else {
                 Toast.makeText(
                     WearApp.getInstance().applicationContext,
-                    "Enable notifications to set alarms",
+                    WearApp.getInstance().getString(R.string.alarm_enable_notifications),
                     Toast.LENGTH_SHORT
                 ).show()
                 if (checkPermission(Manifest.permission.POST_NOTIFICATIONS) == PermissionChecker.PERMISSION_DENIED_APP_OP) {
@@ -559,8 +573,12 @@ data class JourneyDetails(
     val timeEst: ZonedDateTime,
     val timePlan: ZonedDateTime,
     val onFinalLeg: Boolean,
-    val verb: String
-)
+    @StringRes val verbRes: Int,
+    @StringRes val verbLowerRes: Int,
+) {
+    fun verb(context: Context): String = context.getString(verbRes)
+    fun verbLower(context: Context): String = context.getString(verbLowerRes)
+}
 
 class MockTripViewModel(
     override var tripListState: TripUiState = TripUiState.Success(getTripPlannerResponseExample()),

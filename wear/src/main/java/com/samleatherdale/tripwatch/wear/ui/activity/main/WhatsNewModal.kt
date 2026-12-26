@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -29,6 +30,7 @@ import com.samleatherdale.tripwatch.common.util.WhatsNewItem
 import com.samleatherdale.tripwatch.common.util.getLastViewedVersion
 import com.samleatherdale.tripwatch.common.util.getNewVersionMessages
 import com.samleatherdale.tripwatch.wear.BuildConfig
+import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
@@ -54,7 +56,7 @@ fun WhatsNewModal() {
         WearApp.getInstance().dataStore.setLaunchedVersionCode(currentVersion)
     }
 
-    val messages = getNewVersionMessages(lastViewedVersion.intValue, content)
+    val messages = getWearWhatsNewMessages(lastViewedVersion.intValue)
     if (!show.value || messages.isEmpty()) return
     WhatsNewDialog(messages = messages, onClose = { show.value = false })
 }
@@ -79,7 +81,7 @@ internal fun WhatsNewDialog(
     ) {
         item {
             Text(
-                text = "What's New",
+                text = stringResource(R.string.whats_new_title),
                 style = MaterialTheme.typography.title3,
                 color = MaterialTheme.colors.primary,
                 textAlign = TextAlign.Center,
@@ -116,58 +118,61 @@ internal fun WhatsNewDialog(
                 modifier = Modifier.padding(top = 6.dp),
                 colors = ButtonDefaults.buttonColors(backgroundColor = MaterialTheme.colors.success),
             ) {
-                Icon(imageVector = Icons.Filled.Check, contentDescription = "OK")
+                Icon(imageVector = Icons.Filled.Check, contentDescription = stringResource(R.string.action_ok))
             }
         }
     }
 }
 
+@Composable
 internal fun getWearWhatsNewMessages(lastViewedVersion: Int): Map<Int, List<WhatsNewItem>> =
-    getNewVersionMessages(lastViewedVersion, content)
+    getNewVersionMessages(lastViewedVersion, wearWhatsNewContent())
 
 private const val firstStoredVersion = 100
-private val content: Map<Int, List<WhatsNewItem>> = mapOf(
+
+@Composable
+private fun wearWhatsNewContent(): Map<Int, List<WhatsNewItem>> = mapOf(
     114 to listOf(
         WhatsNewItem(
-            title = "Phone connection check",
-            subtitle = "The watch reports its version so the phone app can prompt for updates.",
+            title = stringResource(R.string.whats_new_114_phone_check_title),
+            subtitle = stringResource(R.string.whats_new_114_phone_check_subtitle),
         ),
     ),
     113 to listOf(
         WhatsNewItem(
-            title = "Per-stop mode filters",
-            subtitle = "Moved into stop search & trip setup, replacing global Settings.",
+            title = stringResource(R.string.whats_new_113_mode_filters_title),
+            subtitle = stringResource(R.string.whats_new_113_mode_filters_subtitle),
         ),
         WhatsNewItem(
-            title = "New app icon",
-            subtitle = "Updated color and themed monochrome icons.",
+            title = stringResource(R.string.whats_new_113_app_icon_title),
+            subtitle = stringResource(R.string.whats_new_113_app_icon_subtitle),
         ),
     ),
     110 to listOf(
         WhatsNewItem(
-            title = "Material 3 Wear Tiles",
-            subtitle = "Faster loading and compact complications.",
+            title = stringResource(R.string.whats_new_110_tiles_title),
+            subtitle = stringResource(R.string.whats_new_110_tiles_subtitle),
         ),
     ),
     109 to listOf(
         WhatsNewItem(
-            title = "Background alarms",
-            subtitle = "Keep ringing and stop from the notification.",
+            title = stringResource(R.string.whats_new_109_alarms_title),
+            subtitle = stringResource(R.string.whats_new_109_alarms_subtitle),
         ),
         WhatsNewItem(
-            title = "Android 17 & Wear OS 7",
+            title = stringResource(R.string.whats_new_109_os_title),
         ),
     ),
     105 to listOf(
         WhatsNewItem(
-            title = "Help docs link",
-            subtitle = "Check it out in settings.",
+            title = stringResource(R.string.whats_new_105_help_title),
+            subtitle = stringResource(R.string.whats_new_105_help_subtitle),
         ),
     ),
     100 to listOf(
         WhatsNewItem(
-            title = "Background refresh",
-            subtitle = "Enable it in settings.",
+            title = stringResource(R.string.whats_new_100_refresh_title),
+            subtitle = stringResource(R.string.whats_new_100_refresh_subtitle),
         ),
     ),
 )

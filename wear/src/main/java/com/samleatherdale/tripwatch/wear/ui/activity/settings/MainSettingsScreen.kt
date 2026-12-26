@@ -162,7 +162,7 @@ fun MainSettingsScreen(
                     model.refreshInterval?.let {
                         refreshIntervals[it]
                     }?.let {
-                        Text(text = it, maxLines = 1)
+                        Text(text = stringResource(it), maxLines = 1)
                     }
                 },
                 colors = primaryBg,
@@ -183,7 +183,7 @@ fun MainSettingsScreen(
                     Text(text = itemFares.name, maxLines = 1)
                 },
                 secondaryLabel = {
-                    Text(text = model.fareType.label, maxLines = 1)
+                    Text(text = model.fareType.getLabel(context), maxLines = 1)
                 },
                 colors = primaryBg,
                 icon = {
@@ -237,18 +237,18 @@ fun MainSettingsScreen(
                 icon = {
                     Icon(
                         imageVector = Icons.Default.Info,
-                        contentDescription = "Info",
+                        contentDescription = stringResource(R.string.cd_info),
                         modifier = iconModifier
                     )
                 },
                 label = {
-                    Text("About")
+                    Text(stringResource(R.string.settings_about))
                 },
                 secondaryLabel = {
                     Text(
                         text = listOfNotNull(
-                            "v${BuildConfig.VERSION_NAME}",
-                            "(Debug)".takeIf { BuildConfig.DEBUG }
+                            stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
+                            stringResource(R.string.settings_debug_suffix).takeIf { BuildConfig.DEBUG }
                         )
                             .joinToString(" "),
                         maxLines = 1
@@ -279,7 +279,11 @@ suspend fun launchHelp(context: Context) {
                 throw RemoteUnavailableException(it)
             } else {
                 helper.startRemoteActivity(intent).await()
-                Toast.makeText(context, "Opening help on phone", Toast.LENGTH_SHORT)
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.settings_help_opening_phone),
+                    Toast.LENGTH_SHORT
+                )
                     .show()
             }
         }
@@ -294,7 +298,11 @@ suspend fun launchHelp(context: Context) {
         } catch (e: Throwable) {
             recordException(e)
             Log.e("MainSettingsScreen", "Failed to start local activity", e)
-            Toast.makeText(context, "Unable to open help on phone or watch", Toast.LENGTH_SHORT)
+            Toast.makeText(
+                context,
+                context.getString(R.string.settings_help_unable),
+                Toast.LENGTH_SHORT
+            )
                 .show()
         }
     }

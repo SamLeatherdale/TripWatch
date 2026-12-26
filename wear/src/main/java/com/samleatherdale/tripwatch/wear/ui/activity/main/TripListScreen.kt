@@ -7,7 +7,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import com.samleatherdale.tripwatch.wear.R
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
@@ -55,7 +58,7 @@ fun TripListScreen(
                 ErrorDisplay()
             } else {
                 CenterColumn {
-                    Text(text = "No trips found")
+                    Text(text = stringResource(R.string.trip_list_empty))
                 }
             }
         }
@@ -109,7 +112,11 @@ fun TripList(
     ) {
         item(key = keyTripTitle) {
             Text(
-                text = "${journeys.size} trips found",
+                text = pluralStringResource(
+                    R.plurals.trip_list_found,
+                    journeys.size,
+                    journeys.size
+                ),
                 textAlign = TextAlign.Center,
             )
         }

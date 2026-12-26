@@ -13,7 +13,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
+import com.samleatherdale.tripwatch.wear.R
 import androidx.compose.ui.unit.takeOrElse
 import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.LocalContentColor
@@ -27,7 +29,6 @@ import com.samleatherdale.tripwatch.common.myiconpack.Block
 import com.samleatherdale.tripwatch.common.myiconpack.Change
 import com.samleatherdale.tripwatch.common.myiconpack.LineEnd
 import com.samleatherdale.tripwatch.common.myiconpack.LineStart
-import com.samleatherdale.tripwatch.common.util.firstToLower
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.getPlatformName
 import com.samleatherdale.tripwatch.wear.model.TripUiState
@@ -85,10 +86,10 @@ private fun NextEventTime(
                     .size(24.dp)
                     .padding(end = 4.dp),
                 imageVector = Block,
-                contentDescription = "Cancelled",
+                contentDescription = stringResource(R.string.trip_cancelled),
                 tint = MaterialTheme.colors.error
             )
-            Text(text = "Cancelled", color = MaterialTheme.colors.error, fontSize = fontSize)
+            Text(text = stringResource(R.string.trip_cancelled), color = MaterialTheme.colors.error, fontSize = fontSize)
         }
         return
     }
@@ -96,7 +97,11 @@ private fun NextEventTime(
     val fallbackColor = LocalContentColor.current
     BasicText(
         modifier = Modifier.fillMaxWidth(),
-        text = "${journeyDetails.verb.firstToLower()} ${info.relTime}",
+        text = stringResource(
+            R.string.main_trip_next_event,
+            stringResource(journeyDetails.verbLowerRes),
+            info.relTime
+        ),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         autoSize = TextAutoSize.StepBased(

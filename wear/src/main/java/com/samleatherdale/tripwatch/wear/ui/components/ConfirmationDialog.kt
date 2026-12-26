@@ -9,7 +9,9 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.samleatherdale.tripwatch.wear.R
 import androidx.wear.compose.material.Button
 import androidx.wear.compose.material.ButtonDefaults
 import androidx.wear.compose.material.Icon
@@ -42,7 +44,7 @@ fun ConfirmationDialog(
                         onClick = { onClose(false) },
                         colors = ButtonDefaults.buttonColors(MaterialTheme.colors.error),
                     ) {
-                        Icon(imageVector = Icons.Filled.Close, contentDescription = "No")
+                        Icon(imageVector = Icons.Filled.Close, contentDescription = stringResource(R.string.action_no))
                     }
                 }
                 if (showConfirm) {
@@ -50,7 +52,7 @@ fun ConfirmationDialog(
                         onClick = { onClose(true) },
                         colors = ButtonDefaults.buttonColors(MaterialTheme.colors.success),
                     ) {
-                        Icon(imageVector = Icons.Filled.Check, contentDescription = "Yes")
+                        Icon(imageVector = Icons.Filled.Check, contentDescription = stringResource(R.string.action_yes))
                     }
                 }
             }

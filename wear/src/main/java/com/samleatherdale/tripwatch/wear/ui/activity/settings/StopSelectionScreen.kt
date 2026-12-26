@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -38,7 +39,7 @@ import com.samleatherdale.tripwatch.common.myiconpack.Commute
 import com.samleatherdale.tripwatch.common.myiconpack.History
 import com.samleatherdale.tripwatch.common.myiconpack.LocationOff
 import com.samleatherdale.tripwatch.common.myiconpack.OutlinedStar
-import com.samleatherdale.tripwatch.common.util.firstToLower
+import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
@@ -50,6 +51,7 @@ import com.samleatherdale.tripwatch.wear.ui.util.TrackedScreen
 fun StopSelectionScreen(
     state: ScalingLazyListState,
     label: String,
+    labelLower: String,
     onValueEnter: (search: String, excludedModes: Set<String>) -> Unit,
     onSelect: (stop: GenericStopFinderLocation) -> Unit,
     model: SettingsViewModelInterface
@@ -77,7 +79,7 @@ fun StopSelectionScreen(
         state = state,
     ) {
         item(key = keyLabel) {
-            Text(text = "Search ${label.firstToLower()}")
+            Text(text = stringResource(R.string.stop_search_title, labelLower))
         }
         item(key = keyTextInput) {
             BasicTextField(
@@ -107,7 +109,7 @@ fun StopSelectionScreen(
                                 )
                                 .padding(4.dp),
                         ) {
-                            Icon(Icons.Default.Search, contentDescription = "Search")
+                            Icon(Icons.Default.Search, contentDescription = stringResource(R.string.cd_search))
                             innerTextField()
                         }
                     }
@@ -137,7 +139,10 @@ fun StopSelectionScreen(
                     ) {
                         Icon(
                             imageVector = if (model.permissionDenied) LocationOff else Icons.Default.LocationOn,
-                            contentDescription = if (model.permissionDenied) "Location denied" else "Use location",
+                            contentDescription = stringResource(
+                                if (model.permissionDenied) R.string.cd_location_denied
+                                else R.string.cd_use_location
+                            ),
                             modifier = iconModifier,
                         )
                     }
@@ -155,7 +160,7 @@ fun StopSelectionScreen(
                 ) {
                     Icon(
                         imageVector = Commute,
-                        contentDescription = "Filter by transit mode",
+                        contentDescription = stringResource(R.string.cd_filter_modes),
                         modifier = iconModifier,
                     )
                 }
@@ -167,15 +172,15 @@ fun StopSelectionScreen(
                 if (stopFinderState.response.locations.isEmpty()) {
                     val align = TextAlign.Center
                     item(key = "stop_no_results_title") {
-                        Text(text = "No results found.", textAlign = align)
+                        Text(text = stringResource(R.string.stop_search_no_results), textAlign = align)
                     }
                     item(key = "stop_no_results_subtitle") {
                         val flavourText = if (stopFinderState.isLocation) {
-                            "Check location settings."
+                            stringResource(R.string.stop_search_check_location)
                         } else if (stopFinderState.response.initialLength == 0) {
-                            "Check the spelling and try again."
+                            stringResource(R.string.stop_search_check_spelling)
                         } else {
-                            "Try being more specific."
+                            stringResource(R.string.stop_search_more_specific)
                         }
                         Text(text = flavourText, textAlign = align)
                     }
@@ -214,12 +219,12 @@ fun StopSelectionScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = History,
-                        contentDescription = "Recent",
+                        contentDescription = stringResource(R.string.cd_recent),
                         modifier = Modifier
                             .padding(end = 4.dp)
                             .size(16.dp)
                     )
-                    Text(text = "Recents", fontSize = 16.sp)
+                    Text(text = stringResource(R.string.stop_search_recents), fontSize = 16.sp)
                 }
             }
         }
@@ -323,7 +328,7 @@ fun RecentStopItem(
         secondaryControl = {
             Icon(
                 imageVector = if (stop.isStarred) Icons.Default.Star else OutlinedStar,
-                contentDescription = "Favourite",
+                contentDescription = stringResource(R.string.cd_favourite),
                 modifier = Modifier
                     .size(24.dp)
                     .padding(start = 2.dp)
@@ -367,11 +372,11 @@ fun ClearRecentStops(
     CompactChip(
         onClick = onClearStops,
         colors = ChipDefaults.chipColors(backgroundColor = MaterialTheme.colors.error),
-        label = { Text(text = "Clear recents") },
+        label = { Text(text = stringResource(R.string.stop_search_clear_recents)) },
         icon = {
             Icon(
                 imageVector = Icons.Default.Delete,
-                contentDescription = "Clear"
+                contentDescription = stringResource(R.string.cd_clear)
             )
         }
     )
@@ -387,6 +392,7 @@ private fun StopSelectionPreviewEmpty() {
                 permissionDenied = true
             ),
             label = "Origin",
+            labelLower = "origin",
             onSelect = { },
             onValueEnter = { _, _ -> },
         )
@@ -403,6 +409,7 @@ private fun StopSelectionPreviewNoGps() {
                 checkGps = { false }
             ),
             label = "Origin",
+            labelLower = "origin",
             onSelect = { },
             onValueEnter = { _, _ -> },
         )
@@ -424,6 +431,7 @@ private fun StopSelectionPreviewResults() {
                 )
             ),
             label = "Origin",
+            labelLower = "origin",
             onSelect = { },
             onValueEnter = { _, _ -> },
         )
@@ -442,6 +450,7 @@ private fun StopSelectionPreviewLoading() {
                 StopFinderState.Loading
             ),
             label = "Origin",
+            labelLower = "origin",
             onSelect = { },
             onValueEnter = { _, _ -> },
         )
@@ -458,6 +467,7 @@ private fun StopSelectionPreviewError() {
                 StopFinderState.Error(Exception("Oh no!"))
             ),
             label = "Origin",
+            labelLower = "origin",
             onSelect = { },
             onValueEnter = { _, _ -> },
         )

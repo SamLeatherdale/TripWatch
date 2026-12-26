@@ -8,7 +8,9 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.samleatherdale.tripwatch.wear.R
 import androidx.wear.compose.material.*
 
 @Composable
@@ -21,7 +23,9 @@ fun GetMoreChip(
     ChevronChip(
         isTop = isTop,
         onClick = onClick,
-        label = "Load ${if (isPrev) "past" else "next"}",
+        label = stringResource(
+            if (isPrev) R.string.trip_list_load_past else R.string.trip_list_load_next
+        ),
         isLoading = isLoading
     )
 }

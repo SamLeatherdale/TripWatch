@@ -32,7 +32,9 @@ fun RealtimeStatusIndicator(
         Icon(
             modifier = Modifier.size(12.dp),
             imageVector = if (isError) NoSignal else if (isCancelled != TripStatus.None) Block else NoRealtime,
-            contentDescription = "Realtime status indicator"
+            contentDescription = androidx.compose.ui.res.stringResource(
+                com.samleatherdale.tripwatch.wear.R.string.cd_realtime_status
+            )
         )
     } else if (isRealtime == true) {
         Box(

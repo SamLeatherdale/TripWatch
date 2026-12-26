@@ -12,7 +12,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.samleatherdale.tripwatch.wear.R
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.Chip
@@ -47,7 +49,7 @@ fun DeveloperSettingsScreen(
         state = state
     ) {
         item(key = "developer_title") {
-            Text(text = "Developer settings")
+            Text(text = stringResource(R.string.developer_settings_title))
         }
         item(key = "clear_cache") {
             Chip(
@@ -56,18 +58,18 @@ fun DeveloperSettingsScreen(
                     model.clearCachedTrips()
                     Toast.makeText(
                         WearApp.getInstance(),
-                        "Cache cleared",
+                        WearApp.getInstance().getString(R.string.developer_cache_cleared),
                         Toast.LENGTH_SHORT
                     ).show()
                 },
                 icon = {
                     Icon(
                         imageVector = Icons.Default.Delete,
-                        contentDescription = "Clear cache"
+                        contentDescription = stringResource(R.string.developer_clear_cache)
                     )
                 },
                 label = {
-                    Text(text = "Clear cache")
+                    Text(text = stringResource(R.string.developer_clear_cache))
                 }
             )
         }
@@ -79,18 +81,18 @@ fun DeveloperSettingsScreen(
                     BackgroundRefreshWorker.testSchedule()
                     Toast.makeText(
                         WearApp.getInstance(),
-                        "Background refresh scheduled",
+                        WearApp.getInstance().getString(R.string.developer_refresh_scheduled),
                         Toast.LENGTH_SHORT
                     ).show()
                 },
                 icon = {
                     Icon(
                         imageVector = Icons.Default.Refresh,
-                        contentDescription = "Test refresh"
+                        contentDescription = stringResource(R.string.developer_test_refresh)
                     )
                 },
                 label = {
-                    Text(text = "Test refresh")
+                    Text(text = stringResource(R.string.developer_test_refresh))
                 }
             )
         }
@@ -105,11 +107,11 @@ fun DeveloperSettingsScreen(
                 icon = {
                     Icon(
                         imageVector = Icons.Default.Delete,
-                        contentDescription = "Clear app version"
+                        contentDescription = stringResource(R.string.developer_clear_app_version)
                     )
                 },
                 label = {
-                    Text(text = "Clear app version")
+                    Text(text = stringResource(R.string.developer_clear_app_version))
                 }
             )
         }

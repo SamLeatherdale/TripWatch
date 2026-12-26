@@ -36,7 +36,9 @@ fun RefreshButton(
         } else {
             Icon(
                 imageVector = refreshIcon,
-                contentDescription = "Refresh",
+                contentDescription = androidx.compose.ui.res.stringResource(
+                    com.samleatherdale.tripwatch.wear.R.string.cd_refresh
+                ),
                 modifier = Modifier.size(24.dp)
             )
         }

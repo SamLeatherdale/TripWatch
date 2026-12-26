@@ -6,6 +6,7 @@ import androidx.wear.watchface.complications.data.*
 import androidx.wear.watchface.complications.data.formatting.ComplicationTextFormatting
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import com.samleatherdale.tripwatch.common.util.formatUserTime
+import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.WearApp
 import java.time.LocalDate
 import java.time.LocalTime
@@ -19,19 +20,25 @@ class AbsoluteDepartureTimeComplicationService : TripWatchComplicationService() 
         return when (type) {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(
                 text = PlainComplicationText.Builder(formatShortComplicationTime(sampleTime)).build(),
-                contentDescription = PlainComplicationText.Builder(DESCRIPTION)
+                contentDescription = PlainComplicationText.Builder(description())
                     .build()
             )
-                .setTitle(PlainComplicationText.Builder("Depart").build())
+                .setTitle(PlainComplicationText.Builder(WearApp.getInstance().getString(R.string.complication_title_depart)).build())
                 .setSmallImage(getPreviewIcon())
                 .setMonochromaticImage(getMonoPreviewIcon())
                 .build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
-                text = PlainComplicationText.Builder("Depart: ${formatComplicationTime(sampleTime)}").build(),
-                contentDescription = PlainComplicationText.Builder(DESCRIPTION)
+                text = PlainComplicationText.Builder(
+                    WearApp.getInstance().getString(
+                        R.string.complication_verb_time,
+                        WearApp.getInstance().getString(R.string.complication_title_depart),
+                        formatComplicationTime(sampleTime)
+                    )
+                ).build(),
+                contentDescription = PlainComplicationText.Builder(description())
                     .build()
             )
-                .setTitle(PlainComplicationText.Builder("Next").build())
+                .setTitle(PlainComplicationText.Builder(WearApp.getInstance().getString(R.string.complication_title_next)).build())
                 .setSmallImage(getPreviewIcon())
                 .setMonochromaticImage(getMonoPreviewIcon())
                 .build()
@@ -50,19 +57,23 @@ class AbsoluteDepartureTimeComplicationService : TripWatchComplicationService() 
                 text = PlainComplicationText.Builder(
                     formatShortComplicationTime(time)
                 ).build(),
-                contentDescription = PlainComplicationText.Builder(DESCRIPTION)
+                contentDescription = PlainComplicationText.Builder(description())
                     .build()
             )
                 .setTapAction(getIntent())
-                .setTitle(PlainComplicationText.Builder(details.verb).build())
+                .setTitle(PlainComplicationText.Builder(details.verb(WearApp.getInstance())).build())
                 .setSmallImage(getIcon())
                 .setMonochromaticImage(getMonoIcon())
                 .build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
                 text = PlainComplicationText.Builder(
-                    "${details.verb}: ${formatComplicationTime(details.timeEst)}"
+                    WearApp.getInstance().getString(
+                        R.string.complication_verb_time,
+                        details.verb(WearApp.getInstance()),
+                        formatComplicationTime(details.timeEst)
+                    )
                 ).build(),
-                contentDescription = PlainComplicationText.Builder(DESCRIPTION).build()
+                contentDescription = PlainComplicationText.Builder(description()).build()
             )
                 .setTapAction(getIntent())
                 .setTitle(
@@ -82,8 +93,8 @@ class AbsoluteDepartureTimeComplicationService : TripWatchComplicationService() 
 
     companion object {
         private const val TAG = "AbsoluteComplication"
-        private const val DESCRIPTION =
-            "Absolute departure time of upcoming or selected service."
+        private fun description() =
+            WearApp.getInstance().getString(R.string.complication_desc_absolute_departure)
 
         fun toIcuTimeZoneId(zone: ZoneId): String = when (zone) {
             is java.time.ZoneOffset -> if (zone.totalSeconds == 0) "UTC" else "GMT${zone.id}"

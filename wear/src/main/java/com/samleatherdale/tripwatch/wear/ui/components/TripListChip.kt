@@ -73,8 +73,19 @@ fun TripListChip(
                 ) {
                     CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.button) {
                         Text(
-                            text = if (journey.isCancelled != TripStatus.None) journey.isCancelled.name else {
+                            text = if (journey.isCancelled != TripStatus.None) {
+                                LocalContext.current.let { ctx ->
+                                    ctx.getString(
+                                        if (journey.isCancelled == TripStatus.Skipped) {
+                                            com.samleatherdale.tripwatch.wear.R.string.status_stop_skipped
+                                        } else {
+                                            com.samleatherdale.tripwatch.wear.R.string.status_cancelled
+                                        }
+                                    )
+                                }
+                            } else {
                                 getRelativeTimeString(
+                                    LocalContext.current,
                                     compare = journey.getDepartureEst()
                                 )
                             },
@@ -185,7 +196,9 @@ private fun TripTimeRow(
                                 .size(16.dp)
                                 .padding(end = 1.dp),
                             imageVector = LineEnd,
-                            contentDescription = "Destination"
+                            contentDescription = androidx.compose.ui.res.stringResource(
+                                com.samleatherdale.tripwatch.wear.R.string.cd_destination
+                            )
                         )
                     }
                 ),

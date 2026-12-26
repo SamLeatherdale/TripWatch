@@ -123,7 +123,9 @@ fun OccupancyIndicatorSingle(
         imageVector = if (status == StopTimeUpdate.OccupancyStatus.NOT_ACCEPTING_PASSENGERS) {
             GroupOff
         } else Group,
-        contentDescription = "Occupancy",
+        contentDescription = androidx.compose.ui.res.stringResource(
+            com.samleatherdale.tripwatch.wear.R.string.cd_occupancy
+        ),
         tint = color
     )
 }

@@ -41,7 +41,7 @@ class AlarmRingService : Service() {
 
         val alarmId = intent?.getStringExtra(AlarmBroadcastReceiver.EXTRA_ALARM_ID).orEmpty()
         val message = intent?.getStringExtra(AlarmBroadcastReceiver.EXTRA_ALARM_MESSAGE)
-            ?: "Trip alarm"
+            ?: getString(R.string.alarm_fallback_message)
         val destination = intent?.getStringExtra(MainActivity.EXTRA_START_DESTINATION)
         AlarmBroadcastReceiver.createAlarmChannel(this)
         val notification = buildNotification(alarmId, message, destination)
@@ -77,7 +77,7 @@ class AlarmRingService : Service() {
         return buildBaseNotificationBuilder(this, alarmId, message, destination)
             .setOngoing(true)
             .setDeleteIntent(dismissIntent)
-            .addAction(0, "Stop", dismissIntent)
+            .addAction(0, getString(R.string.alarm_notification_stop), dismissIntent)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .build()
             .apply {
@@ -180,7 +180,7 @@ class AlarmRingService : Service() {
             )
             return NotificationCompat.Builder(context, AlarmBroadcastReceiver.ALARM_CHANNEL_ID)
                 .setSmallIcon(CommonR.drawable.ic_notification)
-                .setContentTitle("TripWatch Alarm")
+                .setContentTitle(context.getString(R.string.alarm_notification_title))
                 .setContentText(message)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)

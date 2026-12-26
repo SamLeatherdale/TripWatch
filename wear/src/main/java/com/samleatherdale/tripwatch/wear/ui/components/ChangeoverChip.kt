@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.samleatherdale.tripwatch.common.R as CommonR
 import androidx.wear.compose.material.ChipDefaults
 import androidx.wear.compose.material.CompactChip
 import androidx.wear.compose.material.Icon
@@ -22,7 +24,10 @@ fun ChangeoverChip(
     changeoverStatus: ChangeoverStatus,
     onClick: () -> Unit,
 ) {
-    val label = "${changeoverStatus.message} transfer"
+    val label = stringResource(
+        CommonR.string.common_changeover_transfer,
+        stringResource(changeoverStatus.messageRes)
+    )
     CompactChip(
         onClick = onClick,
         label = {

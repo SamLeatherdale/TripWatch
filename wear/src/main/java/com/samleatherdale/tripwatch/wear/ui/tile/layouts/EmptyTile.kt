@@ -9,6 +9,7 @@ import androidx.wear.protolayout.material3.primaryLayout
 import androidx.wear.protolayout.material3.text
 import androidx.wear.protolayout.material3.textEdgeButton
 import androidx.wear.protolayout.types.layoutString
+import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.ui.tile.WearTilePreviewAll
 import com.samleatherdale.tripwatch.wear.ui.tile.components.getLaunchActivityClickable
 import com.samleatherdale.tripwatch.wear.ui.tile.onPrimaryLayoutColor
@@ -19,7 +20,7 @@ fun MaterialScope.emptyTileLayout(): LayoutElement {
     return primaryLayout(
         mainSlot = {
             text(
-                text = "No trips loaded".layoutString,
+                text = context.getString(R.string.tile_empty_no_trips).layoutString,
                 typography = Typography.BODY_LARGE,
                 color = onSurfaceLayoutColor,
             )
@@ -32,7 +33,7 @@ fun MaterialScope.emptyTileLayout(): LayoutElement {
                     labelColor = onPrimaryLayoutColor,
                 ),
                 labelContent = {
-                    text(text = "Open app".layoutString)
+                    text(text = context.getString(R.string.tile_empty_open_app).layoutString)
                 }
             )
         }

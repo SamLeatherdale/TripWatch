@@ -1,6 +1,7 @@
 package com.samleatherdale.tripwatch.wear.ui.activity.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.toRoute
 import com.google.android.horologist.compose.layout.AppScaffold
@@ -9,6 +10,7 @@ import com.google.android.horologist.compose.nav.SwipeDismissableNavHost
 import com.google.android.horologist.compose.nav.composable
 import com.samleatherdale.tripwatch.wear.BackgroundRefreshWorker
 import com.samleatherdale.tripwatch.wear.ui.components.listStartCentered
+import com.samleatherdale.tripwatch.wear.ui.util.stopLabelLower
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 
 @Composable
@@ -48,11 +50,13 @@ fun SettingsRouter(
                 composable<SettingsScreenRoute.SelectStop> { context ->
                     val selectStop = context.toRoute<SettingsScreenRoute.SelectStop>()
                     val stopIdx = selectStop.stopIdx
+                    val androidContext = LocalContext.current
                     val scrollableState = listStartCentered()
                     ScreenScaffold(scrollState = scrollableState) {
                         StopSelectionScreen(
                             state = scrollableState,
-                            label = selectStop.stopType.getLabel(stopIdx),
+                            label = selectStop.stopType.getLabel(androidContext, stopIdx),
+                            labelLower = androidContext.stopLabelLower(selectStop.stopType, stopIdx),
                             onValueEnter = { search, excludedModes ->
                                 model.getStops(search, excludedModes)
                             },

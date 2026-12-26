@@ -9,6 +9,8 @@ import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.theme.maybeGetLineColor
 import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
+import com.samleatherdale.tripwatch.wear.R
+import com.samleatherdale.tripwatch.wear.WearApp
 import com.samleatherdale.tripwatch.wear.ui.activity.main.JourneySource
 import java.time.Duration
 import java.time.ZonedDateTime
@@ -27,11 +29,11 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                         color = it.color.toArgb()
                     )
                 },
-                contentDescription = PlainComplicationText.Builder(DESCRIPTION)
+                contentDescription = PlainComplicationText.Builder(description())
                     .build()
             )
                 .setText(PlainComplicationText.Builder("25m").build())
-                .setTitle(PlainComplicationText.Builder("Arrive").build())
+                .setTitle(PlainComplicationText.Builder(WearApp.getInstance().getString(R.string.complication_title_arrive)).build())
                 .setSmallImage(getPreviewIcon())
                 .setMonochromaticImage(getMonoPreviewIcon())
                 .build()
@@ -40,10 +42,10 @@ class TripProgressComplicationService : TripWatchComplicationService() {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(
                 text = PlainComplicationText.Builder("25m")
                     .build(),
-                contentDescription = PlainComplicationText.Builder(DESCRIPTION)
+                contentDescription = PlainComplicationText.Builder(description())
                     .build()
             )
-                .setTitle(PlainComplicationText.Builder("Arrive").build())
+                .setTitle(PlainComplicationText.Builder(WearApp.getInstance().getString(R.string.complication_title_arrive)).build())
                 .setSmallImage(getPreviewIcon())
                 .setMonochromaticImage(getMonoPreviewIcon())
                 .build()
@@ -51,10 +53,10 @@ class TripProgressComplicationService : TripWatchComplicationService() {
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
                 text = PlainComplicationText.Builder("25m / 45m")
                     .build(),
-                contentDescription = PlainComplicationText.Builder(DESCRIPTION)
+                contentDescription = PlainComplicationText.Builder(description())
                     .build()
             )
-                .setTitle(PlainComplicationText.Builder("Arrive").build())
+                .setTitle(PlainComplicationText.Builder(WearApp.getInstance().getString(R.string.complication_title_arrive)).build())
                 .setSmallImage(getPreviewIcon())
                 .setMonochromaticImage(getMonoPreviewIcon())
                 .build()
@@ -63,11 +65,11 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                 min = 0f,
                 value = 25f,
                 max = 45f,
-                contentDescription = PlainComplicationText.Builder(DESCRIPTION)
+                contentDescription = PlainComplicationText.Builder(description())
                     .build()
             )
                 .setText(PlainComplicationText.Builder("25m").build())
-                .setTitle(PlainComplicationText.Builder("Arrive").build())
+                .setTitle(PlainComplicationText.Builder(WearApp.getInstance().getString(R.string.complication_title_arrive)).build())
                 .setSmallImage(getPreviewIcon())
                 .setMonochromaticImage(getMonoPreviewIcon())
                 .build()
@@ -83,12 +85,18 @@ class TripProgressComplicationService : TripWatchComplicationService() {
 
     override suspend fun getComplicationData(request: ComplicationRequest): ComplicationData? {
         if (tripSource !is JourneySource.Selected) {
-            return getMissingDataComplication(request, "No trip")
+            return getMissingDataComplication(
+                request,
+                WearApp.getInstance().getString(R.string.complication_no_trip)
+            )
         }
 
         val start = trip.getDepartureEst()
         val end = trip.getArrivalEst()
-        val verb = if (trip.getHasArrived()) "Arrived" else "Arrive"
+        val verb = WearApp.getInstance().getString(
+            if (trip.getHasArrived()) R.string.trip_verb_arrived
+            else R.string.complication_title_arrive
+        )
         val minsTotal = Duration.between(start, end).toMinutes().toFloat()
         val minsElapsed =
             Duration.between(start, ZonedDateTime.now()).toMinutes().toFloat()
@@ -122,7 +130,7 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                         color.toArgb()
                     )
                 },
-                contentDescription = PlainComplicationText.Builder(DESCRIPTION).build()
+                contentDescription = PlainComplicationText.Builder(description()).build()
             )
                 .setText(tripRemainText.build())
                 .setTitle(PlainComplicationText.Builder(verb).build())
@@ -135,7 +143,7 @@ class TripProgressComplicationService : TripWatchComplicationService() {
         return when (request.complicationType) {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(
                 text = tripRemainText.build(),
-                contentDescription = PlainComplicationText.Builder(DESCRIPTION)
+                contentDescription = PlainComplicationText.Builder(description())
                     .build()
             )
                 .setTapAction(getIntent())
@@ -148,11 +156,14 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                 text = tripElapsedText
                     .setText(
                         if (trip.getHasArrived()) {
-                            "Arrived"
-                        } else "^1 / $totalLength"
+                            WearApp.getInstance().getString(R.string.trip_verb_arrived)
+                        } else WearApp.getInstance().getString(
+                            R.string.complication_progress_remaining,
+                            totalLength
+                        )
                     )
                     .build(),
-                contentDescription = PlainComplicationText.Builder(DESCRIPTION).build()
+                contentDescription = PlainComplicationText.Builder(description()).build()
             )
                 .setTapAction(getIntent())
                 .setSmallImage(getIcon())
@@ -163,7 +174,10 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                 if (minsTotal < 0 || minsElapsed < 0) {
                     // Validate to prevent IllegalArgumentException: min must be lower than or equal to max
                     Log.e(TAG, "Trip duration is negative")
-                    return getMissingDataComplication(request, "Error")
+                    return getMissingDataComplication(
+                        request,
+                        WearApp.getInstance().getString(R.string.complication_error)
+                    )
                 }
                 val colors =
                     trip.legs.mapNotNull { it.transportation.getTransportMode()?.color?.toArgb() }
@@ -172,7 +186,7 @@ class TripProgressComplicationService : TripWatchComplicationService() {
                     min = 0f,
                     value = minsElapsed,
                     max = minsTotal,
-                    contentDescription = PlainComplicationText.Builder(DESCRIPTION)
+                    contentDescription = PlainComplicationText.Builder(description())
                         .build()
                 )
                     .setText(tripRemainText.build())
@@ -198,7 +212,7 @@ class TripProgressComplicationService : TripWatchComplicationService() {
     companion object {
         private val style: TimeDifferenceStyle = TimeDifferenceStyle.SHORT_DUAL_UNIT
         private const val TAG = "ProgressComplication"
-        private const val DESCRIPTION =
-            "Progress of journey from start to finish."
+        private fun description() =
+            WearApp.getInstance().getString(R.string.complication_desc_trip_progress)
     }
 }

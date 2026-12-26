@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -35,8 +36,8 @@ import com.samleatherdale.tripwatch.common.model.toggleModeSelection
 import com.samleatherdale.tripwatch.common.myiconpack.Commute
 import com.samleatherdale.tripwatch.common.myiconpack.CompareArrowsVert
 import com.samleatherdale.tripwatch.common.theme.Red500
-import com.samleatherdale.tripwatch.common.util.firstToLower
 import com.samleatherdale.tripwatch.wear.R
+import com.samleatherdale.tripwatch.wear.ui.util.stopLabelLower
 import com.samleatherdale.tripwatch.wear.ui.components.*
 import com.samleatherdale.tripwatch.wear.ui.theme.AppTheme
 import com.samleatherdale.tripwatch.wear.ui.theme.WearPreview
@@ -54,6 +55,7 @@ fun ManageTripsScreen(
 
     val currentTrip = model.currentTrip
     val stops = currentTrip.stops
+    val context = LocalContext.current
     val menuItemModifier = Modifier.fillMaxWidth()
     var listItemCount = 0
     fun addStaticItem(label: String): String {
@@ -94,7 +96,7 @@ fun ManageTripsScreen(
                 stop = stop,
                 menuItem = SettingsMenuItem.create(
                     navController = navController,
-                    name = currentTrip.getStopLabel(stopIdx),
+                    name = currentTrip.getStopLabel(context, stopIdx),
                     screen = SettingsScreenRoute.SelectStop(
                         selectType = StopSelectType.EDIT_STOP,
                         stopIdx = stopIdx,
@@ -114,8 +116,9 @@ fun ManageTripsScreen(
                 onDelete = {
                     pendingClearStop = DeleteStopRequest(
                         stop = stop,
-                        label = currentTrip.getStopLabel(stopIdx),
-                        stopIdx = stopIdx
+                        label = currentTrip.getStopLabel(context, stopIdx),
+                        stopIdx = stopIdx,
+                        stopType = currentTrip.getStopType(stopIdx)
                     )
                 },
             )
@@ -124,14 +127,14 @@ fun ManageTripsScreen(
             val newStopIdx = stops.lastIndex + 1
             Chip(
                 modifier = menuItemModifier,
-                label = { Text(text = "Add stop") },
+                label = { Text(text = stringResource(R.string.stop_details_add_stop)) },
                 secondaryLabel = {
-                    Text(text = currentTrip.getNewStopLabel(newStopIdx))
+                    Text(text = currentTrip.getNewStopLabel(context, newStopIdx))
                 },
                 icon = {
                     Icon(
                         imageVector = Icons.Default.Add,
-                        contentDescription = "Add stop",
+                        contentDescription = stringResource(R.string.stop_details_add_stop),
                         modifier = iconModifier
                     )
                 },
@@ -151,11 +154,11 @@ fun ManageTripsScreen(
         item(key = addStaticItem("buttonReverseTrip")) {
             Chip(
                 modifier = menuItemModifier,
-                label = { Text(text = "Reverse trip") },
+                label = { Text(text = stringResource(R.string.manage_trips_reverse)) },
                 icon = {
                     Icon(
                         imageVector = CompareArrowsVert,
-                        contentDescription = "Reverse trip",
+                        contentDescription = stringResource(R.string.manage_trips_reverse),
                         modifier = iconModifier
                     )
                 },
@@ -178,12 +181,12 @@ fun ManageTripsScreen(
                     }
                 },
                 label = {
-                    Text(text = "Save as trip")
+                    Text(text = stringResource(R.string.manage_trips_save))
                 },
                 icon = {
                     Icon(
                         imageVector = Icons.Default.Star,
-                        contentDescription = "Add Trip",
+                        contentDescription = stringResource(R.string.cd_add_trip),
                         modifier = iconModifier
                     )
                 }
@@ -327,7 +330,7 @@ private fun StopModeSelectionDialog(
     val listState = rememberScalingLazyListState()
     ModeSelectionScreen(
         state = listState,
-        title = "Departing modes",
+        title = stringResource(R.string.manage_trips_departing_modes),
         availableModes = availableModes,
         excludedModes = stop.excludedModes,
         isLoading = isLoading,
@@ -351,7 +354,9 @@ private fun StopModeSelectionDialog(
 private data class DeleteStopRequest(
     val stop: GenericStopFinderLocation,
     val label: String,
-    val stopIdx: Int = 0
+    val stopIdx: Int = 0,
+    val stopType: com.samleatherdale.tripwatch.common.model.TripStopType =
+        com.samleatherdale.tripwatch.common.model.TripStopType.ORIGIN
 )
 
 
@@ -403,7 +408,7 @@ private fun SelectStopChip(
                     Icon(
                         modifier = Modifier.size(20.dp),
                         imageVector = Icons.Default.Delete,
-                        contentDescription = "Delete",
+                        contentDescription = stringResource(R.string.action_delete),
                         tint = Color.White
                     )
                 }
@@ -449,7 +454,7 @@ private fun SelectStopChip(
             } else {
                 Icon(
                     imageVector = Commute,
-                    contentDescription = "Departing modes",
+                    contentDescription = stringResource(R.string.manage_trips_departing_modes),
                     modifier = Modifier.size(18.dp),
                     tint = Color.White,
                 )
@@ -502,7 +507,7 @@ private fun SelectStopChip(
                 Icon(
                     modifier = Modifier.size(20.dp),
                     imageVector = Icons.Default.Delete,
-                    contentDescription = "Delete",
+                    contentDescription = stringResource(R.string.action_delete),
                     tint = Color.White
                 )
             }
@@ -548,7 +553,7 @@ private fun SavedTripChip(
                             Icon(
                                 modifier = iconModifier,
                                 imageVector = trip.getStopIcon(stopIdx),
-                                contentDescription = "Stop",
+                                contentDescription = stringResource(R.string.cd_stop),
                             )
                             AutoscrollText(
                                 text = stop.shortName(),
@@ -568,7 +573,7 @@ private fun SavedTripChip(
         secondaryControl = {
             Icon(
                 modifier = Modifier.size(20.dp),
-                imageVector = Icons.Default.Delete, contentDescription = "Delete"
+                imageVector = Icons.Default.Delete, contentDescription = stringResource(R.string.action_delete)
             )
         }
     )
@@ -580,10 +585,10 @@ private fun ConfirmDeleteTripDialog(
     onClose: (result: Boolean) -> Unit
 ) {
     ConfirmationDialog(
-        title = { Text(text = "Delete this trip?", textAlign = TextAlign.Center) },
+        title = { Text(text = stringResource(R.string.manage_trips_delete_trip), textAlign = TextAlign.Center) },
         message = {
             Text(
-                text = trip.toLabel(), textAlign = TextAlign.Center
+                text = trip.toLabel(LocalContext.current), textAlign = TextAlign.Center
             )
         },
         onClose = onClose
@@ -597,7 +602,10 @@ private fun ConfirmDeleteStopDialog(
 ) {
     ConfirmationDialog(title = {
         Text(
-            text = "Delete ${item.label.firstToLower()}?",
+            text = stringResource(
+                R.string.manage_trips_delete_stop,
+                LocalContext.current.stopLabelLower(item.stopType, item.stopIdx)
+            ),
             textAlign = TextAlign.Center
         )
     }, message = {
@@ -700,7 +708,8 @@ private fun ConfirmDeleteStopPreview() {
             item = DeleteStopRequest(
                 stop = mockSavedTrip.origin,
                 label = mockSavedTrip.getStopLabel(0),
-                stopIdx = 0
+                stopIdx = 0,
+                stopType = mockSavedTrip.getStopType(0)
             ), onClose = {})
     }
 }

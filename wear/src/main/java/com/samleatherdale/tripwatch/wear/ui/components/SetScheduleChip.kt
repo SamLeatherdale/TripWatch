@@ -31,12 +31,14 @@ fun SetScheduleChip(
         icon = {
             Icon(
                 imageVector = Schedule,
-                contentDescription = "Schedule",
+                contentDescription = androidx.compose.ui.res.stringResource(
+                    com.samleatherdale.tripwatch.wear.R.string.cd_schedule
+                ),
                 modifier = Modifier.size(24.dp)
             )
         },
         label = {
-            Text(text = scheduledTrip.getDepartLabelLong())
+            Text(text = scheduledTrip.getDepartLabelLong(context))
         },
         secondaryLabel = {
             Text(text = scheduledTrip.printDateTime(context))

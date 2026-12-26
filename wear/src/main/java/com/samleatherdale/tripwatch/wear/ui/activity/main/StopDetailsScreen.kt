@@ -9,6 +9,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -16,9 +18,10 @@ import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
 import com.samleatherdale.tripwatch.common.model.*
-import com.samleatherdale.tripwatch.common.util.firstToLower
 import com.samleatherdale.tripwatch.common.util.getNameParts
+import com.samleatherdale.tripwatch.wear.R
 import com.samleatherdale.tripwatch.wear.model.TripUiState
+import com.samleatherdale.tripwatch.wear.ui.util.stopLabelLower
 import com.samleatherdale.tripwatch.wear.ui.components.AutoscrollText
 import com.samleatherdale.tripwatch.wear.ui.components.PlatformIconWithDetail
 import com.samleatherdale.tripwatch.wear.ui.components.ScalingLazyColumnWithRotary
@@ -42,6 +45,7 @@ fun StopDetailsScreen(
 
     val currentTrip = model.currentTrip
     val stops = currentTrip.stops
+    val context = LocalContext.current
     val chipModifier = Modifier.fillMaxWidth()
     val surfaceBg = ChipDefaults.chipColors(backgroundColor = MaterialTheme.colors.surface)
     AppTheme {
@@ -85,9 +89,10 @@ fun StopDetailsScreen(
                     modifier = chipModifier,
                     label = {
                         Text(
-                            text = "Set ${
-                                currentTrip.getStopLabel(stopIdx).firstToLower()
-                            }",
+                            text = stringResource(
+                                R.string.stop_details_set_label,
+                                context.stopLabelLower(currentTrip.getStopType(stopIdx), stopIdx)
+                            ),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -115,17 +120,17 @@ fun StopDetailsScreen(
                     icon = {
                         Icon(
                             imageVector = Icons.Default.Add,
-                            contentDescription = "Add"
+                            contentDescription = stringResource(R.string.action_add)
                         )
                     },
                     label = {
                         Text(
-                            text = "Add stop"
+                            text = stringResource(R.string.stop_details_add_stop)
                         )
                     },
                     secondaryLabel = {
                         Text(
-                            text = currentTrip.getNewStopLabel(newStopIdx + 1)
+                            text = currentTrip.getNewStopLabel(context, newStopIdx + 1)
                         )
                     }
                 )

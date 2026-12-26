@@ -5,7 +5,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import com.samleatherdale.tripwatch.wear.R
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.Icon
@@ -30,7 +32,9 @@ fun SelectClearTripChip(
     onClick: () -> Unit,
 ) {
     val context = LocalContext.current
-    val text = "Watch trip".takeUnless { isSelected } ?: "Unwatch trip"
+    val text = stringResource(
+        if (isSelected) R.string.trip_unwatch else R.string.trip_watch
+    )
 
     var showScheduleDialog by remember { mutableStateOf(false) }
     Dialog(
@@ -72,7 +76,7 @@ fun SelectClearTripChip(
                 Icon(
                     modifier = Modifier.size(18.dp),
                     imageVector = Help,
-                    contentDescription = "Info"
+                    contentDescription = stringResource(R.string.cd_info)
                 )
             }
         } else null
@@ -87,11 +91,11 @@ private fun WatchedTripInfoDialog(
         title = {},
         message = {
             Text(
-                "When a trip is watched, the trip list will only display trips around that trip's departure time.",
+                stringResource(R.string.trip_watch_help),
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(4.dp))
-            Text("Unwatch the trip to see trips departing now.", textAlign = TextAlign.Center)
+            Text(stringResource(R.string.trip_unwatch_help), textAlign = TextAlign.Center)
         },
         showDismiss = false,
         onClose = { onDismissRequest() }
