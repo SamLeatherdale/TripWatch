@@ -16,6 +16,7 @@ import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
 import com.google.transit.realtime.GtfsRealtimeTrains.TripUpdate.StopTimeUpdate
 import com.samleatherdale.tripwatch.common.model.*
+import com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures
 import com.samleatherdale.tripwatch.common.myiconpack.*
 import com.samleatherdale.tripwatch.common.util.formatStationName
 import com.samleatherdale.tripwatch.common.util.getHoursMinutesDiff
@@ -515,8 +516,8 @@ private fun TripSegmentCancelledPreview() {
 @Composable
 private fun ChangeoverTripDetailsPreview() {
     val previewNow = java.time.ZonedDateTime.now()
-    val trip = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.rebaseTo(
-        com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.impossibleChangeoverJourney,
+    val trip = DocsFixtures.rebaseTo(
+        DocsFixtures.impossibleChangeoverJourney,
         previewNow,
     )
     TripDetailsScreen(

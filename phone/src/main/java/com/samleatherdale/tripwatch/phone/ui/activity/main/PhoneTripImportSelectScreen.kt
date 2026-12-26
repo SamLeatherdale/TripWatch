@@ -43,6 +43,7 @@ import com.samleatherdale.tripwatch.common.myiconpack.SelectAll
 import com.samleatherdale.tripwatch.common.myiconpack.SelectNone
 import com.samleatherdale.tripwatch.common.theme.bottomBorder
 import com.samleatherdale.tripwatch.common.theme.warningColor
+import com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures
 import com.samleatherdale.tripwatch.phone.model.TripViewItem
 import com.samleatherdale.tripwatch.phone.model.TripViewSegment
 import com.samleatherdale.tripwatch.phone.ui.TrackedScreen
@@ -745,7 +746,7 @@ private fun PhoneTripImportSelectPreviewError() {
 @PhonePreview
 @Composable
 private fun PhoneTripImportSelectRichPreview() {
-    val existing = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.multiLegSavedTrip
+    val existing = DocsFixtures.multiLegSavedTrip
     val duplicateTrip = TripViewItem.Trip(
         groupName = "Work Commute",
         userSrcName = "Home",

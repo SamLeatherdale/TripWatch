@@ -11,6 +11,7 @@ import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.*
 import com.samleatherdale.tripwatch.common.model.AlarmSettings
+import com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures
 import com.samleatherdale.tripwatch.common.myiconpack.Warning
 import com.samleatherdale.tripwatch.common.theme.Orange850
 import com.samleatherdale.tripwatch.wear.WearApp
@@ -159,7 +160,7 @@ private fun ScheduleAlarmPermissionDeniedPreview() {
     AppTheme {
         ScheduleAlarmScreen(
             state = rememberScalingLazyListState(initialCenterItemIndex = 3),
-            alarm = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.activeAlarm,
+            alarm = DocsFixtures.activeAlarm,
             isLeg = false,
             onChange = {},
             onSetTime = {},

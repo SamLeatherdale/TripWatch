@@ -28,6 +28,7 @@ import com.samleatherdale.tripwatch.common.model.SavedTrip
 import com.samleatherdale.tripwatch.common.model.StopSelectType
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.getSelectableModes
+import com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures
 import com.samleatherdale.tripwatch.common.model.getSingleSelectedMode
 import com.samleatherdale.tripwatch.common.model.mocks.mockSavedTrip
 import com.samleatherdale.tripwatch.common.model.toggleModeSelection
@@ -278,7 +279,7 @@ private data class EditingModesTarget(
 )
 
 @Composable
-internal fun StopModeSelectionDialog(
+private fun StopModeSelectionDialog(
     stop: GenericStopFinderLocation,
     onFetchModes: suspend () -> List<Int>?,
     onModesFetched: (List<Int>) -> Unit,
@@ -709,7 +710,7 @@ private fun ConfirmDeleteStopPreview() {
 private fun StopModeSelectionDialogPreview() {
     AppTheme {
         StopModeSelectionDialog(
-            stop = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.stopChatswood,
+            stop = DocsFixtures.stopChatswood,
             onFetchModes = { null },
             onModesFetched = {},
             onUpdateExcludedModes = {},

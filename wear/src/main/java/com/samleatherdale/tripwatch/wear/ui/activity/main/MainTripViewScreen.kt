@@ -40,8 +40,10 @@ import com.google.android.horologist.compose.ambient.LocalAmbientState
 import com.google.android.horologist.compose.layout.PagerScaffold
 import com.samleatherdale.tripwatch.common.model.MockSavedTripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.SavedTrip
+import com.samleatherdale.tripwatch.common.model.SavedTripPlannerJourney
 import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseExample
 import com.samleatherdale.tripwatch.common.model.getTripPlannerResponseLateExample
+import com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures
 import com.samleatherdale.tripwatch.common.model.mocks.stopParramatta
 import com.samleatherdale.tripwatch.common.myiconpack.*
 import com.samleatherdale.tripwatch.common.theme.Green500
@@ -651,8 +653,8 @@ private fun ErrorPreview() {
 @Composable
 private fun NavigationModePreview() {
     val previewNow = ZonedDateTime.now()
-    val journey = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.rebaseTo(
-        com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.multiLegNavigationJourney,
+    val journey = DocsFixtures.rebaseTo(
+        DocsFixtures.multiLegNavigationJourney,
         previewNow,
     )
     AppTheme {
@@ -663,11 +665,11 @@ private fun NavigationModePreview() {
                     fetchTime = previewNow,
                 ),
                 isLoading = false,
-                currentTrip = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.multiLegSavedTrip,
-                savedTrip = com.samleatherdale.tripwatch.common.model.SavedTripPlannerJourney(
+                currentTrip = DocsFixtures.multiLegSavedTrip,
+                savedTrip = SavedTripPlannerJourney(
                     journey = journey,
-                    excludedModes = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.watchedNavigationJourney.excludedModes,
-                    scheduleSettings = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.watchedNavigationJourney.scheduleSettings,
+                    excludedModes = DocsFixtures.watchedNavigationJourney.excludedModes,
+                    scheduleSettings = DocsFixtures.watchedNavigationJourney.scheduleSettings,
                 ),
                 isNavigation = true,
             ),

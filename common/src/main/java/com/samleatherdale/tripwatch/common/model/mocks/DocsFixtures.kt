@@ -572,114 +572,150 @@ object DocsFixtures {
         hasRealtime = true,
     )
 
-    // L4 Light Rail leg (late: +4m)
-    private val l4LateLeg = TripPlannerLeg(
+    // Realistic Parramatta -> Central T1/T9 journeys (all 6 realtime statuses)
+    private fun parraToCentralT1Leg(
+        tripId: String,
+        platform: String = "3",
+        destPlatform: String = "16",
+        plannedDepMin: Long,
+        estDepMin: Long,
+        durationMin: Long = 26,
+        isCancelled: TripStatus = TripStatus.None,
+    ) = TripPlannerLeg(
         origin = origin(
-            id = "10101714",
-            name = "Westmead, Childrens Hospital Light Rail",
-            disassembledName = "Childrens Hospital",
-            parentId = "10101714",
-            parentName = "Childrens Hospital Light Rail, Westmead",
-            plannedMin = 12,
-            estMin = 16,
-            productClasses = listOf(4),
-        ),
-        destination = destination(
-            id = "215020",
-            name = "Parramatta, Parramatta Square",
-            disassembledName = "Parramatta Square",
+            id = if (platform == "2") "2150412" else "2150413",
+            name = "Parramatta, Parramatta Station, Platform $platform",
+            disassembledName = "Parramatta Station, Platform $platform",
             parentId = "215020",
             parentName = "Parramatta Station, Parramatta",
-            plannedMin = 24,
-            estMin = 28,
-            productClasses = listOf(4, 1),
-        ),
-        transportation = transport(
-            line = "L4",
-            fullName = "Parramatta Light Rail L4",
-            headsign = "Carlingford",
-            mode = TransportMode.LIGHT_RAIL,
-            operatorName = "Transdev Sydney",
-            tripId = "doc-l4-0858",
-        ),
-        hasRealtime = true,
-    )
-
-    // F3 Ferry leg (very late: +7m)
-    private val f3VeryLateLeg = TripPlannerLeg(
-        origin = origin(
-            id = "211655",
-            name = "Rydalmere, Rydalmere Wharf, Wharf 1",
-            disassembledName = "Rydalmere Wharf, Wharf 1",
-            parentId = "211655",
-            parentName = "Rydalmere Wharf, Rydalmere",
-            plannedMin = 14,
-            estMin = 21,
-            productClasses = listOf(9),
+            plannedMin = plannedDepMin,
+            estMin = estDepMin,
+            productClasses = listOf(1, 5),
         ),
         destination = destination(
-            id = "200020",
-            name = "Sydney, Circular Quay, Wharf 5",
-            disassembledName = "Circular Quay, Wharf 5",
-            parentId = "200020",
-            parentName = "Circular Quay Station, Sydney",
-            plannedMin = 59,
-            estMin = 66,
-            productClasses = listOf(9, 1, 4),
-        ),
-        transportation = transport(
-            line = "F3",
-            fullName = "F3 Parramatta River Ferry",
-            headsign = "Circular Quay",
-            mode = TransportMode.FERRY,
-            operatorName = "Sydney Ferries",
-            tripId = "doc-f3-0903",
-        ),
-        hasRealtime = true,
-    )
-
-    // T2 Cancelled leg
-    private val t2CancelledLeg = TripPlannerLeg(
-        origin = origin(
-            id = "2150412",
-            name = "Parramatta, Parramatta Station, Platform 2",
-            disassembledName = "Parramatta Station, Platform 2",
-            parentId = "215020",
-            parentName = "Parramatta Station, Parramatta",
-            plannedMin = 18,
-            estMin = 18,
-            productClasses = listOf(1),
-        ),
-        destination = destination(
-            id = "2000337",
-            name = "Sydney, Central Station, Platform 17",
-            disassembledName = "Central Station, Platform 17",
+            id = if (destPlatform == "17") "2000337" else "2000336",
+            name = "Sydney, Central Station, Platform $destPlatform",
+            disassembledName = "Central Station, Platform $destPlatform",
             parentId = "10101100",
             parentName = "Central Station, Sydney",
-            plannedMin = 48,
-            estMin = 48,
-            productClasses = listOf(1),
+            plannedMin = plannedDepMin + durationMin,
+            estMin = estDepMin + durationMin,
+            productClasses = listOf(1, 2, 4, 5),
         ),
         transportation = transport(
-            line = "T2",
-            fullName = "T2 Inner West & Leppington Line",
-            headsign = "City Circle",
+            line = "T1",
+            fullName = "T1 North Shore & Western Line",
+            headsign = "Berowra via Gordon",
             mode = TransportMode.TRAIN,
             operatorName = "Sydney Trains",
-            tripId = "doc-t2-0900",
+            tripId = tripId,
         ),
         hasRealtime = true,
-        isCancelled = TripStatus.Cancelled,
+        isCancelled = isCancelled,
     )
 
-    // Mixed-mode trip list showcasing on-time, early, bit-late, late, very-late, and cancelled
+    private fun parraToCentralViaT9Journey(
+        tripIdPrefix: String,
+        plannedDepMin: Long,
+        delayMin: Long,
+    ): TripPlannerJourney {
+        val estDepMin = plannedDepMin + delayMin
+        val leg1 = TripPlannerLeg(
+            origin = origin(
+                id = "2150413",
+                name = "Parramatta, Parramatta Station, Platform 3",
+                disassembledName = "Parramatta Station, Platform 3",
+                parentId = "215020",
+                parentName = "Parramatta Station, Parramatta",
+                plannedMin = plannedDepMin,
+                estMin = estDepMin,
+                productClasses = listOf(1, 5),
+            ),
+            destination = destination(
+                id = "2135314",
+                name = "Strathfield, Strathfield Station, Platform 4",
+                disassembledName = "Strathfield Station, Platform 4",
+                parentId = "213510",
+                parentName = "Strathfield Station, Strathfield",
+                plannedMin = plannedDepMin + 14,
+                estMin = estDepMin + 14,
+                productClasses = listOf(1, 5),
+            ),
+            transportation = transport(
+                line = "T1",
+                fullName = "T1 North Shore & Western Line",
+                headsign = "Berowra via Gordon",
+                mode = TransportMode.TRAIN,
+                operatorName = "Sydney Trains",
+                tripId = "$tripIdPrefix-t1",
+            ),
+            hasRealtime = true,
+        )
+        val leg2 = TripPlannerLeg(
+            origin = origin(
+                id = "2135313",
+                name = "Strathfield, Strathfield Station, Platform 3",
+                disassembledName = "Strathfield Station, Platform 3",
+                parentId = "213510",
+                parentName = "Strathfield Station, Strathfield",
+                plannedMin = plannedDepMin + 18,
+                estMin = estDepMin + 18,
+                productClasses = listOf(1, 5),
+            ),
+            destination = destination(
+                id = "2000337",
+                name = "Sydney, Central Station, Platform 17",
+                disassembledName = "Central Station, Platform 17",
+                parentId = "10101100",
+                parentName = "Central Station, Sydney",
+                plannedMin = plannedDepMin + 32,
+                estMin = estDepMin + 32,
+                productClasses = listOf(1, 2, 4, 5),
+            ),
+            transportation = transport(
+                line = "T9",
+                fullName = "T9 Northern Line",
+                headsign = "Hornsby via Central",
+                mode = TransportMode.TRAIN,
+                operatorName = "Sydney Trains",
+                tripId = "$tripIdPrefix-t9",
+            ),
+            hasRealtime = true,
+        )
+        return TripPlannerJourney(interchanges = 1, legs = listOf(leg1, leg2), hasRealtime = true).init(null)
+    }
+
+    // Parramatta -> Central trip list (T1 direct and T1 -> T9 via Strathfield) showcasing
+    // on-time, early, bit-late, late, very-late, and cancelled statuses
     val mixedModeTripList: List<TripPlannerJourney> = listOf(
         t1OnTimeJourney,
-        TripPlannerJourney(interchanges = 0, legs = listOf(m1EarlyLeg), hasRealtime = true).init(null),
-        TripPlannerJourney(interchanges = 0, legs = listOf(bus601BitLateLeg), hasRealtime = true).init(null),
-        TripPlannerJourney(interchanges = 0, legs = listOf(l4LateLeg), hasRealtime = true).init(null),
-        TripPlannerJourney(interchanges = 0, legs = listOf(f3VeryLateLeg), hasRealtime = true).init(null),
-        TripPlannerJourney(interchanges = 0, legs = listOf(t2CancelledLeg), hasRealtime = true, isCancelled = TripStatus.Cancelled).init(null),
+        TripPlannerJourney(
+            interchanges = 0,
+            legs = listOf(parraToCentralT1Leg(tripId = "doc-t1-0852", plannedDepMin = 10, estDepMin = 8)),
+            hasRealtime = true,
+        ).init(null),
+        parraToCentralViaT9Journey(tripIdPrefix = "doc-0855", plannedDepMin = 13, delayMin = 1),
+        TripPlannerJourney(
+            interchanges = 0,
+            legs = listOf(parraToCentralT1Leg(tripId = "doc-t1-0902", plannedDepMin = 20, estDepMin = 24)),
+            hasRealtime = true,
+        ).init(null),
+        parraToCentralViaT9Journey(tripIdPrefix = "doc-0910", plannedDepMin = 28, delayMin = 7),
+        TripPlannerJourney(
+            interchanges = 0,
+            legs = listOf(
+                parraToCentralT1Leg(
+                    tripId = "doc-t1-0918",
+                    platform = "2",
+                    destPlatform = "17",
+                    plannedDepMin = 36,
+                    estDepMin = 36,
+                    isCancelled = TripStatus.Cancelled,
+                )
+            ),
+            hasRealtime = true,
+            isCancelled = TripStatus.Cancelled,
+        ).init(null),
     )
 
     // Single-stop departure monitor list from Parramatta Station

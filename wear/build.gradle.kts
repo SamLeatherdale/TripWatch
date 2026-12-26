@@ -253,8 +253,10 @@ tasks.matching { it.name == "assembleLiteRelease" || it.name == "bundleLiteRelea
 }
 
 tasks.withType<Test>().configureEach {
+    // Pass an absolute path to -Ddocs.screenshot.dir so relative paths don't resolve per module.
     System.getProperty("docs.screenshot.dir")?.let { dir ->
         systemProperty("docs.screenshot.dir", dir)
         outputs.upToDateWhen { false }
     }
 }
+

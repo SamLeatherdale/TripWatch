@@ -150,7 +150,10 @@ class DocsPhoneScreenshotsTest {
     @Composable
     private fun ProductionAppIcon() {
         val bitmap = remember {
-            val iconFile = File("../fastlane/metadata/android/en-AU/images/icon.png")
+            val iconFile = File(
+                System.getProperty("docs.prod.icon.path")
+                    ?: "../fastlane/metadata/android/en-AU/images/icon.png"
+            )
             check(iconFile.isFile) { "Missing production icon at ${iconFile.absolutePath}" }
             checkNotNull(BitmapFactory.decodeFile(iconFile.absolutePath)) {
                 "Failed to decode production icon at ${iconFile.absolutePath}"
@@ -237,7 +240,7 @@ class DocsPhoneScreenshotsTest {
                     ),
                     onEditStop = {},
                     onImport = {},
-                    initialExpandedModeStop = null to 0,
+                    initialExpandedModeStopIdx = 0,
                 )
             }
         }

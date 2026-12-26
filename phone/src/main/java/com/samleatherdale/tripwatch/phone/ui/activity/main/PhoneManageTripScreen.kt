@@ -25,6 +25,7 @@ import com.samleatherdale.tripwatch.common.model.StopSelectType
 import com.samleatherdale.tripwatch.common.model.TransportMode
 import com.samleatherdale.tripwatch.common.model.getSelectableModes
 import com.samleatherdale.tripwatch.common.model.getSingleSelectedMode
+import com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures
 import com.samleatherdale.tripwatch.common.model.mocks.mockPayload
 import com.samleatherdale.tripwatch.common.model.toggleModeSelection
 import com.samleatherdale.tripwatch.common.myiconpack.Commute
@@ -52,7 +53,7 @@ fun PhoneManageTripScreen(
     model: PhoneSettingsModelInterface,
     onEditStop: (route: PhoneRoute) -> Unit,
     onImport: () -> Unit,
-    initialExpandedModeStop: Pair<String?, Int>? = null,
+    initialExpandedModeStopIdx: Int? = null,
 ) {
     TrackedScreen(name = "ManageTripScreen")
 
@@ -112,8 +113,7 @@ fun PhoneManageTripScreen(
                 onDelete = {
                     tripDeleteRequest = it
                 },
-                initialExpandedModeStopIdx = initialExpandedModeStop
-                    ?.takeIf { it.first == null }?.second,
+                initialExpandedModeStopIdx = initialExpandedModeStopIdx,
             )
         }
         item {
@@ -681,11 +681,11 @@ private fun ModesExpandedWithSchedulePreview() {
             PhoneManageTripScreen(
                 model = MockPhoneSettingsModel(
                     wearableConnected = ConnectedState.Connected(),
-                    payload = com.samleatherdale.tripwatch.common.model.mocks.DocsFixtures.phonePayload,
+                    payload = DocsFixtures.phonePayload,
                 ),
                 onEditStop = {},
                 onImport = {},
-                initialExpandedModeStop = null to 0,
+                initialExpandedModeStopIdx = 0,
             )
         }
     }
