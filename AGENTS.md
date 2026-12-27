@@ -20,6 +20,10 @@ The in-app dialog does **not** read from Fastlane changelogs. When cutting a rel
 - `phone/src/main/java/com/samleatherdale/tripwatch/phone/ui/activity/main/WhatsNewModal.kt`
 - `wear/src/main/java/com/samleatherdale/tripwatch/wear/ui/activity/main/WhatsNewModal.kt`
 
+## Creating Pull Requests
+
+Before creating a PR, ask the user whether they want to bump the release version (`phoneVersionCode`/`phoneVersionName` and `wearVersionCode`/`wearVersionName` in `gradle/libs.versions.toml`, plus matching Fastlane changelogs) so merging to `main` cuts a new release.
+
 ## Connecting Phone and Wear Emulators
 
 You do not need Android Studio open to bridge an **already-paired** phone and Wear OS emulator:
