@@ -1,0 +1,8 @@
+• Fresh new app icon and themed monochrome icon
+• Added Android 17 support and one-tap location button
+• Improved TripView import; per-stop mode filters replace global filter
+• Auto-connects to watch and prompts when updates are needed
+• Better location prompts with a quick link to settings
+• Fixed stuck loading, light mode contrast, and rapid syncs
+• Ready for translations and clearer accessibility labels
+• Removed ad ID tracking and trimmed analytics
