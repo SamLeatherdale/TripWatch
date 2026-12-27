@@ -22,6 +22,7 @@ import com.samleatherdale.tripwatch.common.model.*
 import com.samleatherdale.tripwatch.common.model.mocks.mockPayload
 import com.samleatherdale.tripwatch.common.network.AppContainer
 import com.samleatherdale.tripwatch.common.util.AppJson
+import com.samleatherdale.tripwatch.phone.BuildConfig
 import com.samleatherdale.tripwatch.phone.PhoneApp
 import com.samleatherdale.tripwatch.phone.model.ProxyTripViewStopResolver
 import com.samleatherdale.tripwatch.phone.model.TripViewImport
@@ -121,13 +122,15 @@ class PhoneSettingsModel(
     private val json: Json = AppJson
 
     private val client by lazy {
-        okhttp3.OkHttpClient.Builder()
-            .addInterceptor(
-                okhttp3.logging.HttpLoggingInterceptor().apply {
-                    level = okhttp3.logging.HttpLoggingInterceptor.Level.BASIC
-                }
-            ).build()
-
+        okhttp3.OkHttpClient.Builder().apply {
+            if (BuildConfig.DEBUG) {
+                addInterceptor(
+                    okhttp3.logging.HttpLoggingInterceptor().apply {
+                        level = okhttp3.logging.HttpLoggingInterceptor.Level.BASIC
+                    }
+                )
+            }
+        }.build()
     }
 
     companion object {

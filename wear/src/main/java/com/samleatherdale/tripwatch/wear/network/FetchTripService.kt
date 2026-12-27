@@ -185,8 +185,6 @@ class FetchTripService(
                         logEvent("unknown_train_type") {
                             param("trip_id", it.fullTripId)
                             param("train_type", it.setLetter)
-                            param("origin", leg.origin.name)
-                            param("destination", leg.destination.name)
                         }
                     }
                 }

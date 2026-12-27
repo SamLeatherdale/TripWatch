@@ -25,16 +25,19 @@ class AppContainer(context: Context) : IAppContainer {
 
     private val apiKey = BuildConfig.API_KEY
     private val httpClient: OkHttpClient.Builder by lazy {
-        val logger = HttpLoggingInterceptor()
-        logger.setLevel(HttpLoggingInterceptor.Level.BASIC)
-        OkHttpClient.Builder()
-            .addInterceptor(logger)
+        val builder = OkHttpClient.Builder()
             .addInterceptor { chain ->
                 chain.proceed(
                     chain.request().newBuilder()
                         .header("Authorization", "apikey $apiKey").build()
                 )
             }
+        if (BuildConfig.DEBUG) {
+            val logger = HttpLoggingInterceptor()
+            logger.setLevel(HttpLoggingInterceptor.Level.BASIC)
+            builder.addInterceptor(logger)
+        }
+        builder
     }
     private val openApiClient by lazy {
         ApiClient(okHttpClientBuilder = httpClient)
