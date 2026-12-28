@@ -107,32 +107,6 @@ android {
         compose = true
         buildConfig = true
     }
-    androidResources {
-        // Keep generateLocaleConfig unset/false so AGP does not replace the
-        // manual locale_config.xml with locales discovered in library AARs.
-        localeFilters += listOf(
-            "en-rAU",
-            "zh-rCN",
-            "fr",
-            "fr-rCA",
-            "de",
-            "el",
-            "hi",
-            "in",
-            "it",
-            "ja",
-            "ko",
-            "pt",
-            "pt-rBR",
-            "pt-rPT",
-            "es",
-            "es-rUS",
-            "b+es+419",
-            "th",
-            "vi",
-            "pa",
-        )
-    }
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
