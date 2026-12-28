@@ -1,0 +1,9 @@
+• New app icon and themed monochrome icon
+• Added Android 17 and Wear OS 7 support
+• Per-stop mode filters moved into search and trip setup
+• Alarms ring in the background and stop from notifications
+• Trip pager stays in chronological order
+• Material 3 Wear Tiles, faster loading, better text sizing
+• Reports watch version so phone can prompt for updates
+• Choose the app language in Android settings
+• Removed ad ID tracking and trimmed analytics
