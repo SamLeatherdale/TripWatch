@@ -5,5 +5,5 @@
 • Trip pager stays in chronological order
 • Material 3 Wear Tiles, faster loading, better text sizing
 • Reports watch version so phone can prompt for updates
-• Choose the app language in Android settings
+• Choose the app language in Android 13+ settings
 • Removed ad ID tracking and trimmed analytics

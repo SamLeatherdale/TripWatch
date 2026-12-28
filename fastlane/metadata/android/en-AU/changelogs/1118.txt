@@ -4,5 +4,5 @@
 • Auto-connects to watch and prompts when updates are needed
 • Better location prompts with a quick link to settings
 • Fixed stuck loading, light mode contrast, and rapid syncs
-• Choose the app language in Android settings
+• Choose the app language in Android 13+ settings
 • Removed ad ID tracking and trimmed analytics
