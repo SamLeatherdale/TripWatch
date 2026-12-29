@@ -74,7 +74,11 @@ def upload_bundle(target, sync_listing: true)
   supply_options = {
     track: target[:track],
     aab: target[:aab],
-    skip_upload_apk: true
+    skip_upload_apk: true,
+    # Keep this edit off Play review so an internal upload does not submit unrelated pending Console changes.
+    changes_not_sent_for_review: true,
+    # Fail instead of retrying commit without the hold if Play rejects changesNotSentForReview.
+    rescue_changes_not_sent_for_review: false
   }
 
   if sync_listing
