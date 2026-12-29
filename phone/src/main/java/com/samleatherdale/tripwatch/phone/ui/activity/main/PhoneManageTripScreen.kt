@@ -1,5 +1,6 @@
 package com.samleatherdale.tripwatch.phone.ui.activity.main
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -61,7 +62,10 @@ fun PhoneManageTripScreen(
 
     var tripDeleteRequest: TripDeleteRequest? by remember { mutableStateOf(null) }
     LazyColumn(
-        modifier = screenPadding,
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .then(screenPadding),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
@@ -97,6 +101,7 @@ fun PhoneManageTripScreen(
                                 Icon(
                                     imageVector = Download,
                                     contentDescription = null,
+                                    modifier = buttonIconModifier,
                                 )
                             },
                             onClick = {

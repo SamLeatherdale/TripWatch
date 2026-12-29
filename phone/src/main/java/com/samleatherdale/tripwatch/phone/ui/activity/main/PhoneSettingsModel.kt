@@ -263,6 +263,10 @@ class PhoneSettingsModel(
                 payload = decoded
                 if (wearableConnected !is ConnectedState.Connected) {
                     setConnectedState(ConnectedState.Connected())
+                } else if (isConnectAttempt) {
+                    // Back from ManageTrips leaves the session Connected. A manual
+                    // reconnect must still notify so MainActivity can navigate.
+                    onConnectedStateChange(wearableConnected)
                 }
             }
 
