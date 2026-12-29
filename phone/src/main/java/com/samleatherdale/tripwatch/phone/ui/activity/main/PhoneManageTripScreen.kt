@@ -313,13 +313,11 @@ private fun TripCard(
                 Text(
                     text = title,
                     modifier = if (isCurrentTrip) {
-                        Modifier
+                        Modifier.weight(1f)
                     } else {
-                        Modifier
-                            .weight(1f)
-                            .semantics {
-                                contentDescription = titleDescription ?: title
-                            }
+                        Modifier.semantics {
+                            contentDescription = titleDescription ?: title
+                        }
                     },
                     style = MaterialTheme.typography.titleLarge.takeIf {
                         isCurrentTrip
@@ -327,8 +325,8 @@ private fun TripCard(
                     maxLines = if (isCurrentTrip) Int.MAX_VALUE else 1,
                     overflow = if (isCurrentTrip) TextOverflow.Clip else TextOverflow.Ellipsis,
                 )
-                ButtonRow {
-                    if (isCurrentTrip) {
+                if (isCurrentTrip) {
+                    ButtonRow {
                         FilledIconButton(
                             modifier = filledIconButtonModifier,
                             colors = IconButtonDefaults.filledIconButtonColors(
@@ -343,49 +341,62 @@ private fun TripCard(
                                 contentDescription = stringResource(R.string.cd_save)
                             )
                         }
-                    } else {
-                        Box(modifier = Modifier.padding(end = 8.dp)) {
-                            ElevatedFilterChip(
-                                selected = selected,
-                                onClick = { model.selectTrip(trip) },
-                                label = {
-                                    Text(
-                                        text = stringResource(
-                                            if (selected) R.string.manage_trips_selected
-                                            else R.string.manage_trips_select_trip
-                                        ),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                },
-                                leadingIcon = if (selected) {
-                                    {
-                                        Icon(
-                                            modifier = buttonIconModifier,
-                                            imageVector = Icons.Default.Check,
-                                            contentDescription = null
-                                        )
-                                    }
-                                } else null
+                        FilledIconButton(
+                            modifier = filledIconButtonModifier,
+                            onClick = { model.updateTrip(trip.reverseStops(), tripId) },
+                        ) {
+                            Icon(
+                                modifier = buttonIconModifier,
+                                imageVector = CompareArrowsVert, contentDescription = stringResource(R.string.cd_reverse_trip)
                             )
                         }
-
                     }
-
-
-                    if (!isCurrentTrip) {
+                } else {
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(start = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.End),
+                    ) {
+                        ElevatedFilterChip(
+                            modifier = Modifier
+                                .weight(1f, fill = false)
+                                .padding(end = 6.dp),
+                            selected = selected,
+                            onClick = { model.selectTrip(trip) },
+                            label = {
+                                Text(
+                                    text = stringResource(
+                                        if (selected) R.string.manage_trips_selected
+                                        else R.string.manage_trips_select_trip
+                                    ),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            },
+                            leadingIcon = if (selected) {
+                                {
+                                    Icon(
+                                        modifier = buttonIconModifier,
+                                        imageVector = Icons.Default.Check,
+                                        contentDescription = null
+                                    )
+                                }
+                            } else null
+                        )
                         DeleteButton(modifier = filledIconButtonModifier) {
                             onDelete(TripDeleteRequest.Trip(trip))
                         }
-                    }
-                    FilledIconButton(
-                        modifier = filledIconButtonModifier,
-                        onClick = { model.updateTrip(trip.reverseStops(), tripId) },
-                    ) {
-                        Icon(
-                            modifier = buttonIconModifier,
-                            imageVector = CompareArrowsVert, contentDescription = stringResource(R.string.cd_reverse_trip)
-                        )
+                        FilledIconButton(
+                            modifier = filledIconButtonModifier,
+                            onClick = { model.updateTrip(trip.reverseStops(), tripId) },
+                        ) {
+                            Icon(
+                                modifier = buttonIconModifier,
+                                imageVector = CompareArrowsVert, contentDescription = stringResource(R.string.cd_reverse_trip)
+                            )
+                        }
                     }
                 }
             }

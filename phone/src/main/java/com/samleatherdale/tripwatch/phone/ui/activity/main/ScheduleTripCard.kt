@@ -55,7 +55,13 @@ fun ScheduleTripCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(text = stringResource(R.string.schedule_trip_title), style = MaterialTheme.typography.titleLarge)
+                Text(
+                    text = stringResource(R.string.schedule_trip_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 8.dp),
+                )
 
                 ButtonRow {
                     if (schedule.hasScheduleCustomization()) {
