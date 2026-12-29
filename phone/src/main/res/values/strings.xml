@@ -249,6 +249,8 @@
     <string name="toast_unable_to_connect_watch">Unable to connect to watch, check app is installed</string>
     <!-- Toast when an existing watch connection drops. -->
     <string name="toast_app_disconnected_watch">App disconnected from watch</string>
+    <!-- Toast when opening the Play Store on the watch but no watch is connected. -->
+    <string name="toast_no_watch_connected">No watch connected</string>
     <!-- Toast while opening the Play Store on the watch. -->
     <string name="toast_opening_play_store_watch">Opening <xliff:g id="play_store" example="Play Store">Play Store</xliff:g> on watch</string>
     <!-- Toast when launching the Play Store on the watch fails. -->
