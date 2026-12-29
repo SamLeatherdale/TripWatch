@@ -2,6 +2,8 @@ package com.samleatherdale.tripwatch.phone.ui.activity.main
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -29,7 +31,9 @@ fun PhoneTripImportStartScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .padding(8.dp),
+            .verticalScroll(rememberScrollState())
+            .padding(8.dp)
+            .padding(bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(stringResource(R.string.import_start_title), style = MaterialTheme.typography.displaySmall)

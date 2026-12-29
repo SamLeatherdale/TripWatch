@@ -1,0 +1,9 @@
+• New app icon, Android 17 support, and one-tap location
+• Per-stop mode filters replace the global filter
+• Better TripView import, auto-connect, and in-app updates
+• Choose the app language in Android 13+ settings
+• Disconnect and Import trips are in the status menu
+• Saved trips are numbered #1, #2, and so on
+• Import trips screen scrolls so both buttons stay reachable
+• Fixed stuck loading, contrast, syncs, and returning after Back
+• Removed ad ID tracking
