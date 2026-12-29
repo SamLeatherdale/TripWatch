@@ -28,26 +28,30 @@ Before creating a PR, ask the user whether they want to bump the release version
 
 You do not need Android Studio open to bridge an **already-paired** phone and Wear OS emulator:
 
-1. Start both emulators:
+1. Check local emulator configuration rather than hardcoding machine- or OS-specific graphics or feature flags:
+   - Check the `studio.emu.params` environment variable (comma-separated flags that Android Studio passes to the emulator, e.g. `-feature,-Vulkan` translates to `-feature -Vulkan`), since CLI wrappers like `android emulator start` may ignore it.
+   - Check `~/.android/advancedFeatures.ini` (`%USERPROFILE%\.android\advancedFeatures.ini` on Windows) and the AVD's `config.ini` for local feature or graphics overrides (for example `Vulkan = off`).
+   - When those overrides exist and `android emulator start` ignores them, launch the SDK `emulator` binary directly with the translated flags (e.g. `emulator -avd <avd> -no-snapshot-load <flags>`). If an emulator freezes on startup, stop the frozen emulator process first so the AVD lock is released, then launch the SDK `emulator` binary directly.
+2. Start both emulators:
    ```powershell
    android emulator start <phone-avd>
    android emulator start <watch-avd>
    ```
    Check `adb devices -l` to confirm each emulator's serial (e.g. `emulator-5554` and `emulator-5556`).
-2. Confirm the two AVDs are actually paired with each other by querying Play Services' pairing status on both:
+3. Confirm the two AVDs are actually paired with each other by querying Play Services' pairing status on both:
    ```powershell
    adb -s <serial> shell am broadcast -a com.google.android.gms.wearable.EMULATOR --es operation get-pairing-status
    ```
    Each side prints `Local:[<nodeId>]` and `Peer:[<peerNodeId>,<...>,<...>]`. Match the phone's `Local` with the watch's `Peer` (and vice versa). If a machine has multiple pairs, check `ConnectionConfiguration` / `NodeInfos` in `adb -s <serial> shell dumpsys activity service com.google.android.gms/.wearable.service.WearableService`.
-3. Set up the same forward + reverse bridge Android Studio's pairing assistant uses (pick any free host port, e.g. `5602` or a dynamic port — this avoids the `eth0`/`wlan0` handoff bug where dialing `10.0.2.2:5601` directly gets stuck once `eth0` drops):
+4. Set up the same forward + reverse bridge Android Studio's pairing assistant uses (pick any free host port, e.g. `5602` or a dynamic port — this avoids the `eth0`/`wlan0` handoff bug where dialing `10.0.2.2:5601` directly gets stuck once `eth0` drops):
    ```powershell
    adb -s <phone-serial> forward tcp:5602 tcp:5601
    adb -s <watch-serial> reverse tcp:5601 tcp:5602
    adb -s <watch-serial> shell am broadcast -a com.google.android.gms.wearable.EMULATOR --es operation refresh-emulator-connection
    ```
    Wait for `result=1, data="Emulator connection refresh succeeded."` on the watch. (If `refresh-emulator-connection` hangs because the watch already opened a stuck socket on `10.0.2.15`, reboot the watch, re-run `adb -s <watch-serial> reverse tcp:5601 tcp:5602`, then send the refresh broadcast.)
-   Both forwards live in the `adb` server / watch `adbd`, so re-run step 3 after an `adb` server restart or emulator reboot.
-4. Re-run `get-pairing-status` on both emulators and verify both report `Peer:[<otherNodeId>,true,true]`.
-5. Install matching builds (e.g. `android run ':wear@liteDebug' --device=<watch-serial>` and `android run ':phone@liteDebug' --device=<phone-serial>`) so the handshake protocol check does not show a version mismatch dialog.
+   Both forwards live in the `adb` server / watch `adbd`, so re-run step 4 after an `adb` server restart or emulator reboot.
+5. Re-run `get-pairing-status` on both emulators and verify both report `Peer:[<otherNodeId>,true,true]`.
+6. Install matching builds (e.g. `android run ':wear@liteDebug' --device=<watch-serial>` and `android run ':phone@liteDebug' --device=<phone-serial>`) so the handshake protocol check does not show a version mismatch dialog.
 
 Initial pairing of a brand-new phone–watch pair still requires the Wear OS companion app (`com.google.android.apps.wear.companion`) on the phone emulator, which normally means signing into Play Store once (or using Android Studio's Wear OS Pairing Assistant).
