@@ -120,7 +120,8 @@ fun PhoneTripImportSelectScreen(
     if (trips == null) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
                 .padding(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -246,7 +247,10 @@ fun PhoneTripImportSelectScreen(
     }
 
     Column(
-        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         // Header bar

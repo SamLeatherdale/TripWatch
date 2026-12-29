@@ -77,7 +77,10 @@ fun LandingScreen(
     val step1Icon = if (step1NeedsInstallOrUpdate) Download else Shop
 
     Column(
-        modifier = screenPadding.fillMaxHeight(),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .then(screenPadding),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         Column(

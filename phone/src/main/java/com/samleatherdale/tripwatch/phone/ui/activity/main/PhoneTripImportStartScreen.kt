@@ -1,5 +1,6 @@
 package com.samleatherdale.tripwatch.phone.ui.activity.main
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -25,7 +26,10 @@ fun PhoneTripImportStartScreen(
     TrackedScreen(name = "TripImportStartScreen")
 
     Column(
-        modifier = Modifier.padding(8.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(stringResource(R.string.import_start_title), style = MaterialTheme.typography.displaySmall)
