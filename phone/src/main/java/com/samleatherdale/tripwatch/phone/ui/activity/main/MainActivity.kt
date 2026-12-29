@@ -339,13 +339,28 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.async {
             try {
                 val connectedNodes = appHelper.connectedNodes()
-                connectedNodes.forEach { node -> appHelper.installOnNode(node.id) }
+                val installResults = connectedNodes.map { node ->
+                    appHelper.installOnNode(node.id)
+                }
+                when (playStoreOnWatchToast(connectedNodes.size, installResults)) {
+                    PlayStoreOnWatchToast.NoWatchConnected -> Toast.makeText(
+                        this@MainActivity,
+                        getString(R.string.toast_no_watch_connected),
+                        Toast.LENGTH_SHORT
+                    ).show()
 
-                Toast.makeText(
-                    this@MainActivity,
-                    getString(R.string.toast_opening_play_store_watch),
-                    Toast.LENGTH_SHORT
-                ).show()
+                    PlayStoreOnWatchToast.Opening -> Toast.makeText(
+                        this@MainActivity,
+                        getString(R.string.toast_opening_play_store_watch),
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                    PlayStoreOnWatchToast.UnableToLaunch -> Toast.makeText(
+                        this@MainActivity,
+                        getString(R.string.toast_unable_to_launch_play_store_watch),
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
             } catch (_: CancellationException) {
                 // Request was cancelled normally
             } catch (e: Throwable) {
