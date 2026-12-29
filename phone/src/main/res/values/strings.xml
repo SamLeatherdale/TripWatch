@@ -84,14 +84,6 @@
 
     <!-- What's New dialog title. -->
     <string name="whats_new_title">What\'s New</string>
-    <!-- What's New 1121 first item title. -->
-    <string name="whats_new_1121_menu_title">Manage trips menu</string>
-    <!-- What's New 1121 first item subtitle. -->
-    <string name="whats_new_1121_menu_subtitle">Disconnect and Import trips are in the menu next to connection status.</string>
-    <!-- What's New 1121 second item title. -->
-    <string name="whats_new_1121_saved_trips_title">Saved trip numbers</string>
-    <!-- What's New 1121 second item subtitle. -->
-    <string name="whats_new_1121_saved_trips_subtitle">Saved trips are labelled #1, #2, and so on so the action buttons stay visible.</string>
     <!-- What's New 1114 first item title. -->
     <string name="whats_new_1114_auto_connect_title">Automatic watch connection</string>
     <!-- What's New 1114 first item subtitle. -->
