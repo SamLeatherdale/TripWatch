@@ -31,7 +31,7 @@ You do not need Android Studio open to bridge an **already-paired** phone and We
 1. Check local emulator configuration rather than hardcoding machine- or OS-specific graphics or feature flags:
    - Check the `studio.emu.params` environment variable (comma-separated flags that Android Studio passes to the emulator, e.g. `-feature,-Vulkan` translates to `-feature -Vulkan`), since CLI wrappers like `android emulator start` may ignore it.
    - Check `~/.android/advancedFeatures.ini` (`%USERPROFILE%\.android\advancedFeatures.ini` on Windows) and the AVD's `config.ini` for local feature or graphics overrides (for example `Vulkan = off`).
-   - When those overrides exist and `android emulator start` ignores them (or if an emulator freezes on startup), launch the SDK `emulator` binary directly with the translated flags (e.g. `emulator -avd <avd> -no-snapshot-load <flags>`).
+   - When those overrides exist and `android emulator start` ignores them, launch the SDK `emulator` binary directly with the translated flags (e.g. `emulator -avd <avd> -no-snapshot-load <flags>`). If an emulator freezes on startup, stop the frozen emulator process first so the AVD lock is released, then launch the SDK `emulator` binary directly.
 2. Start both emulators:
    ```powershell
    android emulator start <phone-avd>
