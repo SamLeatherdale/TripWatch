@@ -68,22 +68,42 @@ fun PhoneManageTripScreen(
             StatusBar(model = model)
         }
         item {
-            CompositionLocalProvider(
-                LocalTextStyle provides MaterialTheme.typography.headlineMedium
+            var showHeaderMenu by remember { mutableStateOf(false) }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(stringResource(R.string.manage_trips_title))
-                    Button(onClick = onImport) {
+                Text(
+                    text = stringResource(R.string.manage_trips_title),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.headlineMedium,
+                )
+                Box {
+                    IconButton(onClick = { showHeaderMenu = true }) {
                         Icon(
                             modifier = buttonIconModifier,
-                            imageVector = Download,
-                            contentDescription = stringResource(R.string.cd_import)
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = stringResource(R.string.cd_more_options),
                         )
-                        Text(stringResource(R.string.manage_trips_import))
+                    }
+                    DropdownMenu(
+                        expanded = showHeaderMenu,
+                        onDismissRequest = { showHeaderMenu = false },
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.manage_trips_import)) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Download,
+                                    contentDescription = null,
+                                )
+                            },
+                            onClick = {
+                                showHeaderMenu = false
+                                onImport()
+                            },
+                        )
                     }
                 }
             }

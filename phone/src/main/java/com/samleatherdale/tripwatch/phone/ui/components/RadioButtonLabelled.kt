@@ -1,7 +1,7 @@
 package com.samleatherdale.tripwatch.phone.ui.components
 
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.MaterialTheme
@@ -27,7 +27,7 @@ fun RadioButtonLabelled(
 ) {
     Row(
         modifier
-            .height(56.dp)
+            .heightIn(min = 56.dp)
             .selectable(
                 enabled = enabled,
                 selected = selected,
@@ -44,7 +44,9 @@ fun RadioButtonLabelled(
         Text(
             text = text,
             style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.padding(start = 8.dp)
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 8.dp)
         )
     }
 }
