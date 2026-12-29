@@ -117,6 +117,16 @@ internal fun rememberPhoneWhatsNewMessages(lastViewedVersion: Int): Map<Int, Lis
 private const val firstStoredVersion = 1080
 
 private val contentRes: Map<Int, List<WhatsNewResItem>> = mapOf(
+    1121 to listOf(
+        WhatsNewResItem(
+            titleRes = R.string.whats_new_1121_menu_title,
+            subtitleRes = R.string.whats_new_1121_menu_subtitle,
+        ),
+        WhatsNewResItem(
+            titleRes = R.string.whats_new_1121_saved_trips_title,
+            subtitleRes = R.string.whats_new_1121_saved_trips_subtitle,
+        ),
+    ),
     1114 to listOf(
         WhatsNewResItem(
             titleRes = R.string.whats_new_1114_auto_connect_title,

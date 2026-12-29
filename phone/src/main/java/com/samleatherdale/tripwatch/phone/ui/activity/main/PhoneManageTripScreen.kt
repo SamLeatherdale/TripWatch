@@ -16,7 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import com.samleatherdale.tripwatch.phone.R
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
@@ -43,6 +46,8 @@ import com.samleatherdale.tripwatch.phone.ui.theme.previewDevice
 import com.samleatherdale.tripwatch.phone.ui.theme.success
 
 private val buttonIconModifier = Modifier.size(24.dp)
+private val filledIconButtonModifier = Modifier.size(40.dp)
+private val overflowMenuButtonModifier = Modifier.size(48.dp)
 
 private fun contrastContentColor(background: Color): Color {
     val luminance = background.luminance()
@@ -69,49 +74,14 @@ fun PhoneManageTripScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            StatusBar(model = model)
+            StatusBar(model = model, onImport = onImport)
         }
         item {
-            var showHeaderMenu by remember { mutableStateOf(false) }
-            Row(
+            Text(
+                text = stringResource(R.string.manage_trips_title),
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = stringResource(R.string.manage_trips_title),
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.headlineMedium,
-                )
-                Box {
-                    IconButton(onClick = { showHeaderMenu = true }) {
-                        Icon(
-                            modifier = buttonIconModifier,
-                            imageVector = Icons.Default.MoreVert,
-                            contentDescription = stringResource(R.string.cd_more_options),
-                        )
-                    }
-                    DropdownMenu(
-                        expanded = showHeaderMenu,
-                        onDismissRequest = { showHeaderMenu = false },
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.manage_trips_import)) },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Download,
-                                    contentDescription = null,
-                                    modifier = buttonIconModifier,
-                                )
-                            },
-                            onClick = {
-                                showHeaderMenu = false
-                                onImport()
-                            },
-                        )
-                    }
-                }
-            }
+                style = MaterialTheme.typography.headlineMedium,
+            )
         }
         val payload = model.payload
         if (payload == null) {
@@ -194,12 +164,14 @@ fun PhoneManageTripScreen(
         }
         items(payload.savedTrips.size) { index ->
             val trip = payload.savedTrips[index]
+            val tripNumber = index + 1
             TripCard(
                 model = model,
                 trip = trip,
                 tripId = trip.getId(),
                 selected = payload.currentTrip.getId() == trip.getId(),
-                title = stringResource(R.string.manage_trips_trip_index, index + 1),
+                title = stringResource(R.string.manage_trips_trip_hash, tripNumber),
+                titleDescription = stringResource(R.string.manage_trips_trip_index, tripNumber),
                 onEditStop = onEditStop,
                 onDelete = { request ->
                     tripDeleteRequest = request
@@ -228,44 +200,91 @@ fun PhoneManageTripScreen(
 
 @Composable
 private fun StatusBar(
-    model: PhoneSettingsModelInterface
+    model: PhoneSettingsModelInterface,
+    onImport: () -> Unit,
 ) {
+    var showHeaderMenu by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Row(
+            modifier = Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Text(text = stringResource(R.string.manage_trips_status_label))
+            Text(
+                text = stringResource(R.string.manage_trips_status_label),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             if (model.syncsInProgress > 0) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(18.dp),
                     strokeWidth = 1.dp
                 )
-                Text(text = stringResource(R.string.manage_trips_status_syncing))
+                Text(
+                    text = stringResource(R.string.manage_trips_status_syncing),
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             } else {
                 Icon(imageVector = Icons.Default.Check, contentDescription = stringResource(R.string.cd_synced))
-                Text(text = stringResource(R.string.manage_trips_status_up_to_date))
+                Text(
+                    text = stringResource(R.string.manage_trips_status_up_to_date),
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
 
-        OutlinedButton(
-            onClick = {
-                model.setConnectedState(ConnectedState.Initial)
-            },
-        ) {
-            Icon(
-                imageVector = WatchOff,
-                contentDescription = stringResource(R.string.manage_trips_disconnect),
-                modifier = buttonIconModifier
-            )
-            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-            Text(text = stringResource(R.string.manage_trips_disconnect))
+        Box {
+            IconButton(
+                onClick = { showHeaderMenu = true },
+                modifier = overflowMenuButtonModifier,
+            ) {
+                Icon(
+                    modifier = buttonIconModifier,
+                    imageVector = Icons.Default.MoreVert,
+                    contentDescription = stringResource(R.string.cd_more_options),
+                )
+            }
+            DropdownMenu(
+                expanded = showHeaderMenu,
+                onDismissRequest = { showHeaderMenu = false },
+            ) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.manage_trips_import)) },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Download,
+                            contentDescription = null,
+                            modifier = buttonIconModifier,
+                        )
+                    },
+                    onClick = {
+                        showHeaderMenu = false
+                        onImport()
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.manage_trips_disconnect)) },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = WatchOff,
+                            contentDescription = null,
+                            modifier = buttonIconModifier,
+                        )
+                    },
+                    onClick = {
+                        showHeaderMenu = false
+                        model.setConnectedState(ConnectedState.Initial)
+                    },
+                )
+            }
         }
-
     }
 }
 
@@ -276,6 +295,7 @@ private fun TripCard(
     tripId: String?,
     selected: Boolean,
     title: String,
+    titleDescription: String? = null,
     onEditStop: (route: PhoneRoute) -> Unit,
     onDelete: (request: TripDeleteRequest) -> Unit,
     initialExpandedModeStopIdx: Int? = null,
@@ -292,13 +312,25 @@ private fun TripCard(
             ) {
                 Text(
                     text = title,
+                    modifier = if (isCurrentTrip) {
+                        Modifier
+                    } else {
+                        Modifier
+                            .weight(1f)
+                            .semantics {
+                                contentDescription = titleDescription ?: title
+                            }
+                    },
                     style = MaterialTheme.typography.titleLarge.takeIf {
                         isCurrentTrip
-                    } ?: LocalTextStyle.current
+                    } ?: LocalTextStyle.current,
+                    maxLines = if (isCurrentTrip) Int.MAX_VALUE else 1,
+                    overflow = if (isCurrentTrip) TextOverflow.Clip else TextOverflow.Ellipsis,
                 )
                 ButtonRow {
                     if (isCurrentTrip) {
                         FilledIconButton(
+                            modifier = filledIconButtonModifier,
                             colors = IconButtonDefaults.filledIconButtonColors(
                                 success,
                                 onSuccess
@@ -321,7 +353,9 @@ private fun TripCard(
                                         text = stringResource(
                                             if (selected) R.string.manage_trips_selected
                                             else R.string.manage_trips_select_trip
-                                        )
+                                        ),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
                                 },
                                 leadingIcon = if (selected) {
@@ -340,11 +374,14 @@ private fun TripCard(
 
 
                     if (!isCurrentTrip) {
-                        DeleteButton {
+                        DeleteButton(modifier = filledIconButtonModifier) {
                             onDelete(TripDeleteRequest.Trip(trip))
                         }
                     }
-                    FilledIconButton(onClick = { model.updateTrip(trip.reverseStops(), tripId) }) {
+                    FilledIconButton(
+                        modifier = filledIconButtonModifier,
+                        onClick = { model.updateTrip(trip.reverseStops(), tripId) },
+                    ) {
                         Icon(
                             modifier = buttonIconModifier,
                             imageVector = CompareArrowsVert, contentDescription = stringResource(R.string.cd_reverse_trip)

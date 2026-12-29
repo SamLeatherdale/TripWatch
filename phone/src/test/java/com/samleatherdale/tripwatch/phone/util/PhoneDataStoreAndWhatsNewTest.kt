@@ -57,7 +57,10 @@ class PhoneDataStoreAndWhatsNewTest {
         }
 
         composeRule.onNodeWithText(app.getString(R.string.whats_new_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(app.getString(R.string.whats_new_1121_menu_title))
+            .assertIsDisplayed()
         composeRule.onNodeWithText(app.getString(R.string.whats_new_1113_mode_filters_title))
+            .performScrollTo()
             .assertIsDisplayed()
         composeRule.onNodeWithText(app.getString(R.string.whats_new_1097_schedule_title))
             .performScrollTo()
