@@ -77,8 +77,8 @@ def upload_bundle(target, sync_listing: true)
     skip_upload_apk: true,
     # Keep this edit off Play review so an internal upload does not submit unrelated pending Console changes.
     changes_not_sent_for_review: true,
-    # Fail instead of retrying commit without the hold if Play rejects changesNotSentForReview.
-    rescue_changes_not_sent_for_review: false
+    # If Play auto-sends, retry commit without the hold; keep the hold when Play requires it after a rejection.
+    rescue_changes_not_sent_for_review: true
   }
 
   if sync_listing
