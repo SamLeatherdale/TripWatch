@@ -85,13 +85,6 @@ private fun WrappingDatePickerHeadline(state: DatePickerState) {
             androidx.compose.material3.R.string.m3c_date_picker_headline
         }
     )
-    val headlineDescription = stringResource(
-        if (isInputMode) {
-            androidx.compose.material3.R.string.m3c_date_input_headline_description
-        } else {
-            androidx.compose.material3.R.string.m3c_date_picker_headline_description
-        }
-    )
     val noSelectionDescription = stringResource(
         if (isInputMode) {
             androidx.compose.material3.R.string.m3c_date_input_no_input_description
@@ -99,7 +92,14 @@ private fun WrappingDatePickerHeadline(state: DatePickerState) {
             androidx.compose.material3.R.string.m3c_date_picker_no_selection_description
         }
     )
-    val contentDescription = "$headlineDescription, ${verboseDateDescription ?: noSelectionDescription}"
+    val contentDescription = stringResource(
+        if (isInputMode) {
+            androidx.compose.material3.R.string.m3c_date_input_headline_description
+        } else {
+            androidx.compose.material3.R.string.m3c_date_picker_headline_description
+        },
+        verboseDateDescription ?: noSelectionDescription,
+    )
 
     Text(
         text = headlineText,
