@@ -177,6 +177,7 @@ class PhoneSettingsModel(
     private var connectAttemptJob: Job? = null
     private var connectGeneration: Int = 0
     private var hasAttemptedAutoConnect: Boolean = false
+    private var hasEmittedConnectNotification: Boolean = false
 
     override fun setConnectedState(state: ConnectedState) {
         if (state !is ConnectedState.Connected) {
@@ -223,6 +224,7 @@ class PhoneSettingsModel(
 
     fun tryConnect(isAutoConnect: Boolean = false) {
         val generation = ++connectGeneration
+        hasEmittedConnectNotification = false
         connectAttemptJob?.cancel()
         val requestSender = if (isAutoConnect && sendAutoConnectRequest != null) {
             sendAutoConnectRequest
@@ -263,9 +265,12 @@ class PhoneSettingsModel(
                 payload = decoded
                 if (wearableConnected !is ConnectedState.Connected) {
                     setConnectedState(ConnectedState.Connected())
-                } else if (isConnectAttempt) {
+                    hasEmittedConnectNotification = true
+                } else if (isConnectAttempt && !hasEmittedConnectNotification) {
                     // Back from ManageTrips leaves the session Connected. A manual
                     // reconnect must still notify so MainActivity can navigate.
+                    // sendRequest invokes this callback once per reachable watch.
+                    hasEmittedConnectNotification = true
                     onConnectedStateChange(wearableConnected)
                 }
             }

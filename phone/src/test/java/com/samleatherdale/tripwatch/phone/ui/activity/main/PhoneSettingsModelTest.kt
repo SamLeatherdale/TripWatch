@@ -668,6 +668,36 @@ class PhoneSettingsModelTest {
     }
 
     @Test
+    fun tryConnect_twoResponsesInOneAttempt_emitsConnectedStateOnce() {
+        var pendingCallback: ((ByteArray) -> Unit)? = null
+        val connectedChanges = mutableListOf<ConnectedState>()
+        val handshakeModel = PhoneSettingsModel(
+            container = container,
+            sendRequest = { _, _, callback ->
+                pendingCallback = callback
+                Job()
+            },
+            checkGps = { true },
+            locationProvider = locationProvider,
+            onConnectedStateChange = { connectedChanges.add(it) },
+        )
+        val compatiblePayload =
+            """{"currentTrip":{"stops":[]},"savedTrips":[],"recentStops":[],"protocolVersion":2,"minPhoneProtocolVersion":2,"wearVersionCode":113,"wearVersionName":"2026.12.0"}""".toByteArray()
+
+        handshakeModel.tryConnect()
+        pendingCallback!!.invoke(compatiblePayload)
+        pendingCallback!!.invoke(compatiblePayload)
+        assertEquals(1, connectedChanges.size)
+        assertTrue(connectedChanges.single() is ConnectedState.Connected)
+
+        handshakeModel.tryConnect()
+        pendingCallback!!.invoke(compatiblePayload)
+        pendingCallback!!.invoke(compatiblePayload)
+        assertEquals(2, connectedChanges.size)
+        assertTrue(connectedChanges.last() is ConnectedState.Connected)
+    }
+
+    @Test
     fun tryAutoConnect_afterUnsolicitedCompatibleHelloAndDisconnect_doesNotReconnect() {
         var autoConnectCalls = 0
         val handshakeModel = PhoneSettingsModel(
