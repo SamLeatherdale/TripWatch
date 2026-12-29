@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.samleatherdale.tripwatch.phone.R
 import androidx.compose.ui.unit.dp
@@ -87,7 +88,7 @@ fun ScheduleTripCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                val radioButtonModifier = Modifier.width(128.dp)
+                val radioButtonModifier = Modifier.weight(1f)
                 RadioButtonLabelled(
                     modifier = radioButtonModifier,
                     selected = getSchedule().isDeparture,
@@ -111,7 +112,9 @@ fun ScheduleTripCard(
                 modifier = Modifier.padding(bottom = 8.dp)
             )
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -119,6 +122,10 @@ fun ScheduleTripCard(
                     onClick = {
                         showTimePicker.value = true
                     },
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     enabled = isActive
                 ) {
                     Icon(
@@ -126,24 +133,15 @@ fun ScheduleTripCard(
                         contentDescription = stringResource(R.string.schedule_set_time),
                         modifier = iconModifier
                     )
-                    Text(schedule?.time?.let {
-                        formatUserTime(
-                            LocalContext.current,
-                            it,
-                            true
-                        )
-                    } ?: stringResource(R.string.schedule_set_time))
-                }
-                if (showTimePicker.value) {
-                    TimePickerModal(
-                        initialTime = schedule?.time,
-                        onTimeSelected = {
-                            onChange(updateSchedule().copy(time = it))
-                            showTimePicker.value = false
-                        },
-                        onDismiss = {
-                            showTimePicker.value = false
-                        }
+                    Text(
+                        text = schedule?.time?.let {
+                            formatUserTime(
+                                LocalContext.current,
+                                it,
+                                true
+                            )
+                        } ?: stringResource(R.string.schedule_set_time),
+                        textAlign = TextAlign.Center,
                     )
                 }
 
@@ -151,6 +149,10 @@ fun ScheduleTripCard(
                     onClick = {
                         showDatePicker.value = true
                     },
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     enabled = isActive
                 ) {
                     Icon(
@@ -158,24 +160,39 @@ fun ScheduleTripCard(
                         contentDescription = stringResource(R.string.schedule_set_date),
                         modifier = iconModifier
                     )
-                    Text(schedule?.date?.let {
-                        DateTimeFormatter
-                            .ofLocalizedDate(FormatStyle.SHORT)
-                            .format(it)
-                    } ?: stringResource(R.string.schedule_set_date))
-                }
-                if (showDatePicker.value) {
-                    DatePickerModal(
-                        initialDate = schedule?.date,
-                        onDateSelected = {
-                            onChange(updateSchedule().copy(date = it))
-                            showDatePicker.value = false
-                        },
-                        onDismiss = {
-                            showDatePicker.value = false
-                        }
+                    Text(
+                        text = schedule?.date?.let {
+                            DateTimeFormatter
+                                .ofLocalizedDate(FormatStyle.SHORT)
+                                .format(it)
+                        } ?: stringResource(R.string.schedule_set_date),
+                        textAlign = TextAlign.Center,
                     )
                 }
+            }
+            if (showTimePicker.value) {
+                TimePickerModal(
+                    initialTime = schedule?.time,
+                    onTimeSelected = {
+                        onChange(updateSchedule().copy(time = it))
+                        showTimePicker.value = false
+                    },
+                    onDismiss = {
+                        showTimePicker.value = false
+                    }
+                )
+            }
+            if (showDatePicker.value) {
+                DatePickerModal(
+                    initialDate = schedule?.date,
+                    onDateSelected = {
+                        onChange(updateSchedule().copy(date = it))
+                        showDatePicker.value = false
+                    },
+                    onDismiss = {
+                        showDatePicker.value = false
+                    }
+                )
             }
         }
     }
